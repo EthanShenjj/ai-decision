@@ -1,0 +1,152 @@
+.sim-controls,
+.sim-switch,
+.sim-legend,
+.sim-legend span,
+.sim-kpis,
+.sim-bar {
+  display: flex;
+  align-items: center;
+}
+.sim-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.sim-controls button {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+.sim-controls .sim-select {
+  max-width: 100%;
+  background: #f6f6f6;
+  border-color: transparent;
+}
+.sim-select span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 19ch;
+}
+.sim-switch {
+  gap: 4px;
+  padding: 4px;
+  background: #f3f3f3;
+  border-radius: 24px;
+}
+.sim-switch button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+}
+.sim-switch button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #0001;
+}
+.sim-error {
+  color: #a32c21;
+}
+.sim-report {
+  margin: 20px 0;
+  container-type: inline-size;
+}
+.sim-report > .between small {
+  max-width: 58%;
+  text-align: right;
+}
+.sim-kpis {
+  gap: 16px;
+  margin: 20px 0;
+  align-items: baseline;
+}
+.sim-kpis > div {
+  flex: 1;
+  min-width: 0;
+}
+.sim-kpis strong {
+  display: block;
+  font-size: clamp(20px, 7cqw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.sim-bar {
+  background: #e8e8e8;
+  border-radius: 6px;
+  overflow: hidden;
+  height: 14px;
+}
+.sim-bar span {
+  height: 100%;
+}
+.sim-legend {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  margin: 10px 0 18px;
+}
+.sim-legend span {
+  gap: 6px;
+}
+.sim-legend i {
+  width: 9px;
+  height: 9px;
+  background: #e8e8e8;
+  border-radius: 50%;
+}
+.sim-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 7px 0;
+  gap: 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.sim-line strong {
+  font-weight: 500;
+}
+.sim-report.comparing .sim-line {
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+}
+.sim-line span:first-child {
+  text-align: left;
+}
+.sim-report.comparing .sim-line span:last-child {
+  color: #8a3a6f;
+}
+.sim-head {
+  color: var(--muted);
+  margin-top: 12px;
+  font-size: 13px;
+}
+.sim-channel-list {
+  margin: 22px 0 14px;
+}
+.sim-channel {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sim-channel strong {
+  font-weight: 500;
+}
+.sim-report details small,
+.sim-channel small {
+  margin-top: 6px;
+}
+.sim-summary {
+  margin: 20px 0;
+}
+.sim-summary > summary {
+  font-weight: 500;
+  font-size: 15px;
+}
+.sim-report small {
+  line-height: 1.65;
+}
+@container (max-width:375px) {
+  .sim-line {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .sim-kpis {
+    gap: 8px;
+  }
+}

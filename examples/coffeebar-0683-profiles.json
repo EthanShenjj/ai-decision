@@ -1,0 +1,12 @@
+[
+  { "order_count": 1, "member_progress": 5, "total_paid_cents": 1800 },
+  { "order_count": 2, "member_progress": 12, "total_paid_cents": 4600 },
+  { "order_count": 3, "member_progress": 21, "total_paid_cents": 6300 },
+  { "order_count": 4, "member_progress": 32, "total_paid_cents": 11200 },
+  { "order_count": 6, "member_progress": 46, "total_paid_cents": 13800 },
+  { "order_count": 9, "member_progress": 55, "total_paid_cents": 18000 },
+  { "order_count": 12, "member_progress": 68, "total_paid_cents": 34800 },
+  { "order_count": 15, "member_progress": 79, "total_paid_cents": 37500 },
+  { "order_count": 20, "member_progress": 88, "total_paid_cents": 46000 },
+  { "order_count": 26, "member_progress": 96, "total_paid_cents": 70200 }
+]

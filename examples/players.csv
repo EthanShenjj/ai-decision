@@ -1,0 +1,4 @@
+player_key,inactive_days,total_pay,push_allowed,sms_allowed
+P007,7,1288,true,false
+P009,14,0,true,true
+00010,8,48,false,false

@@ -1,0 +1,10 @@
+{
+  "source_id":"demo_game",
+  "population_id":"batch_R01",
+  "batch_id":"sample_login_001",
+  "event_name":"login",
+  "coverage_start":"2026-12-25T10:00:00+08:00",
+  "coverage_end":"2026-12-28T10:00:00+08:00",
+  "is_complete":true,
+  "events":[{"event_id":"demo_login_7","player_key":"P007","event_name":"login","occurred_at":"2026-12-25T11:00:00+08:00"}]
+}

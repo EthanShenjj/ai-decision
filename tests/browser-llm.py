@@ -1,0 +1,65 @@
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome', headless=True)
+    page = browser.new_page(viewport={'width': 1400, 'height': 920})
+    page.set_default_timeout(6500)
+    errors = []
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda m:print(m.text[:150]) if m.type=='error' else None)
+    page.goto('http://127.0.0.1:3211',wait_until='networkidle')
+    def click(name):
+        page.get_by_role('button',name=name,exact=True).first.click()
+    try:
+        click('大模型配置')
+        page.get_by_text('还没有模型连接').wait_for()
+        for name,url in [('DeepSeek','https://api.deepseek.com'),('Kimi','https://api.moonshot.cn/v1'),('OpenAI','https://api.openai.com/v1')]:
+            click(name)
+            assert page.get_by_label('Base URL').input_value()==url
+        click('自定义')
+        page.get_by_label('Base URL').fill('https://hermes.invalid/v1')
+        page.get_by_label('模型 ID').fill('demo-chat')
+        page.get_by_label('API Key',exact=True).fill('fixture-key')
+        click('测试连接')
+        page.get_by_text('连接正常',exact=False).wait_for()
+        click('保存模型')
+        page.get_by_text('已配置',exact=True).first.wait_for()
+        page.reload(wait_until='networkidle')
+        click('大模型配置')
+        page.get_by_text('已配置',exact=True).first.wait_for()
+        assert 'fixture-key' not in page.content()
+        page.screenshot(path='/private/tmp/hermes-models.png')
+        click('决策策略')
+        click('新建策略')
+        page.get_by_role('button',name='特征与算法',exact=False).click()
+        page.locator('dialog select').filter(has=page.locator('option[value=llm]')).select_option('llm')
+        page.get_by_label('选择模型').select_option(index=1)
+        page.locator('.llm-options').get_by_label('segment').check()
+        assert page.get_by_role('button',name='单人试算').is_disabled()
+        page.get_by_label('确认允许发送',exact=False).check()
+        click('单人试算')
+        page.get_by_text('符合候选资格',exact=False).wait_for()
+        page.screenshot(path='/private/tmp/hermes-strategy-llm.png')
+        page.get_by_role('button',name='联调与发布',exact=False).click()
+        click('发布策略')
+        page.get_by_text('已发布新版本').wait_for()
+        page.get_by_text('demo-chat',exact=True).wait_for()
+        click('接入配置')
+        click('模拟调用')
+        page.get_by_text('模拟回执',exact=False).wait_for()
+        click('查看记录')
+        click('详情')
+        page.get_by_text('符合候选资格',exact=False).wait_for()
+        click('关闭')
+        click('大模型配置')
+        click('移除密钥')
+        click('确认移除')
+        page.get_by_text('未设置密钥',exact=True).wait_for()
+        assert not errors,errors
+        print('LLM browser workflow passed')
+    except Exception:
+        print(page.locator('body').inner_text()[-700:])
+        page.screenshot(path='/private/tmp/hermes-llm-error.png')
+        raise
+    finally:
+        browser.close()

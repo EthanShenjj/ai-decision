@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0683 · AI 决策对照实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#172e30;font:15px/1.65 -apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{margin:38px auto;max-width:1020px;padding:0 20px}header,.row,.controls,.tabs,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.controls{justify-content:space-between}header{color:#41716c;font-weight:600;letter-spacing:.06em}header span{background:#ffedc7;color:#805615;padding:3px 12px;border-radius:20px;font-size:13px}h1{font-size:clamp(26px,4vw,38px);line-height:1.3;letter-spacing:-.03em;margin:14px 0 8px}h2{font-size:19px;margin:0 0 12px}p{margin:5px 0 15px;color:#4b6464}section,details{background:#fff;border:1px solid #dfe6e2;border-radius:16px;padding:22px 26px;margin:14px 0}.tabs{padding:4px;background:#e6ece9;gap:2px;border-radius:10px}button{font:inherit;font-size:14px;cursor:pointer;background:transparent;border:0;color:#455b59;padding:6px 11px;border-radius:7px}button[aria-pressed=true]{background:#12594f;color:#fff}.controls{margin:24px 0 12px}.controls label{font-size:14px;font-weight:600}.score{background:#103e39;color:white;border:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.score div{color:#c2dfd8;font-size:14px}.score strong{display:block;color:#fff;font-size:32px;line-height:1.45}.score div:last-child strong{color:#b6f0be}.bar{display:grid;grid-template-columns:190px 1fr 80px 80px;align-items:center;gap:12px;margin:13px 0}.bar b,.bar span{text-align:right}.track,.stack{background:#eef1ef;border-radius:6px;overflow:hidden;height:18px}.track i,.stack i{display:block;height:100%}.track i{background:#aebdbd;border-radius:5px}.bar.ai{font-weight:650;color:#007361}.bar.ai i{background:#088774}.bar.small{font-size:12px;color:#647a77}.stack{display:flex;height:24px}.legend{font-size:13px;margin:10px 0 18px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.group{margin:12px 0}.group b{font-size:14px;display:block;margin-bottom:5px}.detail{font-size:13px;color:#576862;margin-top:4px}.note{background:#ecf6f2;border-radius:10px;padding:11px 14px;margin:20px 0 0;font-size:14px;color:#1b544b}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;width:100%;margin:15px 0}td,th{font-weight:400;text-align:left;padding:7px;border-bottom:1px solid #e4eae8}th{color:#4b6761}footer{font-size:13px;color:#59716f;padding:4px}details p{font-size:14px;margin:12px 0 0}
+@media(max-width:680px){main{padding:0 12px;margin:18px auto}section,details{padding:16px}.score{grid-template-columns:1fr 1fr;gap:12px}.score div:last-child{grid-column:span 2}.score strong{font-size:25px}.bar{grid-template-columns:1fr 62px 62px;font-size:13px;gap:3px}.track{grid-column:1/-1;grid-row:2;height:8px}.bar.small .track{display:none}.controls .row{gap:4px}.tabs button{padding:5px 8px}.legend{gap:7px}table{font-size:12px}td,th{padding:4px}}
+</style>
+<main>
+<header>0683　/　四路径决策实验 <span>离线模拟 · 不发送消息</span></header>
+<h1>同样的触达量，换人发会怎样？</h1>
+<p>比较 10,000 名模拟用户的 72 小时预期登录率。用户和登录概率均为独立模拟，未使用 0683 画布的 10 个演示账号或真实转化反馈。</p>
+<div class="controls">
+<div class="row"><label>每轮历史样本</label><div id="n" class="tabs" role="group" aria-label="每轮历史样本"></div></div>
+<div class="row"><label>会员进度</label><div id="feature" class="tabs" role="group" aria-label="会员进度是否可用"></div></div>
+</div>
+<section class="score" aria-live="polite"><div>同配比随机分流<strong id="baseline"></strong></div><div>AI 个性化分流<strong id="personal"></strong></div><div>每万人预期多登录<strong id="delta"></strong></div></section>
+<section><h2>先看效果，再看触达量</h2><div id="chart"></div><p class="note" id="explain"></p></section>
+<section><h2>AI 把哪种消息分给了谁？</h2><div id="legend" class="legend"></div><div id="groups"></div><p class="note" id="insight"></p></section>
+<details><summary>查看实验假设与计算方法</summary>
+<p>两类人各占一半。假设低进度用户对普通邮件反应更好，高进度用户对礼包邮件反应更好。下表是人为设置的登录概率，真实项目还没有这些数据。Webhook 仅作为抽象渠道，实际的飞书通知能否影响用户登录也未验证。</p>
+<table><tr><th>会员进度</th><th>Webhook</th><th>普通邮件</th><th>礼包邮件</th><th>不触发</th></tr><tr><td>10%</td><td>12%</td><td>20%</td><td>12%</td><td>10%</td></tr><tr><td>90%</td><td>12%</td><td>12%</td><td>24%</td><td>10%</td></tr></table>
+<p>使用项目的 choose 和 train。每轮以随机分配的历史样本训练，只观察所选路径的二元登录结果。再为独立的 1,000 人选路，按上表计算期望值。共 10 轮，训练种子 683–692。两群用户对应的抽样种子相同，隐藏会员进度后模型无法区分他们，其他输入与 0683 演示账号一致。</p>
+<p>同配比随机分流固定 AI 选择的四条路径总人数，随机分给用户后取期望。四路均分每路 25%。智能流量分配按各渠道总体表现学习。全发礼包是本例中最佳的单一固定渠道。触达量按选中发送动作的人数计算，未模拟送达失败、费用和退订。条形图横轴为 0–25%。</p>
+</details>
+<footer>建议先选「0 条 + 缺失」，再切换「2,000 条 + 可用」。所有结果仅用于理解选路机制，无法推算真实增长。</footer>
+</main>
+<script>
+const data=/*RESULTS*/null
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString("en-US"),pct=n=>n.toFixed(2)+"%"
+const names=["四路均分","AI 智能流量分配","同配比随机分流","AI 个性化分流","全部发礼包邮件"]
+const paths=["Webhook","普通邮件","礼包邮件","不触发"],colors=["#5776bc","#008774","#db933b","#b9c8c5"]
+let n=2000,hidden=false
+function tabs(id,options,value,change){
+ const parent=$(id);parent.replaceChildren()
+ for(const [v,label] of options){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",value===v);b.onclick=()=>{change(v);draw();parent.children[options.findIndex(x=>x[0]===v)].focus()};parent.append(b)}
+}
+$("legend").innerHTML=paths.map((p,i)=>'<span><i style="background:'+colors[i]+'"></i>'+p+'</span>').join("")
+function draw(){
+ tabs("n",[0,100,500,2000].map(v=>[v,fmt(v)+" 条"]),n,v=>n=v)
+ tabs("feature",[[true,"缺失"],[false,"可用"]],hidden,v=>hidden=v)
+ const {metrics:m,personal:g}=data.find(x=>x.n===n&&x.hidden===hidden)
+ const a=m[3],r=m[2],delta=a.score-r.score
+ $("personal").textContent=pct(a.score);$("baseline").textContent=pct(r.score)
+ $("delta").textContent=(delta>0?"+":"")+Math.round(delta*100)+" 人"
+ $("chart").innerHTML='<div class="bar small"><div>分流方式</div><div class="track" style="visibility:hidden"></div><span>登录率</span><span>选中触达</span></div>'+[0,4,1,2,3].map(i=>'<div class="bar '+(i===3?'ai':'')+'"><div>'+names[i]+'</div><div class="track"><i style="width:'+m[i].score*4+'%"></i></div><b>'+pct(m[i].score)+'</b><span>'+fmt(m[i].contacts)+'</span></div>').join("")
+ $("explain").textContent='最后两组都选中触达 '+fmt(a.contacts)+' 人，其中礼包邮件均为 '+fmt(a.mix[2])+' 封。仅改变分配对象，预期登录率相差 '+delta.toFixed(2)+' 个百分点。'
+ $("groups").innerHTML=g.map((row,i)=>'<div class="group"><b>会员进度 '+(i?90:10)+'% · 5,000 人</b><div class="stack">'+row.map((v,j)=>'<i style="width:'+v/50+'%;background:'+colors[j]+'"></i>').join('')+'</div><div class="detail">'+row.map((v,j)=>paths[j]+' '+(v/50).toFixed(1)+'%').join('　')+'</div></div>').join('')
+ $("insight").textContent=hidden?'会员进度被隐藏。两组在模型看来相同，即使有历史反馈，也只能学习哪些路径整体表现更好。':n===0?'没有历史反馈时，模型还在探索。少量差异来自抽样。':'低进度用户收到普通邮件的比例为 '+(g[0][1]/50).toFixed(1)+'%，高进度用户收到礼包邮件的比例为 '+(g[1][2]/50).toFixed(1)+'%。'+(a.score<m[4].score?'当前样本量下，个性化策略仍落后于全发礼包。':'这些差异取决于预设的用户偏好。')
+}
+draw()
+</script></html>

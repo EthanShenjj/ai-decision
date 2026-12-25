@@ -1,0 +1,86 @@
+{
+  "id": "coffeebar_0682",
+  "name": "Coffeebar 7 天沉默会员召回",
+  "point": "recall_email_choice",
+  "algorithm": "contextual",
+  "mode": "realtime",
+  "audienceSync": false,
+  "run": "CB0682_R01",
+  "event": "login",
+  "hours": 72,
+  "source": "coffeebar_1772",
+  "population": "coffeebar_0682_ai_R01",
+  "property": "ai_cb0682_route",
+  "identity": "player_key",
+  "identityType": "account_id",
+  "validHours": 720,
+  "features": [
+    {
+      "name": "order_count",
+      "type": "number",
+      "required": false,
+      "max": 10000,
+      "values": []
+    },
+    {
+      "name": "member_progress",
+      "type": "number",
+      "required": false,
+      "max": 100,
+      "values": []
+    },
+    {
+      "name": "total_paid_cents",
+      "type": "number",
+      "required": false,
+      "max": 100000000,
+      "values": []
+    },
+    {
+      "name": "menu_allowed",
+      "type": "bool",
+      "required": false,
+      "eligibilityOnly": true,
+      "max": 1,
+      "values": []
+    },
+    {
+      "name": "member_allowed",
+      "type": "bool",
+      "required": false,
+      "eligibilityOnly": true,
+      "max": 1,
+      "values": []
+    },
+    {
+      "name": "cart_allowed",
+      "type": "bool",
+      "required": false,
+      "eligibilityOnly": true,
+      "max": 1,
+      "values": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "normal",
+      "name": "菜单唤回",
+      "condition": "menu_allowed"
+    },
+    {
+      "id": "member",
+      "name": "会员进度",
+      "condition": "member_allowed"
+    },
+    {
+      "id": "cart",
+      "name": "购物车提醒",
+      "condition": "cart_allowed"
+    },
+    {
+      "id": "no_action",
+      "name": "主动不触达",
+      "condition": ""
+    }
+  ]
+}

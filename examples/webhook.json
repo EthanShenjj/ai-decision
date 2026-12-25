@@ -1,0 +1,4 @@
+[
+  {"push_id":"t007","params":{"run_id":"R01"},"custom_params":{"player_key":"P007","inactive_days":7,"total_pay":1288,"push_allowed":"true","sms_allowed":"false"}},
+  {"push_id":"t008","params":{"run_id":"R01"},"custom_params":{"player_key":"P008","inactive_days":9,"total_pay":0,"push_allowed":"true","sms_allowed":"false"}}
+]

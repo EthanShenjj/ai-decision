@@ -1,0 +1,459 @@
+import { audienceFailures } from './constraints'
+import {
+  usageReader,
+  reserveContact,
+  reconcileContact,
+  refreshEligibility,
+  audienceFacts,
+} from './quota'
+import { randomInt } from 'node:crypto'
+import { z } from 'zod'
+import {
+  check,
+  DomainError,
+  hour,
+  inputFeatures,
+  player,
+  schema,
+  type Batch,
+  type Binding,
+  type Decision,
+  type Evaluation,
+  type Item,
+  type Row,
+} from './domain'
+import { decisionModel } from './login-model'
+import { routeValue } from './paths'
+import { candidates, choose, eligible } from './engine'
+import { connection, decideLLM } from './llm'
+import { digest, Store, uid } from './store'
+import { usesProfileReceiver, writeProfile } from './ta-profile'
+
+export function binding(s: Store, id: string) {
+  const b = s.get('binding', id)
+  check(b, 'BINDING_NOT_FOUND', 'binding_id', 404)
+  return b
+}
+export function save(s: Store, input: unknown, expected: number) {
+  const config = schema.parse(input),
+    prev = s.get('draft', config.id)
+  check((prev?.revision ?? 0) === expected, 'REVISION_CONFLICT', 'revision', 409)
+  const draft = { config, revision: expected + 1 }
+  s.put('draft', config.id, draft)
+  return draft
+}
+export function publish(s: Store, id: string, revision: number, sample: Row) {
+  const draft = s.get('draft', id)
+  check(draft && draft.revision === revision, 'REVISION_CONFLICT', 'revision', 409)
+  const p = draft.config,
+    all = s.all('binding'),
+    older = all.filter((b) => b.config.id === id)
+  player.parse(sample[p.identity])
+  if (p.algorithm === 'llm') {
+    connection(s, p.llm!.connection)
+    candidates(p, sample)
+  } else choose(p, sample, { id: 'preview', params: {} }, 12)
+  check(
+    !all.some((b) => b.config.run === p.run && (b.config.property === p.property || b.config.id === id)),
+    'RUN_REUSED',
+    'run',
+  )
+  check(
+    !all.some((b) => b.config.property === p.property && b.config.id !== id && b.end > s.now()),
+    'PROPERTY_CONFLICT',
+    'property',
+  )
+  for (const old of older)
+    if (old.end > s.now()) {
+      old.end = s.now()
+      s.put('binding', old.id, old)
+      s.log('切换轮次，停止新激活', old.id)
+    }
+  const b: Binding = {
+    id: uid('B'),
+    config: p,
+    version: older.length + 1,
+    revision,
+    start: s.now(),
+    end: s.now() + p.validHours * hour,
+    paused: false,
+  }
+  s.put('binding', b.id, b)
+  // Keep the last trained parameters only for an unchanged learning task.
+  const previous = older.at(-1)
+  const learningKey = (q: Binding['config']) =>
+    digest([q.algorithm, q.event, q.hours, q.source, q.features, q.actions, q.rules])
+  if (
+    p.audienceSync &&
+    previous?.config.audienceSync &&
+    learningKey(previous.config) === learningKey(p)
+  ) {
+    const prior = s.model(previous.id)
+    if (prior.n)
+      s.put('model', 'M000', { ...prior, id: 'M000', parent: prior.id, at: s.now(), manifest: [] }, b.id)
+  }
+  s.log('发布 V' + b.version + ' · ' + p.run, b.id)
+  return b
+}
+export function pause(s: Store, b: Binding, paused: boolean, reason: string) {
+  check(b.end > s.now(), 'RUN_EXPIRED')
+  b.paused = paused
+  s.put('binding', b.id, b)
+  s.log((paused ? '暂停 · ' : '恢复 · ') + reason, b.id)
+}
+function active(s: Store, b: Binding) {
+  check(!b.paused, 'PAUSED')
+  check(b.start <= s.now() && b.end > s.now(), 'RUN_EXPIRED')
+}
+export function precompute(s: Store, b: Binding, rows: Row[], token: string, preview = false) {
+  check(b.config.mode === 'batch', 'NOT_BATCH')
+  check(b.config.algorithm !== 'llm' || preview, 'LLM_REQUIRED')
+  const p = b.config,
+    model = s.model(b.id),
+    at = s.now(),
+    usage = usageReader(s, p, at),
+    seen = new Set<string>()
+  const id = 'P' + digest([b.id, token]).slice(0, 16),
+    hash = digest(rows),
+    prev = s.get('batch', id, b.id)
+  if (prev) {
+    check(prev.digest === hash, 'IDEMPOTENCY_CONFLICT', 'idempotency_key', 409)
+    return prev
+  }
+  active(s, b)
+  check(!b.batch || preview, 'BATCH_LOCKED')
+  const result: Batch = {
+    id,
+    binding: b.id,
+    at,
+    digest: hash,
+    rows: rows.map((row, i) => {
+      const value = row[p.identity],
+        raw = row.expires_at
+      const expires = raw ? Date.parse(String(raw)) : b.end
+      const base = {
+        line: i + 2,
+        id: id + '-' + (i + 2),
+        at,
+        player: player.safeParse(value).success ? String(value) : '',
+        expires: b.end,
+      }
+      try {
+        check(base.player, 'IDENTITY_INVALID', p.identity)
+        check(!seen.has(base.player), 'DUPLICATE_PLAYER', p.identity)
+        seen.add(base.player)
+        check(
+          !raw || z.iso.datetime({ offset: true }).safeParse(raw).success,
+          'INVALID_TIME',
+          'expires_at',
+        )
+        if (p.algorithm === 'llm') {
+          candidates(p, row)
+          return { ...base, expires: Math.min(b.end, expires) }
+        }
+        const evaluation = choose(
+          p,
+          row,
+          model,
+          preview ? i + 1 : randomInt(2 ** 32),
+          usage.read(base.player),
+        )
+        usage.add(evaluation.action)
+        return {
+          ...base,
+          expires: Math.min(b.end, expires),
+          eval: evaluation,
+        }
+      } catch (e) {
+        if (!(e instanceof DomainError)) throw e
+        return { ...base, error: e.code + ' ' + e.field }
+      }
+    }),
+  }
+  if (!preview) s.put('batch', id, result, b.id)
+  return result
+}
+// Never hold a SQLite transaction while waiting for a model response.
+function reserve(s: Store, slot: string, ttl: number) {
+  const now = Date.now()
+  const until = Number(s.get('meta', slot, 'inference') ?? 0)
+  check(until < now, 'LLM_IN_PROGRESS')
+  const ticket = String(now + ttl)
+  s.put('meta', slot, ticket, 'inference')
+  return ticket
+}
+function release(s: Store, slot: string, ticket: string) {
+  s.db
+    .prepare("DELETE FROM meta WHERE scope='inference' AND id=? AND data=?")
+    .run(slot, JSON.stringify(ticket))
+}
+export async function computeBatch(s: Store, b: Binding, rows: Row[], token: string, preview: boolean) {
+  if (b.config.algorithm !== 'llm' || preview) return s.tx(() => precompute(s, b, rows, token, preview))
+  const result = s.tx(() => precompute(s, b, rows, token, true))
+  if (s.get('batch', result.id, b.id)) return result
+  check(!b.batch, 'BATCH_LOCKED')
+  check(!result.rows.some((r) => r.error), '请先预检 CSV 并修复错误行')
+  const config = connection(s, b.config.llm!.connection)
+  const slot = result.id
+  const ticket = s.tx(() => reserve(s, slot, (config.timeout + 2) * 1000 * rows.length))
+  try {
+    const usage = usageReader(s, b.config, result.at)
+    let next = 0
+    async function worker() {
+      while (next < rows.length) {
+        const i = next++,
+          r = result.rows[i]
+        const live = binding(s, b.id)
+        active(s, live)
+        check(!live.batch, 'BATCH_LOCKED')
+        try {
+          check(r.expires > s.now(), 'PRECOMPUTE_EXPIRED')
+          r.eval = await decideLLM(s, b.config, rows[i], usage.read(r.player))
+          usage.add(r.eval.action)
+        } catch (e) {
+          if (!(e instanceof DomainError)) throw e
+          r.error = e.code
+        }
+      }
+    }
+    const workers = await Promise.allSettled(
+      Array.from({ length: b.config.rules?.budgets.length ? 1 : Math.min(3, rows.length) }, worker),
+    )
+    for (const w of workers) if (w.status === 'rejected') throw w.reason
+    return s.tx(() => {
+      const current = binding(s, b.id)
+      active(s, current)
+      check(!current.batch, 'BATCH_LOCKED')
+      check(s.get('meta', slot, 'inference') === ticket, 'LLM_STALE')
+      s.put('batch', result.id, result, b.id)
+      return result
+    })
+  } finally {
+    release(s, slot, ticket)
+  }
+}
+export function bindBatch(s: Store, b: Binding, id: string, version: number) {
+  const current = binding(s, b.id)
+  active(s, current)
+  check(version === current.version, 'VERSION_CONFLICT')
+  check(!current.batch || current.batch === id, 'BATCH_LOCKED')
+  if (current.batch === id) return current
+  const batch = s.get('batch', id, b.id)
+  check(batch && batch.rows.length && batch.rows.every((r) => r.eval), 'BATCH_INVALID')
+  s.indexBatch(b.id, id)
+  current.batch = id
+  s.put('binding', b.id, current)
+  s.log('绑定批次 ' + id, b.id)
+  b.batch = id
+  return current
+}
+export const payload = z
+  .array(
+    z.object({
+      params: z.record(z.string(), z.unknown()).optional(),
+      custom_params: z.record(z.string(), z.unknown()).optional(),
+    }),
+  )
+  .min(1)
+  .max(1000)
+type Incoming = z.infer<typeof payload>[number]
+export function prepare(
+  s: Store,
+  id: string,
+  row: Incoming,
+  index: number,
+  request: string,
+  preview = false,
+  options: { outcome?: Evaluation | DomainError; startedAt?: number; simulationSeed?: number } = {},
+) {
+  const { outcome, startedAt, simulationSeed } = options
+  const b = binding(s, id),
+    p = b.config,
+    at = startedAt ?? s.now(),
+    input = row.custom_params ?? {},
+    value = input[p.identity],
+    run = row.params?.run_id
+  const signals = Object.fromEntries(
+    inputFeatures(p)
+      .filter((f) => ['string', 'number', 'boolean'].includes(typeof input[f.name]))
+      .map((f) => [f.name, input[f.name]]),
+  )
+  const item: Item = {
+    id: uid('I'),
+    request,
+    index,
+    player: player.safeParse(value).success ? String(value) : '',
+    at,
+    run: typeof run === 'string' ? run.slice(0, 48) : '',
+    signals,
+  }
+  let d: Decision | undefined
+  try {
+    active(s, b)
+    check(run === p.run, 'RUN_MISMATCH')
+    check(item.player, 'IDENTITY_INVALID')
+    const existing = s.get('decision', item.player, b.id)
+    if (existing) {
+      d = existing
+      item.decision = d.id
+      const action = p.actions.find((a) => a.id === existing.eval.action)
+      check(action && eligible(action.condition, signals), 'ACTION_INELIGIBLE')
+      if (d.write !== 'accepted') {
+        check(
+          !d.attempts || d.write !== 'pending' || at - (s.get('clock', d.id) ?? at) > 10000,
+          'WRITE_IN_PROGRESS',
+        )
+        check(d.attempts < 3, 'WRITE_LIMIT')
+        check(at < d.end, 'WINDOW_CLOSED')
+      }
+    } else {
+      const usage = usageReader(s, p).read(item.player)
+      let evaluation, prediction
+      if (p.mode === 'batch') {
+        const pred = b.batch ? s.prediction(b.id, b.batch, item.player) : undefined
+        check(pred?.eval, 'PRECOMPUTE_MISSING')
+        check(pred.expires > at, 'PRECOMPUTE_EXPIRED')
+        const a = p.actions.find((a) => a.id === pred.eval!.action)!
+        check(eligible(a.condition, signals), 'ACTION_INELIGIBLE')
+        evaluation = refreshEligibility(p, pred.eval, input, usage)
+        prediction = pred.id
+      } else if (p.algorithm === 'llm') {
+        if (outcome instanceof DomainError) throw outcome
+        if (!outcome) {
+          candidates(p, signals)
+          const config = connection(s, p.llm!.connection)
+          const slot = id + '|' + item.player
+          const ticket = preview ? '' : reserve(s, slot, (config.timeout + 5) * 1000)
+          return { b, item, d, inference: { slot, ticket } }
+        }
+        connection(s, p.llm!.connection)
+        evaluation = refreshEligibility(p, outcome, input, usage)
+      } else {
+        const seed = s.env === 'simulation' ? simulationSeed : undefined
+        evaluation = choose(
+          p,
+          signals,
+          decisionModel(s, b),
+          preview ? 42 : (seed ?? randomInt(2 ** 32)),
+          usage,
+        )
+      }
+      d = {
+        id: uid('D'),
+        binding: id,
+        player: item.player,
+        at,
+        end: at + p.hours * hour,
+        eval: evaluation,
+        prediction,
+        write: 'pending',
+        attempts: 0,
+        route: routeValue(p, evaluation.action),
+        gaps: [[at, at + p.hours * hour]],
+        rewards: [],
+      }
+      item.decision = d.id
+    }
+    if (d.write !== 'accepted') {
+      if (existing && d.eval.action !== 'no_action' && p.rules?.audience.length) {
+        const facts = audienceFacts(p, d.eval, input)
+        check(!audienceFailures(p.rules.audience, facts).length, 'CONSTRAINT_CHANGED')
+      }
+      reserveContact(s, b, item.player, d.eval, preview)
+      if (!preview && existing && d.write === 'pending') reconcileContact(s, id, item.player, 'unknown')
+      d.write = 'pending'
+      d.attempts++
+      if (!preview) {
+        s.put('clock', d.id, at)
+        s.put('decision', d.player, d, id)
+      }
+    }
+    item.write = d.write
+  } catch (e) {
+    if (!(e instanceof DomainError)) throw e
+    item.error = e.code
+  }
+  if (!preview) s.put('request_item', item.id, item, id)
+  return { b, d, item }
+}
+type Prepared = ReturnType<typeof prepare>
+type WriteResult = 'accepted' | 'unknown' | 'rejected'
+export function finish(s: Store, job: Prepared, result: WriteResult) {
+  const { item, b, d } = job
+  if (d && !item.error && d.write === 'pending') {
+    const current = s.get('decision', d.player, b.id)!
+    if (current.attempts !== d.attempts || current.write !== 'pending') item.error = 'STALE_ATTEMPT'
+    else {
+      reconcileContact(s, b.id, d.player, result)
+      current.write = item.write = result
+      if (result === 'accepted') current.accepted = s.now()
+      else item.error = result === 'unknown' ? 'WRITE_TIMEOUT' : 'WRITE_REJECTED'
+      s.put('decision', d.player, current, b.id)
+      const live = binding(s, b.id)
+      if (live.paused || live.end <= s.now()) item.error = 'RUN_STOPPED'
+    }
+    s.put('request_item', item.id, item, b.id)
+  }
+  return item
+}
+async function write(s: Store, b: Binding, d: Decision): Promise<WriteResult> {
+  if (s.env === 'simulation') return 'accepted'
+  if (usesProfileReceiver(b.config)) return writeProfile(b.config, d)
+  const { TA_TEST_GATEWAY: url, TA_TEST_TOKEN: token, TA_TEST_ENABLED: enabled } = process.env
+  if (enabled !== 'yes' || !url?.startsWith('https://') || !token) return 'rejected'
+  try {
+    const p = b.config
+    const res = await fetch(url, {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(3000),
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({
+        decision_id: d.id,
+        identity_type: p.identityType,
+        player_key: d.player,
+        property: p.property,
+        value: d.route,
+      }),
+    })
+    if (!res.ok) return 'rejected'
+    return (await res.json()).accepted === true ? 'accepted' : 'unknown'
+  } catch {
+    return 'unknown'
+  }
+}
+export async function webhook(s: Store, id: string, data: unknown, preview = false) {
+  check(!binding(s, id).config.audienceSync, 'TA_BATCH_ONLY')
+  const rows = payload.parse(data),
+    request = uid('Q'),
+    fail_list: { index: number; message: string }[] = []
+  for (let i = 0; i < rows.length; i++) {
+    let job = s.tx(() => prepare(s, id, rows[i], i + 1, request, preview))
+    if (!preview && job.inference) {
+      const { slot, ticket } = job.inference
+      try {
+        const evaluation = await decideLLM(
+          s,
+          job.b.config,
+          job.item.signals,
+          usageReader(s, job.b.config).read(job.item.player),
+        ).catch((e) => (e instanceof DomainError ? e : new DomainError('LLM_NETWORK')))
+        job = s.tx(() =>
+          prepare(s, id, rows[i], i + 1, request, false, {
+            outcome:
+              s.get('meta', slot, 'inference') === ticket ? evaluation : new DomainError('LLM_STALE'),
+            startedAt: job.item.at,
+          }),
+        )
+      } finally {
+        release(s, slot, ticket)
+      }
+    }
+    if (!preview && job.d && !job.item.error && job.d.write === 'pending') {
+      const outcome = await write(s, job.b, job.d)
+      s.tx(() => finish(s, job, outcome))
+    }
+    if (job.item.error) fail_list.push({ index: i + 1, message: job.item.error })
+  }
+  return { return_code: 0, return_message: '', data: { fail_list } }
+}

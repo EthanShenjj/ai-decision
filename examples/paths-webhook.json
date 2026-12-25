@@ -1,0 +1,50 @@
+[
+  {
+    "params": {
+      "run_id": "R01"
+    },
+    "custom_params": {
+      "player_key": "P007",
+      "segment": "A",
+      "webhook_allowed": true,
+      "email_allowed": true,
+      "in_app_allowed": true
+    }
+  },
+  {
+    "params": {
+      "run_id": "R01"
+    },
+    "custom_params": {
+      "player_key": "P008",
+      "segment": "B",
+      "webhook_allowed": true,
+      "email_allowed": true,
+      "in_app_allowed": true
+    }
+  },
+  {
+    "params": {
+      "run_id": "R01"
+    },
+    "custom_params": {
+      "player_key": "P009",
+      "segment": "A",
+      "webhook_allowed": false,
+      "email_allowed": false,
+      "in_app_allowed": false
+    }
+  },
+  {
+    "params": {
+      "run_id": "R00"
+    },
+    "custom_params": {
+      "player_key": "P010",
+      "segment": "A",
+      "webhook_allowed": true,
+      "email_allowed": true,
+      "in_app_allowed": true
+    }
+  }
+]

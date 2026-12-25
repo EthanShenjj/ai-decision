@@ -1,0 +1,36 @@
+{
+  "name": "looptavi",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "node scripts/run.mjs next dev --hostname 127.0.0.1 --port 3210",
+    "build": "node scripts/run.mjs next build --webpack",
+    "start": "node scripts/run.mjs next start --hostname 127.0.0.1 --port 3210",
+    "test": "node scripts/run.mjs tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "replay": "node scripts/run.mjs tsx scripts/replay.ts",
+    "feedback:1772": "node scripts/run.mjs tsx scripts/login-1772.ts",
+    "verify:1772": "node scripts/run.mjs tsx scripts/verify-1772.ts",
+    "feedback:install": "node scripts/schedule-1772.mjs install",
+    "feedback:remove": "node scripts/schedule-1772.mjs remove"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.7",
+    "deepagents": "^1.18.0",
+    "ipaddr.js": "^2.5.0",
+    "langchain": "^1.6.14",
+    "lucide-react": "^0.577.0",
+    "next": "16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prettier": "^3.10.3",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3"
+  }
+}

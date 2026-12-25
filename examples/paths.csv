@@ -1,0 +1,4 @@
+player_key,segment,webhook_allowed,email_allowed,in_app_allowed
+P007,A,true,true,true
+P008,B,true,true,true
+P009,A,false,false,false

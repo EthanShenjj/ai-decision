@@ -1,0 +1,163 @@
+{
+  "source": "synthetic-only",
+  "seeds": 10,
+  "nTrain": 1600,
+  "nTest": 2000,
+  "rates": [
+    {
+      "normal": 0.38,
+      "member": 0.09,
+      "cart": 0.15,
+      "no_action": 0.06
+    },
+    {
+      "normal": 0.09,
+      "member": 0.38,
+      "cart": 0.15,
+      "no_action": 0.06
+    }
+  ],
+  "mean": {
+    "random": 0.1671,
+    "global": 0.2355,
+    "contextual": 0.38195,
+    "shuffled": 0.23045
+  },
+  "lowMenu": 1,
+  "highMember": 0.9995,
+  "matchedSwitch": 0.9995,
+  "wins": 10,
+  "passed": true,
+  "runs": [
+    {
+      "seed": 1772,
+      "observedLogins": 296,
+      "conversions": {
+        "random": 340,
+        "global": 478,
+        "contextual": 785,
+        "shuffled": 470
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    },
+    {
+      "seed": 1773,
+      "observedLogins": 281,
+      "conversions": {
+        "random": 332,
+        "global": 475,
+        "contextual": 758,
+        "shuffled": 442
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    },
+    {
+      "seed": 1774,
+      "observedLogins": 248,
+      "conversions": {
+        "random": 361,
+        "global": 501,
+        "contextual": 794,
+        "shuffled": 479
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    },
+    {
+      "seed": 1775,
+      "observedLogins": 257,
+      "conversions": {
+        "random": 307,
+        "global": 456,
+        "contextual": 756,
+        "shuffled": 463
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    },
+    {
+      "seed": 1776,
+      "observedLogins": 241,
+      "conversions": {
+        "random": 300,
+        "global": 433,
+        "contextual": 730,
+        "shuffled": 432
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    },
+    {
+      "seed": 1777,
+      "observedLogins": 262,
+      "conversions": {
+        "random": 331,
+        "global": 460,
+        "contextual": 754,
+        "shuffled": 433
+      },
+      "menu": 1000,
+      "member": 996,
+      "paired": 996
+    },
+    {
+      "seed": 1778,
+      "observedLogins": 263,
+      "conversions": {
+        "random": 372,
+        "global": 479,
+        "contextual": 780,
+        "shuffled": 475
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    },
+    {
+      "seed": 1779,
+      "observedLogins": 293,
+      "conversions": {
+        "random": 341,
+        "global": 479,
+        "contextual": 745,
+        "shuffled": 486
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    },
+    {
+      "seed": 1780,
+      "observedLogins": 258,
+      "conversions": {
+        "random": 320,
+        "global": 477,
+        "contextual": 763,
+        "shuffled": 444
+      },
+      "menu": 1000,
+      "member": 999,
+      "paired": 999
+    },
+    {
+      "seed": 1781,
+      "observedLogins": 258,
+      "conversions": {
+        "random": 338,
+        "global": 472,
+        "contextual": 774,
+        "shuffled": 485
+      },
+      "menu": 1000,
+      "member": 1000,
+      "paired": 1000
+    }
+  ]
+}

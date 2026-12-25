@@ -1,0 +1,103 @@
+import { check, dateKey, hour, type Binding, type Policy, type Evaluation } from './domain'
+import { ruleExclusions, type Usage } from './constraints'
+import type { Store } from './store'
+import { transform } from './engine'
+
+// A precomputation uses one in-memory spend snapshot. Only activation reserves real capacity.
+export function usageReader(s: Store, p: Policy, at = s.now()) {
+  const spent: Record<string, number> = {}
+  if (p.rules?.budgets.length) {
+    for (const r of s.db
+      .prepare(
+        'SELECT action,sum(cents) AS cents FROM contact_usage WHERE policy=? AND day=? GROUP BY action',
+      )
+      .all(p.id, dateKey(at)))
+      spent[String(r.action)] = Number(r.cents)
+  }
+  const cap = p.rules?.frequency
+  const count =
+    cap &&
+    s.db.prepare('SELECT count(*) AS n FROM contact_usage WHERE kind=? AND player=? AND at>? AND at<=?')
+  return {
+    read(player: string): Usage {
+      const contacts =
+        cap && count ? Number(count.get(p.identityType, player, at - cap.hours * hour, at)?.n) : 0
+      return { contacts, spent: { ...spent } }
+    },
+    add(action: string) {
+      const price = p.rules?.budgets.find((b) => b.action === action)?.unitCents
+      if (price) spent[action] = (spent[action] ?? 0) + price
+    },
+  }
+}
+
+// Invoke in the same BEGIN IMMEDIATE as the outgoing write. Replays share a reservation.
+export function reserveContact(s: Store, b: Binding, player: string, e: Evaluation, preview = false) {
+  if (e.action === 'no_action') return
+  const p = b.config,
+    at = s.now()
+  const held = s.db
+    .prepare('SELECT day,action FROM contact_usage WHERE binding=? AND player=?')
+    .get(b.id, player)
+  if (held) {
+    check(held.action === e.action, 'RESERVATION_MISMATCH')
+    check(
+      !p.rules?.budgets.some((b) => b.action === e.action) || held.day === dateKey(at),
+      'RESERVATION_EXPIRED',
+    )
+    return
+  }
+  const usage = usageReader(s, p, at).read(player)
+  check(!ruleExclusions(p, e.features, usage)[e.action], 'CONSTRAINT_CHANGED')
+  if (preview) return
+  const cents = p.rules?.budgets.find((v) => v.action === e.action)?.unitCents ?? 0
+  s.db
+    .prepare(
+      'INSERT INTO contact_usage(binding,player,kind,policy,action,at,day,cents) VALUES(?,?,?,?,?,?,?,?)',
+    )
+    .run(b.id, player, p.identityType, p.id, e.action, at, dateKey(at), cents)
+}
+
+export function reconcileContact(s: Store, binding: string, player: string, outcome: string) {
+  if (outcome === 'unknown')
+    s.db
+      .prepare('UPDATE contact_usage SET uncertain=1 WHERE binding=? AND player=?')
+      .run(binding, player)
+  if (outcome === 'rejected')
+    s.db
+      .prepare('DELETE FROM contact_usage WHERE binding=? AND player=? AND uncertain=0')
+      .run(binding, player)
+}
+
+// Batch inputs may only contain the ID. Prefer fresh audience values when supplied.
+export function refreshEligibility(
+  p: Policy,
+  e: Evaluation,
+  signals: Record<string, unknown>,
+  usage: Usage,
+): Evaluation {
+  if (!p.rules || e.action === 'no_action') return e
+  const facts = audienceFacts(p, e, signals)
+  const excluded = ruleExclusions(p, facts, usage)
+  if (!excluded[e.action]) return { ...e, usage }
+  return {
+    action: 'no_action',
+    model: e.model,
+    x: e.x,
+    features: e.features,
+    usage,
+    blocked: true,
+    scores: [],
+    excluded: { ...e.excluded, ...excluded },
+  }
+}
+
+// A provided value, even null, overrides the CSV snapshot. For realtime retries require fresh inputs.
+export function audienceFacts(p: Policy, e: Evaluation, input: Record<string, unknown>) {
+  if (!p.rules?.audience.length) return e.features
+  const merged = { ...e.features }
+  for (const { field } of p.rules.audience) {
+    if (p.mode === 'realtime' || Object.hasOwn(input, field)) merged[field] = input[field]
+  }
+  return transform(p, merged).features
+}

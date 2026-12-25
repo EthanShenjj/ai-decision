@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coffeebar · 0683 分流与转化回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:#183633;font:15px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1050px;margin:36px auto;padding:0 20px}
+header,.controls,.buttons,.legend,.title{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.controls,.title{justify-content:space-between}
+header{font-size:13px;color:#47665e;font-weight:650;letter-spacing:.08em}
+header span{padding:4px 12px;background:#f9e8c6;color:#875512;border-radius:18px}
+h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.035em;margin:16px 0 2px;line-height:1.32}
+h2{font-size:19px;margin:0}
+p{margin:6px 0 15px;color:#4d6763}
+.controls{margin:24px 0 15px}
+.buttons{gap:2px;padding:4px;border-radius:12px;background:#e5ebe6}
+button,select{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;background:transparent;border:none;color:#305a51;cursor:pointer}
+select{background:white;border:1px solid #d8e1db}
+button[aria-pressed=true]{background:#176658;color:white}
+section,details{margin:14px 0;background:white;border-radius:16px;padding:22px 26px;border:1px solid #dce4df}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);background:#103f39;color:#d1e5db;font-size:14px;gap:10px;border:none}
+.hero strong{display:block;color:white;font-size:34px;line-height:1.5}
+.hero div:last-child strong{color:#b6edc4}
+.legend,small,footer{font-size:13px;color:#546f68}
+.legend{margin:12px 0;gap:16px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.line,.person{display:grid;grid-template-columns:145px 1fr 80px 105px;align-items:center;gap:12px;margin:14px 0}
+.person{grid-template-columns:140px 1fr 140px 80px}
+.line b,.line span,.person span,.person b{text-align:right}
+.line.ai{font-weight:650;color:#087660}
+.track{height:18px;display:flex;background:#eff2ef;border-radius:5px;overflow:hidden}
+.track i{background:#9ab5ae}
+.ai i{background:#158373}
+.track i:hover{opacity:.8}
+.note{background:#edf6ef;color:#1b594e;border-radius:10px;padding:12px 14px;font-size:14px;margin:16px 0 0}
+summary{font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;text-align:right;white-space:nowrap}
+th,td{border-bottom:1px solid #e5eae6;padding:8px}
+th{font-weight:500;color:#516d66}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+a{color:#176658}
+footer{padding-bottom:18px}
+@media(max-width:670px){
+ main{margin:18px auto;padding:0 12px}
+ section,details{padding:16px}
+ .hero{grid-template-columns:1fr 1fr}
+ .hero div:last-child{grid-column:span 2}
+ .hero strong{font-size:25px}
+ .line,.person{grid-template-columns:1fr auto auto;gap:4px 12px;font-size:13px}
+ .track{grid-column:1/-1;grid-row:2;height:11px}
+ .legend{gap:9px;font-size:12px}
+ button{padding:6px 8px;font-size:13px}
+ header{letter-spacing:0}
+}
+</style>
+<main>
+<header>COFFEEBAR　/　0683　·　TA 1772 <span>离线模拟 · 无实际触达</span></header>
+<h1>AI 选路能多带来多少登录？</h1>
+<p>10 组演示画像，每组模拟 1,000 人。用同一批人比较四种策略，观察决策后 72 小时内是否登录。</p>
+<div class="controls">
+<div><small>累计训练反馈</small><div class="buttons" id="steps" role="group" aria-label="累计训练反馈"></div></div>
+<label>场景　<select id="scene"><option>不同画像偏好不同邮件</option><option>四条路径效果相同</option></select></label>
+</div>
+<section class="hero" id="hero" aria-live="polite"></section>
+<section>
+<div class="title"><h2>转化和邮件量</h2><small>条形长度表示登录率，满格为 25%</small></div>
+<div id="bars"></div>
+<p class="note" id="note"></p>
+<div class="scroll"><table id="table"></table></div>
+<small>四路随机为每人每路各 25% 的选择概率。同配比随机只打乱 AI 选出的路径和用户的对应关系。邮件量为模拟选中次数，未计算送达、费用及退订。</small>
+</section>
+<section>
+<div class="title"><h2>10 组画像分别去了哪条路径？</h2><select aria-label="画像分流策略" id="method"></select></div>
+<div class="legend" id="legend"></div>
+<div id="groups"></div>
+<small>每行对应一个画像。左侧为会员进度和历史订单数，右侧为最常选中的路径、占比及该组登录率。</small>
+</section>
+<details open><summary>四路训练反馈</summary>
+<div class="scroll"><table id="history"></table></div>
+<small>随机探索只记录被选中路径的反馈，72 小时观察窗完整后才结算。未登录记 0，登录记 1。不触发也可能自然登录。</small>
+</details>
+<details><summary>逐个查看 10 组画像的首个测试样本</summary><div class="scroll"><table id="samples"></table></div><small>每组固定取一条模拟记录。单条记录带有随机性，策略比较以全部 10,000 条为准。</small></details>
+<details><summary>模拟概率、训练和评估方法</summary>
+<p id="assumption"></p>
+<div class="scroll"><table id="rates"></table></div>
+<p>会员进度除以 100 记作 p。偏好场景中，普通邮件登录概率为 20% − 8% × p，礼包邮件为 12% + 12% × p。Webhook 仅通知飞书，假设与不触发一样有 10% 的自然登录率。无差异场景中四路均为 10%。</p>
+<p>训练与评估分别使用独立随机流，种子为 683 和 684。同配比洗牌使用 685。每个测试样本在策略间共用同一随机数，小于所选路径的概率即登录。登录时间在观察窗内均匀模拟。四种策略的结果可配对比较，同一批测试样本不参与训练。</p>
+<p>两种 AI 使用相同的已结算反馈。智能流量分配用 Thompson Sampling 学习整体表现，个性化路径选择用 Contextual Bandit 结合订单数、会员进度、累计实付和登录次数选路。近 30 天登录数固定为 0，两种渠道资格均开放。人为设定的响应只随会员进度和路径变化，模型看不到概率表。</p>
+<p>各档位均使用同一份历史的前若干条。表中预期登录率按选中路径的模拟概率取平均，实际模拟登录率按生成的登录数计算。这是一次固定种子的机制演示，不能推算真实收益。</p>
+</details>
+<footer>偏好场景 · 5,000 条反馈　<a href="0683-training.csv">训练明细</a>　<a href="0683-evaluation.csv">评估明细</a></footer>
+</main>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US'),pct=x=>(100*x).toFixed(2)+'%',signed=v=>(v>0?'+':'')+v
+const methods=['四路随机','智能流量分配','同配比随机','AI 个性化'],paths=['Webhook','普通邮件','礼包邮件','不触发'],colors=['#5475b7','#178874','#e7a13e','#b8c8c6']
+const rate=m=>m.logins/data.size
+function table(id,heads,rows){
+ $(id).innerHTML='<tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')
+}
+let step=data.scenarios[0].snapshots.length-1
+data.scenarios[0].snapshots.forEach(({n},i)=>{
+ const b=document.createElement('button');b.textContent=num(n)+' 条';b.onclick=()=>{step=i;draw()};$('steps').append(b)
+})
+$('method').innerHTML=methods.map(m=>'<option>'+m+'</option>').join('')
+$('method').selectedIndex=3
+$('legend').innerHTML=paths.map((p,i)=>'<span><i style="background:'+colors[i]+'"></i>'+p+'</span>').join('')
+$('scene').onchange=$('method').onchange=draw
+function draw(){
+ const scenario=data.scenarios[$('scene').selectedIndex],snap=scenario.snapshots[step],ms=snap.results
+ const [r,g,s,a]=ms,delta=a.logins-r.logins,m=ms[$('method').selectedIndex]
+ Array.from($('steps').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===step))
+ $('hero').innerHTML=[['四路随机登录率',pct(rate(r)),num(r.logins)+' 人登录'],['AI 个性化登录率',pct(rate(a)),num(a.logins)+' 人登录'],['AI 与随机相差',signed((delta/100).toFixed(2))+' 个百分点','每万人 '+signed(delta)+' 人登录']].map(v=>'<div>'+v[0]+'<strong>'+v[1]+'</strong>'+v[2]+'</div>').join('')
+ $('bars').innerHTML=ms.map((v,i)=>'<div class="line '+(i===3?'ai':'')+'"><div>'+methods[i]+'</div><div class="track"><i style="width:'+rate(v)*400+'%"></i></div><b>'+pct(rate(v))+'</b><span>'+num(v.mix[1]+v.mix[2])+' 封邮件</span></div>').join('')
+ $('note').textContent=scenario.neutral?'各路径效果相同时，调整选路没有增加登录。不同策略对同一人使用相同的模拟随机数。':'相较四路随机，AI 的邮件量变化为 '+signed(a.mix[1]+a.mix[2]-r.mix[1]-r.mix[2])+' 封。固定四路人数后，AI 相较同配比随机的登录人数变化为 '+signed(a.logins-s.logins)+' 人。'+(snap.n<=10?'反馈还少，模型仍在探索。':'')
+ table('table',['策略',...paths,'登录人数','预期登录率'],ms.map((v,i)=>[methods[i],...v.mix.map(num),num(v.logins),pct(v.expected)]))
+ $('groups').innerHTML=m.counts.map((row,i)=>{
+ const p=data.profiles[i],j=row.indexOf(Math.max(...row)),size=data.size/data.profiles.length
+ return '<div class="person"><div>'+p.member_progress+'%　·　'+p.order_count+' 单</div><div class="track">'+row.map((n,k)=>'<i title="'+paths[k]+' '+n+' 人" style="width:'+n/size*100+'%;background:'+colors[k]+'"></i>').join('')+'</div><span>'+paths[j]+' '+(row[j]/size*100).toFixed(1)+'%</span><b>'+pct(m.wins[i]/size)+'</b></div>'
+ }).join('')
+ table('history',['训练路径','选择人数','登录','未登录','登录率'],snap.feedback.map(([n,h],j)=>[paths[j],num(n),num(h),num(n-h),n?pct(h/n):'—']))
+ const status=b=>b?'已登录':'未登录'
+ table('samples',['进度','订单','累计实付','随机选路','随机反馈','AI 选路','AI 反馈'],snap.sample.map((x,i)=>{
+ const p=data.profiles[i];return [p.member_progress+'%',p.order_count,'¥'+p.total_paid_cents/100,paths[x.r],status(x.randomLogin),paths[x.a],status(x.aiLogin)]
+ }))
+ $('assumption').textContent='下表为本场景人为设定的 72 小时登录概率，未采集真实转化。'
+ table('rates',['进度',...paths],scenario.rates.map((v,i)=>[data.profiles[i].member_progress+'%',...v.map(pct)]))
+}
+draw()
+</script>
+</html>
