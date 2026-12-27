@@ -91,7 +91,7 @@ export function Debug({ s, b, post, notify, go, select: pick }: Props) {
     }
   }
   return (
-    <div className="panel inner stack">
+    <fieldset className="panel inner stack" disabled={busy}>
       <div className="between">
         <ModeInfo p={p} />
         <ExampleSwitch s={s} b={b} select={pick} />
@@ -169,6 +169,7 @@ export function Debug({ s, b, post, notify, go, select: pick }: Props) {
                 {llm && <p>预检不调用模型，执行预计算会逐行调用 {model}。建议先使用小批量样本。</p>}
                 <FileBox
                   notify={notify}
+                  reading={working}
                   value={text}
                   set={(v) => {
                     update(v)
@@ -245,7 +246,12 @@ export function Debug({ s, b, post, notify, go, select: pick }: Props) {
                     ) : (
                       <button
                         className="primary"
-                        disabled={preview || batch.rows.some((r) => r.error)}
+                        disabled={
+                          preview ||
+                          busy ||
+                          batch.rows.some((r) => r.error) ||
+                          batch.rows.every((r) => r.expires <= s.now)
+                        }
                         onClick={() =>
                           post(
                             'batches/' + batch.id + '/activate',
@@ -298,7 +304,7 @@ export function Debug({ s, b, post, notify, go, select: pick }: Props) {
       ) : (
         <SimulatorPanel />
       )}
-    </div>
+    </fieldset>
   )
 }
 
@@ -345,7 +351,7 @@ export function SimulatorPanel() {
             <input
               type="number"
               value={c[k]}
-              disabled={!!rounds}
+              disabled={auto || !!rounds}
               onChange={(e) =>
                 update({
                   [k]: Math.min(
@@ -367,7 +373,7 @@ export function SimulatorPanel() {
                 <input
                   type="number"
                   value={v}
-                  disabled={!!rounds}
+                  disabled={auto || !!rounds}
                   onChange={(e) => {
                     const rates = structuredClone(c.rates)
                     rates[i][j] = Math.max(0, Math.min(100, +e.target.value))

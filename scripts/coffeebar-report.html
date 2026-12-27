@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoffeeBar · 会员营销决策回放</title>
+<style>
+:root{--ink:#211d20;--muted:#6e686a;--line:#e8e4e4;--light:#f6f4f5;--plum:#843867;--good:#0b7458;--loss:#a33225}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+main,header,footer{max-width:1200px;margin:auto;padding:0 38px}
+header,footer,.row,.brand,nav,.pager,label{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}
+header{min-height:68px;border-bottom:1px solid var(--line)}
+.brand{gap:8px;font-size:18px;font-weight:600;letter-spacing:-.03em}
+.brand span{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted);border-left:1px solid var(--line);padding-left:13px;margin-left:5px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#c6bec4}
+a:hover{color:var(--plum);text-decoration-color:currentColor}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.035em;font-weight:540;line-height:1.22}
+h2{font-size:20px;letter-spacing:-.02em;font-weight:550}
+.intro{margin:36px 0 24px}
+.intro p{margin-top:10px;color:var(--muted);font-size:15px}
+button,select{cursor:pointer;background:#fff;color:inherit;font:inherit;border-radius:999px;border:1px solid var(--line);padding:8px 15px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
+button:hover,select:hover{background:var(--light)}
+button[aria-pressed="true"]{color:white;background:var(--ink);border-color:var(--ink)}
+nav{gap:8px;flex-wrap:wrap}
+nav small{margin-left:7px;font-size:12px;color:var(--muted)}
+nav button[aria-pressed="true"] small{color:#e1dedf}
+select{padding:6px 12px;font-size:14px;color:var(--ink)}
+small,.hint,label,footer{color:var(--muted);font-size:13px}
+.compare{margin:27px 0 0;padding:21px 24px 24px;background:#f7f4f6;border-radius:10px}
+.compare h2{font-size:17px}
+.compare .row{flex-wrap:wrap}
+#metrics{display:grid;grid-template-columns:1.1fr 1.15fr 1fr 1fr;gap:18px;margin-top:18px}
+#metrics dt{color:#5f555b}
+#metrics .value{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;font-weight:500;line-height:1.25;margin:4px 0}
+#metrics div:first-child .value{color:var(--plum)}
+.gain{color:var(--good)}.loss{color:var(--loss)}
+.results{display:grid;grid-template-columns:1.9fr 1fr;gap:38px;margin:34px 0}
+section{min-width:0}
+section .hint{margin-top:5px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:12px 7px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}
+thead th{font-size:12px;color:var(--muted)}
+th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+tbody tr:last-child>*{border:0}
+#strategies{margin-top:8px}
+#strategies tr.mine>*{font-weight:600;color:var(--plum)}
+#strategies tr.base th{font-weight:600}
+#strategies tbody td:first-of-type{position:relative;isolation:isolate}
+#strategies tbody td i{position:absolute;top:50%;height:19px;left:5%;transform:translateY(-50%);background:#ece9eb;z-index:-1;border-radius:2px}
+#strategies .mine td i{background:#efdce9}
+#strategies .base td i{background:#d9d4d7}
+#strategies .base th:after,.chosen{font-size:11px;display:inline-block;vertical-align:1px;padding:1px 6px;border-radius:5px;background:var(--light);margin-left:7px;font-weight:400}
+#strategies .base th:after{content:"对照"}
+#allocation{display:flex;gap:2px;height:26px;border-radius:5px;overflow:hidden;margin:23px 0 10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:1px;margin-right:8px}
+#routes th,#routes td{padding-top:9px;padding-bottom:9px}
+#routes th{white-space:normal}
+#routes td:nth-child(2){color:var(--muted)}
+#routes td:last-child{font-weight:500}
+.note{border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--muted)}
+.detail{margin:36px 0}
+.pager button{padding:0;width:38px;height:38px;display:grid;place-items:center}
+.pager{gap:10px}
+.pager span{font-size:13px;color:var(--muted)}
+.inspect{display:grid;grid-template-columns:1fr 2fr;gap:32px;margin-top:16px}
+.identity{background:var(--light);border-radius:8px;padding:22px}
+#profile{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:17px}
+#profile dt{font-size:13px;color:var(--muted)}
+#profile dd{font-size:16px;font-weight:500}
+#chosen{font-size:19px;font-weight:550;margin-top:4px}
+#why{border-top:1px solid #dfd9dd;padding-top:13px;margin-top:18px;color:#564c52}
+#samplekey{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+#candidates .picked{color:var(--plum);font-weight:600}
+#candidates .picked th,#candidates .picked td:last-child{font-weight:600}
+.chosen{color:var(--plum);background:#f3e8f0}
+.off{color:var(--muted)}
+.off td{text-align:left;white-space:normal;overflow-wrap:anywhere}
+footer{padding-top:18px;padding-bottom:32px;border-top:1px solid var(--line);flex-wrap:wrap}
+@media(max-width:1000px){
+  main,header,footer{padding-left:22px;padding-right:22px}
+  .results{grid-template-columns:1fr;gap:28px;margin-bottom:24px}
+  .inspect{grid-template-columns:1fr;gap:14px}
+  #profile{grid-template-columns:repeat(4,1fr)}
+  #allocation{margin-top:16px}
+}
+@media(max-width:720px){
+  main,header,footer{padding-left:16px;padding-right:16px}
+  .intro{margin:24px 0 18px}
+  .intro p{font-size:14px}
+  .compare{margin-top:20px;padding:16px}
+  #metrics,#profile{grid-template-columns:1fr 1fr}
+  #metrics{gap:18px 8px}
+  #metrics .value{font-size:clamp(21px,5.8vw,29px)}
+  .compare .row{gap:9px}
+  label{gap:8px}
+  .identity{padding:18px}
+  .detail{margin-top:25px}
+  nav button{padding:9px 13px}
+  .pager button{width:42px;height:42px}
+  .results{margin-top:26px}
+  th,td{padding:11px 3px}
+  table{font-size:13px}
+  #strategies .base th:after{display:none}
+  #strategies .base th{text-decoration:underline;text-decoration-color:#c6bec4;text-underline-offset:4px}
+  #strategies tbody td i{height:4px;top:auto;bottom:5px;left:auto;right:3px}
+  #strategies tr>*:nth-child(4){display:none}
+  #candidates .dot{display:none}
+}
+@media(max-width:530px){
+  header{min-height:58px}
+  .brand span,nav small{display:none}
+  nav{gap:6px}
+  nav button{font-size:13px}
+  #strategies tr>*:nth-child(5){display:none}
+  #strategies tr th:first-child{white-space:normal;max-width:100px}
+  #candidates .chosen{display:block;width:fit-content;margin:2px 0 0}
+  #candidates th:first-child{white-space:normal}
+  #candidates tr>*:nth-child(2):not([colspan]),#candidates tr>*:nth-child(3){display:none}
+  #candidates .off td{font-size:12px}
+  .detail .row{gap:5px}
+  .pager{gap:6px}
+}
+@media(max-width:370px){
+  #strategies tr>*:last-child{display:none}
+  h2{font-size:18px}
+  .compare{padding:12px}
+  .detail .row,.compare .row{flex-wrap:wrap}
+}
+@media print{nav,header a,.pager{display:none}body{print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" aria-hidden="true" viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" d="M20 20 15 30a7 7 0 1 1-6-10h22a7 7 0 1 0-6-10Z" transform="rotate(-16 20 20)"/></svg>
+    Looptavi <span>离线模拟</span>
+  </div>
+  <a href="../examples/coffeebar/summary.csv" download>下载分群汇总 ↓</a>
+</header>
+<main>
+  <section class="intro">
+    <h1>CoffeeBar 会员营销决策</h1>
+    <p id="scope"></p>
+  </section>
+  <nav id="groups" aria-label="选择评估人群"></nav>
+  <section class="compare">
+    <div class="row">
+      <h2 id="caption"></h2>
+      <label>对照策略 <select id="baseline"></select></label>
+    </div>
+    <dl id="metrics" aria-live="polite"></dl>
+  </section>
+  <div class="results">
+    <section>
+      <h2>策略对比</h2>
+      <p class="hint" id="comparison"></p>
+      <table id="strategies" aria-label="不同策略在相同会员上的模拟表现">
+        <thead><tr><th>策略</th><th>人均净收益</th><th>付费率</th><th>支付收入</th><th>成本</th><th>净收益</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>个性化策略如何分配</h2>
+      <p class="hint" id="silent"></p>
+      <div id="allocation" aria-hidden="true"></div>
+      <table id="routes" aria-label="个性化净收益策略的各路径分配"><tbody></tbody></table>
+    </section>
+  </div>
+  <p class="note" id="note"></p>
+  <section class="detail">
+    <div class="row">
+      <h2>单人决策回放</h2>
+      <div class="pager">
+        <button type="button" id="prev" aria-label="上一个样例">←</button>
+        <span id="position"></span>
+        <button type="button" id="next" aria-label="下一个样例">→</button>
+      </div>
+    </div>
+    <div class="inspect">
+      <div class="identity" aria-live="polite">
+        <small id="samplekey"></small>
+        <p id="chosen"></p>
+        <dl id="profile"></dl>
+        <p id="why"></p>
+      </div>
+      <section>
+        <table id="candidates" aria-label="单人决策的候选路径">
+          <thead><tr><th>路径</th><th>预计收入</th><th>预计成本</th><th>预计净收益</th><th>抽样分数</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint">模型按会员阶段估计收入和成本，渠道授权与购物车状态决定可选路径。每次从估计分布中抽样，选择本次分数最高的可用路径。分数按元展示。</p>
+      </section>
+    </div>
+  </section>
+</main>
+<footer><span id="footnote"></span><a href="../examples/coffeebar/README.md">查看模拟假设与计算方法 ↗</a></footer>
+<script>
+const data = /*DATA*/null
+const el = id => document.getElementById(id)
+const num = n => n.toLocaleString('zh-CN')
+const money = (n, digits = 2) => (n < 0 ? '−' : '') + '¥' +
+  (Math.abs(n) / 100).toLocaleString('zh-CN', {minimumFractionDigits:digits, maximumFractionDigits:digits})
+const pct = (n, digits = 2) => (n * 100).toFixed(digits) + '%'
+const esc = x => String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const color = ['#8a3a6f','#ff9365','#ffe15b','#c9abc1','#70686f']
+let current = data.groups[0], sample = 0
+const actions = new Map(data.actions.map((a,i) => [a.id, {...a, color: color[i]}]))
+const dot = id => '<span class="dot" style="background:'+actions.get(id).color+'"></span>'
+const nameOf = id => esc(actions.get(id).name)
+const personal = data.strategies.find(s => s.id === 'personal').name
+const baseline = el('baseline')
+el('scope').textContent = num(data.train + data.test)+' 名合成会员。前 '+num(data.train)+' 人随机探索，剔除无可用渠道的记录后用 '+num(data.usable)+' 人训练，再用另 '+num(data.test)+' 人评估。'
+el('note').textContent = '净收益为 '+data.hours+' 小时内的支付收入减去渠道费和实际核销的赠品成本，未扣商品及运营成本。人均指标按全体入组会员计算。'
+el('footnote').textContent = '全部行为和反馈均为模拟，结果仅适用于本次假设。随机种子 '+data.seed+'。'
+for (const s of data.strategies) if (s.id !== 'personal') baseline.add(new Option(s.name, s.id))
+baseline.value = 'rules'
+for (const g of data.groups) {
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.innerHTML = esc(g.name)+'<small>'+num(g.metrics.personal.n)+'</small>'
+  btn.onclick = () => { current = g; sample = 0; render() }
+  el('groups').append(btn)
+}
+
+function delta(n, text, inverse = false) {
+  const sign = n > 0 ? '+' : n < 0 ? '−' : ''
+  const style = !n ? '' : (inverse ? -n : n) > 0 ? 'gain' : 'loss'
+  return '<small class="'+style+'">'+sign+text+'</small>'
+}
+function render() {
+  Array.from(el('groups').children).forEach((btn,i) =>
+    btn.setAttribute('aria-pressed', String(current === data.groups[i])))
+  const p = current.metrics.personal, b = current.metrics[baseline.value]
+  el('silent').textContent = '模型主动跳过 '+num(p.allocation.no_action-current.forced)+' 人，另有 '+num(current.forced)+' 人无可用渠道。'
+  const diff = p.net - b.net, rate = p.paid / p.n - b.paid / b.n
+  el('caption').textContent = personal+' · '+current.name+' '+num(p.n)+' 人'
+  const cells = [
+    ['人均净收益', money(p.net / p.n), delta(diff, money(Math.abs(diff) / p.n))],
+    ['总净收益', money(p.net, 0), delta(diff, money(Math.abs(diff), 0)+(b.net > 0 ? ' ('+(diff>0?'+':'')+pct(diff/b.net)+')' : ''))],
+    ['付费率', pct(p.paid / p.n), delta(rate, (Math.abs(rate)*100).toFixed(2)+' 个百分点')],
+    ['人均成本', money(p.cost / p.n), delta(p.cost-b.cost, money(Math.abs(p.cost-b.cost) / p.n), true)]
+  ]
+  el('metrics').innerHTML = cells.map(([key,val,d]) =>
+    '<div><dt>'+key+'</dt><dd class="value">'+val+'</dd><dd>'+d+'</dd></div>').join('')
+  el('comparison').textContent = '各策略使用同一批会员，观察期均为 '+data.hours+' 小时。总额取整至元。'
+  const max = Math.max(1,...Object.values(current.metrics).map(m => m.net/m.n))
+  el('strategies').tBodies[0].innerHTML = data.strategies.map(s => {
+    const m = current.metrics[s.id]
+    const style = s.id === 'personal' ? 'mine' : s.id === baseline.value ? 'base' : ''
+    return '<tr class="'+style+'"><th scope="row">'+esc(s.name)+'</th><td><i style="width:'+
+      pct(Math.max(0,m.net/m.n/max)*.9)+'"></i>'+money(m.net/m.n)+'</td><td>'+pct(m.paid/m.n)+
+      '</td><td>'+money(m.gross,0)+'</td><td>'+money(m.cost,0)+'</td><td>'+money(m.net,0)+'</td></tr>'
+  }).join('')
+  el('allocation').innerHTML = data.actions.flatMap(({id}) => p.allocation[id] ?
+    ['<span style="flex:'+p.allocation[id]+';background:'+actions.get(id).color+'"></span>'] : []).join('')
+  el('routes').tBodies[0].innerHTML = data.actions.map(({id}) => {
+    const n = p.allocation[id] || 0
+    return '<tr><th scope="row">'+dot(id)+nameOf(id)+'</th><td>'+num(n)+' 人</td><td>'+pct(n/p.n)+'</td></tr>'
+  }).join('')
+  renderSample()
+}
+function renderSample() {
+  const s = current.samples[sample], scores = [...s.scores].sort((a,b) => b.drawCents - a.drawCents)
+  el('samplekey').textContent = s.stage+' · '+s.key
+  el('position').textContent = (sample+1)+' / '+current.samples.length
+  el('chosen').innerHTML = '选中 '+dot(s.action)+nameOf(s.action)
+  el('profile').innerHTML = [
+    ['历史订单',num(s.orders)+' 单'], ['距上次活跃',num(s.days)+' 天'],
+    ['会员升级进度',num(s.progress)+'%'],['购物车未支付',s.cart ? '有' : '无']
+  ].map(([k,v]) => '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
+  const top = scores.find(v => v.id === s.action), runner = scores.find(v => v.id !== s.action)
+  const other = scores.find(v => v.netCents > top.netCents)
+  el('why').textContent = !runner ? '其余路径均未满足资格条件，只有这条路径可用。' :
+    (other ? actions.get(other.id).name+'的预计净收益更高。' : '') +
+    (top.drawCents === runner.drawCents ? '两条路径的抽样分数相同，本次随机选取其中一条。' :
+      '本次抽样中，'+actions.get(s.action).name+'比'+actions.get(runner.id).name+'高 '+
+      money(top.drawCents-runner.drawCents,3)+'。')
+  el('candidates').tBodies[0].innerHTML = scores.map(v => {
+    const pick = v.id === s.action
+    return '<tr class="'+(pick?'picked':'')+'"><th scope="row">'+dot(v.id)+nameOf(v.id)+
+      (pick?'<span class="chosen">选中</span>':'')+'</th><td>'+money(v.expectedCents)+
+      '</td><td>'+money(v.expectedCostCents)+'</td><td>'+money(v.netCents)+'</td><td>'+money(v.drawCents,3)+'</td></tr>'
+  }).join('') + Object.entries(s.excluded).map(([id,reason]) =>
+    '<tr class="off"><th scope="row">'+dot(id)+nameOf(id)+'</th><td colspan="4">'+esc(reason)+'</td></tr>').join('')
+}
+baseline.onchange = render
+function step(d) { sample = (sample + d + current.samples.length) % current.samples.length; renderSample() }
+el('prev').onclick = () => step(-1)
+el('next').onclick = () => step(1)
+render()
+</script>
+</body>
+</html>

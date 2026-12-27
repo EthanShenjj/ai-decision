@@ -1,0 +1,252 @@
+.dv {
+  --dv-accent: #8a3a6f;
+  --dv-line: var(--line, #e6e3e5);
+  --dv-muted: var(--muted, #635d63);
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.dv section {
+  min-width: 0;
+  margin-block: 6px;
+}
+.dv :is(h2, h3, p) {
+  margin: 0;
+}
+.dv h3 {
+  font-weight: 500;
+  font-size: 18px;
+}
+.dv p {
+  color: var(--dv-muted);
+  margin: 10px 0 15px;
+  line-height: 1.72;
+}
+.dv small {
+  display: block;
+  color: var(--dv-muted);
+  line-height: 1.65;
+}
+.dv :is(input, select, button) {
+  font-family: inherit;
+  font-size: 14px;
+  max-width: 100%;
+}
+.dv :is(label, .dv-head, .dv-line) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dv label {
+  flex-direction: row;
+  color: var(--dv-muted);
+}
+.dv .dv-head {
+  justify-content: space-between;
+}
+.dv .dv-line {
+  gap: 12px 18px;
+}
+.dv section .dv-line {
+  margin-top: 16px;
+}
+.dv .dv-up {
+  color: #166749;
+}
+.dv .dv-down {
+  color: #a32c21;
+}
+.dv .dv-active td {
+  background: #faf5f8;
+}
+.dv .dv-active td:first-child {
+  color: var(--dv-accent);
+  font-weight: 500;
+}
+.dv .dv-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  border-block: 1px solid var(--dv-line);
+  padding-block: 22px;
+}
+.dv-metrics strong {
+  display: block;
+  font-weight: 500;
+  font-size: clamp(21px, 2.15cqw, 32px);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin: 8px 0 6px;
+  overflow-wrap: anywhere;
+}
+.dv .scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+.dv table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.dv table :is(td, th) {
+  padding: 12px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--dv-line);
+}
+.dv table :is(td, th):first-child {
+  text-align: left;
+}
+.dv .dv-link {
+  border: none;
+  padding: 2px 0;
+  border-radius: 0;
+  color: var(--dv-accent);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #d4bccb;
+}
+.dv .dv-link[aria-pressed='true'] {
+  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+}
+.dv .dv-link:hover {
+  text-decoration-color: currentColor;
+}
+.dv .dv-bar {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 78px;
+  vertical-align: middle;
+  margin-right: 18px;
+}
+.dv-bar i {
+  height: 5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.dv .dv-grid table {
+  table-layout: fixed;
+  min-width: 760px;
+}
+.dv .dv-grid table :is(th, td) {
+  text-align: center;
+  padding: 3px;
+  border-bottom: none;
+}
+.dv .dv-grid table :is(th, td):first-child {
+  text-align: left;
+  padding-inline: 10px;
+}
+.dv .dv-grid table th {
+  padding-block: 12px;
+}
+.dv-grid td span {
+  color: #9c9aa0;
+}
+.dv .dv-grid td button {
+  width: 100%;
+  min-height: 45px;
+  padding: 8px 3px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+.dv .dv-grid td button:is(:hover, [aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px var(--dv-accent);
+}
+.dv .dv-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.dv .dv-jumps button {
+  flex: 1 1 270px;
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  gap: 5px;
+  border: 1px solid var(--dv-line);
+  border-radius: 6px;
+  white-space: normal;
+  padding: 14px 16px;
+}
+.dv-jumps b {
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.dv details {
+  padding: 14px 0;
+}
+.dv details[open] > summary {
+  margin-bottom: 12px;
+}
+.dv details > button,
+.dv .scroll + small {
+  margin-top: 14px;
+}
+.dv summary {
+  color: var(--dv-accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+.dv .dv-detail {
+  border-top: 1px solid var(--dv-line);
+  padding-top: 22px;
+  margin-top: 0;
+  scroll-margin-top: 20px;
+  outline: none;
+}
+.dv .dv-example,
+.dv .dv-draft {
+  border-block-end: 1px solid var(--dv-line);
+  margin-top: 12px;
+}
+.dv .dv-reason {
+  margin: 18px 0;
+}
+.dv .dv-reason p {
+  margin-block: 5px;
+}
+.dv .dv-reason > b {
+  font-weight: 500;
+}
+.dv details > button + small {
+  margin-top: 10px;
+}
+.dv .dv-check input {
+  width: auto;
+  accent-color: var(--dv-accent);
+}
+@media (max-width: 1000px) {
+  .dv .dv-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dv .dv-bar {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .dv .dv-line {
+    align-items: flex-start;
+  }
+  .dv .dv-line label {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .dv .dv-line select {
+    max-width: 100%;
+  }
+  .dv .dv-metrics {
+    gap: 18px 10px;
+  }
+  .dv .dv-metrics strong {
+    font-size: 20px;
+  }
+  .dv .dv-grid table {
+    min-width: 710px;
+  }
+}

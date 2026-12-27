@@ -1,12 +1,33 @@
 import { check, dateKey, hour, type Binding, type Policy, type Evaluation } from './domain'
-import { ruleExclusions, type Usage } from './constraints'
+import { ruleExclusions, sharedLimit, sharedUnit, type Usage } from './constraints'
 import type { Store } from './store'
 import { transform } from './engine'
 
 // A precomputation uses one in-memory spend snapshot. Only activation reserves real capacity.
 export function usageReader(s: Store, p: Policy, at = s.now()) {
   const spent: Record<string, number> = {}
-  if (p.rules?.budgets.length) {
+  const daily = sharedLimit(p)
+  let reserved = 0
+  if (daily != null) {
+    // Carry today's charges across version changes at the original frozen
+    // prices, including a route that was later removed. Earlier policies may
+    // have recorded only a channel budget, or zero when none was configured.
+    const versions = new Map<string, Policy>()
+    for (const r of s.db
+      .prepare(
+        `SELECT binding,action,sum(cents) AS cents,count(*) AS n FROM contact_usage
+          WHERE policy=? AND day=? GROUP BY binding,action`,
+      )
+      .all(p.id, dateKey(at))) {
+      const id = String(r.binding)
+      const action = String(r.action)
+      const source = versions.get(id) ?? s.get('binding', id)?.config
+      if (source) versions.set(id, source)
+      const cents = Number(r.cents)
+      spent[action] = (spent[action] ?? 0) + cents
+      reserved += source ? Math.max(cents, Number(r.n) * sharedUnit(source, action)) : cents
+    }
+  } else if (p.rules?.budgets.length) {
     for (const r of s.db
       .prepare(
         'SELECT action,sum(cents) AS cents FROM contact_usage WHERE policy=? AND day=? GROUP BY action',
@@ -15,17 +36,30 @@ export function usageReader(s: Store, p: Policy, at = s.now()) {
       spent[String(r.action)] = Number(r.cents)
   }
   const cap = p.rules?.frequency
+  const initial = daily ? Math.min(1, reserved / daily) : 0
   const count =
     cap &&
     s.db.prepare('SELECT count(*) AS n FROM contact_usage WHERE kind=? AND player=? AND at>? AND at<=?')
   return {
-    read(player: string): Usage {
+    read(player: string, batchProgress?: number): Usage {
       const contacts =
         cap && count ? Number(count.get(p.identityType, player, at - cap.hours * hour, at)?.n) : 0
-      return { contacts, spent: { ...spent } }
+      return {
+        contacts,
+        spent: { ...spent },
+        ...(daily != null && {
+          shared: {
+            dailyCents: daily,
+            spentCents: reserved,
+            ...(batchProgress != null && { batchProgress: initial + (1 - initial) * batchProgress }),
+          },
+        }),
+      }
     },
     add(action: string) {
-      const price = p.rules?.budgets.find((b) => b.action === action)?.unitCents
+      const unit = daily == null ? 0 : sharedUnit(p, action)
+      reserved += unit
+      const price = p.rules?.budgets.find((b) => b.action === action)?.unitCents ?? unit
       if (price) spent[action] = (spent[action] ?? 0) + price
     },
   }
@@ -42,7 +76,9 @@ export function reserveContact(s: Store, b: Binding, player: string, e: Evaluati
   if (held) {
     check(held.action === e.action, 'RESERVATION_MISMATCH')
     check(
-      !p.rules?.budgets.some((b) => b.action === e.action) || held.day === dateKey(at),
+      held.day === dateKey(at) ||
+        (!p.rules?.budgets.some((b) => b.action === e.action) &&
+          (sharedLimit(p) == null || sharedUnit(p, e.action) === 0)),
       'RESERVATION_EXPIRED',
     )
     return
@@ -50,7 +86,9 @@ export function reserveContact(s: Store, b: Binding, player: string, e: Evaluati
   const usage = usageReader(s, p, at).read(player)
   check(!ruleExclusions(p, e.features, usage)[e.action], 'CONSTRAINT_CHANGED')
   if (preview) return
-  const cents = p.rules?.budgets.find((v) => v.action === e.action)?.unitCents ?? 0
+  const cents =
+    p.rules?.budgets.find((v) => v.action === e.action)?.unitCents ??
+    (sharedLimit(p) == null ? 0 : sharedUnit(p, e.action))
   s.db
     .prepare(
       'INSERT INTO contact_usage(binding,player,kind,policy,action,at,day,cents) VALUES(?,?,?,?,?,?,?,?)',
@@ -76,15 +114,18 @@ export function refreshEligibility(
   signals: Record<string, unknown>,
   usage: Usage,
 ): Evaluation {
-  if (!p.rules || e.action === 'no_action') return e
+  if ((!p.rules && sharedLimit(p) == null) || (e.action === 'no_action' && !e.uplift)) return e
   const facts = audienceFacts(p, e, signals)
   const excluded = ruleExclusions(p, facts, usage)
-  if (!excluded[e.action]) return { ...e, usage }
+  const assigned = e.uplift?.candidates ?? [e.action]
+  if (!assigned.some((id) => excluded[id])) return { ...e, usage }
   return {
     action: 'no_action',
+    probe: e.probe,
     model: e.model,
     x: e.x,
     features: e.features,
+    ...(e.touch ? { touch: e.touch } : {}),
     usage,
     blocked: true,
     scores: [],

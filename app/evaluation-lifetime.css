@@ -1,0 +1,279 @@
+.lt-report {
+  --lt-accent: var(--ev-accent, #8a3a6f);
+  font-variant-numeric: tabular-nums;
+}
+.lt-report details {
+  margin-top: 16px;
+}
+.lt-report details > small {
+  margin-top: 10px;
+}
+.lt-report summary {
+  color: var(--lt-accent);
+}
+.lt-report .ev-metrics {
+  margin-top: 18px;
+  padding: 20px 0;
+}
+.lt-report .ev-metrics strong {
+  font-size: clamp(20px, 2.4cqw, 30px);
+}
+.lt-report .ev-metrics small {
+  line-height: 1.5;
+}
+.lt-report :is(td, th) {
+  padding: 10px 12px;
+}
+.lt-report .ev-assumption button {
+  margin-left: 8px;
+  color: inherit;
+  text-decoration: underline;
+}
+.lt-report .lt-filters {
+  margin-bottom: 18px;
+}
+.lt-filters label {
+  flex-direction: row;
+  align-items: center;
+  max-width: 100%;
+}
+.lt-filters select {
+  max-width: min(240px, 70cqw);
+}
+.lt-slices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(100%, 440px);
+}
+.lt-slices button {
+  display: block;
+  border: 0;
+  padding: 6px 3px;
+  margin: 0 1px;
+  border-radius: 6px;
+}
+.lt-slices small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.lt-slices button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lt-slices button[aria-pressed='true'] small {
+  color: #ddd;
+}
+.lt-progress {
+  display: inline-grid;
+  grid-template-columns: 64px 62px;
+  align-items: center;
+  gap: 6px;
+}
+.lt-progress progress {
+  width: 100%;
+  height: 9px;
+}
+.lt-trends {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 36px;
+}
+.lt-trends h3 + small {
+  margin: 5px 0 16px;
+}
+.lt-curve {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 168px;
+  margin-bottom: 32px;
+}
+.lt-curve svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  pointer-events: none;
+}
+.lt-curve button,
+.lt-bars button {
+  border: 0;
+  background: none;
+  border-radius: 4px;
+  position: relative;
+  padding: 0;
+  font-size: 13px;
+  height: 100%;
+}
+.lt-curve button:hover,
+.lt-bars button:hover,
+.lt-bars button[aria-pressed='true'] {
+  background: #8a3a6f0a;
+}
+.lt-curve button[aria-pressed='true'] .lt-x,
+.lt-bars [aria-pressed='true'] span:first-child {
+  font-weight: 600;
+  color: var(--lt-accent);
+}
+.lt-curve .lt-dot {
+  background: white;
+  border: 2px solid black;
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.lt-curve [aria-pressed='true'] .lt-dot {
+  background: var(--lt-accent);
+  border-color: var(--lt-accent);
+  box-shadow: 0 0 0 4px #8a3a6f21;
+}
+.lt-dot b {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fffc;
+  font-weight: 500;
+}
+.lt-x {
+  position: absolute;
+  top: calc(100% + 8px);
+  color: var(--muted);
+}
+.lt-wait {
+  color: var(--muted);
+  background: white;
+}
+.lt-bars {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(36px, auto));
+  gap: 5px;
+}
+.lt-bars button {
+  display: grid;
+  grid-template-columns: 69px minmax(20px, 1fr) 75px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 0 6px;
+}
+.lt-bars button b {
+  text-align: right;
+  font-weight: 500;
+}
+.lt-bars i {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-block: 1px solid transparent;
+}
+.lt-bars i::before {
+  position: absolute;
+  content: '';
+  height: 100%;
+  left: 50%;
+  border-left: 1px solid #ccc;
+}
+.lt-bars i span {
+  position: absolute;
+  top: calc(50% - 6px);
+  height: 12px;
+  border-radius: 2px;
+  background: #177865;
+}
+.lt-import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.lt-import input[type='file'] {
+  border-radius: 6px;
+  padding: 8px;
+  width: 100%;
+}
+.lt-import input::file-selector-button {
+  border: 0;
+  border-radius: 4px;
+  padding: 5px 12px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.lt-import details,
+.lt-import p {
+  margin: 0;
+}
+.lt-import details p {
+  margin: 12px 0;
+}
+.lt-upload {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.lt-upload label {
+  flex: 1 1 270px;
+}
+.lt-import pre {
+  max-height: 14rem;
+  max-width: 100%;
+  overflow: auto;
+  padding: 12px;
+  background: #f8f8f8;
+  border-radius: 6px;
+}
+.lt-templates {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lt-templates button {
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 9px 12px;
+}
+@container (max-width:810px) {
+  .lt-trends {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@container (max-width:580px) {
+  .lt-report .row {
+    gap: 8px;
+  }
+  .lt-report .row button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .lt-report .lt-progress {
+    display: inline-block;
+  }
+  .lt-report .lt-progress progress {
+    display: none;
+  }
+  .lt-slices {
+    width: 100%;
+  }
+  .lt-curve button {
+    font-size: clamp(10px, 3.1cqw, 13px);
+  }
+  .lt-report .ev-metrics strong {
+    font-size: clamp(17px, 5cqw, 22px);
+  }
+  .lt-report .lt-curve {
+    height: 142px;
+  }
+  .lt-report .lt-filters label {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lt-slices button {
+    font-size: 13px;
+  }
+  .lt-report .scroll {
+    font-size: 12px;
+  }
+}

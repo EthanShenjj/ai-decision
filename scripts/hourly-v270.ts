@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict'
+import {
+  day,
+  hour,
+  schema,
+  v265Defaults,
+  v280Defaults,
+  type Decision,
+  type Evaluation,
+  type Policy,
+} from '../lib/domain'
+import { random } from '../lib/engine'
+import { hourlyProtection } from '../lib/hourly-signal-v270'
+import type { HourlyProtection } from '../lib/hourly-v270'
+import { pace } from './pay-comparison'
+import {
+  causalReplay,
+  floor,
+  ledger,
+  policies,
+  population,
+  recoveryDaily as daily,
+  start,
+} from './value-trial'
+
+type Scene = 'failure' | 'payment' | 'stable' | 'missing'
+type Hour = { sms: number; paid: number; net: number; alarms: number; n: number }
+
+// Each batch is released on the hour. Expose exactly one hour of events
+// when its coverage closes. Later purchases affect only the business ledger.
+function evidence(
+  id: string,
+  at: number,
+  e: Evaluation,
+  early: number,
+  failed: boolean,
+  missing: boolean,
+): Decision {
+  const end = at + day
+  const d: Decision = {
+    id,
+    player: id,
+    binding: 'trial',
+    at,
+    end,
+    eval: e,
+    route: e.action,
+    attempts: 1,
+    write: 'accepted',
+    gaps: [[at, end]],
+    rewards: [],
+  }
+  if (missing) return d
+  if (failed) {
+    d.delivery = 'failed'
+    d.executions = [{ delivery: 'failed', at, received: at + hour }]
+    return d
+  }
+  d.gaps = [[at + hour, end]]
+  d.revenue = { amountCents: early, eventIds: early ? [id] : [] }
+  if (early) {
+    d.eventAt = at + hour / 2
+    d.eventReceived = at + hour
+  }
+  return d
+}
+
+function policy(candidate: boolean) {
+  const p = policies('restore').v250
+  p.revenue!.uplift!.v250 = candidate ? v280Defaults : v265Defaults
+  return schema.parse(p)
+}
+
+function prepare(p: Policy, seed: number) {
+  const next = population('restore', seed + 10, p)
+  const pick = random(seed + 12),
+    timing = random(seed + 13)
+  const log = ledger(p, 'v250')
+  const rows: Decision[] = []
+  const at = start - 3 * day
+  for (let i = 0; i < 3600; i++) {
+    const m = next(-1)
+    const action = m.ids[Math.floor(pick() * m.ids.length)]
+    const uplift = {
+      action,
+      candidates: m.ids,
+      probability: 1 / m.ids.length,
+      actualExploreRate: 1,
+      exploring: true,
+    }
+    log.record(m, action, at, uplift)
+    const e = { action, uplift, scores: [], excluded: {}, x: [], features: m.features, model: 'warm' }
+    rows.push(evidence('warm' + i, at, e, timing() < 0.72 ? m.facts[action].gross : 0, false, false))
+    if (i % 128 === 0) pace()
+  }
+  const model = log.model(start)
+  pace()
+  return { p, rows, model }
+}
+
+function replay(history: ReturnType<typeof prepare>, scene: Scene, seed: number) {
+  const { p, model } = history
+  const next = population('restore', seed, p)
+  const timing = random(seed + 2)
+  const rows: Decision[] = []
+  const hours: Hour[] = []
+  let hourly: HourlyProtection | undefined
+  // No 24-hour sample matures within this first-day trace. The existing
+  // daily learner is frozen equally on both sides, only early evidence moves.
+  for (let h = 0; h < 24; h++) {
+    const at = start + h * hour
+    hourly = hourlyProtection(p, [history, { rows }], at, hourly)
+    const decide = causalReplay(p, { ...model, hourly }, at)
+    const stat = { sms: 0, paid: 0, net: 0, alarms: 0, n: 0 }
+    const end = Math.floor(((h + 1) * daily) / 24)
+    for (let i = Math.floor((h * daily) / 24); i < end; i++) {
+      const person = next(scene === 'payment' || scene === 'missing' ? 6 : -1)
+      const e = decide(person, i % 128 === 0)
+      const sms = e.action === 'sms'
+      const failed = sms && scene === 'failure'
+      // Failed sends are not charged. Retain organic payment and net
+      // in the business ledger, never attribute them to failed contacts.
+      const fact = person.facts[failed ? 'no_action' : e.action]
+      const early = timing() < 0.72 ? fact.gross : 0
+      rows.push(evidence(String(i), at, e, early, failed, scene === 'missing'))
+      stat.n++
+      stat.sms += Number(sms)
+      stat.paid += Number(fact.gross > 0)
+      stat.net += fact.net
+      stat.alarms += Number(!!e.uplift?.v250?.hourly?.length)
+      if (hourly?.sms && sms) assert.ok(e.uplift!.exploring)
+      if (i % 128 === 0) pace()
+    }
+    hours.push(stat)
+    pace()
+  }
+  const low = (x: Hour) => x.sms <= 0.2 * x.n
+  const cut = hours.findIndex((x, i) => i + 1 < hours.length && low(x) && low(hours[i + 1]))
+  return { hours, cut: cut < 0 ? null : cut }
+}
+
+export function runHourly(seed: number) {
+  const base = prepare(policy(false), seed)
+  const current = prepare(policy(true), seed)
+  function compare(scene: Scene) {
+    const v265 = replay(base, scene, seed)
+    const v280 = replay(current, scene, seed)
+    assert.deepEqual(v265.hours[0], v280.hours[0])
+    assert.equal(
+      v265.hours.reduce((n, h) => n + h.n, 0),
+      daily,
+    )
+    if (scene === 'missing') assert.deepEqual(v265, v280)
+    return { v265, v280 }
+  }
+  return {
+    seed,
+    daily,
+    floor,
+    drop: 0,
+    scenes: {
+      failure: compare('failure'),
+      payment: compare('payment'),
+      stable: compare('stable'),
+      missing: compare('missing'),
+    },
+  }
+}

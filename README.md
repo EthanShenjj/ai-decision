@@ -1,9 +1,65 @@
 # Looptavi AI 决策工作台
 
-Looptavi 是独立的 Next.js 单机 AI 决策工作台，负责配置和运行 AI 组策略、记录原始事件、结算二元奖励并分析模型。工作台在选路前执行人群、频控和渠道日预算。Hermes 负责原生画布、随机分组、实际发送频控、渠道执行及实验报告。此项目没有推送通道，不收集人工组和独立不触达组数据。
+Looptavi 是独立的 Next.js 单机 AI 决策工作台，负责配置和运行 AI 组策略、记录原始事件、结算转化与收入、核算触达及补贴成本并分析模型。工作台在选路前执行人群、频控和渠道日预算。Hermes 负责线上画布、随机分组、发送频控、渠道执行及实验报告。此项目没有推送通道。效果评估中心另提供浏览器内的离线随机分组与结算分析，名单和结算明细不会上传到工作台服务。
 
 ## 项目文档
 
+- [V2.9.6 至 V2.9.9 联合验证](docs/learning-v299.md) 对比 V2.9.5 的小流量恢复、探索支出、同价订单归因、故障首日付费率、整体净收益和 1、30、90 天累计用户价值。Hermes 接入不变。可查看[离线报告](docs/learning-v299.html)，运行 `npm run evaluate:v299` 串行限速复现，或用 `npm run report:v299` 从归档数据生成报告。
+- [V2.9.5 净收益保护与共享预算](docs/learning-v295.md) 对比 V2.8.0 的小流量恢复、探索成本、同价订单归因、跨画布冷启动、小时减发、日达标率及 1、30、90 天累计净收益。现有 Hermes 接入不变，支持可选的[订单成本对账](docs/reconciliation-v295.md)。[离线报告](docs/learning-v295.html) 可查看分组结果与五档收益保护对比，运行 `npm run evaluate:v295` 串行限速复现。
+
+- [V2.7.0 与 V2.8.0 联合验证](docs/learning-v280.md) 覆盖小流量与局部分群恢复、小时减发、联合模型时间衰减、同金额订单归因、自动筛选历史画布和成熟 90 天价值反馈。支持按版本启用和逐级回退，Hermes 接口不变。[离线报告](docs/learning-v280.html) 可对比 V2.6.5，运行 `npm run evaluate:v280` 串行限速复现。
+
+- [V2.6.5 放量保护与动态归因](docs/learning-v265.md) 在 V2.6.2 上增加恢复放量复核、失效快速减发和自然付费筛查。Hermes 协议不变，旧画布默认保持原策略。[交互报告](docs/learning-v265.html) 可查看原 88 轮、低流量测试和两种价格条件下的归因实验。运行 `npm run evaluate:v265` 限速复现。
+- [V2.6.2 联合归因与分群恢复](docs/learning-v262.md) 在 V2.5.1 上整合分路径窗口、执行回执、多触点上下文和分群独立恢复，沿用现有 Hermes 协议。[交互报告](docs/learning-v262.html) 分开核对恢复稳定性、各渠道订单归属和净收益。运行 `npm run evaluate:v262` 可串行限速复现。
+
+- [V2.5.1 渠道失效后的快速恢复](docs/learning-v251.md) 在联合决策中按需启用，保留原探索上限和 Hermes 协议。[交互报告](docs/learning-v251.html) 可按批次对比首次恢复、末两日放量、付费率和净收益，并检查误触发和探索成本。运行 `npm run evaluate:v251` 可按单个逻辑核 10% 的平均预算串行复现。
+
+- [V2.5.0 联合决策与统一模拟](docs/learning-v250.md) 覆盖持续学习、分层估计、动态探索、冷启动、个体增量及 90 天净收益。可在策略设置中按需启用，Hermes 的请求、回写和执行方式保持原样。[交互报告](docs/learning-v250.html) 可切换 V2.1.0 和滚动分群最优两条基线。[跨画布与长期反馈说明](docs/v250-history.md) 列出兼容规则及本地导入格式。运行 `npm run evaluate:v250` 可按单个逻辑核 10% 的平均预算串行复现。
+
+- [快速恢复与止损复核](docs/coffeebar-swift.md) 用新一批 CoffeeBar 合成会员对比滚动分群最优、冻结首月 AI 和同批上版。[一年模拟报告](docs/coffeebar-swift.html) 展示强信号恢复、误解除、待复核改选上限、模型替换和双基准收益。运行 `npm run evaluate:swift` 可单进程限速复现。
+
+- [持续止损与渐进恢复](docs/coffeebar-resilience.md) 使用新生成的 CoffeeBar 会员样本，对比滚动分群最优、冻结首月 AI 和同批上版。[一年模拟报告](docs/coffeebar-resilience.html) 分别展示八个常规场景、渠道持续低迷与渠道回升，记录误解除、恢复速度、预测偏差及新旧模型验证。运行 `npm run evaluate:resilience` 可单进程限速复现。
+
+- [CoffeeBar 决策目标优化](docs/coffeebar-objective.md) 在同一批 10 万名合成会员上跟踪 90 天，比较纳入复购、疲劳和退订成本后的 AI、原 AI 与运营规则。[离线交互报告](docs/coffeebar-objective.html) 和「效果评估中心 → 目标优化」可查看各人群、决策样本及独立批次复验。运行 `npm run evaluate:objective` 可重新生成。
+
+- [动作衰减监测与止损](docs/coffeebar-guard.md) 记录分群内动作切换、高成本保护和新旧模型分歧探索。[十二个月模拟报告](docs/coffeebar-guard.html) 分开展示八个常规场景和渠道响应突降压力测试，四个场景在同批新样本上对比上一版。运行 `npm run evaluate:guard` 单进程限速复现。
+
+- [策略记忆与自动择优](docs/coffeebar-memory.md) 记录历史策略复用、新旧模型比较和低成本暂停复查。[十二个月新样本报告](docs/coffeebar-memory.html) 覆盖八种环境，在两个变化场景中还以相同新种子重跑上版。运行 `npm run evaluate:memory` 单进程限速复现。
+
+- [CoffeeBar 10 万会员的 90 天评估](docs/coffeebar-lifetime.md) 和[离线互动报告](docs/coffeebar-lifetime.html) 可核对首次选路、五段净收益、复购与退订。工作台入口为「效果评估中心 → 决策差异 / 长期价值」。运行 `npm run evaluate:lifetime` 可从合成会员重新生成账单、独立对账并复验。
+
+- [快速衰减识别与恢复](docs/coffeebar-rapid.md) 记录半月校准、近期反馈加权和分群试恢复。[十二个月双基准报告](docs/coffeebar-rapid.html) 同时对照滚动分群最优与冻结首月 AI，包含差异消失后重新出现的场景。运行 `npm run evaluate:rapid` 单进程限速复现。
+
+- [个体化持续学习](docs/coffeebar-continual.md) 在分群内监测响应衰减和近期净收益，按证据暂停个体化、调整历史权重与探索比例，并用新样本验证恢复。[动态回退报告](docs/coffeebar-continual.html) 对照滚动分群、冻结分群和冻结首月 AI。使用 `npm run evaluate:continual` 限速复现。模拟独立归档，不覆盖前一版本。
+
+- [AI 决策差异解释与长期业务价值评估](docs/decision-value-plan.md) 为产品评审稿。[CoffeeBar 交互样例](docs/decision-value-preview.html) 支持核对 72 小时模拟选路、分群净差和 90 天盈亏假设。
+- [个体化机会复核与持续学习](docs/coffeebar-learning.md) 记录七种模拟环境下每月更新的分群最优与 AI 净收益、漏判率和误启用次数。[八个月离线报告](docs/coffeebar-learning.html) 单独比较冻结首月 AI。运行 `npm run evaluate:learning` 可按单进程限速重建。
+
+- [自动分群选择与低成本探索](docs/coffeebar-auto.md) 用历史随机样本交叉验证每个分群的个体化收益，按证据和预计损失分配探索流量。[CoffeeBar 六场景报告](docs/coffeebar-auto.html) 展示分群启用情况、探索费用、逐轮胜负及随机对照。运行 `npm run evaluate:auto` 重新生成正式验证。
+- [分群内个体增量](docs/coffeebar-individual.md) 根据决策前的行为差异调整触达和不触达选择。[CoffeeBar 离线报告](docs/coffeebar-individual.html) 比较同阶段响应明显、较弱和无差异时的结果，并以使用相同特征的细分策略作对照。运行 `npm run evaluate:individual` 可以重建五组实验。
+- [自适应探索与触达保护](docs/coffeebar-adaptive.md) 支持按历史证据减少多余触达与探索。效果评估中心新增跨轮稳定性、探索费用和机会损失。[CoffeeBar 独立验证报告](docs/coffeebar-adaptive.html) 覆盖 100 次独立训练及 200 万名模拟评估会员。运行 `npm run evaluate:adaptive` 可重新生成。
+- [效果评估中心](docs/coffeebar-evaluation.md) 支持多策略随机对照、显著性检验、样本量规划和模拟最优动作诊断。[CoffeeBar 离线报告](docs/coffeebar-evaluation.html) 覆盖 40 万名模拟评估会员。运行 `npm run evaluate:coffee` 可重新生成报告和内置示例。
+- [因果增量决策](docs/coffeebar-uplift.md) 支持在个性化净收益策略中用随机不触达作对照，估计每条渠道带来的净收益变化。[CoffeeBar 交互报告](docs/coffeebar-uplift.html) 对比分群最优、冻结选路和保留探索时的表现。
+- [V2.1.0 · 增量净收益与付费率联合决策](docs/learning-v210.md) 支持在组合指标中启用因果增量，以随机不触达衡量增量，用绝对付费率约束分流，保留 V2.0.9 自动纠偏与损失上限。[交互实验](docs/learning-v210.html) 比较 V2.0.9、滚动分群最优和联合策略。运行 `npm run evaluate:v210` 以单进程、单核约 10% 的模拟预算复算。
+- [V2.0.9 · 突降恢复后的两日成本反馈](docs/learning-v209.md) 在七日反馈基础上识别连续高成本，结合预算是否充足、当前方案的成本回落幅度决定是否继续降本。[交互实验](docs/learning-v209.html) 检验 13.27% 目标、付费率达标率、恢复时间、净收益和稳定场景误触发率。
+- [V2.0.8 · 控制全期预计纠偏损失率](docs/learning-v208.md) 恢复后根据近 7 天的预计损失和渠道预测变化调整分流，沿用原付费率目标和动态硬上限。[交互实验](docs/learning-v208.html) 分别核对损失金额、正基准净收益、恢复速度、达标率和结算净收益。
+- [V2.0.7 · 付费率恢复后降低纠偏成本](docs/learning-v207.md) 连续达标并补回累计缺口后，缩减额外预留，保留按日波动保护。[交互实验](docs/learning-v207.html) 对照恢复用时、累计与逐日达标率、净收益和稳定场景误触发率。
+- [V2.0.6 · 付费率突降快速纠偏](docs/learning-v206.md) 依据已结算的整体缺口和主力渠道预测误差，在原动态模式内加快纠偏。[交互实验](docs/learning-v206.html) 展示首次反馈后的上限、恢复速度、达标率和净收益。
+- [V2.0.5 · 动态纠偏上限](docs/learning-v205.md) 根据已结算的付费率缺口和渠道表现调整纠偏成本，保留配置的硬上限。[交互实验](docs/learning-v205.html) 对比固定 20% 与动态策略在稳定和突降场景下的达标率、恢复速度和净收益。
+- [V2.0.4 · 纠偏净收益损失上限](docs/learning-v204.md) 支持设置每次分流的预计净收益损失上限。可在[交互报告](docs/learning-v204.html)里比较不同上限下的付费率达标率、纠偏速度和实际净收益。
+- [V2.0.3 · 付费率自动纠偏](docs/learning-v203.md) 在组合指标策略中按需开启。根据成熟反馈和决策当时的下限调整后续分流，比较渠道冲突与付费率突降时的达标率、恢复时间和净收益。Hermes 接入不变。
+- [V2.0.2 · 组合指标优化](docs/learning-v202.md) 支持在优化净收益时限制预计付费率的降幅。可选动态基准或固定历史基准，包含与 V2.0.1 和付费率策略的配对实验、达标率和收益取舍。
+- [V2.0.1 · 净收益优化](docs/learning-v201.md) 说明如何按渠道配置短信费、渠道费、优惠券和礼包，如何导入实际核销成本，以及相比 V2.0.0 的选路、收入和净收益变化。按策略开启，Hermes 接入不变。
+- [V2.0.0 · 连续奖励](docs/learning-v200.md) 说明如何按支付收入选路、导入多笔订单、设置训练上限，以及转化率与付费金额不一致时的模拟收益和风险。默认继续优化转化率。
+- [V1.3.2 · 多触点上下文](docs/learning-v132.md) 说明多次触达、跨渠道历史和重叠转化的处理，比较有无决策编号时的归因正确率、误归因与选路收益。默认关闭。
+- [V1.3.1 · 真实执行反馈](docs/learning-v131.md) 说明如何导入渠道回执、按实际发送或送达时间归因，以及执行失败、延迟送达和回执缺失对模型选路的影响。
+- [V1.3.0 · 分路径归因窗口](docs/learning-v130.md) 说明如何为不同路径设置时长，对比统一窗口与分路径窗口的误归因、漏归因、最优路径占比和转化率。未设置时沿用策略默认值。
+- [V1.2.1 · 跨画布历史继承与智能冷启动](docs/learning-v121.md) 说明如何预览、选择和退出预热，比较首周转化率、随机分配、机会成本与渠道费用。默认关闭。
+- [V1.2 P2 · 确认反转后自动适应](docs/learning-v12-p2.md) 说明全局模型的试点开关、加速与停用规则，比较每天 1 万和 5 万人的恢复时间、稳定期转化损失及探索成本。默认关闭。
+- [V1.2 P1 · 路径变化检测与预警](docs/learning-v12-p1.md) 记录 2% 随机采样、周中反转识别时延、漏报与稳定场景误报率。按策略开启。
+- [V1.2 P0 · 近期优先与模型重置](docs/learning-v12-p0.md) 包含操作说明、56 天连续模拟、两轮回放与 V1.1 对比。默认继续累计学习。
+- [V1.2 · 营销效果变化与自适应学习方案](docs/learning-v12-plan.md) 评审稿，说明历史衰减、变化检测、探索成本、重新学习及验收标准。
+- [V1.1 · 本地模型优化与模拟对比](docs/learning-v11.md) 说明跨轮次训练、强制跳过隔离、特征缩放和七组对照结果。
 - [0683 · 四路径决策与真实试发](docs/flow-0683.md) 记录本地批次、画布同步和两封邮件的测试回执。
 - [设计规范](design.md) 记录工作台的颜色、排版、组件和断点，附[模型分析预览](doc/analytics.png)。
 - [01 · 产品规格](doc/01-spec.md) 说明决策流程、指标口径和验收场景。
@@ -21,6 +77,14 @@ npm run dev
 ```
 
 打开 [本机工作台](http://127.0.0.1:3210)。模拟环境不需要凭证。首次访问自动创建隔离示例库。也可运行 npm run build 后用 npm start 启动生产构建。两个服务默认使用同一个端口，请分别启动。
+
+## Netlify 在线模拟
+
+[在线工作台](https://looptavi-ai-decision.netlify.app/) 允许任何人免登录访问，仅开放模拟环境。构建时由 `netlify.toml` 设置 `NEXT_PUBLIC_NETLIFY_SIMULATION=1` 并启用 Next.js 运行时。普通本地构建保留原有的本机访问限制和联调配置。
+
+线上按域名和浏览器 Cookie 隔离工作区。首次进入使用内置样例，修改时将独立的 SQLite 压缩快照保存到 Netlify Blobs。两个页面同时修改时，后保存的请求可能返回 409，请刷新后重试。清除或丢失 Cookie 后将无法恢复原工作区，云端快照不会随 Cookie 自动删除。仅使用脱敏样例，外部模型调用仍可能产生费用。
+
+发布时只需应用代码、构建配置、依赖清单、`scripts/run.mjs` 与 `examples/coffeebar-0682.json`。请勿上传本地数据库、私密配置或联调记录。
 
 ## 营销决策 Agent
 
@@ -64,7 +128,7 @@ Hermes 在画布中配置可执行的分支，调用当前服务的 Webhook。�
 
 ## 原有召回策略与批量演示
 
-1. **模型分析** 中选「沉默玩家召回 · V1」。该示例有 2,372 个模拟决策，1,833 个已结算样本，403 个已转化。点击数字或趋势点查看对应明细。趋势可切换为逐日动作分配比例。模型更新页按整个版本列出快照。
+1. **模型分析** 中选「沉默玩家召回 · V1」。新建示例库有 2,372 个模拟决策，1,833 个已结算，1,632 个进入模型训练。旧库保留原决策和转化结果。点击数字或趋势点查看对应明细。趋势可切换为逐日动作分配比例。模型更新页可查看累计样本、历史贡献与特征缩放参数。
 2. **决策调试** 中试算 P007。短信因未授权被排除。分数是当次抽样结果，不能视为选择概率。固定种子的试算不创建决策。
 3. **批量模式** 中选择「沉默玩家召回 · 批量」，导入 [players.csv](examples/players.csv) 或保留表格默认的一行。先预检，再执行预计算和绑定。可用 [invalid.csv](examples/invalid.csv) 检查行号及拒绝原因。已采用批次不可替换。
 4. **接入配置** 中预检默认的 P007、P008 数组，再点「模拟调用」。P007 命中，P008 缺失，仅第二项返回 PRECOMPUTE_MISSING。再调用一次，核对决策编号、动作和窗口保持不变。模型可能选择 no_action，正常生效并显式写入本轮值。点击「决策记录」查看详情和异常请求。
@@ -82,6 +146,7 @@ Hermes 在画布中配置可执行的分支，调用当前服务的 Webhook。�
 | GET /state | 可选 binding_id，读取配置和选中版本的工作台状态 |
 | POST /agent/plan | 根据营销需求返回追问或试算方案，见 [Agent 接口](docs/marketing-agent.md) |
 | POST /policies | config 和 revision，新建为 0，配置类型见 [domain.ts](lib/domain.ts) |
+| POST /policies/{id}/warm-preview | 工作台传 config，含可选来源的 warmStart。只读检查兼容历史和等效样本数 |
 | POST /policies/{id}/publish | revision 和 sample，冻结快照并返回绑定 id。切换版本使用新轮次 |
 | POST /policies/{id}/pause 或 resume | binding_id 和 reason。暂停阻止新写入，已在途的外部操作无法撤回 |
 | POST /decide | binding_id 或草稿 config，features 含身份，seed 可选。返回试算快照 |
@@ -93,12 +158,14 @@ Hermes 在画布中配置可执行的分支，调用当前服务的 Webhook。�
 | POST /webhooks/hermes/{binding_id} | [多渠道示例](examples/paths-webhook.json) 或 [原召回示例](examples/webhook.json)，一人也需数组。逐项状态，失败序号从 1 起 |
 | POST /feedback | [事件和覆盖声明](examples/feedback.json)，允许空 events。完整声明截止时间不能晚于当前时钟。一个错误行阻止该批次确认覆盖，修复后使用新批次号 |
 | POST /feedback/import | 管理员 CSV 转换后的同构请求，另可传 binding_id 统计当前版本新结算数 |
-| POST /feedback/correct | 传入 decision_id 复核迟到事件。重算覆盖该版本全部有效样本 |
-| POST /observations | binding_id、player_key，可选实测的完整 route 和 delivery（sent、failed、blocked）。记录首次可见上报时间，不发消息 |
+| POST /feedback/correct | 传入 decision_id 复核迟到事件。更正后重算本轮及后续兼容轮次的模型 |
+| POST /observations | 管理员核对实测 route 或单条渠道状态。delivery 支持 sent、delivered、failed、blocked。回执归因路径须提供 occurred_at |
+| POST /executions | 渠道侧上报 binding_id 和 receipts，使用反馈凭证，最多 5,000 条。详见[格式和幂等规则](docs/learning-v131.md) |
+| POST /executions/import | 管理员批量导入渠道执行 CSV 转换后的同构请求 |
 | POST /advance | hours，限模拟环境 |
 | GET /decisions/{id} | 决策快照、版本、重试、奖励修订 |
 | GET /requests | 可传 binding_id、player_key、run_id、error、offset，每页 100 条 |
-| GET /models/{binding_id}/metrics | 可传 from、to（北京时间自然日）、action。模型快照包含该版本全部训练历史 |
+| GET /models/{binding_id}/metrics | 可传 from、to（北京时间自然日）、action。路径指标按本轮统计，模型快照可含兼容轮次的训练样本 |
 
 输入请求体上限 2 MB，界面 CSV 文件上限 1.5 MB，UTF-8 表头，每条记录一行。批次 id 和幂等键相同但正文不同会被拒绝。首次导入的有效事件按来源与事件 ID 去重，同 ID 异内容列入批次错误。观察窗口为左闭右开。相同范围的完整区间按相邻、重叠合并，未确认、写入未知、关联不唯一的样本隔离。未到期不产生负奖励。
 
@@ -111,10 +178,11 @@ Hermes 在画布中配置可执行的分支，调用当前服务的 Webhook。�
 ## 存储、迁移和恢复
 
 - 默认数据库是 .data/simulation.sqlite 与 .data/test.sqlite。可设置 DECISION_DIR 指向独立目录。需要全新演示时切换到空目录并重启，原目录保留。请勿把含标识的数据库、运行日志或私密配置提交进仓库。
-- [store.ts](lib/store.ts) 在空库中使用事务创建 v1 表与索引，自动升级至 v2 增加模型连接表，v3 新增 bound_prediction 表，记录 PRAGMA user_version。SQLite WAL 和 BEGIN IMMEDIATE 串行化本机写入。版本、预测、决策、请求、事件、覆盖批次、模型、审计分表，数组和特征快照使用 JSON。每个绑定与玩家只能有一个生效决策。
+- [store.ts](lib/store.ts) 在空库中使用事务创建 v1 表与索引，自动升级至 v2 增加模型连接表，v3 新增 bound_prediction 表，v4 新增 contact_usage 表。当前版本记录在 PRAGMA user_version 中。SQLite WAL 和 BEGIN IMMEDIATE 串行化本机写入。版本、预测、决策、请求、事件、覆盖批次、模型、审计分表，数组和特征快照使用 JSON。每个绑定与玩家只能有一个生效决策。
 - v3 在绑定时为已采用的批次保存按绑定、批次、玩家索引的预测副本。预检及正式调用按主键读取单条预测。首次打开旧库时会在事务中补建已绑定批次的索引。原批次保留用于审计与导出，升级前请为索引和 WAL 预留磁盘空间。
+- v4 按绑定和玩家记录触达占额，支持跨策略频控和按策略、渠道统计每日预算。升级时补录历史触达次数，未定价的历史记录金额按 0 分处理。
 - 升级前停止请求和服务，分别为两个库执行 SQLite 的 .backup，确认备份库 PRAGMA integrity_check 返回 ok。回滚时停止服务，保留当前目录，恢复旧代码和锁文件，使用 DECISION_DIR 指向含两个备份库的新目录后启动，不要混用旧库和新 WAL 文件。
-- 此版为单机、小批量同步实现。预计算、入库与训练不依赖单独的作业系统。反馈提交和模拟时间推进触发结算，测试环境刷新也会复查。SQLite 事务失败回滚，外部写入需核对后按原轮次重试。TA 分群策略在学习任务未改变时沿用上一版本已训练参数，普通策略新版本从先验开始。没有分布式任务租约或生产多租户权限体系。
+- 此版为单机、小批量同步实现。预计算、入库与训练不依赖单独的作业系统。反馈提交和模拟时间推进触发结算，测试环境刷新也会复查。SQLite 事务失败回滚，外部写入需核对后按原轮次重试。实时、批量和 TA 分群策略分别在连续兼容轮次间累计训练。学习任务变化时重新开始。没有分布式任务租约或生产多租户权限体系。
 
 ## 验证
 

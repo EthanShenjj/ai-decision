@@ -1,0 +1,1824 @@
+<!doctype html><html lang="zh-CN"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>CoffeeBar 模拟实验 · AI 决策效果评估</title><style>:root {
+  --ink: #000;
+  --body: #333;
+  --muted: #686868;
+  --line: #e5e7eb;
+  --cloud: #f1f1f1;
+  --paper: #fff;
+  --focus: #3b82f6;
+  --edge: clamp(32px, 3.6vw, 64px);
+  --radius: 6px;
+  --pill: 999px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px/1.5 Inter,
+    'Helvetica Neue',
+    Arial,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'ss01';
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(34px, 3.5vw, 48px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 500;
+}
+p {
+  color: var(--body);
+  line-height: 1.75;
+}
+small,
+.note {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+svg.lucide {
+  flex-shrink: 0;
+  stroke-width: 1.7;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+button,
+input,
+select,
+textarea,
+.button {
+  font: inherit;
+  line-height: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #d9d9d9;
+  padding: 9px 16px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--pill);
+}
+button,
+select,
+summary,
+.button {
+  cursor: pointer;
+}
+button,
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button:hover,
+.button:hover {
+  background: var(--cloud);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button svg,
+.button svg {
+  width: 16px;
+  height: 16px;
+}
+.primary {
+  background: var(--ink);
+  border-color: transparent;
+  color: var(--paper);
+  padding-inline: 20px;
+}
+.primary:hover {
+  background: var(--body);
+}
+.icon,
+.text,
+.guide,
+.brand,
+.tabs button,
+.steps button,
+nav button,
+.legend button,
+.hit,
+.stat {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.icon,
+.square {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+}
+.text {
+  gap: 4px;
+  white-space: normal;
+  text-align: left;
+  text-underline-offset: 4px;
+}
+.text:hover,
+summary:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+.text.danger {
+  color: #a32c21;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.stack > .button {
+  align-self: flex-start;
+}
+.row,
+.between,
+.tools,
+.steps,
+.tabs,
+.formline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+.between,
+.guide {
+  justify-content: space-between;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--body);
+  font-size: 14px;
+  min-width: 0;
+}
+label.row {
+  flex-direction: row;
+  gap: 8px;
+}
+input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+}
+input:not([type='checkbox']),
+select {
+  text-overflow: ellipsis;
+}
+.select {
+  display: inline-flex;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+}
+.select select {
+  appearance: none;
+  padding-right: 38px;
+  width: 100%;
+}
+.select svg {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+  color: var(--body);
+}
+.select svg:first-child {
+  left: 16px;
+}
+.select svg + select {
+  padding-left: 40px;
+}
+.select select:hover,
+.compact:hover {
+  border-color: #aaa;
+}
+.tag,
+.environment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--cloud);
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body);
+}
+.green::before,
+.orange::before,
+.environment i,
+.legend i {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.orange::before {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.environment {
+  padding: 8px 14px;
+  gap: 9px;
+  color: var(--ink);
+}
+.environment:hover {
+  background: #e7e7e7;
+}
+.environment svg {
+  width: 14px;
+}
+
+/* Workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+.mobile-tools,
+.environment .environment-icon {
+  display: none;
+}
+.sidebar {
+  background: #fafafa;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 16px 20px;
+}
+aside.sidebar,
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+aside.sidebar {
+  position: sticky;
+  top: 0;
+  border-right: 1px solid var(--line);
+}
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+}
+.sidebar-top .icon {
+  color: var(--muted);
+}
+.brand {
+  gap: 6px;
+  font-size: 23px;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+.brand:hover {
+  background: transparent;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+.tools {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.sidebar .tools {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sidebar .environment {
+  flex: 1;
+  min-height: 40px;
+}
+.sidebar .environment svg:last-child {
+  margin-left: auto;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+nav small {
+  margin: 24px 14px 10px;
+  font-size: 12px;
+}
+nav div:first-child small {
+  margin-top: 0;
+}
+nav button {
+  width: 100%;
+  height: 44px;
+  gap: 12px;
+  padding: 0 14px;
+  justify-content: flex-start;
+  color: var(--body);
+  font-size: 15px;
+  font-weight: 400;
+}
+nav button svg {
+  width: 19px;
+  height: 19px;
+}
+nav button[aria-current] {
+  background: #eaeaea;
+  color: var(--ink);
+  font-weight: 500;
+}
+nav button[aria-current] svg {
+  stroke-width: 2;
+}
+.sidebar.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(280px, 86vw);
+  max-height: none;
+  border-radius: 0;
+}
+body:has(.drawer[open]) {
+  overflow: hidden;
+}
+main {
+  min-width: 0;
+  width: min(1280px, 100% - 2 * var(--edge));
+  margin-inline: auto;
+  padding-block: 48px 80px;
+  container-type: inline-size;
+}
+.heading {
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.heading > .row:first-child {
+  gap: 24px;
+}
+.heading .primary,
+.heading .route-link {
+  padding: 13px 22px;
+}
+.heading .square {
+  width: 48px;
+  height: 48px;
+}
+.heading .row:last-child {
+  gap: 8px;
+}
+.compact {
+  max-width: min(450px, 100%);
+  padding-right: 12px;
+}
+.panel {
+  min-width: 0;
+}
+.inner {
+  padding: 24px;
+}
+.panel.inner {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 72px 16px;
+  margin: auto;
+}
+.note {
+  padding: 16px 0;
+}
+.note svg {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* Analytics */
+.dashboard {
+  gap: 0;
+}
+.filters {
+  gap: 12px;
+}
+.filters .row {
+  gap: 8px;
+}
+.filters .select:first-child {
+  max-width: min(100%, 340px);
+}
+.filters .select:last-child {
+  max-width: min(100%, 220px);
+}
+.example-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--cloud);
+  border-radius: var(--pill);
+  max-width: 100%;
+}
+.example-switch button {
+  border: 0;
+  padding: 7px 14px;
+  color: var(--muted);
+  background: transparent;
+}
+.example-switch button:hover {
+  color: var(--ink);
+}
+.example-switch button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 36px 40px;
+  padding-block: 28px;
+  border-block: 1px solid var(--line);
+}
+.stat {
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: clamp(20px, 3vw, 48px) 12px;
+  gap: 6px;
+}
+.stat:first-child {
+  padding-left: 0;
+}
+.stat + .stat {
+  border-left: 1px solid var(--line);
+}
+.stat span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--body);
+}
+.stat svg {
+  color: var(--muted);
+  width: 15px;
+  height: 15px;
+}
+.stat strong {
+  font-size: clamp(32px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.stat small {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.stat:hover {
+  background: transparent;
+}
+.stat:hover svg {
+  transform: translate(2px, -2px);
+  color: var(--ink);
+}
+.stat:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
+  gap: clamp(40px, 5vw, 80px);
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 304px;
+}
+.chart > .between {
+  min-height: 40px;
+}
+.chart select {
+  padding-block: 7px;
+  font-size: 13px;
+}
+.plot {
+  position: relative;
+  flex: 1;
+  margin: 28px 18px 32px 46px;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 180px;
+}
+.gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.gridline span {
+  position: absolute;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--ink);
+}
+.hit {
+  height: 100%;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: inherit;
+  font-size: inherit;
+  border-radius: 0;
+  max-width: 48px;
+}
+.hit i {
+  position: absolute;
+  border: 1.75px solid var(--ink);
+  background: var(--paper);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateY(50%);
+}
+.hit:hover {
+  background: none;
+}
+.hit:is(:hover, :focus-visible)::before {
+  content: '';
+  border-left: 1px dashed var(--muted);
+  height: 100%;
+  position: absolute;
+}
+.hit:is(:hover, :focus-visible) i {
+  width: 11px;
+  height: 11px;
+  background: var(--ink);
+  border-color: var(--paper);
+}
+.hit span,
+.column span {
+  position: absolute;
+  top: calc(100% + 12px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tooltip {
+  width: 152px;
+  text-align: center;
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+}
+.split {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+}
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 100%;
+  max-width: 58px;
+}
+.column button {
+  width: 72%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.column button:last-of-type {
+  border-radius: 3px 3px 0 0;
+}
+.column button:hover {
+  opacity: 0.75;
+}
+.allocation {
+  display: flex;
+  align-items: center;
+  gap: 7%;
+  flex: 1;
+  padding-top: 12px;
+}
+.ring {
+  width: 48%;
+  max-width: 212px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ring svg {
+  width: 100%;
+  overflow: visible;
+}
+.ring circle {
+  cursor: pointer;
+}
+.ring circle:hover {
+  stroke-width: 20;
+}
+.ring div {
+  position: absolute;
+  text-align: center;
+  pointer-events: none;
+}
+.ring b {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.legend {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.legend button {
+  gap: 10px;
+  padding: 10px 0;
+  font-weight: 400;
+  white-space: normal;
+  text-align: left;
+  border-radius: 0;
+}
+.legend button:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.legend strong {
+  margin-left: auto;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+}
+.results {
+  margin-top: 44px;
+}
+.results > .between {
+  margin-bottom: 20px;
+}
+
+/* Records and editors */
+.tabs,
+.steps {
+  gap: 4px;
+}
+.tabs button,
+.steps button {
+  padding: 9px 16px;
+  color: var(--muted);
+}
+.tabs button.active,
+.steps button.selected {
+  background: var(--ink);
+  color: var(--paper);
+}
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+  background: #f8f8f8;
+  padding-block: 12px;
+}
+td b {
+  font-weight: 500;
+}
+td input {
+  width: 160px;
+}
+td .row {
+  flex-wrap: nowrap;
+}
+tr:hover td {
+  background: #fafafa;
+}
+.badge {
+  display: grid;
+  place-items: center;
+}
+.bar {
+  width: 86px;
+  height: 7px;
+  background: var(--cloud);
+  border-radius: var(--pill);
+  overflow: hidden;
+}
+.bar i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+}
+.fields,
+.editor,
+.decision-picker,
+.model-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.four,
+.model-presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.editor > * {
+  align-self: start;
+  min-width: 0;
+}
+.preview,
+.flow-steps,
+.model-empty,
+.guide,
+pre {
+  background: var(--cloud);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.preview .tag {
+  background: var(--paper);
+}
+.flow-steps {
+  padding: 12px 16px;
+  gap: 12px;
+  font-size: 13px;
+}
+.flow-steps svg {
+  width: 16px;
+  color: var(--muted);
+}
+.formline {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  gap: 8px;
+}
+.formline input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 100px;
+}
+details {
+  font-size: 14px;
+  color: var(--body);
+}
+summary {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+pre,
+textarea {
+  font:
+    13px/1.7 'SFMono-Regular',
+    Consolas,
+    monospace;
+  resize: vertical;
+  border-radius: var(--radius);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--body);
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+}
+td pre {
+  max-width: 320px;
+}
+.num {
+  width: 90px;
+}
+.model-form {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.model-form input[readonly] {
+  background: var(--cloud);
+  color: var(--muted);
+}
+.model-presets {
+  gap: 8px;
+}
+.model-presets button {
+  padding-inline: 6px;
+}
+.model-presets button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.model-empty {
+  text-align: center;
+  padding: 40px 16px;
+}
+.model-empty h3 {
+  margin: 10px 0 4px;
+}
+.saved-model {
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.saved-model .row {
+  gap: 18px;
+}
+.llm-options {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  gap: 12px;
+}
+.llm-options label.row {
+  flex-wrap: nowrap;
+}
+.decision-picker button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  padding: 16px;
+  border-radius: var(--radius);
+  gap: 10px;
+}
+.decision-picker button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--cloud);
+}
+.decision-picker strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.decision-picker small {
+  color: var(--body);
+  line-height: 1.6;
+}
+.decision-picker .between {
+  width: 100%;
+}
+.decision-picker svg {
+  width: 20px;
+  height: 20px;
+}
+.mode-info {
+  min-width: 0;
+}
+.mode-info p {
+  margin-top: 8px;
+}
+dialog {
+  border: 0;
+  width: min(620px, 94vw);
+  max-height: 90dvh;
+  border-radius: 16px;
+  color: var(--ink);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+dialog.wide {
+  width: min(1080px, 94vw);
+}
+dialog::backdrop {
+  background: #0006;
+}
+.modalhead {
+  padding: 16px 24px;
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.guide {
+  text-align: left;
+  white-space: normal;
+}
+.guide:hover {
+  background: #e7e7e7;
+}
+.toast {
+  position: fixed;
+  inset: 18px auto auto 50%;
+  margin: 0;
+  border: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  max-width: 90vw;
+  border-radius: 16px;
+  transform: translateX(-50%);
+}
+.toast svg {
+  width: 17px;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .button,
+  .stat svg,
+  .ring circle {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      transform 0.16s,
+      stroke-width 0.16s;
+  }
+  .spin svg {
+    animation: rotate 1s infinite linear;
+  }
+  @keyframes rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 1120px) {
+  :root {
+    --edge: 28px;
+  }
+  .workspace {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .sidebar {
+    padding-inline: 12px;
+  }
+  .sidebar-top {
+    padding-left: 4px;
+  }
+}
+@media (width > 960px) {
+  .workspace.collapsed {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .collapsed .sidebar {
+    padding-inline: 12px;
+    align-items: center;
+  }
+  .collapsed .brand,
+  .collapsed nav small,
+  .collapsed nav span,
+  .collapsed .environment > :not(.environment-icon) {
+    display: none;
+  }
+  .collapsed .sidebar-top {
+    padding: 0;
+  }
+  .collapsed nav button {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .collapsed nav div:not(:first-child):has(small) {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 8px;
+  }
+  .collapsed .tools {
+    flex-direction: column;
+  }
+  .collapsed .environment {
+    padding: 0;
+    width: 40px;
+  }
+  .collapsed .environment-icon {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+}
+@container (max-width: 1040px) {
+  .model-presets,
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters > .row:first-child {
+    flex: 1;
+  }
+  .filters .select:first-child {
+    max-width: min(100%, 270px);
+  }
+  .example-switch button {
+    padding-inline: 10px;
+  }
+  .charts {
+    gap: 32px;
+  }
+}
+@media (max-width: 960px) {
+  .workspace {
+    display: block;
+  }
+  aside.sidebar {
+    display: none;
+  }
+  .mobile-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 60px;
+    padding: 0 var(--edge);
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-tools .menu {
+    margin-left: -8px;
+  }
+  .mobile-tools .tools {
+    margin-left: auto;
+  }
+  main {
+    padding-block: 36px 60px;
+  }
+}
+@container (max-width: 868px) {
+  .heading {
+    margin-bottom: 24px;
+  }
+  .filters > .row:first-child {
+    flex: auto;
+  }
+  .cards {
+    margin-block: 28px;
+    padding-block: 24px;
+  }
+  .stat {
+    padding-left: 16px;
+  }
+  .charts,
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart:last-child {
+    min-height: 0;
+  }
+  .allocation {
+    gap: 10%;
+    justify-content: center;
+  }
+  .legend {
+    max-width: 320px;
+  }
+  .inner {
+    padding: 20px;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --edge: 20px;
+  }
+  .heading > .row:first-child {
+    gap: 12px;
+  }
+  .heading .primary,
+  .heading .route-link {
+    padding: 9px 16px;
+  }
+  .heading .square {
+    width: 40px;
+    height: 40px;
+  }
+  .heading .row:last-child {
+    flex-wrap: nowrap;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+  .stat:nth-child(odd) {
+    border: 0;
+    padding-left: 0;
+  }
+  .stat {
+    gap: 4px;
+  }
+  .stat strong {
+    font-size: 30px;
+  }
+  .results {
+    margin-top: 32px;
+  }
+  .tabs button,
+  .steps button {
+    padding: 8px 12px;
+  }
+  .decision-picker,
+  .fields:not(.four) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modalhead,
+  .inner {
+    padding: 16px;
+  }
+  .stack:not(.dashboard) {
+    gap: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .mobile-tools {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .environment {
+    font-size: 12px;
+    gap: 5px;
+    padding: 6px 10px;
+  }
+  .tools .icon {
+    width: 34px;
+  }
+  main {
+    padding-top: 28px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .filters > .row {
+    display: contents;
+  }
+  .filters .select:first-child,
+  .filters .select:last-child {
+    max-width: 100%;
+  }
+  .filters > .row:first-child > :not(:last-child),
+  .filters input {
+    grid-column: span 2;
+  }
+  .filters .tag {
+    justify-self: start;
+  }
+  .example-switch button {
+    flex: 1;
+    gap: 5px;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .select select {
+    font-size: 13px;
+  }
+  .stat small {
+    font-size: 12px;
+  }
+  .charts {
+    gap: 28px;
+  }
+  .chart {
+    min-height: 268px;
+  }
+  .chart > .between {
+    gap: 6px;
+  }
+  .chart select {
+    padding-left: 12px;
+  }
+  .allocation {
+    gap: 5%;
+    justify-content: flex-start;
+  }
+  .ring {
+    width: 44%;
+  }
+  .ring b {
+    font-size: 21px;
+  }
+  .ring small {
+    font-size: 11px;
+  }
+  .legend button {
+    padding: 7px 0;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .plot {
+    font-size: 11px;
+    margin-left: 36px;
+  }
+  .tabs,
+  .steps {
+    gap: 2px;
+  }
+  .tabs button,
+  .steps button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .preview {
+    padding: 12px;
+  }
+  .fields,
+  .decision-picker {
+    gap: 12px;
+  }
+  .formline {
+    flex-wrap: wrap;
+  }
+  .results > .between {
+    margin-bottom: 12px;
+  }
+  .results > .between > button {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+}
+@media (max-width: 374px) {
+  :root {
+    --edge: 14px;
+  }
+  .example-switch button,
+  .heading .primary,
+  .heading .route-link {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .example-switch svg {
+    display: none;
+  }
+  .allocation {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend {
+    width: 100%;
+  }
+}
+
+.ev-center {
+  --ev-accent: #8a3a6f;
+}
+.ev-center .heading {
+  margin-bottom: 26px;
+}
+.ev-top {
+  margin-bottom: 24px;
+  gap: 14px;
+}
+.ev-top select {
+  max-width: min(100%, 390px);
+}
+.ev-name {
+  font-size: 15px;
+  color: var(--body);
+}
+.ev-filters,
+.ev-inputs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.ev-filters label {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.ev-filters label:last-child:not(:nth-child(3)) {
+  margin-left: auto;
+}
+.ev-filters select {
+  max-width: min(260px, 100%);
+  padding-right: 8px;
+}
+.ev-filters button {
+  color: var(--muted);
+}
+.ev-meta {
+  margin: 16px 0 22px;
+}
+.ev-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  gap: 18px;
+  padding-block: 24px;
+}
+.ev-metrics strong,
+.ev-plan strong {
+  display: block;
+  font-weight: 500;
+  font-size: clamp(24px, 2.5cqw, 34px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 10px 0 8px;
+}
+.ev-blocks {
+  display: grid;
+  gap: 36px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ev-blocks p,
+.ev-planner p {
+  margin: 10px 0 18px;
+  color: var(--muted);
+}
+.ev-blocks section > small,
+.ev-planner > small {
+  margin-top: 14px;
+  line-height: 1.75;
+}
+.ev-center td,
+.ev-center th {
+  text-align: right;
+  padding: 14px 12px;
+}
+.ev-center th {
+  padding-block: 12px;
+}
+.ev-center :is(td, th):first-child {
+  text-align: left;
+}
+.ev-center .ev-focus {
+  background: #faf6f9;
+}
+.ev-center .ev-focus td:first-child {
+  color: var(--ev-accent);
+  font-weight: 500;
+}
+.ev-ref {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ev-center .ev-axis {
+  width: 35%;
+  min-width: 170px;
+}
+.ev-axis span:first-child {
+  float: left;
+}
+.ev-track {
+  position: relative;
+  height: 20px;
+  color: var(--ev-accent);
+}
+.ev-track i,
+.ev-track b,
+.ev-track em {
+  position: absolute;
+  top: 50%;
+}
+.ev-track i {
+  width: 1px;
+  height: 49px;
+  background: #bababa;
+  transform: translateY(-50%);
+}
+.ev-track b {
+  height: 3px;
+  background: currentColor;
+  border-radius: 4px;
+  transform: translateY(-50%);
+}
+.ev-track em {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.ev-good {
+  color: #166749;
+}
+.ev-bad,
+.ev-center [role='alert'] {
+  color: #a32c21;
+}
+.ev-ratio {
+  display: inline-grid;
+  grid-template-columns: 82px 64px;
+  align-items: center;
+}
+.ev-ratio i,
+.ev-ratio b {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: #eee;
+}
+.ev-ratio b {
+  background: var(--ev-accent);
+}
+.ev-center summary {
+  font-size: 15px;
+}
+.ev-local {
+  margin-top: 38px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ev-setup {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ev-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ev-checks {
+  margin-top: 12px;
+}
+.ev-checks label.row {
+  flex-wrap: nowrap;
+}
+.ev-center progress {
+  accent-color: var(--ev-accent);
+}
+.ev-planner {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.ev-inputs {
+  gap: 18px;
+}
+.ev-inputs label {
+  flex: 1 1 140px;
+}
+.ev-inputs label:nth-child(2) {
+  flex-grow: 1.6;
+}
+.ev-plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 28px;
+  margin: 28px 0 14px;
+  background: #faf6f9;
+  border-radius: var(--radius);
+}
+.ev-plan > div {
+  flex: 1 1 175px;
+}
+.ev-plan > div:last-child {
+  flex-grow: 1.5;
+}
+.ev-plan b {
+  font-weight: 500;
+  display: block;
+  margin: 8px 0;
+}
+.ev-plan progress {
+  display: block;
+  height: 8px;
+  width: 100%;
+}
+@container (max-width: 880px) {
+  .ev-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ev-filters label {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ev-filters label:not(:last-child),
+  .ev-filters label:nth-child(3) {
+    flex: 1;
+  }
+}
+@container (max-width: 580px) {
+  .ev-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 10px;
+  }
+  .ev-filters button {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    width: 36px;
+    transform: rotate(90deg);
+  }
+  .ev-filters label {
+    display: grid;
+    grid-template-columns: 57px minmax(0, 1fr);
+    align-items: center;
+  }
+  .ev-filters select {
+    width: 100%;
+    max-width: none;
+    padding-left: 10px;
+    font-size: 13px;
+  }
+  .ev-filters label:last-child:not(:nth-child(3)) {
+    margin: 0;
+    grid-column: 1;
+  }
+  .ev-top {
+    align-items: start;
+  }
+  .ev-center .tabs {
+    flex-wrap: wrap;
+  }
+  .ev-center .tabs button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .ev-metrics {
+    gap: 22px 12px;
+    padding-block: 20px;
+  }
+  .ev-metrics strong {
+    font-size: 22px;
+  }
+  .ev-blocks {
+    gap: 28px;
+  }
+  .ev-plan {
+    padding: 20px;
+  }
+  .ev-center table:not(.ev-forest) tr > :first-child {
+    position: sticky;
+    left: 0;
+    min-width: 116px;
+    max-width: 120px;
+    background: white;
+    z-index: 1;
+    white-space: normal;
+  }
+  .ev-center table:not(.ev-forest) thead tr > :first-child {
+    background: #f8f8f8;
+  }
+  .ev-center table:not(.ev-forest) .ev-focus td:first-child {
+    background: #faf6f9;
+  }
+  .ev-center .ev-forest,
+  .ev-forest tbody {
+    display: block;
+  }
+  .ev-forest thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ev-forest tr {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ev-center .ev-forest td {
+    padding: 0;
+    border: none;
+    font-size: 12px;
+  }
+  .ev-center .ev-forest td:first-child {
+    grid-column: 1/3;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .ev-center .ev-forest td:nth-child(2) {
+    font-size: 15px;
+  }
+  .ev-forest td:nth-child(2)::after {
+    content: ' 元';
+  }
+  .ev-forest td:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .ev-track i {
+    height: 24px;
+  }
+  .ev-center .ev-forest td:nth-child(4) {
+    text-align: left;
+  }
+  .ev-forest td:nth-child(5)::before {
+    content: '校正 p ';
+  }
+}
+.ev-win-chart {
+  display: flex;
+  height: 26px;
+  gap: clamp(1px, 0.22cqw, 4px);
+}
+.ev-win-chart span {
+  flex: 1;
+  border-radius: 2px;
+}
+.ev-win-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 12px 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ev-win-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+:is(.ev-win-chart, .ev-win-key) .win {
+  background: #287460;
+}
+:is(.ev-win-chart, .ev-win-key) .tie {
+  background: #d9d9db;
+}
+:is(.ev-win-chart, .ev-win-key) .loss {
+  background: #aa4e37;
+}
+.ev-blocks details .scroll {
+  margin-top: 16px;
+  max-height: 460px;
+}
+.ev-member-pair {
+  margin-top: 26px;
+  padding-left: 18px;
+  border-left: 3px solid #c9abc1;
+}
+.ev-member-pair small {
+  margin-top: 12px;
+}
+.ev-blocks .ev-assumption {
+  background: #faf6f9;
+  color: #663053;
+  padding: 12px 16px;
+  margin-top: 0;
+  border-radius: 6px;
+}
+
+.ev-learning-overview :is(button, a) {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  white-space: normal;
+  padding: 0;
+  color: var(--ev-accent);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ev-learning details > .ev-learning-detail,
+.ev-learning details small {
+  margin-top: 20px;
+}
+.ev-learning > details > summary {
+  padding-block: 12px;
+  margin-bottom: 24px;
+  font-weight: 500;
+  font-size: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.ev-learning .ev-metrics strong {
+  font-size: clamp(20px, 2.35cqw, 31px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ev-months {
+  display: grid;
+  overflow-x: auto;
+  padding: 10px 0 16px;
+  margin-bottom: 16px;
+  grid-template-columns: repeat(8, minmax(92px, 1fr));
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.ev-months strong {
+  font-weight: 500;
+}
+.ev-months span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ev-column {
+  height: 164px;
+  position: relative;
+  margin-block: 12px;
+  background: linear-gradient(
+    transparent calc(50% - 0.5px),
+    var(--line) calc(50% - 0.5px),
+    var(--line) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+.ev-column i {
+  position: absolute;
+  width: 40%;
+  left: 30%;
+}
+.ev-column .positive {
+  bottom: 50%;
+  background: #177865;
+  border-radius: 4px 4px 0 0;
+}
+.ev-column .negative {
+  top: 50%;
+  background: #ad4b43;
+  border-radius: 0 0 4px 4px;
+}
+
+        main {max-width:1160px}
+        .report-title {margin:52px 0 24px; font-size:28px}
+        .report-title span {color:#8a3a6f; font-size:20px; margin-right:14px}
+        .report-lead {font-size:17px; margin:18px 0 0}
+        .report-summary {background:#faf6f9; padding:20px; margin:28px 0; border-radius:6px}
+        .report-summary p + p {margin-top:12px}
+        .report-sub {font-size:17px;margin:12px 0 20px}
+        @media print { main {width:100%;padding:0} tr, .ev-metrics {break-inside:avoid} .scroll {overflow:visible} .ev-center :is(td,th) {font-size:10px;padding:8px 4px} }
+      </style></head><body><main class="ev-center"><h1 class="report-title"><span>Looptavi</span>长期学习与分群最优策略对比</h1><div class="ev-blocks ev-learning ev-continual"><section><h2>CoffeeBar · 个体化衰减与动态回退</h2><p>纯模拟 · 每场景 12 条独立路径，每条先随机分配 40,000 人，再连续 8 个月各评估 5,000 人。两种策略只用各自已完成 72 小时结算的历史，每月更新一次。</p><div class="ev-metrics"><div><small>稳定超过滚动分群</small><strong>4 / 7 个场景</strong><small>全期与后半期均通过</small></div><div><small>稳定超过冻结 AI</small><strong>0 / 7 个场景</strong><small>衡量按月更新的额外收益</small></div><div><small>混合差异 · 全期</small><strong>+705.58</strong><small>元 / 2 万次决策，较滚动分群</small></div><div><small>混合差异 · 探索率</small><strong>0.64%</strong><small>含 1,474 次定向验证</small></div></div><p class="ev-assumption"><b>第 5 月起行为差异消失。</b> 后四个月中，9 条路径出现暂停。AI 相对滚动分群每 2 万次决策的净收益差为 -682.95 元（显著落后），相对冻结首月 AI 为 +239.16 元（证据不足）。</p></section><section class="ev-learning-overview"><h2>每 2 万次决策，AI 比滚动分群最优多赚多少</h2><p>净收益为实付扣除触达和已核销补贴，差额单位为元。全期及第 5 至 8 月均需胜过半数路径，且校正区间下限大于零，才算稳定领先。</p><div class="scroll"><table><thead><tr><th>场景</th><th>全期均值</th><th>胜 / 平 / 负</th><th>全期校正区间</th><th>后半期均值</th><th>后半期胜 / 平 / 负</th><th>长期判断</th></tr></thead><tbody><tr class=""><td><a href="#case-mixed">混合差异</a></td><td>+705.58</td><td>12 / 0 / 0</td><td>+334.90 至 +1,076.26</td><td>+650.78</td><td>12 / 0 / 0</td><td>稳定领先</td></tr><tr class=""><td><a href="#case-heterogeneous">明显差异</a></td><td>+677.56</td><td>12 / 0 / 0</td><td>+207.25 至 +1,147.87</td><td>+607.74</td><td>12 / 0 / 0</td><td>稳定领先</td></tr><tr class=""><td><a href="#case-base">原始场景</a></td><td>-80.95</td><td>4 / 0 / 8</td><td>-562.71 至 +400.81</td><td>-141.33</td><td>4 / 0 / 8</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-weak">弱差异</a></td><td>+17.67</td><td>4 / 0 / 8</td><td>-164.04 至 +199.38</td><td>-44.89</td><td>3 / 0 / 9</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-higher">短信授权者自然购买率偏高</a></td><td>+6,544.13</td><td>12 / 0 / 0</td><td>+3,869.03 至 +9,219.24</td><td>+6,661.11</td><td>12 / 0 / 0</td><td>稳定领先</td></tr><tr class=""><td><a href="#case-lower">短信授权者自然购买率偏低</a></td><td>+1,298.39</td><td>12 / 0 / 0</td><td>+628.35 至 +1,968.42</td><td>+1,363.38</td><td>11 / 0 / 1</td><td>稳定领先</td></tr><tr class=""><td><a href="#case-fade">中途差异消失</a></td><td>+38.71</td><td>7 / 0 / 5</td><td>-316.97 至 +394.40</td><td>-682.95</td><td>0 / 0 / 12</td><td>后半期落后</td></tr></tbody></table></div><small>按独立路径配对计算 95% 同时区间，每种参照分别校正 14 次比较。月度数据相关，不能当成独立实验。点击场景查看分群漏判、持续学习贡献和后半期区间。</small></section><section class="ev-continual-learning"><h2>每月更新比冻结首月 AI 多赚多少</h2><p>冻结首月模型在后续月份继续使用原有选路和探索规则。差额单位为元，统一折算为每 2 万次决策。暂停次数包括连续暂停的月份。</p><div class="scroll"><table><thead><tr><th>场景</th><th>全期差额</th><th>胜 / 平 / 负</th><th>后半期差额</th><th>后半期校正区间</th><th>暂停次数</th><th>探索率</th><th>长期判断</th></tr></thead><tbody><tr class=""><td>混合差异</td><td>+9.18</td><td>7 / 0 / 5</td><td>+35.24</td><td>-145.96 至 +216.43</td><td>0 / 480</td><td>0.64%</td><td>未证实领先</td></tr><tr class=""><td>明显差异</td><td>-21.31</td><td>6 / 0 / 6</td><td>+4.85</td><td>-188.53 至 +198.23</td><td>6 / 480</td><td>0.72%</td><td>未证实领先</td></tr><tr class=""><td>原始场景</td><td>+23.65</td><td>4 / 3 / 5</td><td>+19.06</td><td>-187.03 至 +225.16</td><td>0 / 480</td><td>0.32%</td><td>未证实领先</td></tr><tr class=""><td>弱差异</td><td>+115.29</td><td>3 / 3 / 6</td><td>+151.91</td><td>-348.37 至 +652.20</td><td>4 / 480</td><td>0.36%</td><td>未证实领先</td></tr><tr class=""><td>短信授权者自然购买率偏高</td><td>+0.95</td><td>6 / 2 / 4</td><td>-1.49</td><td>-5.25 至 +2.26</td><td>0 / 480</td><td>0.31%</td><td>未证实领先</td></tr><tr class=""><td>短信授权者自然购买率偏低</td><td>+52.70</td><td>6 / 1 / 5</td><td>+52.44</td><td>-97.36 至 +202.23</td><td>0 / 480</td><td>0.34%</td><td>未证实领先</td></tr><tr class=""><td>中途差异消失</td><td>+111.14</td><td>7 / 0 / 5</td><td>+239.16</td><td>-289.22 至 +767.54</td><td>25 / 480</td><td>0.73%</td><td>未证实领先</td></tr></tbody></table></div><small>滚动分群按阶段的历史平均净收益选择有资格的最佳动作，包含不触达。AI 内部回退使用带保护的分群增量估计，和外部参照策略计算方式不同。两个版本使用不同随机种子，不能把版本间的数字差异直接归因于功能改动。</small></section><details open="" id="case-mixed"><summary>混合差异 · 后半期稳定领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>混合差异 · 逐月净收益差</h2><p>每 2 万次决策较滚动分群最优的净收益差，单位为元。深绿表示领先，红色表示落后。</p><div class="ev-months" aria-label="逐月净收益差，单位为元"><div title="第 1 月，较分群 +707.94 元，较冻结 AI 0.00 元"><strong>+707.94</strong><div class="ev-column"><i class="positive" style="height:38.87473367452281%"></i></div><span>第 1 月</span></div><div title="第 2 月，较分群 +563.51 元，较冻结 AI -87.47 元"><strong>+563.51</strong><div class="ev-column"><i class="positive" style="height:30.943908742797312%"></i></div><span>第 2 月</span></div><div title="第 3 月，较分群 +859.53 元，较冻结 AI +31.70 元"><strong>+859.53</strong><div class="ev-column"><i class="positive" style="height:47.19873188803713%"></i></div><span>第 3 月</span></div><div title="第 4 月，较分群 +910.54 元，较冻结 AI -11.75 元"><strong>+910.54</strong><div class="ev-column"><i class="positive" style="height:50%"></i></div><span>第 4 月</span></div><div title="第 5 月，较分群 +552.94 元，较冻结 AI -0.78 元"><strong>+552.94</strong><div class="ev-column"><i class="positive" style="height:30.363300898368%"></i></div><span>第 5 月</span></div><div title="第 6 月，较分群 +654.55 元，较冻结 AI +70.81 元"><strong>+654.55</strong><div class="ev-column"><i class="positive" style="height:35.9429569266589%"></i></div><span>第 6 月</span></div><div title="第 7 月，较分群 +757.09 元，较冻结 AI -40.59 元"><strong>+757.09</strong><div class="ev-column"><i class="positive" style="height:41.57386459317182%"></i></div><span>第 7 月</span></div><div title="第 8 月，较分群 +638.55 元，较冻结 AI +111.50 元"><strong>+638.55</strong><div class="ev-column"><i class="positive" style="height:35.06417437271656%"></i></div><span>第 8 月</span></div></div><details><summary>逐月结算与训练样本</summary><div class="scroll"><table><thead><tr><th>月份</th><th>平均训练数</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>暂停分群次数</th><th>旧样本降权次数</th><th>恢复次数</th><th>定向验证人数</th><th>探索率</th><th>动作改变率</th></tr></thead><tbody><tr><td>第 1 月</td><td>37,709</td><td>+707.94</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>305</td><td>0.83%</td><td>0.00%</td></tr><tr><td>第 2 月</td><td>42,427</td><td>+563.51</td><td>-87.47</td><td>0 / 60</td><td>0</td><td>0</td><td>145</td><td>0.59%</td><td>0.70%</td></tr><tr><td>第 3 月</td><td>47,137</td><td>+859.53</td><td>+31.70</td><td>0 / 60</td><td>3</td><td>0</td><td>159</td><td>0.56%</td><td>0.49%</td></tr><tr><td>第 4 月</td><td>51,856</td><td>+910.54</td><td>-11.75</td><td>0 / 60</td><td>7</td><td>0</td><td>192</td><td>0.64%</td><td>1.32%</td></tr><tr><td>第 5 月</td><td>56,567</td><td>+552.94</td><td>-0.78</td><td>0 / 60</td><td>5</td><td>0</td><td>185</td><td>0.63%</td><td>0.99%</td></tr><tr><td>第 6 月</td><td>61,281</td><td>+654.55</td><td>+70.81</td><td>0 / 60</td><td>1</td><td>0</td><td>164</td><td>0.57%</td><td>2.08%</td></tr><tr><td>第 7 月</td><td>65,995</td><td>+757.09</td><td>-40.59</td><td>0 / 60</td><td>2</td><td>0</td><td>162</td><td>0.64%</td><td>2.15%</td></tr><tr><td>第 8 月</td><td>70,703</td><td>+638.55</td><td>+111.50</td><td>0 / 60</td><td>4</td><td>0</td><td>162</td><td>0.66%</td><td>1.52%</td></tr></tbody></table></div><small>训练数为每条路径的平均值。降权次数表示当月有多少次分群训练降低了 60 天窗口外的样本权重。动作改变率和探索率只统计有多种动作可选的决策，改变率以冻结首月 AI 为对照。</small></details></section><section><h2>持续学习贡献与探索成本</h2><p>将初始模型、触达保护和随机数固定，比较按月更新与冻结模型的结算结果。全期与后半期分别计算校正区间。</p><div class="scroll"><table><thead><tr><th>参照策略</th><th>全期差额（元）</th><th>全期校正区间</th><th>后半期差额（元）</th><th>后半期校正区间</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>+705.58</td><td>+334.90 至 +1,076.26</td><td>+650.78</td><td>+261.63 至 +1,039.93</td></tr><tr><td>冻结首月 AI</td><td>+9.18</td><td>-87.94 至 +106.30</td><td>+35.24</td><td>-145.96 至 +216.43</td></tr><tr><td>冻结分群最优</td><td>+846.23</td><td>+225.30 至 +1,467.16</td><td>+909.90</td><td>+375.33 至 +1,444.48</td></tr><tr><td>同模型关闭动态回退和定向验证</td><td>-47.64</td><td>-101.61 至 +6.33</td><td>-54.65</td><td>-116.17 至 +6.88</td></tr></tbody></table></div><small>最后一行保留相同的历史与学习权重，只比较当次决策。冻结首月 AI 沿用首月验证分流。探索的预期损失为每 2 万次 +84.23 元，结算损失为 +86.68 元，均以同一模型关闭探索为基准。损失为负表示本次探索带来更多收益。</small></section><section class="ev-monitor-breakdown"><h2>哪些分群暂停了个体化</h2><p>暂停后使用带触达保护的分群增量策略。推荐不同的会员仍有机会随机验证另一种动作。恢复需要暂停后新结算的正收益证据，并重新通过分群验证。</p><div class="scroll"><table><thead><tr><th>会员分群</th><th>净收益预警</th><th>响应预警</th><th>暂停 / 总次数</th><th>暂停时仍有正机会</th><th>重新启用</th><th>推荐分歧人数</th><th>定向验证人数</th></tr></thead><tbody><tr><td>临近升级</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>3,395</td><td>229</td></tr><tr><td>加购未付</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>236</td><td>24</td></tr><tr><td>沉默会员</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>首单新客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>20,986</td><td>1,221</td></tr><tr><td>高频熟客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><small>每条路径每月每个分群计一次。预警只统计新触发，暂停包括延续的月份。模拟器在结算后比较同一模型开启和关闭个体化时的预期净收益，诊断暂停期间仍有多少正机会。模型无法读取这项诊断。</small></section></div></details><details open="" id="case-heterogeneous"><summary>明显差异 · 后半期稳定领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>明显差异 · 逐月净收益差</h2><p>每 2 万次决策较滚动分群最优的净收益差，单位为元。深绿表示领先，红色表示落后。</p><div class="ev-months" aria-label="逐月净收益差，单位为元"><div title="第 1 月，较分群 +736.72 元，较冻结 AI 0.00 元"><strong>+736.72</strong><div class="ev-column"><i class="positive" style="height:41.119222769200995%"></i></div><span>第 1 月</span></div><div title="第 2 月，较分群 +558.18 元，较冻结 AI -93.51 元"><strong>+558.18</strong><div class="ev-column"><i class="positive" style="height:31.154348481296672%"></i></div><span>第 2 月</span></div><div title="第 3 月，较分群 +798.78 元，较冻结 AI +11.95 元"><strong>+798.78</strong><div class="ev-column"><i class="positive" style="height:44.583049611347384%"></i></div><span>第 3 月</span></div><div title="第 4 月，较分群 +895.83 元，较冻结 AI -108.30 元"><strong>+895.83</strong><div class="ev-column"><i class="positive" style="height:50%"></i></div><span>第 4 月</span></div><div title="第 5 月，较分群 +590.87 元，较冻结 AI -12.81 元"><strong>+590.87</strong><div class="ev-column"><i class="positive" style="height:32.97891340991036%"></i></div><span>第 5 月</span></div><div title="第 6 月，较分群 +499.66 元，较冻结 AI +8.38 元"><strong>+499.66</strong><div class="ev-column"><i class="positive" style="height:27.887917722484545%"></i></div><span>第 6 月</span></div><div title="第 7 月，较分群 +693.69 元，较冻结 AI -34.14 元"><strong>+693.69</strong><div class="ev-column"><i class="positive" style="height:38.71772546130404%"></i></div><span>第 7 月</span></div><div title="第 8 月，较分群 +646.75 元，较冻结 AI +57.97 元"><strong>+646.75</strong><div class="ev-column"><i class="positive" style="height:36.097808736032505%"></i></div><span>第 8 月</span></div></div><details><summary>逐月结算与训练样本</summary><div class="scroll"><table><thead><tr><th>月份</th><th>平均训练数</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>暂停分群次数</th><th>旧样本降权次数</th><th>恢复次数</th><th>定向验证人数</th><th>探索率</th><th>动作改变率</th></tr></thead><tbody><tr><td>第 1 月</td><td>37,709</td><td>+736.72</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>366</td><td>0.94%</td><td>0.00%</td></tr><tr><td>第 2 月</td><td>42,427</td><td>+558.18</td><td>-93.51</td><td>0 / 60</td><td>0</td><td>0</td><td>172</td><td>0.64%</td><td>0.74%</td></tr><tr><td>第 3 月</td><td>47,137</td><td>+798.78</td><td>+11.95</td><td>1 / 60</td><td>5</td><td>0</td><td>185</td><td>0.62%</td><td>0.86%</td></tr><tr><td>第 4 月</td><td>51,856</td><td>+895.83</td><td>-108.30</td><td>1 / 60</td><td>9</td><td>0</td><td>219</td><td>0.71%</td><td>1.71%</td></tr><tr><td>第 5 月</td><td>56,567</td><td>+590.87</td><td>-12.81</td><td>1 / 60</td><td>7</td><td>0</td><td>223</td><td>0.72%</td><td>1.29%</td></tr><tr><td>第 6 月</td><td>61,281</td><td>+499.66</td><td>+8.38</td><td>1 / 60</td><td>2</td><td>0</td><td>187</td><td>0.62%</td><td>2.85%</td></tr><tr><td>第 7 月</td><td>65,995</td><td>+693.69</td><td>-34.14</td><td>1 / 60</td><td>4</td><td>0</td><td>196</td><td>0.72%</td><td>2.77%</td></tr><tr><td>第 8 月</td><td>70,703</td><td>+646.75</td><td>+57.97</td><td>1 / 60</td><td>6</td><td>0</td><td>203</td><td>0.76%</td><td>2.25%</td></tr></tbody></table></div><small>训练数为每条路径的平均值。降权次数表示当月有多少次分群训练降低了 60 天窗口外的样本权重。动作改变率和探索率只统计有多种动作可选的决策，改变率以冻结首月 AI 为对照。</small></details></section><section><h2>持续学习贡献与探索成本</h2><p>将初始模型、触达保护和随机数固定，比较按月更新与冻结模型的结算结果。全期与后半期分别计算校正区间。</p><div class="scroll"><table><thead><tr><th>参照策略</th><th>全期差额（元）</th><th>全期校正区间</th><th>后半期差额（元）</th><th>后半期校正区间</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>+677.56</td><td>+207.25 至 +1,147.87</td><td>+607.74</td><td>+174.99 至 +1,040.49</td></tr><tr><td>冻结首月 AI</td><td>-21.31</td><td>-161.85 至 +119.23</td><td>+4.85</td><td>-188.53 至 +198.23</td></tr><tr><td>冻结分群最优</td><td>+922.35</td><td>+184.21 至 +1,660.49</td><td>+917.77</td><td>+381.61 至 +1,453.94</td></tr><tr><td>同模型关闭动态回退和定向验证</td><td>-45.49</td><td>-96.13 至 +5.14</td><td>-53.68</td><td>-118.12 至 +10.76</td></tr></tbody></table></div><small>最后一行保留相同的历史与学习权重，只比较当次决策。冻结首月 AI 沿用首月验证分流。探索的预期损失为每 2 万次 +81.84 元，结算损失为 +96.72 元，均以同一模型关闭探索为基准。损失为负表示本次探索带来更多收益。</small></section><section class="ev-monitor-breakdown"><h2>哪些分群暂停了个体化</h2><p>暂停后使用带触达保护的分群增量策略。推荐不同的会员仍有机会随机验证另一种动作。恢复需要暂停后新结算的正收益证据，并重新通过分群验证。</p><div class="scroll"><table><thead><tr><th>会员分群</th><th>净收益预警</th><th>响应预警</th><th>暂停 / 总次数</th><th>暂停时仍有正机会</th><th>重新启用</th><th>推荐分歧人数</th><th>定向验证人数</th></tr></thead><tbody><tr><td>临近升级</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>3,395</td><td>229</td></tr><tr><td>加购未付</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>2,984</td><td>209</td></tr><tr><td>沉默会员</td><td>0</td><td>1</td><td>6 / 96</td><td>3</td><td>0</td><td>1,350</td><td>92</td></tr><tr><td>首单新客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>20,986</td><td>1,221</td></tr><tr><td>高频熟客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><small>每条路径每月每个分群计一次。预警只统计新触发，暂停包括延续的月份。模拟器在结算后比较同一模型开启和关闭个体化时的预期净收益，诊断暂停期间仍有多少正机会。模型无法读取这项诊断。</small></section></div></details><details open="" id="case-base"><summary>原始场景 · 后半期证据不足</summary><div class="ev-blocks ev-learning-detail"><section><h2>原始场景 · 逐月净收益差</h2><p>每 2 万次决策较滚动分群最优的净收益差，单位为元。深绿表示领先，红色表示落后。</p><div class="ev-months" aria-label="逐月净收益差，单位为元"><div title="第 1 月，较分群 +291.63 元，较冻结 AI 0.00 元"><strong>+291.63</strong><div class="ev-column"><i class="positive" style="height:50%"></i></div><span>第 1 月</span></div><div title="第 2 月，较分群 -262.73 元，较冻结 AI +13.52 元"><strong>-262.73</strong><div class="ev-column"><i class="negative" style="height:45.0445765230312%"></i></div><span>第 2 月</span></div><div title="第 3 月，较分群 -30.43 元，较冻结 AI -3.56 元"><strong>-30.43</strong><div class="ev-column"><i class="negative" style="height:5.217167676305864%"></i></div><span>第 3 月</span></div><div title="第 4 月，较分群 -80.72 元，较冻结 AI +102.97 元"><strong>-80.72</strong><div class="ev-column"><i class="negative" style="height:13.839867413418677%"></i></div><span>第 4 月</span></div><div title="第 5 月，较分群 -182.55 元，较冻结 AI -11.57 元"><strong>-182.55</strong><div class="ev-column"><i class="negative" style="height:31.297291118985026%"></i></div><span>第 5 月</span></div><div title="第 6 月，较分群 -182.06 元，较冻结 AI +24.78 元"><strong>-182.06</strong><div class="ev-column"><i class="negative" style="height:31.213853011772773%"></i></div><span>第 6 月</span></div><div title="第 7 月，较分群 -191.33 元，较冻结 AI -18.01 元"><strong>-191.33</strong><div class="ev-column"><i class="negative" style="height:32.8037489998857%"></i></div><span>第 7 月</span></div><div title="第 8 月，较分群 -9.37 元，较冻结 AI +81.06 元"><strong>-9.37</strong><div class="ev-column"><i class="negative" style="height:1.60704080466339%"></i></div><span>第 8 月</span></div></div><details><summary>逐月结算与训练样本</summary><div class="scroll"><table><thead><tr><th>月份</th><th>平均训练数</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>暂停分群次数</th><th>旧样本降权次数</th><th>恢复次数</th><th>定向验证人数</th><th>探索率</th><th>动作改变率</th></tr></thead><tbody><tr><td>第 1 月</td><td>37,709</td><td>+291.63</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>8</td><td>0.31%</td><td>0.00%</td></tr><tr><td>第 2 月</td><td>42,427</td><td>-262.73</td><td>+13.52</td><td>0 / 60</td><td>0</td><td>0</td><td>10</td><td>0.35%</td><td>0.25%</td></tr><tr><td>第 3 月</td><td>47,137</td><td>-30.43</td><td>-3.56</td><td>0 / 60</td><td>0</td><td>0</td><td>6</td><td>0.29%</td><td>0.26%</td></tr><tr><td>第 4 月</td><td>51,856</td><td>-80.72</td><td>+102.97</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.30%</td><td>0.41%</td></tr><tr><td>第 5 月</td><td>56,567</td><td>-182.55</td><td>-11.57</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.31%</td><td>0.42%</td></tr><tr><td>第 6 月</td><td>61,281</td><td>-182.06</td><td>+24.78</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.27%</td><td>0.42%</td></tr><tr><td>第 7 月</td><td>65,995</td><td>-191.33</td><td>-18.01</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.35%</td><td>0.44%</td></tr><tr><td>第 8 月</td><td>70,703</td><td>-9.37</td><td>+81.06</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.37%</td><td>0.84%</td></tr></tbody></table></div><small>训练数为每条路径的平均值。降权次数表示当月有多少次分群训练降低了 60 天窗口外的样本权重。动作改变率和探索率只统计有多种动作可选的决策，改变率以冻结首月 AI 为对照。</small></details></section><section><h2>持续学习贡献与探索成本</h2><p>将初始模型、触达保护和随机数固定，比较按月更新与冻结模型的结算结果。全期与后半期分别计算校正区间。</p><div class="scroll"><table><thead><tr><th>参照策略</th><th>全期差额（元）</th><th>全期校正区间</th><th>后半期差额（元）</th><th>后半期校正区间</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>-80.95</td><td>-562.71 至 +400.81</td><td>-141.33</td><td>-542.22 至 +259.57</td></tr><tr><td>冻结首月 AI</td><td>+23.65</td><td>-91.75 至 +139.04</td><td>+19.06</td><td>-187.03 至 +225.16</td></tr><tr><td>冻结分群最优</td><td>+354.29</td><td>-586.13 至 +1,294.70</td><td>+377.91</td><td>-474.43 至 +1,230.24</td></tr><tr><td>同模型关闭动态回退和定向验证</td><td>+3.37</td><td>-9.07 至 +15.81</td><td>0.00</td><td>无法估计</td></tr></tbody></table></div><small>最后一行保留相同的历史与学习权重，只比较当次决策。冻结首月 AI 沿用首月验证分流。探索的预期损失为每 2 万次 +44.70 元，结算损失为 +37.41 元，均以同一模型关闭探索为基准。损失为负表示本次探索带来更多收益。</small></section><section class="ev-monitor-breakdown"><h2>哪些分群暂停了个体化</h2><p>暂停后使用带触达保护的分群增量策略。推荐不同的会员仍有机会随机验证另一种动作。恢复需要暂停后新结算的正收益证据，并重新通过分群验证。</p><div class="scroll"><table><thead><tr><th>会员分群</th><th>净收益预警</th><th>响应预警</th><th>暂停 / 总次数</th><th>暂停时仍有正机会</th><th>重新启用</th><th>推荐分歧人数</th><th>定向验证人数</th></tr></thead><tbody><tr><td>临近升级</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>加购未付</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>236</td><td>24</td></tr><tr><td>沉默会员</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>首单新客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>高频熟客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><small>每条路径每月每个分群计一次。预警只统计新触发，暂停包括延续的月份。模拟器在结算后比较同一模型开启和关闭个体化时的预期净收益，诊断暂停期间仍有多少正机会。模型无法读取这项诊断。</small></section></div></details><details open="" id="case-weak"><summary>弱差异 · 后半期证据不足</summary><div class="ev-blocks ev-learning-detail"><section><h2>弱差异 · 逐月净收益差</h2><p>每 2 万次决策较滚动分群最优的净收益差，单位为元。深绿表示领先，红色表示落后。</p><div class="ev-months" aria-label="逐月净收益差，单位为元"><div title="第 1 月，较分群 +81.84 元，较冻结 AI 0.00 元"><strong>+81.84</strong><div class="ev-column"><i class="positive" style="height:36.493757431629014%"></i></div><span>第 1 月</span></div><div title="第 2 月，较分群 +94.02 元，较冻结 AI +99.77 元"><strong>+94.02</strong><div class="ev-column"><i class="positive" style="height:41.92330558858502%"></i></div><span>第 2 月</span></div><div title="第 3 月，较分群 +112.13 元，较冻结 AI +41.55 元"><strong>+112.13</strong><div class="ev-column"><i class="positive" style="height:50%"></i></div><span>第 3 月</span></div><div title="第 4 月，较分群 +32.95 元，较冻结 AI +173.34 元"><strong>+32.95</strong><div class="ev-column"><i class="positive" style="height:14.693816884661118%"></i></div><span>第 4 月</span></div><div title="第 5 月，较分群 -32.54 元，较冻结 AI +166.11 元"><strong>-32.54</strong><div class="ev-column"><i class="negative" style="height:14.510998810939357%"></i></div><span>第 5 月</span></div><div title="第 6 月，较分群 -6.45 元，较冻结 AI +191.78 元"><strong>-6.45</strong><div class="ev-column"><i class="negative" style="height:2.877526753864447%"></i></div><span>第 6 月</span></div><div title="第 7 月，较分群 -45.74 元，较冻结 AI +191.01 元"><strong>-45.74</strong><div class="ev-column"><i class="negative" style="height:20.395362663495842%"></i></div><span>第 7 月</span></div><div title="第 8 月，较分群 -94.84 元，较冻结 AI +58.74 元"><strong>-94.84</strong><div class="ev-column"><i class="negative" style="height:42.287455410225924%"></i></div><span>第 8 月</span></div></div><details><summary>逐月结算与训练样本</summary><div class="scroll"><table><thead><tr><th>月份</th><th>平均训练数</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>暂停分群次数</th><th>旧样本降权次数</th><th>恢复次数</th><th>定向验证人数</th><th>探索率</th><th>动作改变率</th></tr></thead><tbody><tr><td>第 1 月</td><td>37,709</td><td>+81.84</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>12</td><td>0.31%</td><td>0.00%</td></tr><tr><td>第 2 月</td><td>42,427</td><td>+94.02</td><td>+99.77</td><td>0 / 60</td><td>0</td><td>0</td><td>11</td><td>0.35%</td><td>0.47%</td></tr><tr><td>第 3 月</td><td>47,137</td><td>+112.13</td><td>+41.55</td><td>0 / 60</td><td>0</td><td>0</td><td>7</td><td>0.29%</td><td>0.46%</td></tr><tr><td>第 4 月</td><td>51,856</td><td>+32.95</td><td>+173.34</td><td>0 / 60</td><td>0</td><td>0</td><td>3</td><td>0.30%</td><td>0.51%</td></tr><tr><td>第 5 月</td><td>56,567</td><td>-32.54</td><td>+166.11</td><td>1 / 60</td><td>1</td><td>0</td><td>0</td><td>0.33%</td><td>0.64%</td></tr><tr><td>第 6 月</td><td>61,281</td><td>-6.45</td><td>+191.78</td><td>1 / 60</td><td>1</td><td>0</td><td>0</td><td>0.33%</td><td>0.86%</td></tr><tr><td>第 7 月</td><td>65,995</td><td>-45.74</td><td>+191.01</td><td>1 / 60</td><td>1</td><td>0</td><td>0</td><td>0.45%</td><td>0.94%</td></tr><tr><td>第 8 月</td><td>70,703</td><td>-94.84</td><td>+58.74</td><td>1 / 60</td><td>1</td><td>0</td><td>0</td><td>0.51%</td><td>1.10%</td></tr></tbody></table></div><small>训练数为每条路径的平均值。降权次数表示当月有多少次分群训练降低了 60 天窗口外的样本权重。动作改变率和探索率只统计有多种动作可选的决策，改变率以冻结首月 AI 为对照。</small></details></section><section><h2>持续学习贡献与探索成本</h2><p>将初始模型、触达保护和随机数固定，比较按月更新与冻结模型的结算结果。全期与后半期分别计算校正区间。</p><div class="scroll"><table><thead><tr><th>参照策略</th><th>全期差额（元）</th><th>全期校正区间</th><th>后半期差额（元）</th><th>后半期校正区间</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>+17.67</td><td>-164.04 至 +199.38</td><td>-44.89</td><td>-180.50 至 +90.71</td></tr><tr><td>冻结首月 AI</td><td>+115.29</td><td>-277.25 至 +507.83</td><td>+151.91</td><td>-348.37 至 +652.20</td></tr><tr><td>冻结分群最优</td><td>+173.41</td><td>-335.42 至 +682.24</td><td>+218.26</td><td>-244.32 至 +680.85</td></tr><tr><td>同模型关闭动态回退和定向验证</td><td>+4.51</td><td>-12.13 至 +21.16</td><td>0.00</td><td>无法估计</td></tr></tbody></table></div><small>最后一行保留相同的历史与学习权重，只比较当次决策。冻结首月 AI 沿用首月验证分流。探索的预期损失为每 2 万次 +57.58 元，结算损失为 +47.90 元，均以同一模型关闭探索为基准。损失为负表示本次探索带来更多收益。</small></section><section class="ev-monitor-breakdown"><h2>哪些分群暂停了个体化</h2><p>暂停后使用带触达保护的分群增量策略。推荐不同的会员仍有机会随机验证另一种动作。恢复需要暂停后新结算的正收益证据，并重新通过分群验证。</p><div class="scroll"><table><thead><tr><th>会员分群</th><th>净收益预警</th><th>响应预警</th><th>暂停 / 总次数</th><th>暂停时仍有正机会</th><th>重新启用</th><th>推荐分歧人数</th><th>定向验证人数</th></tr></thead><tbody><tr><td>临近升级</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>加购未付</td><td>0</td><td>1</td><td>4 / 96</td><td>0</td><td>0</td><td>599</td><td>33</td></tr><tr><td>沉默会员</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>首单新客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>高频熟客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><small>每条路径每月每个分群计一次。预警只统计新触发，暂停包括延续的月份。模拟器在结算后比较同一模型开启和关闭个体化时的预期净收益，诊断暂停期间仍有多少正机会。模型无法读取这项诊断。</small></section></div></details><details open="" id="case-higher"><summary>短信授权者自然购买率偏高 · 后半期稳定领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>短信授权者自然购买率偏高 · 逐月净收益差</h2><p>每 2 万次决策较滚动分群最优的净收益差，单位为元。深绿表示领先，红色表示落后。</p><div class="ev-months" aria-label="逐月净收益差，单位为元"><div title="第 1 月，较分群 +5,732.53 元，较冻结 AI 0.00 元"><strong>+5,732.53</strong><div class="ev-column"><i class="positive" style="height:40.88471658658166%"></i></div><span>第 1 月</span></div><div title="第 2 月，较分群 +6,502.40 元，较冻结 AI +13.55 元"><strong>+6,502.40</strong><div class="ev-column"><i class="positive" style="height:46.375468219107994%"></i></div><span>第 2 月</span></div><div title="第 3 月，较分群 +6,687.26 元，较冻结 AI 0.00 元"><strong>+6,687.26</strong><div class="ev-column"><i class="positive" style="height:47.69385150690715%"></i></div><span>第 3 月</span></div><div title="第 4 月，较分群 +6,786.44 元，较冻结 AI +0.04 元"><strong>+6,786.44</strong><div class="ev-column"><i class="positive" style="height:48.401255811432385%"></i></div><span>第 4 月</span></div><div title="第 5 月，较分群 +6,353.52 元，较冻结 AI -3.00 元"><strong>+6,353.52</strong><div class="ev-column"><i class="positive" style="height:45.31360101027871%"></i></div><span>第 5 月</span></div><div title="第 6 月，较分群 +6,415.41 元，较冻结 AI -0.00 元"><strong>+6,415.41</strong><div class="ev-column"><i class="positive" style="height:45.755003608817496%"></i></div><span>第 6 月</span></div><div title="第 7 月，较分群 +6,864.91 元，较冻结 AI +0.02 元"><strong>+6,864.91</strong><div class="ev-column"><i class="positive" style="height:48.96086025840845%"></i></div><span>第 7 月</span></div><div title="第 8 月，较分群 +7,010.61 元，较冻结 AI -2.99 元"><strong>+7,010.61</strong><div class="ev-column"><i class="positive" style="height:50%"></i></div><span>第 8 月</span></div></div><details><summary>逐月结算与训练样本</summary><div class="scroll"><table><thead><tr><th>月份</th><th>平均训练数</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>暂停分群次数</th><th>旧样本降权次数</th><th>恢复次数</th><th>定向验证人数</th><th>探索率</th><th>动作改变率</th></tr></thead><tbody><tr><td>第 1 月</td><td>37,709</td><td>+5,732.53</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.29%</td><td>0.00%</td></tr><tr><td>第 2 月</td><td>42,427</td><td>+6,502.40</td><td>+13.55</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.33%</td><td>0.24%</td></tr><tr><td>第 3 月</td><td>47,137</td><td>+6,687.26</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.28%</td><td>0.00%</td></tr><tr><td>第 4 月</td><td>51,856</td><td>+6,786.44</td><td>+0.04</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.30%</td><td>0.01%</td></tr><tr><td>第 5 月</td><td>56,567</td><td>+6,353.52</td><td>-3.00</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.31%</td><td>0.00%</td></tr><tr><td>第 6 月</td><td>61,281</td><td>+6,415.41</td><td>-0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.27%</td><td>0.00%</td></tr><tr><td>第 7 月</td><td>65,995</td><td>+6,864.91</td><td>+0.02</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.35%</td><td>0.00%</td></tr><tr><td>第 8 月</td><td>70,703</td><td>+7,010.61</td><td>-2.99</td><td>0 / 60</td><td>0</td><td>0</td><td>0</td><td>0.37%</td><td>0.01%</td></tr></tbody></table></div><small>训练数为每条路径的平均值。降权次数表示当月有多少次分群训练降低了 60 天窗口外的样本权重。动作改变率和探索率只统计有多种动作可选的决策，改变率以冻结首月 AI 为对照。</small></details></section><section><h2>持续学习贡献与探索成本</h2><p>将初始模型、触达保护和随机数固定，比较按月更新与冻结模型的结算结果。全期与后半期分别计算校正区间。</p><div class="scroll"><table><thead><tr><th>参照策略</th><th>全期差额（元）</th><th>全期校正区间</th><th>后半期差额（元）</th><th>后半期校正区间</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>+6,544.13</td><td>+3,869.03 至 +9,219.24</td><td>+6,661.11</td><td>+3,782.87 至 +9,539.35</td></tr><tr><td>冻结首月 AI</td><td>+0.95</td><td>-5.81 至 +7.71</td><td>-1.49</td><td>-5.25 至 +2.26</td></tr><tr><td>冻结分群最优</td><td>+5,779.44</td><td>+3,297.19 至 +8,261.69</td><td>+5,786.04</td><td>+3,170.69 至 +8,401.39</td></tr><tr><td>同模型关闭动态回退和定向验证</td><td>0.00</td><td>无法估计</td><td>0.00</td><td>无法估计</td></tr></tbody></table></div><small>最后一行保留相同的历史与学习权重，只比较当次决策。冻结首月 AI 沿用首月验证分流。探索的预期损失为每 2 万次 +47.07 元，结算损失为 +41.22 元，均以同一模型关闭探索为基准。损失为负表示本次探索带来更多收益。</small></section><section class="ev-monitor-breakdown"><h2>哪些分群暂停了个体化</h2><p>暂停后使用带触达保护的分群增量策略。推荐不同的会员仍有机会随机验证另一种动作。恢复需要暂停后新结算的正收益证据，并重新通过分群验证。</p><div class="scroll"><table><thead><tr><th>会员分群</th><th>净收益预警</th><th>响应预警</th><th>暂停 / 总次数</th><th>暂停时仍有正机会</th><th>重新启用</th><th>推荐分歧人数</th><th>定向验证人数</th></tr></thead><tbody><tr><td>临近升级</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>加购未付</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>沉默会员</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>首单新客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>高频熟客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><small>每条路径每月每个分群计一次。预警只统计新触发，暂停包括延续的月份。模拟器在结算后比较同一模型开启和关闭个体化时的预期净收益，诊断暂停期间仍有多少正机会。模型无法读取这项诊断。</small></section></div></details><details open="" id="case-lower"><summary>短信授权者自然购买率偏低 · 后半期稳定领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>短信授权者自然购买率偏低 · 逐月净收益差</h2><p>每 2 万次决策较滚动分群最优的净收益差，单位为元。深绿表示领先，红色表示落后。</p><div class="ev-months" aria-label="逐月净收益差，单位为元"><div title="第 1 月，较分群 +1,284.50 元，较冻结 AI 0.00 元"><strong>+1,284.50</strong><div class="ev-column"><i class="positive" style="height:35.76484149641933%"></i></div><span>第 1 月</span></div><div title="第 2 月，较分群 +1,250.89 元，较冻结 AI +47.21 元"><strong>+1,250.89</strong><div class="ev-column"><i class="positive" style="height:34.82902254578394%"></i></div><span>第 2 月</span></div><div title="第 3 月，较分群 +1,149.41 元，较冻结 AI +58.03 元"><strong>+1,149.41</strong><div class="ev-column"><i class="positive" style="height:32.003560251407954%"></i></div><span>第 3 月</span></div><div title="第 4 月，较分群 +1,248.81 元，较冻结 AI +106.58 元"><strong>+1,248.81</strong><div class="ev-column"><i class="positive" style="height:34.77120094445043%"></i></div><span>第 4 月</span></div><div title="第 5 月，较分群 +1,173.06 元，较冻结 AI +43.63 元"><strong>+1,173.06</strong><div class="ev-column"><i class="positive" style="height:32.66215107494348%"></i></div><span>第 5 月</span></div><div title="第 6 月，较分群 +1,084.89 元，较冻结 AI +21.30 元"><strong>+1,084.89</strong><div class="ev-column"><i class="positive" style="height:30.207006901467537%"></i></div><span>第 6 月</span></div><div title="第 7 月，较分群 +1,399.80 元，较冻结 AI +58.79 元"><strong>+1,399.80</strong><div class="ev-column"><i class="positive" style="height:38.97537894959589%"></i></div><span>第 7 月</span></div><div title="第 8 月，较分群 +1,795.75 元，较冻结 AI +86.03 元"><strong>+1,795.75</strong><div class="ev-column"><i class="positive" style="height:50%"></i></div><span>第 8 月</span></div></div><details><summary>逐月结算与训练样本</summary><div class="scroll"><table><thead><tr><th>月份</th><th>平均训练数</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>暂停分群次数</th><th>旧样本降权次数</th><th>恢复次数</th><th>定向验证人数</th><th>探索率</th><th>动作改变率</th></tr></thead><tbody><tr><td>第 1 月</td><td>37,709</td><td>+1,284.50</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>23</td><td>0.33%</td><td>0.00%</td></tr><tr><td>第 2 月</td><td>42,427</td><td>+1,250.89</td><td>+47.21</td><td>0 / 60</td><td>0</td><td>0</td><td>7</td><td>0.35%</td><td>0.13%</td></tr><tr><td>第 3 月</td><td>47,137</td><td>+1,149.41</td><td>+58.03</td><td>0 / 60</td><td>1</td><td>0</td><td>20</td><td>0.31%</td><td>0.31%</td></tr><tr><td>第 4 月</td><td>51,856</td><td>+1,248.81</td><td>+106.58</td><td>0 / 60</td><td>1</td><td>0</td><td>16</td><td>0.32%</td><td>0.38%</td></tr><tr><td>第 5 月</td><td>56,567</td><td>+1,173.06</td><td>+43.63</td><td>0 / 60</td><td>0</td><td>0</td><td>8</td><td>0.32%</td><td>0.40%</td></tr><tr><td>第 6 月</td><td>61,281</td><td>+1,084.89</td><td>+21.30</td><td>0 / 60</td><td>1</td><td>0</td><td>21</td><td>0.31%</td><td>0.34%</td></tr><tr><td>第 7 月</td><td>65,995</td><td>+1,399.80</td><td>+58.79</td><td>0 / 60</td><td>1</td><td>0</td><td>20</td><td>0.38%</td><td>0.42%</td></tr><tr><td>第 8 月</td><td>70,703</td><td>+1,795.75</td><td>+86.03</td><td>0 / 60</td><td>0</td><td>0</td><td>10</td><td>0.39%</td><td>0.88%</td></tr></tbody></table></div><small>训练数为每条路径的平均值。降权次数表示当月有多少次分群训练降低了 60 天窗口外的样本权重。动作改变率和探索率只统计有多种动作可选的决策，改变率以冻结首月 AI 为对照。</small></details></section><section><h2>持续学习贡献与探索成本</h2><p>将初始模型、触达保护和随机数固定，比较按月更新与冻结模型的结算结果。全期与后半期分别计算校正区间。</p><div class="scroll"><table><thead><tr><th>参照策略</th><th>全期差额（元）</th><th>全期校正区间</th><th>后半期差额（元）</th><th>后半期校正区间</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>+1,298.39</td><td>+628.35 至 +1,968.42</td><td>+1,363.38</td><td>+586.38 至 +2,140.38</td></tr><tr><td>冻结首月 AI</td><td>+52.70</td><td>-116.60 至 +222.00</td><td>+52.44</td><td>-97.36 至 +202.23</td></tr><tr><td>冻结分群最优</td><td>+1,221.58</td><td>+368.02 至 +2,075.15</td><td>+1,223.54</td><td>+391.19 至 +2,055.89</td></tr><tr><td>同模型关闭动态回退和定向验证</td><td>+4.80</td><td>-7.41 至 +17.00</td><td>+4.75</td><td>-12.76 至 +22.25</td></tr></tbody></table></div><small>最后一行保留相同的历史与学习权重，只比较当次决策。冻结首月 AI 沿用首月验证分流。探索的预期损失为每 2 万次 +42.89 元，结算损失为 +41.42 元，均以同一模型关闭探索为基准。损失为负表示本次探索带来更多收益。</small></section><section class="ev-monitor-breakdown"><h2>哪些分群暂停了个体化</h2><p>暂停后使用带触达保护的分群增量策略。推荐不同的会员仍有机会随机验证另一种动作。恢复需要暂停后新结算的正收益证据，并重新通过分群验证。</p><div class="scroll"><table><thead><tr><th>会员分群</th><th>净收益预警</th><th>响应预警</th><th>暂停 / 总次数</th><th>暂停时仍有正机会</th><th>重新启用</th><th>推荐分歧人数</th><th>定向验证人数</th></tr></thead><tbody><tr><td>临近升级</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>加购未付</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>72</td><td>8</td></tr><tr><td>沉默会员</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>首单新客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>1,696</td><td>117</td></tr><tr><td>高频熟客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><small>每条路径每月每个分群计一次。预警只统计新触发，暂停包括延续的月份。模拟器在结算后比较同一模型开启和关闭个体化时的预期净收益，诊断暂停期间仍有多少正机会。模型无法读取这项诊断。</small></section></div></details><details open="" id="case-fade"><summary>中途差异消失 · 后半期显著落后</summary><div class="ev-blocks ev-learning-detail"><section><h2>中途差异消失 · 逐月净收益差</h2><p>每 2 万次决策较滚动分群最优的净收益差，单位为元。第 5 月起，行为特征不再影响购买。当月反馈最快在第 6 月改变决策。</p><div class="ev-months" aria-label="逐月净收益差，单位为元"><div title="第 1 月，较分群 +707.94 元，较冻结 AI 0.00 元"><strong>+707.94</strong><div class="ev-column"><i class="positive" style="height:37.34937640247892%"></i></div><span>第 1 月</span></div><div title="第 2 月，较分群 +563.51 元，较冻结 AI -87.47 元"><strong>+563.51</strong><div class="ev-column"><i class="positive" style="height:29.729739235644598%"></i></div><span>第 2 月</span></div><div title="第 3 月，较分群 +859.53 元，较冻结 AI +31.70 元"><strong>+859.53</strong><div class="ev-column"><i class="positive" style="height:45.34675961423476%"></i></div><span>第 3 月</span></div><div title="第 4 月，较分群 +910.54 元，较冻结 AI -11.75 元"><strong>+910.54</strong><div class="ev-column"><i class="positive" style="height:48.03811225458818%"></i></div><span>第 4 月</span></div><div title="第 5 月，较分群 -947.73 元，较冻结 AI -49.45 元"><strong>-947.73</strong><div class="ev-column"><i class="negative" style="height:50%"></i></div><span>第 5 月</span></div><div title="第 6 月，较分群 -719.36 元，较冻结 AI +189.23 元"><strong>-719.36</strong><div class="ev-column"><i class="negative" style="height:37.95204665198827%"></i></div><span>第 6 月</span></div><div title="第 7 月，较分群 -656.26 元，较冻结 AI +228.21 元"><strong>-656.26</strong><div class="ev-column"><i class="negative" style="height:34.62285187712351%"></i></div><span>第 7 月</span></div><div title="第 8 月，较分群 -408.47 元，较冻结 AI +588.65 元"><strong>-408.47</strong><div class="ev-column"><i class="negative" style="height:21.549813940728342%"></i></div><span>第 8 月</span></div></div><details><summary>逐月结算与训练样本</summary><div class="scroll"><table><thead><tr><th>月份</th><th>平均训练数</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>暂停分群次数</th><th>旧样本降权次数</th><th>恢复次数</th><th>定向验证人数</th><th>探索率</th><th>动作改变率</th></tr></thead><tbody><tr><td>第 1 月</td><td>37,709</td><td>+707.94</td><td>0.00</td><td>0 / 60</td><td>0</td><td>0</td><td>305</td><td>0.83%</td><td>0.00%</td></tr><tr><td>第 2 月</td><td>42,427</td><td>+563.51</td><td>-87.47</td><td>0 / 60</td><td>0</td><td>0</td><td>145</td><td>0.59%</td><td>0.70%</td></tr><tr><td>第 3 月</td><td>47,137</td><td>+859.53</td><td>+31.70</td><td>0 / 60</td><td>3</td><td>0</td><td>159</td><td>0.56%</td><td>0.49%</td></tr><tr><td>第 4 月</td><td>51,856</td><td>+910.54</td><td>-11.75</td><td>0 / 60</td><td>7</td><td>0</td><td>192</td><td>0.64%</td><td>1.32%</td></tr><tr><td>第 5 月</td><td>56,567</td><td>-947.73</td><td>-49.45</td><td>0 / 60</td><td>5</td><td>0</td><td>185</td><td>0.63%</td><td>0.99%</td></tr><tr><td>第 6 月</td><td>61,281</td><td>-719.36</td><td>+189.23</td><td>5 / 60</td><td>7</td><td>0</td><td>193</td><td>0.72%</td><td>3.66%</td></tr><tr><td>第 7 月</td><td>65,995</td><td>-656.26</td><td>+228.21</td><td>9 / 60</td><td>10</td><td>0</td><td>168</td><td>0.87%</td><td>4.75%</td></tr><tr><td>第 8 月</td><td>70,703</td><td>-408.47</td><td>+588.65</td><td>11 / 60</td><td>14</td><td>0</td><td>184</td><td>0.97%</td><td>4.92%</td></tr></tbody></table></div><small>训练数为每条路径的平均值。降权次数表示当月有多少次分群训练降低了 60 天窗口外的样本权重。动作改变率和探索率只统计有多种动作可选的决策，改变率以冻结首月 AI 为对照。</small></details></section><section><h2>持续学习贡献与探索成本</h2><p>将初始模型、触达保护和随机数固定，比较按月更新与冻结模型的结算结果。全期与后半期分别计算校正区间。</p><div class="scroll"><table><thead><tr><th>参照策略</th><th>全期差额（元）</th><th>全期校正区间</th><th>后半期差额（元）</th><th>后半期校正区间</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>+38.71</td><td>-316.97 至 +394.40</td><td>-682.95</td><td>-1,142.31 至 -223.60</td></tr><tr><td>冻结首月 AI</td><td>+111.14</td><td>-147.27 至 +369.55</td><td>+239.16</td><td>-289.22 至 +767.54</td></tr><tr><td>冻结分群最优</td><td>+195.28</td><td>-420.76 至 +811.31</td><td>-392.01</td><td>-1,053.62 至 +269.61</td></tr><tr><td>同模型关闭动态回退和定向验证</td><td>+125.90</td><td>-4.45 至 +256.25</td><td>+292.43</td><td>+7.85 至 +577.01</td></tr></tbody></table></div><small>最后一行保留相同的历史与学习权重，只比较当次决策。冻结首月 AI 沿用首月验证分流。探索的预期损失为每 2 万次 +63.32 元，结算损失为 +67.28 元，均以同一模型关闭探索为基准。损失为负表示本次探索带来更多收益。</small></section><section class="ev-monitor-breakdown"><h2>哪些分群暂停了个体化</h2><p>暂停后使用带触达保护的分群增量策略。推荐不同的会员仍有机会随机验证另一种动作。恢复需要暂停后新结算的正收益证据，并重新通过分群验证。</p><div class="scroll"><table><thead><tr><th>会员分群</th><th>净收益预警</th><th>响应预警</th><th>暂停 / 总次数</th><th>暂停时仍有正机会</th><th>重新启用</th><th>推荐分歧人数</th><th>定向验证人数</th></tr></thead><tbody><tr><td>临近升级</td><td>0</td><td>2</td><td>6 / 96</td><td>0</td><td>0</td><td>3,601</td><td>240</td></tr><tr><td>加购未付</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>236</td><td>24</td></tr><tr><td>沉默会员</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>首单新客</td><td>0</td><td>9</td><td>19 / 96</td><td>0</td><td>0</td><td>20,500</td><td>1,267</td></tr><tr><td>高频熟客</td><td>0</td><td>0</td><td>0 / 96</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><small>每条路径每月每个分群计一次。预警只统计新触发，暂停包括延续的月份。模拟器在结算后比较同一模型开启和关闭个体化时的预期净收益，诊断暂停期间仍有多少正机会。模型无法读取这项诊断。</small></section></div></details><small>模拟会员每月更新，未建模同一个人的留存与多次触达。预警阈值用于决策保护。模拟效果不能代表实际经营收益。</small></div></main></body></html>

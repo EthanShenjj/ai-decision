@@ -1,3 +1,5 @@
+import { objectiveLabel } from './path-modes'
+import { pricing } from '@/lib/profit'
 import {
   PopulationPicker,
   sample,
@@ -25,7 +27,16 @@ import {
   Sprout,
   Sparkles,
 } from 'lucide-react'
-import { connectionName, example, percent, type Draft, type Evaluation, type Row } from '@/lib/domain'
+import {
+  connectionName,
+  example,
+  percent,
+  money,
+  windowSummary,
+  type Draft,
+  type Evaluation,
+  type Row,
+} from '@/lib/domain'
 import { inputs, outputs } from '@/lib/agent/connectors'
 import type { Proposal, Reply } from '@/lib/agent/plan'
 import { explanations, modeNames } from '@/lib/paths'
@@ -59,14 +70,33 @@ function describe(next: Proposal, previous?: Proposal) {
     .filter((a) => a.condition)
     .map((a) => a.name)
     .join('、')
-  if (!previous)
-    return '已生成「' + plan.name + '」。' + explanations[plan.algorithm] + '已用示例账号试算。'
+  if (!previous) {
+    const goal = plan.revenue
+      ? objectiveLabel(plan.revenue) +
+        '，单次决策的训练上限为 ' +
+        money(plan.revenue.capCents) +
+        '。请在事件反馈中提供 amount_cents。'
+      : explanations[plan.algorithm]
+    return '已生成「' + plan.name + '」。' + goal + '已用示例账号试算。'
+  }
   const old = previous.plan
   const updates = [
+    old.revenue?.uplift && !plan.revenue?.uplift && '已关闭因果增量决策',
+    JSON.stringify(old.revenue) !== JSON.stringify(plan.revenue) &&
+      (plan.revenue
+        ? objectiveLabel(plan.revenue) + '，训练上限 ' + money(plan.revenue.capCents)
+        : '按转化率选路'),
+    old.multiTouch?.lookbackHours !== plan.multiTouch?.lookbackHours &&
+      (plan.multiTouch
+        ? '多触点回看 ' + plan.multiTouch.lookbackHours + ' 小时，需导入执行回执'
+        : '已关闭多触点上下文'),
     old.name !== plan.name && '名称改为「' + plan.name + '」',
     old.audience !== plan.audience && '人群改为' + plan.audience,
     old.event !== plan.event && '目标改为 ' + plan.event,
-    old.hours !== plan.hours && '观察窗口改为 ' + plan.hours + ' 小时',
+    (old.hours !== plan.hours ||
+      JSON.stringify(old.attributionFrom) !== JSON.stringify(plan.attributionFrom) ||
+      JSON.stringify(old.attributionHours) !== JSON.stringify(plan.attributionHours)) &&
+      '归因窗口改为 ' + windowSummary(config),
     old.channels.join() !== plan.channels.join() && '候选渠道为 ' + actions,
     old.algorithm !== plan.algorithm && '改用' + modeNames[plan.algorithm],
     old.features.join() !== plan.features.join() && '已调整评分特征',
@@ -492,6 +522,46 @@ export default function Agent({ s, b, post, go, onSaved }: Props & { onSaved: (d
             </summary>
             <p>
               本版本已结算 {m.settled} 人，转化 {m.success} 人，转化率 {percent(m.mean)}。
+              {m.revenue &&
+                '总收入 ' +
+                  money(m.revenue.totalCents) +
+                  '，结算人均 ' +
+                  money(m.revenue.perSettledCents) +
+                  '。'}
+              {m.profit &&
+                '已计费用 ' +
+                  money(m.profit.costs.totalCents) +
+                  '，净收益 ' +
+                  money(m.profit.netCents) +
+                  '，待确认 ' +
+                  m.profit.pending +
+                  ' 条。'}
+              {b.config.revenue?.uplift &&
+                objectiveLabel(b.config.revenue) + '。预计增量相对不触达计算，需单独验证实际增量。'}
+              {m.payGuard?.gap != null &&
+                '付费率约束评估样本 ' +
+                  m.payGuard.eligible +
+                  ' 次，实际 ' +
+                  percent(m.payGuard.actual) +
+                  '，同期平均下限 ' +
+                  percent(m.payGuard.floor) +
+                  '。'}
+              {b.config.revenue?.payGuard?.autoCorrect &&
+                m.payGuard &&
+                '已应用付费率纠偏 ' + m.payGuard.correcting + ' 次。'}
+              {!!m.payGuard?.adaptiveCount &&
+                '动态纠偏平均生效上限 ' +
+                  percent(m.payGuard.averageLimitBps / 10000) +
+                  '，最高 ' +
+                  percent(m.payGuard.maxLimitBps / 10000) +
+                  '。'}
+              {b.config.revenue?.payGuard?.maxCorrectionLossBps != null &&
+                m.payGuard &&
+                '受净收益损失上限影响，降低纠偏幅度 ' +
+                  m.payGuard.reduced +
+                  ' 次，改用低成本组合 ' +
+                  m.payGuard.substituted +
+                  ' 次。'}
               {m.waiting || m.unconfirmed
                 ? '建议先核对 ' + m.waiting + ' 条待补数据和 ' + m.unconfirmed + ' 条未确认回写。'
                 : '评估增量请对比 Hermes 中的人工策略组。'}
@@ -543,8 +613,47 @@ export default function Agent({ s, b, post, go, onSaved }: Props & { onSaved: (d
               <dd>{proposal.plan.audience}</dd>
               <dt>转化目标</dt>
               <dd>
-                {proposal.plan.hours} 小时内发生 {proposal.plan.event}
+                {proposal.plan.event} · {windowSummary(proposal.config)}
+                {proposal.plan.revenue &&
+                  ' · ' +
+                    objectiveLabel(proposal.plan.revenue) +
+                    '，训练上限 ' +
+                    money(proposal.plan.revenue.capCents) +
+                    '，事件需含 amount_cents'}
+                {proposal.plan.revenue?.uplift && (
+                  <small>
+                    试算使用空模型，常规分配会先选择不触达。请同时回传触达与不触达用户的付款事件。
+                  </small>
+                )}
+                {proposal.plan.multiTouch &&
+                  ' · 多触点回看 ' + proposal.plan.multiTouch.lookbackHours + ' 小时，需导入执行回执'}
               </dd>
+              {proposal.plan.revenue?.costs && (
+                <>
+                  <dt>每条路径成本</dt>
+                  <dd>
+                    {proposal.config.actions
+                      .filter((a) => a.id !== 'no_action')
+                      .map((a) => {
+                        const c = pricing(proposal.config, a.id)
+                        return (
+                          <div key={a.id}>
+                            {a.name} · 短信 {money(c.smsCents)} · 渠道 {money(c.channelCents)} · 券{' '}
+                            {money(c.couponCents)} · 礼包 {money(c.giftCents)}（按
+                            {c.giftOn === 'contact' ? '触达' : '付费'}）·{' '}
+                            {c.billing === 'activation'
+                              ? '决策生效'
+                              : c.billing === 'sent'
+                                ? '实际发送'
+                                : '归因开始'}
+                            计费
+                          </div>
+                        )
+                      })}
+                    <small>模拟预算只统计预算预占。实际净收益请在支付反馈后查看。</small>
+                  </dd>
+                </>
+              )}
               <dt>数据输入</dt>
               <dd>{inputs[proposal.plan.input].label}</dd>
               <dt>决策输出</dt>

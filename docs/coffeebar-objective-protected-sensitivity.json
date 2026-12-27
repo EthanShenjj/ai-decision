@@ -1,0 +1,179 @@
+{
+  "study": {
+    "seed": 49172026,
+    "split": 278901,
+    "n": 100000,
+    "warm": 80000,
+    "weeks": 13
+  },
+  "variants": [
+    {
+      "label": "短期校准",
+      "weights": {
+        "exitCents": 0,
+        "fatigueCents": 0,
+        "decay": 0.65,
+        "futureWeight": 0,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150,
+        "repeatCents": 0
+      },
+      "totals": {
+        "net": 1915561265,
+        "orders": 553229,
+        "late": 71169,
+        "organic": 519796,
+        "subsidy": 30089700,
+        "channel": 2395335,
+        "sent": 910414,
+        "push": 2655,
+        "email": 137,
+        "sms": 3361
+      }
+    },
+    {
+      "label": "去掉后续实收",
+      "weights": {
+        "exitCents": 8000,
+        "fatigueCents": 30,
+        "decay": 0.65,
+        "futureWeight": 0,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150,
+        "repeatCents": 5000
+      },
+      "totals": {
+        "net": 1919196117,
+        "orders": 552858,
+        "late": 70826,
+        "organic": 523515,
+        "subsidy": 26408700,
+        "channel": 1908183,
+        "sent": 594947,
+        "push": 904,
+        "email": 128,
+        "sms": 2578
+      }
+    },
+    {
+      "label": "去掉复购奖励",
+      "weights": {
+        "exitCents": 8000,
+        "fatigueCents": 30,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150,
+        "repeatCents": 0
+      },
+      "totals": {
+        "net": 1916653714,
+        "orders": 544232,
+        "late": 69364,
+        "organic": 538263,
+        "subsidy": 5372100,
+        "channel": 636086,
+        "sent": 292798,
+        "push": 448,
+        "email": 113,
+        "sms": 407
+      }
+    },
+    {
+      "label": "去掉疲劳项",
+      "weights": {
+        "exitCents": 8000,
+        "fatigueCents": 0,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150,
+        "repeatCents": 5000
+      },
+      "totals": {
+        "net": 1922393798,
+        "orders": 553264,
+        "late": 70892,
+        "organic": 527666,
+        "subsidy": 23038200,
+        "channel": 1915302,
+        "sent": 595626,
+        "push": 907,
+        "email": 128,
+        "sms": 2960
+      }
+    },
+    {
+      "label": "去掉退订项",
+      "weights": {
+        "exitCents": 0,
+        "fatigueCents": 30,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150,
+        "repeatCents": 5000
+      },
+      "totals": {
+        "net": 1921162475,
+        "orders": 553851,
+        "late": 70980,
+        "organic": 524519,
+        "subsidy": 26398800,
+        "channel": 2027025,
+        "sent": 593110,
+        "push": 799,
+        "email": 108,
+        "sms": 3166
+      }
+    },
+    {
+      "label": "两项成本减半",
+      "weights": {
+        "exitCents": 4000,
+        "fatigueCents": 15,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150,
+        "repeatCents": 5000
+      },
+      "totals": {
+        "net": 1921736686,
+        "orders": 553422,
+        "late": 70935,
+        "organic": 526486,
+        "subsidy": 24242400,
+        "channel": 1948314,
+        "sent": 584520,
+        "push": 802,
+        "email": 117,
+        "sms": 3023
+      }
+    },
+    {
+      "label": "两项成本加倍",
+      "weights": {
+        "exitCents": 16000,
+        "fatigueCents": 60,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150,
+        "repeatCents": 5000
+      },
+      "totals": {
+        "net": 1919246923,
+        "orders": 547890,
+        "late": 70115,
+        "organic": 534689,
+        "subsidy": 11880900,
+        "channel": 1023777,
+        "sent": 344720,
+        "push": 417,
+        "email": 108,
+        "sms": 1027
+      }
+    }
+  ]
+}

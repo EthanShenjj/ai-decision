@@ -1,7 +1,17 @@
+import { guardLabel } from './pay-guard'
+import { upliftLabel } from './uplift'
 import { CheckCircle2, Split, UserRoundCheck } from 'lucide-react'
-import { type Algorithm, type Policy } from '@/lib/domain'
+import { windowSummary, type Algorithm, type Policy } from '@/lib/domain'
 import { explanations, isLearningMode, journeyPolicy, learningModes, modeNames } from '@/lib/paths'
 import { Tag, type Props } from './ui'
+
+export function objectiveLabel(revenue: NonNullable<Policy['revenue']>) {
+  const { uplift, payGuard, costs } = revenue
+  const parts = []
+  if (uplift) parts.push(upliftLabel(uplift))
+  if (payGuard) parts.push(guardLabel(payGuard, !!uplift))
+  return parts.join(' · ') || (costs ? '优化净收益' : '优化付费金额')
+}
 
 export function DecisionPicker({
   value,
@@ -34,9 +44,29 @@ export function ModeInfo({ p }: { p: Policy }) {
       <div className="row">
         <Tag>{modeNames[p.algorithm]}</Tag>
         {p.audienceSync ? '批量决策 → TA 分群' : p.mode === 'batch' ? '批量预计算' : '实时计算'} ·{' '}
-        {p.event} / {p.hours} 小时
+        {p.event} / {windowSummary(p)}
+        {p.revenue?.uplift
+          ? p.revenue.payGuard
+            ? ' · 增量净收益与付费率'
+            : ' · 按增量净收益选路'
+          : p.revenue?.payGuard
+            ? ' · 组合指标'
+            : p.revenue?.costs
+              ? ' · 按净收益选路'
+              : p.revenue && ' · 按付费金额选路'}
+        {p.multiTouch && ' · 多触点回看 ' + p.multiTouch.lookbackHours + ' 小时'}
       </div>
-      {isLearningMode(p.algorithm) && <p>{explanations[p.algorithm]}</p>}
+      {isLearningMode(p.algorithm) && (
+        <p>
+          {p.revenue?.uplift || p.revenue?.payGuard
+            ? objectiveLabel(p.revenue)
+            : p.revenue?.costs
+              ? '从预计收入中扣除短信费、渠道费和预计补贴，按净收益选路。'
+              : p.revenue
+                ? '结合付费概率和付费后的金额估计人均收入，按收入选路。'
+                : explanations[p.algorithm]}
+        </p>
+      )}
     </div>
   )
 }

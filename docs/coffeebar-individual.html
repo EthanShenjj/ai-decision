@@ -1,0 +1,1752 @@
+<!doctype html><html lang="zh-CN"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>CoffeeBar 模拟实验 · AI 决策效果评估</title><style>:root {
+  --ink: #000;
+  --body: #333;
+  --muted: #686868;
+  --line: #e5e7eb;
+  --cloud: #f1f1f1;
+  --paper: #fff;
+  --focus: #3b82f6;
+  --edge: clamp(32px, 3.6vw, 64px);
+  --radius: 6px;
+  --pill: 999px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px/1.5 Inter,
+    'Helvetica Neue',
+    Arial,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'ss01';
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(34px, 3.5vw, 48px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 500;
+}
+p {
+  color: var(--body);
+  line-height: 1.75;
+}
+small,
+.note {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+svg.lucide {
+  flex-shrink: 0;
+  stroke-width: 1.7;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+button,
+input,
+select,
+textarea,
+.button {
+  font: inherit;
+  line-height: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #d9d9d9;
+  padding: 9px 16px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--pill);
+}
+button,
+select,
+summary,
+.button {
+  cursor: pointer;
+}
+button,
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button:hover,
+.button:hover {
+  background: var(--cloud);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button svg,
+.button svg {
+  width: 16px;
+  height: 16px;
+}
+.primary {
+  background: var(--ink);
+  border-color: transparent;
+  color: var(--paper);
+  padding-inline: 20px;
+}
+.primary:hover {
+  background: var(--body);
+}
+.icon,
+.text,
+.guide,
+.brand,
+.tabs button,
+.steps button,
+nav button,
+.legend button,
+.hit,
+.stat {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.icon,
+.square {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+}
+.text {
+  gap: 4px;
+  white-space: normal;
+  text-align: left;
+  text-underline-offset: 4px;
+}
+.text:hover,
+summary:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+.text.danger {
+  color: #a32c21;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.stack > .button {
+  align-self: flex-start;
+}
+.row,
+.between,
+.tools,
+.steps,
+.tabs,
+.formline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+.between,
+.guide {
+  justify-content: space-between;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--body);
+  font-size: 14px;
+  min-width: 0;
+}
+label.row {
+  flex-direction: row;
+  gap: 8px;
+}
+input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+}
+input:not([type='checkbox']),
+select {
+  text-overflow: ellipsis;
+}
+.select {
+  display: inline-flex;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+}
+.select select {
+  appearance: none;
+  padding-right: 38px;
+  width: 100%;
+}
+.select svg {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+  color: var(--body);
+}
+.select svg:first-child {
+  left: 16px;
+}
+.select svg + select {
+  padding-left: 40px;
+}
+.select select:hover,
+.compact:hover {
+  border-color: #aaa;
+}
+.tag,
+.environment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--cloud);
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body);
+}
+.green::before,
+.orange::before,
+.environment i,
+.legend i {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.orange::before {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.environment {
+  padding: 8px 14px;
+  gap: 9px;
+  color: var(--ink);
+}
+.environment:hover {
+  background: #e7e7e7;
+}
+.environment svg {
+  width: 14px;
+}
+
+/* Workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+.mobile-tools,
+.environment .environment-icon {
+  display: none;
+}
+.sidebar {
+  background: #fafafa;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 16px 20px;
+}
+aside.sidebar,
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+aside.sidebar {
+  position: sticky;
+  top: 0;
+  border-right: 1px solid var(--line);
+}
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+}
+.sidebar-top .icon {
+  color: var(--muted);
+}
+.brand {
+  gap: 6px;
+  font-size: 23px;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+.brand:hover {
+  background: transparent;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+.tools {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.sidebar .tools {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sidebar .environment {
+  flex: 1;
+  min-height: 40px;
+}
+.sidebar .environment svg:last-child {
+  margin-left: auto;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+nav small {
+  margin: 24px 14px 10px;
+  font-size: 12px;
+}
+nav div:first-child small {
+  margin-top: 0;
+}
+nav button {
+  width: 100%;
+  height: 44px;
+  gap: 12px;
+  padding: 0 14px;
+  justify-content: flex-start;
+  color: var(--body);
+  font-size: 15px;
+  font-weight: 400;
+}
+nav button svg {
+  width: 19px;
+  height: 19px;
+}
+nav button[aria-current] {
+  background: #eaeaea;
+  color: var(--ink);
+  font-weight: 500;
+}
+nav button[aria-current] svg {
+  stroke-width: 2;
+}
+.sidebar.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(280px, 86vw);
+  max-height: none;
+  border-radius: 0;
+}
+body:has(.drawer[open]) {
+  overflow: hidden;
+}
+main {
+  min-width: 0;
+  width: min(1280px, 100% - 2 * var(--edge));
+  margin-inline: auto;
+  padding-block: 48px 80px;
+  container-type: inline-size;
+}
+.heading {
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.heading > .row:first-child {
+  gap: 24px;
+}
+.heading .primary,
+.heading .route-link {
+  padding: 13px 22px;
+}
+.heading .square {
+  width: 48px;
+  height: 48px;
+}
+.heading .row:last-child {
+  gap: 8px;
+}
+.compact {
+  max-width: min(450px, 100%);
+  padding-right: 12px;
+}
+.panel {
+  min-width: 0;
+}
+.inner {
+  padding: 24px;
+}
+.panel.inner {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 72px 16px;
+  margin: auto;
+}
+.note {
+  padding: 16px 0;
+}
+.note svg {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* Analytics */
+.dashboard {
+  gap: 0;
+}
+.filters {
+  gap: 12px;
+}
+.filters .row {
+  gap: 8px;
+}
+.filters .select:first-child {
+  max-width: min(100%, 340px);
+}
+.filters .select:last-child {
+  max-width: min(100%, 220px);
+}
+.example-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--cloud);
+  border-radius: var(--pill);
+  max-width: 100%;
+}
+.example-switch button {
+  border: 0;
+  padding: 7px 14px;
+  color: var(--muted);
+  background: transparent;
+}
+.example-switch button:hover {
+  color: var(--ink);
+}
+.example-switch button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 36px 40px;
+  padding-block: 28px;
+  border-block: 1px solid var(--line);
+}
+.stat {
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: clamp(20px, 3vw, 48px) 12px;
+  gap: 6px;
+}
+.stat:first-child {
+  padding-left: 0;
+}
+.stat + .stat {
+  border-left: 1px solid var(--line);
+}
+.stat span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--body);
+}
+.stat svg {
+  color: var(--muted);
+  width: 15px;
+  height: 15px;
+}
+.stat strong {
+  font-size: clamp(32px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.stat small {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.stat:hover {
+  background: transparent;
+}
+.stat:hover svg {
+  transform: translate(2px, -2px);
+  color: var(--ink);
+}
+.stat:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
+  gap: clamp(40px, 5vw, 80px);
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 304px;
+}
+.chart > .between {
+  min-height: 40px;
+}
+.chart select {
+  padding-block: 7px;
+  font-size: 13px;
+}
+.plot {
+  position: relative;
+  flex: 1;
+  margin: 28px 18px 32px 46px;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 180px;
+}
+.gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.gridline span {
+  position: absolute;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--ink);
+}
+.hit {
+  height: 100%;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: inherit;
+  font-size: inherit;
+  border-radius: 0;
+  max-width: 48px;
+}
+.hit i {
+  position: absolute;
+  border: 1.75px solid var(--ink);
+  background: var(--paper);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateY(50%);
+}
+.hit:hover {
+  background: none;
+}
+.hit:is(:hover, :focus-visible)::before {
+  content: '';
+  border-left: 1px dashed var(--muted);
+  height: 100%;
+  position: absolute;
+}
+.hit:is(:hover, :focus-visible) i {
+  width: 11px;
+  height: 11px;
+  background: var(--ink);
+  border-color: var(--paper);
+}
+.hit span,
+.column span {
+  position: absolute;
+  top: calc(100% + 12px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tooltip {
+  width: 152px;
+  text-align: center;
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+}
+.split {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+}
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 100%;
+  max-width: 58px;
+}
+.column button {
+  width: 72%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.column button:last-of-type {
+  border-radius: 3px 3px 0 0;
+}
+.column button:hover {
+  opacity: 0.75;
+}
+.allocation {
+  display: flex;
+  align-items: center;
+  gap: 7%;
+  flex: 1;
+  padding-top: 12px;
+}
+.ring {
+  width: 48%;
+  max-width: 212px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ring svg {
+  width: 100%;
+  overflow: visible;
+}
+.ring circle {
+  cursor: pointer;
+}
+.ring circle:hover {
+  stroke-width: 20;
+}
+.ring div {
+  position: absolute;
+  text-align: center;
+  pointer-events: none;
+}
+.ring b {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.legend {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.legend button {
+  gap: 10px;
+  padding: 10px 0;
+  font-weight: 400;
+  white-space: normal;
+  text-align: left;
+  border-radius: 0;
+}
+.legend button:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.legend strong {
+  margin-left: auto;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+}
+.results {
+  margin-top: 44px;
+}
+.results > .between {
+  margin-bottom: 20px;
+}
+
+/* Records and editors */
+.tabs,
+.steps {
+  gap: 4px;
+}
+.tabs button,
+.steps button {
+  padding: 9px 16px;
+  color: var(--muted);
+}
+.tabs button.active,
+.steps button.selected {
+  background: var(--ink);
+  color: var(--paper);
+}
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+  background: #f8f8f8;
+  padding-block: 12px;
+}
+td b {
+  font-weight: 500;
+}
+td input {
+  width: 160px;
+}
+td .row {
+  flex-wrap: nowrap;
+}
+tr:hover td {
+  background: #fafafa;
+}
+.badge {
+  display: grid;
+  place-items: center;
+}
+.bar {
+  width: 86px;
+  height: 7px;
+  background: var(--cloud);
+  border-radius: var(--pill);
+  overflow: hidden;
+}
+.bar i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+}
+.fields,
+.editor,
+.decision-picker,
+.model-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.four,
+.model-presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.editor > * {
+  align-self: start;
+  min-width: 0;
+}
+.preview,
+.flow-steps,
+.model-empty,
+.guide,
+pre {
+  background: var(--cloud);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.preview .tag {
+  background: var(--paper);
+}
+.flow-steps {
+  padding: 12px 16px;
+  gap: 12px;
+  font-size: 13px;
+}
+.flow-steps svg {
+  width: 16px;
+  color: var(--muted);
+}
+.formline {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  gap: 8px;
+}
+.formline input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 100px;
+}
+details {
+  font-size: 14px;
+  color: var(--body);
+}
+summary {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+pre,
+textarea {
+  font:
+    13px/1.7 'SFMono-Regular',
+    Consolas,
+    monospace;
+  resize: vertical;
+  border-radius: var(--radius);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--body);
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+}
+td pre {
+  max-width: 320px;
+}
+.num {
+  width: 90px;
+}
+.model-form {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.model-form input[readonly] {
+  background: var(--cloud);
+  color: var(--muted);
+}
+.model-presets {
+  gap: 8px;
+}
+.model-presets button {
+  padding-inline: 6px;
+}
+.model-presets button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.model-empty {
+  text-align: center;
+  padding: 40px 16px;
+}
+.model-empty h3 {
+  margin: 10px 0 4px;
+}
+.saved-model {
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.saved-model .row {
+  gap: 18px;
+}
+.llm-options {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  gap: 12px;
+}
+.llm-options label.row {
+  flex-wrap: nowrap;
+}
+.decision-picker button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  padding: 16px;
+  border-radius: var(--radius);
+  gap: 10px;
+}
+.decision-picker button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--cloud);
+}
+.decision-picker strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.decision-picker small {
+  color: var(--body);
+  line-height: 1.6;
+}
+.decision-picker .between {
+  width: 100%;
+}
+.decision-picker svg {
+  width: 20px;
+  height: 20px;
+}
+.mode-info {
+  min-width: 0;
+}
+.mode-info p {
+  margin-top: 8px;
+}
+dialog {
+  border: 0;
+  width: min(620px, 94vw);
+  max-height: 90dvh;
+  border-radius: 16px;
+  color: var(--ink);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+dialog.wide {
+  width: min(1080px, 94vw);
+}
+dialog::backdrop {
+  background: #0006;
+}
+.modalhead {
+  padding: 16px 24px;
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.guide {
+  text-align: left;
+  white-space: normal;
+}
+.guide:hover {
+  background: #e7e7e7;
+}
+.toast {
+  position: fixed;
+  inset: 18px auto auto 50%;
+  margin: 0;
+  border: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  max-width: 90vw;
+  border-radius: 16px;
+  transform: translateX(-50%);
+}
+.toast svg {
+  width: 17px;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .button,
+  .stat svg,
+  .ring circle {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      transform 0.16s,
+      stroke-width 0.16s;
+  }
+  .spin svg {
+    animation: rotate 1s infinite linear;
+  }
+  @keyframes rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 1120px) {
+  :root {
+    --edge: 28px;
+  }
+  .workspace {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .sidebar {
+    padding-inline: 12px;
+  }
+  .sidebar-top {
+    padding-left: 4px;
+  }
+}
+@media (width > 960px) {
+  .workspace.collapsed {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .collapsed .sidebar {
+    padding-inline: 12px;
+    align-items: center;
+  }
+  .collapsed .brand,
+  .collapsed nav small,
+  .collapsed nav span,
+  .collapsed .environment > :not(.environment-icon) {
+    display: none;
+  }
+  .collapsed .sidebar-top {
+    padding: 0;
+  }
+  .collapsed nav button {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .collapsed nav div:not(:first-child):has(small) {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 8px;
+  }
+  .collapsed .tools {
+    flex-direction: column;
+  }
+  .collapsed .environment {
+    padding: 0;
+    width: 40px;
+  }
+  .collapsed .environment-icon {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+}
+@container (max-width: 1040px) {
+  .model-presets,
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters > .row:first-child {
+    flex: 1;
+  }
+  .filters .select:first-child {
+    max-width: min(100%, 270px);
+  }
+  .example-switch button {
+    padding-inline: 10px;
+  }
+  .charts {
+    gap: 32px;
+  }
+}
+@media (max-width: 960px) {
+  .workspace {
+    display: block;
+  }
+  aside.sidebar {
+    display: none;
+  }
+  .mobile-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 60px;
+    padding: 0 var(--edge);
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-tools .menu {
+    margin-left: -8px;
+  }
+  .mobile-tools .tools {
+    margin-left: auto;
+  }
+  main {
+    padding-block: 36px 60px;
+  }
+}
+@container (max-width: 868px) {
+  .heading {
+    margin-bottom: 24px;
+  }
+  .filters > .row:first-child {
+    flex: auto;
+  }
+  .cards {
+    margin-block: 28px;
+    padding-block: 24px;
+  }
+  .stat {
+    padding-left: 16px;
+  }
+  .charts,
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart:last-child {
+    min-height: 0;
+  }
+  .allocation {
+    gap: 10%;
+    justify-content: center;
+  }
+  .legend {
+    max-width: 320px;
+  }
+  .inner {
+    padding: 20px;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --edge: 20px;
+  }
+  .heading > .row:first-child {
+    gap: 12px;
+  }
+  .heading .primary,
+  .heading .route-link {
+    padding: 9px 16px;
+  }
+  .heading .square {
+    width: 40px;
+    height: 40px;
+  }
+  .heading .row:last-child {
+    flex-wrap: nowrap;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+  .stat:nth-child(odd) {
+    border: 0;
+    padding-left: 0;
+  }
+  .stat {
+    gap: 4px;
+  }
+  .stat strong {
+    font-size: 30px;
+  }
+  .results {
+    margin-top: 32px;
+  }
+  .tabs button,
+  .steps button {
+    padding: 8px 12px;
+  }
+  .decision-picker,
+  .fields:not(.four) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modalhead,
+  .inner {
+    padding: 16px;
+  }
+  .stack:not(.dashboard) {
+    gap: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .mobile-tools {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .environment {
+    font-size: 12px;
+    gap: 5px;
+    padding: 6px 10px;
+  }
+  .tools .icon {
+    width: 34px;
+  }
+  main {
+    padding-top: 28px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .filters > .row {
+    display: contents;
+  }
+  .filters .select:first-child,
+  .filters .select:last-child {
+    max-width: 100%;
+  }
+  .filters > .row:first-child > :not(:last-child),
+  .filters input {
+    grid-column: span 2;
+  }
+  .filters .tag {
+    justify-self: start;
+  }
+  .example-switch button {
+    flex: 1;
+    gap: 5px;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .select select {
+    font-size: 13px;
+  }
+  .stat small {
+    font-size: 12px;
+  }
+  .charts {
+    gap: 28px;
+  }
+  .chart {
+    min-height: 268px;
+  }
+  .chart > .between {
+    gap: 6px;
+  }
+  .chart select {
+    padding-left: 12px;
+  }
+  .allocation {
+    gap: 5%;
+    justify-content: flex-start;
+  }
+  .ring {
+    width: 44%;
+  }
+  .ring b {
+    font-size: 21px;
+  }
+  .ring small {
+    font-size: 11px;
+  }
+  .legend button {
+    padding: 7px 0;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .plot {
+    font-size: 11px;
+    margin-left: 36px;
+  }
+  .tabs,
+  .steps {
+    gap: 2px;
+  }
+  .tabs button,
+  .steps button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .preview {
+    padding: 12px;
+  }
+  .fields,
+  .decision-picker {
+    gap: 12px;
+  }
+  .formline {
+    flex-wrap: wrap;
+  }
+  .results > .between {
+    margin-bottom: 12px;
+  }
+  .results > .between > button {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+}
+@media (max-width: 374px) {
+  :root {
+    --edge: 14px;
+  }
+  .example-switch button,
+  .heading .primary,
+  .heading .route-link {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .example-switch svg {
+    display: none;
+  }
+  .allocation {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend {
+    width: 100%;
+  }
+}
+
+.ev-center {
+  --ev-accent: #8a3a6f;
+}
+.ev-center .heading {
+  margin-bottom: 26px;
+}
+.ev-top {
+  margin-bottom: 24px;
+  gap: 14px;
+}
+.ev-top select {
+  max-width: min(100%, 390px);
+}
+.ev-name {
+  font-size: 15px;
+  color: var(--body);
+}
+.ev-filters,
+.ev-inputs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.ev-filters label {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.ev-filters label:last-child:not(:nth-child(3)) {
+  margin-left: auto;
+}
+.ev-filters select {
+  max-width: min(260px, 100%);
+  padding-right: 8px;
+}
+.ev-filters button {
+  color: var(--muted);
+}
+.ev-meta {
+  margin: 16px 0 22px;
+}
+.ev-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  gap: 18px;
+  padding-block: 24px;
+}
+.ev-metrics strong,
+.ev-plan strong {
+  display: block;
+  font-weight: 500;
+  font-size: clamp(24px, 2.5cqw, 34px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 10px 0 8px;
+}
+.ev-blocks {
+  display: grid;
+  gap: 36px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ev-blocks p,
+.ev-planner p {
+  margin: 10px 0 18px;
+  color: var(--muted);
+}
+.ev-blocks section > small,
+.ev-planner > small {
+  margin-top: 14px;
+  line-height: 1.75;
+}
+.ev-center td,
+.ev-center th {
+  text-align: right;
+  padding: 14px 12px;
+}
+.ev-center th {
+  padding-block: 12px;
+}
+.ev-center :is(td, th):first-child {
+  text-align: left;
+}
+.ev-center .ev-focus {
+  background: #faf6f9;
+}
+.ev-center .ev-focus td:first-child {
+  color: var(--ev-accent);
+  font-weight: 500;
+}
+.ev-ref {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ev-center .ev-axis {
+  width: 35%;
+  min-width: 170px;
+}
+.ev-axis span:first-child {
+  float: left;
+}
+.ev-track {
+  position: relative;
+  height: 20px;
+  color: var(--ev-accent);
+}
+.ev-track i,
+.ev-track b,
+.ev-track em {
+  position: absolute;
+  top: 50%;
+}
+.ev-track i {
+  width: 1px;
+  height: 49px;
+  background: #bababa;
+  transform: translateY(-50%);
+}
+.ev-track b {
+  height: 3px;
+  background: currentColor;
+  border-radius: 4px;
+  transform: translateY(-50%);
+}
+.ev-track em {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.ev-good {
+  color: #166749;
+}
+.ev-bad,
+.ev-center [role='alert'] {
+  color: #a32c21;
+}
+.ev-ratio {
+  display: inline-grid;
+  grid-template-columns: 82px 64px;
+  align-items: center;
+}
+.ev-ratio i,
+.ev-ratio b {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: #eee;
+}
+.ev-ratio b {
+  background: var(--ev-accent);
+}
+.ev-center summary {
+  font-size: 15px;
+}
+.ev-local {
+  margin-top: 38px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ev-setup {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ev-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ev-checks {
+  margin-top: 12px;
+}
+.ev-checks label.row {
+  flex-wrap: nowrap;
+}
+.ev-center progress {
+  accent-color: var(--ev-accent);
+}
+.ev-planner {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.ev-inputs {
+  gap: 18px;
+}
+.ev-inputs label {
+  flex: 1 1 140px;
+}
+.ev-inputs label:nth-child(2) {
+  flex-grow: 1.6;
+}
+.ev-plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 28px;
+  margin: 28px 0 14px;
+  background: #faf6f9;
+  border-radius: var(--radius);
+}
+.ev-plan > div {
+  flex: 1 1 175px;
+}
+.ev-plan > div:last-child {
+  flex-grow: 1.5;
+}
+.ev-plan b {
+  font-weight: 500;
+  display: block;
+  margin: 8px 0;
+}
+.ev-plan progress {
+  display: block;
+  height: 8px;
+  width: 100%;
+}
+@container (max-width: 880px) {
+  .ev-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ev-filters label {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ev-filters label:not(:last-child),
+  .ev-filters label:nth-child(3) {
+    flex: 1;
+  }
+}
+@container (max-width: 580px) {
+  .ev-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 10px;
+  }
+  .ev-filters button {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    width: 36px;
+    transform: rotate(90deg);
+  }
+  .ev-filters label {
+    display: grid;
+    grid-template-columns: 57px minmax(0, 1fr);
+    align-items: center;
+  }
+  .ev-filters select {
+    width: 100%;
+    max-width: none;
+    padding-left: 10px;
+    font-size: 13px;
+  }
+  .ev-filters label:last-child:not(:nth-child(3)) {
+    margin: 0;
+    grid-column: 1;
+  }
+  .ev-top {
+    align-items: start;
+  }
+  .ev-center .tabs {
+    flex-wrap: wrap;
+  }
+  .ev-center .tabs button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .ev-metrics {
+    gap: 22px 12px;
+    padding-block: 20px;
+  }
+  .ev-metrics strong {
+    font-size: 22px;
+  }
+  .ev-blocks {
+    gap: 28px;
+  }
+  .ev-plan {
+    padding: 20px;
+  }
+  .ev-center table:not(.ev-forest) tr > :first-child {
+    position: sticky;
+    left: 0;
+    min-width: 116px;
+    max-width: 120px;
+    background: white;
+    z-index: 1;
+    white-space: normal;
+  }
+  .ev-center table:not(.ev-forest) thead tr > :first-child {
+    background: #f8f8f8;
+  }
+  .ev-center table:not(.ev-forest) .ev-focus td:first-child {
+    background: #faf6f9;
+  }
+  .ev-center .ev-forest,
+  .ev-forest tbody {
+    display: block;
+  }
+  .ev-forest thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ev-forest tr {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ev-center .ev-forest td {
+    padding: 0;
+    border: none;
+    font-size: 12px;
+  }
+  .ev-center .ev-forest td:first-child {
+    grid-column: 1/3;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .ev-center .ev-forest td:nth-child(2) {
+    font-size: 15px;
+  }
+  .ev-forest td:nth-child(2)::after {
+    content: ' 元';
+  }
+  .ev-forest td:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .ev-track i {
+    height: 24px;
+  }
+  .ev-center .ev-forest td:nth-child(4) {
+    text-align: left;
+  }
+  .ev-forest td:nth-child(5)::before {
+    content: '校正 p ';
+  }
+}
+.ev-win-chart {
+  display: flex;
+  height: 26px;
+  gap: clamp(1px, 0.22cqw, 4px);
+}
+.ev-win-chart span {
+  flex: 1;
+  border-radius: 2px;
+}
+.ev-win-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 12px 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ev-win-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+:is(.ev-win-chart, .ev-win-key) .win {
+  background: #287460;
+}
+:is(.ev-win-chart, .ev-win-key) .tie {
+  background: #d9d9db;
+}
+:is(.ev-win-chart, .ev-win-key) .loss {
+  background: #aa4e37;
+}
+.ev-blocks details .scroll {
+  margin-top: 16px;
+  max-height: 460px;
+}
+.ev-member-pair {
+  margin-top: 26px;
+  padding-left: 18px;
+  border-left: 3px solid #c9abc1;
+}
+.ev-member-pair small {
+  margin-top: 12px;
+}
+.ev-blocks .ev-assumption {
+  background: #faf6f9;
+  color: #663053;
+  padding: 12px 16px;
+  margin-top: 0;
+  border-radius: 6px;
+}
+
+        main {max-width:1160px}
+        .report-title {margin:52px 0 24px; font-size:28px}
+        .report-title span {color:#8a3a6f; font-size:20px; margin-right:14px}
+        .report-lead {font-size:17px; margin:18px 0 0}
+        .report-summary {background:#faf6f9; padding:20px; margin:28px 0; border-radius:6px}
+        .report-summary p + p {margin-top:12px}
+        .report-sub {font-size:17px;margin:12px 0 20px}
+        @media print { main {width:100%;padding:0} tr, .ev-metrics {break-inside:avoid} .scroll {overflow:visible} .ev-center :is(td,th) {font-size:10px;padding:8px 4px} }
+      </style></head><body><main class="ev-center"><h1>CoffeeBar 同一分群内的个体决策</h1><p class="report-lead">同样的会员阶段和渠道权限下，行为差异能让 AI 选出更赚钱的动作吗？</p><small class="ev-meta">纯模拟 · 72 小时 · 100 轮 · 训练 8,000,000 人 · 评估 2,000,000 人 · 6 组 · 种子 71000000</small><div class="report-summary"><p><strong>个体 AI 的优势取决于行为特征对渠道效果的影响。</strong>在人为设定响应差异明显的主试验里，保留探索的个体 AI 对分群最优赢了 100 / 100 轮，每 2 万人平均多 1,843.11 元，较上一版优化 AI 多 1,754.17 元。 在上次的原始场景里只赢了 9 轮，平均少 223.73 元。</p><p>给分群策略相同的行为信息后，个体 AI 赢了 56 轮，每轮差 88.78 元，未证实领先。 关闭探索后，两者的差距为 368.51 元，稳定领先。 这项对比只考虑当前 72 小时的收益，长期学习价值未计入。</p><p>主试验互斥随机分组的结果为「差异不显著」。当前证据不足以支持全面切换，尤其应单独检查加购未付和沉默会员。</p></div><h2 class="report-title"><span>01</span>同一批会员的回放与跨场景复核</h2><div class="ev-blocks"><div class="ev-metrics"><div><small>同人回放 · 每轮平均净差</small><strong>+1,843.11 元</strong><small>每轮 20,000 人</small></div><div><small>胜 / 平 / 负</small><strong>100 / 0 / 0</strong><small>共 100 轮，平局计入分母</small></div><div><small>与参照动作不同</small><strong>14.71%</strong><small>按全部会员计算，含随机探索</small></div><div><small>稳定性判断</small><strong>稳定领先</strong><small>95% 区间（元） +1,546.93 至 +2,139.29</small></div></div><section><p class="ev-assumption">本场景假设同一阶段内，三项行为特征会明显影响不同渠道的效果。分群最优按阶段选择，细分策略还使用与个体 AI 相同的行为特征。结果仅适用于当前模拟设定。</p><h2>个体 AI（自适应探索）与分群最优逐轮比较</h2><p>每轮独立训练，所有策略在同一批模拟会员上回放。按轮次从左到右排列，颜色表示相对参照策略的净收益高低。</p><div aria-hidden="true" class="ev-win-chart"><span class="win" title="第 1 轮，净差 +2,531.78 元"></span><span class="win" title="第 2 轮，净差 +983.33 元"></span><span class="win" title="第 3 轮，净差 +925.59 元"></span><span class="win" title="第 4 轮，净差 +862.90 元"></span><span class="win" title="第 5 轮，净差 +1,936.45 元"></span><span class="win" title="第 6 轮，净差 +1,281.69 元"></span><span class="win" title="第 7 轮，净差 +2,944.45 元"></span><span class="win" title="第 8 轮，净差 +430.04 元"></span><span class="win" title="第 9 轮，净差 +1,919.46 元"></span><span class="win" title="第 10 轮，净差 +3,323.83 元"></span><span class="win" title="第 11 轮，净差 +1,236.24 元"></span><span class="win" title="第 12 轮，净差 +1,659.65 元"></span><span class="win" title="第 13 轮，净差 +647.53 元"></span><span class="win" title="第 14 轮，净差 +1,054.55 元"></span><span class="win" title="第 15 轮，净差 +1,000.62 元"></span><span class="win" title="第 16 轮，净差 +1,940.46 元"></span><span class="win" title="第 17 轮，净差 +4,508.18 元"></span><span class="win" title="第 18 轮，净差 +3,770.26 元"></span><span class="win" title="第 19 轮，净差 +1,805.24 元"></span><span class="win" title="第 20 轮，净差 +362.72 元"></span><span class="win" title="第 21 轮，净差 +1,414.03 元"></span><span class="win" title="第 22 轮，净差 +851.48 元"></span><span class="win" title="第 23 轮，净差 +1,895.32 元"></span><span class="win" title="第 24 轮，净差 +2,513.14 元"></span><span class="win" title="第 25 轮，净差 +832.27 元"></span><span class="win" title="第 26 轮，净差 +1,383.03 元"></span><span class="win" title="第 27 轮，净差 +2,371.07 元"></span><span class="win" title="第 28 轮，净差 +1,374.04 元"></span><span class="win" title="第 29 轮，净差 +1,519.09 元"></span><span class="win" title="第 30 轮，净差 +3,935.48 元"></span><span class="win" title="第 31 轮，净差 +361.64 元"></span><span class="win" title="第 32 轮，净差 +2,874.86 元"></span><span class="win" title="第 33 轮，净差 +3,165.16 元"></span><span class="win" title="第 34 轮，净差 +905.85 元"></span><span class="win" title="第 35 轮，净差 +3,516.99 元"></span><span class="win" title="第 36 轮，净差 +898.53 元"></span><span class="win" title="第 37 轮，净差 +1,563.68 元"></span><span class="win" title="第 38 轮，净差 +2,067.51 元"></span><span class="win" title="第 39 轮，净差 +642.48 元"></span><span class="win" title="第 40 轮，净差 +805.56 元"></span><span class="win" title="第 41 轮，净差 +1,394.78 元"></span><span class="win" title="第 42 轮，净差 +2,118.05 元"></span><span class="win" title="第 43 轮，净差 +1,901.53 元"></span><span class="win" title="第 44 轮，净差 +1,754.19 元"></span><span class="win" title="第 45 轮，净差 +1,617.93 元"></span><span class="win" title="第 46 轮，净差 +1,101.72 元"></span><span class="win" title="第 47 轮，净差 +2,137.48 元"></span><span class="win" title="第 48 轮，净差 +1,304.95 元"></span><span class="win" title="第 49 轮，净差 +1,783.87 元"></span><span class="win" title="第 50 轮，净差 +1,494.57 元"></span><span class="win" title="第 51 轮，净差 +3,237.63 元"></span><span class="win" title="第 52 轮，净差 +1,266.92 元"></span><span class="win" title="第 53 轮，净差 +3,529.21 元"></span><span class="win" title="第 54 轮，净差 +1,097.88 元"></span><span class="win" title="第 55 轮，净差 +3,255.82 元"></span><span class="win" title="第 56 轮，净差 +587.64 元"></span><span class="win" title="第 57 轮，净差 +1,827.93 元"></span><span class="win" title="第 58 轮，净差 +1,300.69 元"></span><span class="win" title="第 59 轮，净差 +1,099.53 元"></span><span class="win" title="第 60 轮，净差 +873.83 元"></span><span class="win" title="第 61 轮，净差 +4,250.39 元"></span><span class="win" title="第 62 轮，净差 +1,320.29 元"></span><span class="win" title="第 63 轮，净差 +978.53 元"></span><span class="win" title="第 64 轮，净差 +3,008.82 元"></span><span class="win" title="第 65 轮，净差 +2,285.35 元"></span><span class="win" title="第 66 轮，净差 +2,070.79 元"></span><span class="win" title="第 67 轮，净差 +1,548.41 元"></span><span class="win" title="第 68 轮，净差 +2,452.96 元"></span><span class="win" title="第 69 轮，净差 +2,188.00 元"></span><span class="win" title="第 70 轮，净差 +2,059.00 元"></span><span class="win" title="第 71 轮，净差 +1,851.10 元"></span><span class="win" title="第 72 轮，净差 +1,861.38 元"></span><span class="win" title="第 73 轮，净差 +2,430.75 元"></span><span class="win" title="第 74 轮，净差 +4,350.07 元"></span><span class="win" title="第 75 轮，净差 +1,222.41 元"></span><span class="win" title="第 76 轮，净差 +959.54 元"></span><span class="win" title="第 77 轮，净差 +1,251.79 元"></span><span class="win" title="第 78 轮，净差 +2,207.32 元"></span><span class="win" title="第 79 轮，净差 +1,003.89 元"></span><span class="win" title="第 80 轮，净差 +2,954.14 元"></span><span class="win" title="第 81 轮，净差 +1,454.95 元"></span><span class="win" title="第 82 轮，净差 +1,156.00 元"></span><span class="win" title="第 83 轮，净差 +2,551.21 元"></span><span class="win" title="第 84 轮，净差 +1,249.33 元"></span><span class="win" title="第 85 轮，净差 +3,320.28 元"></span><span class="win" title="第 86 轮，净差 +1,603.43 元"></span><span class="win" title="第 87 轮，净差 +2,620.01 元"></span><span class="win" title="第 88 轮，净差 +802.46 元"></span><span class="win" title="第 89 轮，净差 +897.70 元"></span><span class="win" title="第 90 轮，净差 +377.31 元"></span><span class="win" title="第 91 轮，净差 +3,566.48 元"></span><span class="win" title="第 92 轮，净差 +1,798.97 元"></span><span class="win" title="第 93 轮，净差 +3,234.19 元"></span><span class="win" title="第 94 轮，净差 +3,404.70 元"></span><span class="win" title="第 95 轮，净差 +1,658.60 元"></span><span class="win" title="第 96 轮，净差 +1,036.97 元"></span><span class="win" title="第 97 轮，净差 +1,652.16 元"></span><span class="win" title="第 98 轮，净差 +549.21 元"></span><span class="win" title="第 99 轮，净差 +1,559.27 元"></span><span class="win" title="第 100 轮，净差 +2,860.49 元"></span></div><div class="ev-win-key"><span><i class="win"></i>胜 100</span><span><i class="tie"></i>平 0</span><span><i class="loss"></i>负 0</span></div><div class="scroll"><table><thead><tr><th>回放策略</th><th>胜 / 平 / 负</th><th>每轮净差（元）</th><th>95% 区间（元）</th><th>判断</th></tr></thead><tbody><tr class="ev-focus"><td>个体 AI（自适应探索）</td><td>100 / 0 / 0</td><td>+1,843.11</td><td>+1,546.93 至 +2,139.29</td><td>稳定领先</td></tr><tr class=""><td>优化 AI（自适应探索）</td><td>29 / 0 / 71</td><td>+88.94</td><td>-116.58 至 +294.46</td><td>未证实领先</td></tr><tr class=""><td>细分策略（阶段×行为）</td><td>98 / 0 / 2</td><td>+1,754.33</td><td>+1,485.54 至 +2,023.11</td><td>稳定领先</td></tr><tr class=""><td>个体 AI（关闭探索）</td><td>100 / 0 / 0</td><td>+2,122.83</td><td>+1,827.95 至 +2,417.72</td><td>稳定领先</td></tr><tr class=""><td>优化 AI（关闭探索）</td><td>33 / 57 / 10</td><td>+351.39</td><td>+148.00 至 +554.79</td><td>平均领先，胜场未过半</td></tr></tbody></table></div><small>统一与分群最优比较。胜场超过半数且配对净差区间下限大于零，判为稳定领先。以独立轮次为样本做双侧配对 t 检验，校正 15 对比较。少于两轮或各轮净差完全相同时不做显著性判断。随机对照页每人只计入一组，结果可能受组间会员构成影响。</small></section><section class="ev-comparisons"><h2>换一个场景，个体 AI 还能领先吗</h2><p>下表固定评估启用自适应探索的个体 AI。主试验还与使用相同三项特征的细分策略对比。原场景复测沿用上次的 100 轮样本，弱差异与无差异使用同一批随机数。</p><div class="scroll"><table><thead><tr><th>内置实验</th><th>参照策略</th><th>胜 / 平 / 负</th><th>每轮净差（元）</th><th>95% 区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>明显差异</td><td>分群最优</td><td>100 / 0 / 0</td><td>+1843.11</td><td>+1546.93 至 +2139.29</td><td>稳定领先</td></tr><tr><td>明显差异</td><td>细分策略（阶段×行为）</td><td>56 / 0 / 44</td><td>+88.78</td><td>-159.61 至 +337.18</td><td>未证实领先</td></tr><tr><td>原场景复测</td><td>分群最优</td><td>9 / 0 / 91</td><td>-223.73</td><td>-369.18 至 -78.29</td><td>平均收益较低</td></tr><tr><td>弱差异复测</td><td>分群最优</td><td>2 / 0 / 28</td><td>-203.41</td><td>-464.11 至 +57.29</td><td>未证实领先</td></tr><tr><td>无差异复测</td><td>分群最优</td><td>3 / 0 / 27</td><td>-175.95</td><td>-470.17 至 +118.27</td><td>未证实领先</td></tr><tr><td>早期样本复测</td><td>分群最优</td><td>4 / 0 / 16</td><td>-181.21</td><td>-547.56 至 +185.15</td><td>未证实领先</td></tr></tbody></table></div><small>每个场景分别校正 15 对策略比较。原场景、无差异与早期样本中，行为特征均不影响购买。各实验结果单独解读，不能将胜场合并计算。</small></section><section class="ev-individual"><h2>同一阶段内，哪些决策发生了变化</h2><p>固定比较个体 AI 和上一版优化 AI，双方均关闭探索。1,886,767 名有选择的会员中，235,979 人（12.51%）的动作发生改变。</p><div class="scroll"><table><thead><tr><th>会员阶段</th><th>有选择人数</th><th>改变动作人数</th><th>改变比例</th><th>累计回放净差（元）</th><th>累计期望净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>471,587</td><td>91,807</td><td>19.47%</td><td class="">+89872.38</td><td>+93418.05</td></tr><tr><td>临近升级</td><td>339,005</td><td>62,583</td><td>18.46%</td><td class="">+64098.32</td><td>+67642.05</td></tr><tr><td>高频熟客</td><td>339,663</td><td>24,320</td><td>7.16%</td><td class="">+24503.67</td><td>+25187.00</td></tr><tr><td>沉默会员</td><td>415,857</td><td>33,212</td><td>7.99%</td><td class="">+1803.93</td><td>+1562.95</td></tr><tr><td>加购未付</td><td>320,655</td><td>24,057</td><td>7.50%</td><td class="ev-bad">-3134.09</td><td>-2238.01</td></tr></tbody></table></div><div class="ev-member-pair"><h3>两名首单新客的模拟决策</h3><p>两人的可选动作相同，均可选择会员邮件、不触达。上一版优化 AI 都选择了会员邮件。</p><div class="scroll"><table><thead><tr><th>模拟会员</th><th>近 30 天菜单浏览</th><th>近 90 天优惠券点击率</th><th>近 30 天内容互动率</th><th>个体 AI 的选择</th></tr></thead><tbody><tr><td>会员 A</td><td>6 次</td><td>9%</td><td>90%</td><td>会员邮件</td></tr><tr><td>会员 B</td><td>4 次</td><td>30%</td><td>31%</td><td>不触达</td></tr></tbody></table></div><small>取同一轮内最先遇到的同阶段、同权限、不同选路样本。示例只说明决策存在差异，收益以完整回放为准。</small></div><small>行为特征来自决策前的模拟历史。个体模型根据合格触达组与不触达组的差异调整增量，证据不足时沿用阶段估计。细分策略按相同特征的高低组合在每个阶段细分 8 组。</small></section><section><h2>高频熟客与探索成本</h2><p>共 360,063 名高频熟客。探索率按有选择的会员计算。探索净损失是关闭探索后能多获得的净收益，含错过的订单和营销成本变化。</p><div class="scroll"><table><thead><tr><th>策略</th><th>熟客触达人数</th><th>熟客触达率</th><th>探索率</th><th>每轮探索费用（元）</th><th>每轮探索净损失（元）</th></tr></thead><tbody><tr class="ev-focus"><td>个体 AI（自适应探索）</td><td>26,341</td><td>7.32%</td><td>1.05%</td><td>58.09</td><td>279.72</td></tr><tr class=""><td>分群最优</td><td>52,549</td><td>14.59%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td>优化 AI（自适应探索）</td><td>2,291</td><td>0.64%</td><td>1.05%</td><td>58.09</td><td>262.45</td></tr><tr class=""><td>细分策略（阶段×行为）</td><td>168,916</td><td>46.91%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td>个体 AI（关闭探索）</td><td>24,320</td><td>6.75%</td><td>—</td><td>—</td><td>—</td></tr><tr class=""><td>优化 AI（关闭探索）</td><td>0</td><td>0.00%</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><small>探索费用只统计随机探索分配产生的触达和赠品成本，已包含在净收益内。未选入对应的关闭探索策略时不计算净损失。观察期为 72 小时，不计探索对未来学习的价值。</small></section><details><summary>逐轮净收益（元）</summary><div class="scroll"><table><thead><tr><th>轮次</th><th>个体 AI（自适应探索）</th><th>分群最优</th><th>净差</th></tr></thead><tbody><tr><td>第 1 轮</td><td>154,855.61</td><td>152,323.83</td><td>+2,531.78</td></tr><tr><td>第 2 轮</td><td>153,358.35</td><td>152,375.02</td><td>+983.33</td></tr><tr><td>第 3 轮</td><td>155,542.22</td><td>154,616.63</td><td>+925.59</td></tr><tr><td>第 4 轮</td><td>154,933.66</td><td>154,070.76</td><td>+862.90</td></tr><tr><td>第 5 轮</td><td>154,646.39</td><td>152,709.94</td><td>+1,936.45</td></tr><tr><td>第 6 轮</td><td>155,246.79</td><td>153,965.10</td><td>+1,281.69</td></tr><tr><td>第 7 轮</td><td>156,205.25</td><td>153,260.80</td><td>+2,944.45</td></tr><tr><td>第 8 轮</td><td>154,527.27</td><td>154,097.23</td><td>+430.04</td></tr><tr><td>第 9 轮</td><td>154,408.93</td><td>152,489.47</td><td>+1,919.46</td></tr><tr><td>第 10 轮</td><td>156,574.58</td><td>153,250.75</td><td>+3,323.83</td></tr><tr><td>第 11 轮</td><td>155,485.48</td><td>154,249.24</td><td>+1,236.24</td></tr><tr><td>第 12 轮</td><td>156,295.44</td><td>154,635.79</td><td>+1,659.65</td></tr><tr><td>第 13 轮</td><td>150,517.19</td><td>149,869.66</td><td>+647.53</td></tr><tr><td>第 14 轮</td><td>158,660.17</td><td>157,605.62</td><td>+1,054.55</td></tr><tr><td>第 15 轮</td><td>152,699.11</td><td>151,698.49</td><td>+1,000.62</td></tr><tr><td>第 16 轮</td><td>155,779.70</td><td>153,839.24</td><td>+1,940.46</td></tr><tr><td>第 17 轮</td><td>157,566.55</td><td>153,058.37</td><td>+4,508.18</td></tr><tr><td>第 18 轮</td><td>154,650.36</td><td>150,880.10</td><td>+3,770.26</td></tr><tr><td>第 19 轮</td><td>155,543.47</td><td>153,738.23</td><td>+1,805.24</td></tr><tr><td>第 20 轮</td><td>153,254.20</td><td>152,891.48</td><td>+362.72</td></tr><tr><td>第 21 轮</td><td>150,945.42</td><td>149,531.39</td><td>+1,414.03</td></tr><tr><td>第 22 轮</td><td>147,836.72</td><td>146,985.24</td><td>+851.48</td></tr><tr><td>第 23 轮</td><td>155,531.50</td><td>153,636.18</td><td>+1,895.32</td></tr><tr><td>第 24 轮</td><td>155,484.01</td><td>152,970.87</td><td>+2,513.14</td></tr><tr><td>第 25 轮</td><td>159,062.96</td><td>158,230.69</td><td>+832.27</td></tr><tr><td>第 26 轮</td><td>155,337.90</td><td>153,954.87</td><td>+1,383.03</td></tr><tr><td>第 27 轮</td><td>155,375.14</td><td>153,004.07</td><td>+2,371.07</td></tr><tr><td>第 28 轮</td><td>158,131.51</td><td>156,757.47</td><td>+1,374.04</td></tr><tr><td>第 29 轮</td><td>157,280.71</td><td>155,761.62</td><td>+1,519.09</td></tr><tr><td>第 30 轮</td><td>153,336.98</td><td>149,401.50</td><td>+3,935.48</td></tr><tr><td>第 31 轮</td><td>156,281.10</td><td>155,919.46</td><td>+361.64</td></tr><tr><td>第 32 轮</td><td>156,823.96</td><td>153,949.10</td><td>+2,874.86</td></tr><tr><td>第 33 轮</td><td>153,288.39</td><td>150,123.23</td><td>+3,165.16</td></tr><tr><td>第 34 轮</td><td>156,097.12</td><td>155,191.27</td><td>+905.85</td></tr><tr><td>第 35 轮</td><td>157,176.83</td><td>153,659.84</td><td>+3,516.99</td></tr><tr><td>第 36 轮</td><td>155,107.73</td><td>154,209.20</td><td>+898.53</td></tr><tr><td>第 37 轮</td><td>153,088.20</td><td>151,524.52</td><td>+1,563.68</td></tr><tr><td>第 38 轮</td><td>151,959.25</td><td>149,891.74</td><td>+2,067.51</td></tr><tr><td>第 39 轮</td><td>156,641.66</td><td>155,999.18</td><td>+642.48</td></tr><tr><td>第 40 轮</td><td>153,888.45</td><td>153,082.89</td><td>+805.56</td></tr><tr><td>第 41 轮</td><td>156,836.53</td><td>155,441.75</td><td>+1,394.78</td></tr><tr><td>第 42 轮</td><td>154,739.22</td><td>152,621.17</td><td>+2,118.05</td></tr><tr><td>第 43 轮</td><td>152,646.62</td><td>150,745.09</td><td>+1,901.53</td></tr><tr><td>第 44 轮</td><td>152,565.86</td><td>150,811.67</td><td>+1,754.19</td></tr><tr><td>第 45 轮</td><td>157,631.49</td><td>156,013.56</td><td>+1,617.93</td></tr><tr><td>第 46 轮</td><td>154,548.57</td><td>153,446.85</td><td>+1,101.72</td></tr><tr><td>第 47 轮</td><td>157,536.44</td><td>155,398.96</td><td>+2,137.48</td></tr><tr><td>第 48 轮</td><td>153,198.59</td><td>151,893.64</td><td>+1,304.95</td></tr><tr><td>第 49 轮</td><td>156,054.13</td><td>154,270.26</td><td>+1,783.87</td></tr><tr><td>第 50 轮</td><td>153,766.48</td><td>152,271.91</td><td>+1,494.57</td></tr><tr><td>第 51 轮</td><td>153,238.78</td><td>150,001.15</td><td>+3,237.63</td></tr><tr><td>第 52 轮</td><td>155,545.36</td><td>154,278.44</td><td>+1,266.92</td></tr><tr><td>第 53 轮</td><td>153,952.66</td><td>150,423.45</td><td>+3,529.21</td></tr><tr><td>第 54 轮</td><td>155,532.10</td><td>154,434.22</td><td>+1,097.88</td></tr><tr><td>第 55 轮</td><td>154,856.58</td><td>151,600.76</td><td>+3,255.82</td></tr><tr><td>第 56 轮</td><td>153,775.24</td><td>153,187.60</td><td>+587.64</td></tr><tr><td>第 57 轮</td><td>155,977.49</td><td>154,149.56</td><td>+1,827.93</td></tr><tr><td>第 58 轮</td><td>155,989.38</td><td>154,688.69</td><td>+1,300.69</td></tr><tr><td>第 59 轮</td><td>154,849.12</td><td>153,749.59</td><td>+1,099.53</td></tr><tr><td>第 60 轮</td><td>152,903.62</td><td>152,029.79</td><td>+873.83</td></tr><tr><td>第 61 轮</td><td>158,490.38</td><td>154,239.99</td><td>+4,250.39</td></tr><tr><td>第 62 轮</td><td>156,284.74</td><td>154,964.45</td><td>+1,320.29</td></tr><tr><td>第 63 轮</td><td>155,426.42</td><td>154,447.89</td><td>+978.53</td></tr><tr><td>第 64 轮</td><td>152,868.69</td><td>149,859.87</td><td>+3,008.82</td></tr><tr><td>第 65 轮</td><td>153,397.11</td><td>151,111.76</td><td>+2,285.35</td></tr><tr><td>第 66 轮</td><td>154,268.48</td><td>152,197.69</td><td>+2,070.79</td></tr><tr><td>第 67 轮</td><td>154,230.89</td><td>152,682.48</td><td>+1,548.41</td></tr><tr><td>第 68 轮</td><td>151,863.40</td><td>149,410.44</td><td>+2,452.96</td></tr><tr><td>第 69 轮</td><td>154,980.03</td><td>152,792.03</td><td>+2,188.00</td></tr><tr><td>第 70 轮</td><td>157,926.03</td><td>155,867.03</td><td>+2,059.00</td></tr><tr><td>第 71 轮</td><td>156,111.33</td><td>154,260.23</td><td>+1,851.10</td></tr><tr><td>第 72 轮</td><td>159,200.59</td><td>157,339.21</td><td>+1,861.38</td></tr><tr><td>第 73 轮</td><td>154,162.66</td><td>151,731.91</td><td>+2,430.75</td></tr><tr><td>第 74 轮</td><td>157,391.51</td><td>153,041.44</td><td>+4,350.07</td></tr><tr><td>第 75 轮</td><td>154,826.66</td><td>153,604.25</td><td>+1,222.41</td></tr><tr><td>第 76 轮</td><td>153,724.03</td><td>152,764.49</td><td>+959.54</td></tr><tr><td>第 77 轮</td><td>152,497.18</td><td>151,245.39</td><td>+1,251.79</td></tr><tr><td>第 78 轮</td><td>154,985.63</td><td>152,778.31</td><td>+2,207.32</td></tr><tr><td>第 79 轮</td><td>156,871.83</td><td>155,867.94</td><td>+1,003.89</td></tr><tr><td>第 80 轮</td><td>153,179.16</td><td>150,225.02</td><td>+2,954.14</td></tr><tr><td>第 81 轮</td><td>155,158.26</td><td>153,703.31</td><td>+1,454.95</td></tr><tr><td>第 82 轮</td><td>152,067.37</td><td>150,911.37</td><td>+1,156.00</td></tr><tr><td>第 83 轮</td><td>155,923.13</td><td>153,371.92</td><td>+2,551.21</td></tr><tr><td>第 84 轮</td><td>158,172.56</td><td>156,923.23</td><td>+1,249.33</td></tr><tr><td>第 85 轮</td><td>156,405.55</td><td>153,085.27</td><td>+3,320.28</td></tr><tr><td>第 86 轮</td><td>154,753.23</td><td>153,149.80</td><td>+1,603.43</td></tr><tr><td>第 87 轮</td><td>155,324.69</td><td>152,704.68</td><td>+2,620.01</td></tr><tr><td>第 88 轮</td><td>156,206.49</td><td>155,404.03</td><td>+802.46</td></tr><tr><td>第 89 轮</td><td>155,911.15</td><td>155,013.45</td><td>+897.70</td></tr><tr><td>第 90 轮</td><td>152,889.78</td><td>152,512.47</td><td>+377.31</td></tr><tr><td>第 91 轮</td><td>154,750.60</td><td>151,184.12</td><td>+3,566.48</td></tr><tr><td>第 92 轮</td><td>155,222.78</td><td>153,423.81</td><td>+1,798.97</td></tr><tr><td>第 93 轮</td><td>156,928.29</td><td>153,694.10</td><td>+3,234.19</td></tr><tr><td>第 94 轮</td><td>156,681.57</td><td>153,276.87</td><td>+3,404.70</td></tr><tr><td>第 95 轮</td><td>150,156.95</td><td>148,498.35</td><td>+1,658.60</td></tr><tr><td>第 96 轮</td><td>155,513.17</td><td>154,476.20</td><td>+1,036.97</td></tr><tr><td>第 97 轮</td><td>154,956.34</td><td>153,304.18</td><td>+1,652.16</td></tr><tr><td>第 98 轮</td><td>157,966.47</td><td>157,417.26</td><td>+549.21</td></tr><tr><td>第 99 轮</td><td>154,489.36</td><td>152,930.09</td><td>+1,559.27</td></tr><tr><td>第 100 轮</td><td>156,086.91</td><td>153,226.42</td><td>+2,860.49</td></tr></tbody></table></div></details></div><h2 class="report-title"><span>02</span>互斥随机分组</h2><p class="report-sub">同一批模拟评估会员随机分到六个策略，每人只记录一组结果。组间会员差异使区间更宽。此处与回放共用样本。</p><div class="ev-blocks"><div class="ev-metrics"><div><small>评估组人均净收益</small><strong>¥7.736</strong><small>个体 AI（自适应探索） · 333,338 人</small></div><div><small>参照组人均净收益</small><strong>¥7.653</strong><small>分群最优 · 333,340 人</small></div><div><small>人均净收益差（元）</small><strong>+0.084</strong><small>相对变化 +1.09%</small></div><div><small>95% 同时置信区间</small><strong>差异不显著</strong><small>-0.025 至 +0.193 元</small></div></div><section><h2>与各策略相比，每人多赚多少</h2><p>用个体 AI（自适应探索）减去各行策略。圆点表示估计差值，横线表示95% 同时置信区间，竖线为零。</p><div class="scroll"><table class="ev-forest"><thead><tr><th>对比策略</th><th>人均差（元）</th><th class="ev-axis"><span>更低</span><span>更高</span></th><th>95% 区间（元）</th><th>校正 p 值</th><th>判断</th></tr></thead><tbody><tr class="ev-focus"><td>分群最优<span class="ev-ref">参照</span></td><td>+0.084</td><td><div class="ev-track" aria-hidden="true"><i style="left:43.95138690738084%"></i><b style="left:37.076577485864185%;width:58.923422514135815%"></b><em style="left:66.5382887429321%"></em></div></td><td>-0.025 至 +0.193</td><td title="原始 p 值 0.0244">0.3665</td><td class="">差异不显著</td></tr><tr class=""><td>优化 AI（自适应探索）</td><td>+0.062</td><td><div class="ev-track" aria-hidden="true"><i style="left:43.95138690738084%"></i><b style="left:31.12929420510151%;width:58.92155476692834%"></b><em style="left:60.59007158856568%"></em></div></td><td>-0.047 至 +0.171</td><td title="原始 p 值 0.0974">1.0000</td><td class="">差异不显著</td></tr><tr class=""><td>细分策略（阶段×行为）</td><td>-0.017</td><td><div class="ev-track" aria-hidden="true"><i style="left:43.95138690738084%"></i><b style="left:9.942491020963471%;width:58.83223844960545%"></b><em style="left:39.358610245766194%"></em></div></td><td>-0.126 至 +0.092</td><td title="原始 p 值 0.6468">1.0000</td><td class="">差异不显著</td></tr><tr class=""><td>个体 AI（关闭探索）</td><td>-0.039</td><td><div class="ev-track" aria-hidden="true"><i style="left:43.95138690738084%"></i><b style="left:4%;width:58.943346075723774%"></b><em style="left:33.47167303786189%"></em></div></td><td>-0.148 至 +0.070</td><td title="原始 p 值 0.2966">1.0000</td><td class="">差异不显著</td></tr><tr class=""><td>优化 AI（关闭探索）</td><td>+0.060</td><td><div class="ev-track" aria-hidden="true"><i style="left:43.95138690738084%"></i><b style="left:30.660022834161992%;width:58.93219236515352%"></b><em style="left:60.12611901673876%"></em></div></td><td>-0.049 至 +0.169</td><td title="原始 p 值 0.1071">1.0000</td><td class="">差异不显著</td></tr></tbody></table></div><small>采用双侧 Welch 检验，按全部 15 对策略做 Bonferroni 校正。区间含零时证据不足，仍可能存在业务差异。样本不足两人或组内无波动时不做检验。</small></section><section><h2>随机分组明细</h2><p>每名会员只计入最初分配的一组，包括未触达者和零订单会员。付费率仅供观察。</p><div class="scroll"><table><thead><tr><th>策略</th><th>人数</th><th>付费率</th><th>支付收入（元）</th><th>营销成本（元）</th><th>净收益（元）</th><th>人均净收益（元）</th></tr></thead><tbody><tr class="ev-focus"><td>个体 AI（自适应探索）</td><td>333,338</td><td>23.64%</td><td>2,704,672.00</td><td>125,914.45</td><td>2,578,757.55</td><td>7.736</td></tr><tr class=""><td>分群最优</td><td>333,340</td><td>22.97%</td><td>2,643,679.00</td><td>92,782.72</td><td>2,550,896.28</td><td>7.653</td></tr><tr class=""><td>优化 AI（自适应探索）</td><td>333,332</td><td>23.03%</td><td>2,651,493.00</td><td>93,316.83</td><td>2,558,176.17</td><td>7.675</td></tr><tr class=""><td>细分策略（阶段×行为）</td><td>333,329</td><td>23.73%</td><td>2,726,287.00</td><td>141,930.86</td><td>2,584,356.14</td><td>7.753</td></tr><tr class=""><td>个体 AI（关闭探索）</td><td>333,330</td><td>23.66%</td><td>2,717,832.00</td><td>126,202.67</td><td>2,591,629.33</td><td>7.775</td></tr><tr class=""><td>优化 AI（关闭探索）</td><td>333,331</td><td>23.07%</td><td>2,652,726.00</td><td>93,984.91</td><td>2,558,741.09</td><td>7.676</td></tr></tbody></table></div><small>模拟净收益为 72 小时支付收入减触达费和已核销赠品成本，未扣商品、退款、税费及训练成本。按轮分组，合并会员估计当前模型组合的表现。请提前固定比较、置信度及结算时间，反复查看并提前停止会增加误判风险。</small></section></div><h2 class="report-title"><span>03</span>各会员阶段的收益与决策质量</h2><div class="ev-blocks"><div class="ev-metrics"><div><small>动作一致率</small><strong>85.29%</strong><small>294,114 人动作不同</small></div><div><small>最优动作率</small><strong>82.99%</strong><small>参照组 76.78%</small></div><div><small>人均 Regret（分）</small><strong>13.290</strong><small>参照组 23.373</small></div><div><small>人均期望净差（元）</small><strong>+0.095</strong><small>同批 2,000,000 人</small></div></div><section><h2>有多少次选到了最优动作</h2><p>让每种策略对相同的 2,000,000 名模拟会员重新选路。仅在有多个合法动作的 1,886,767 人中衡量最优率和 Regret，排除 113,233 名只能不触达的会员。</p><div class="scroll"><table><thead><tr><th>策略</th><th>最优动作率</th><th>最优命中数</th><th>人均 Regret（分）</th><th>人均期望净收益（元）</th><th>人均回放净收益（元）</th></tr></thead><tbody><tr class="ev-focus"><td>个体 AI（自适应探索）</td><td><span class="ev-ratio"><i><b style="width:82.99%"></b></i>82.99%</span></td><td>1,565,847</td><td>13.290</td><td>7.7620</td><td>7.7519</td></tr><tr class=""><td>分群最优</td><td><span class="ev-ratio"><i><b style="width:76.78%"></b></i>76.78%</span></td><td>1,448,633</td><td>23.373</td><td>7.6669</td><td>7.6598</td></tr><tr class=""><td>优化 AI（自适应探索）</td><td><span class="ev-ratio"><i><b style="width:77.22%"></b></i>77.22%</span></td><td>1,456,928</td><td>23.023</td><td>7.6702</td><td>7.6642</td></tr><tr class=""><td>细分策略（阶段×行为）</td><td><span class="ev-ratio"><i><b style="width:81.95%"></b></i>81.95%</span></td><td>1,546,186</td><td>13.871</td><td>7.7565</td><td>7.7475</td></tr><tr class=""><td>个体 AI（关闭探索）</td><td><span class="ev-ratio"><i><b style="width:83.50%"></b></i>83.50%</span></td><td>1,575,450</td><td>11.812</td><td>7.7759</td><td>7.7659</td></tr><tr class=""><td>优化 AI（关闭探索）</td><td><span class="ev-ratio"><i><b style="width:77.67%"></b></i>77.67%</span></td><td>1,465,373</td><td>21.647</td><td>7.6831</td><td>7.6773</td></tr></tbody></table></div><small>理论最优为合法动作中期望净收益最高的选择，包括不触达。并列最优都算命中。Regret 为最优与所选动作的期望净收益差，越小越好。最后两列以全体会员为分母。</small></section><section><h2>差距来自哪些会员</h2><p>个体 AI（自适应探索）减去分群最优。期望值由模拟器根据购买概率、平均客单价和核销概率计算，回放值来自本轮模拟订单。</p><div class="scroll"><table><thead><tr><th>会员阶段</th><th>人数</th><th>评估组最优率</th><th>参照组最优率</th><th>人均期望净差（元）</th><th>累计期望净差（元）</th><th>累计回放净差（元）</th></tr></thead><tbody><tr><td>加购未付</td><td>339,893</td><td>88.82%</td><td>89.54%</td><td>-0.040</td><td class="ev-bad">-13,478.865</td><td>-14,321.570</td></tr><tr><td>沉默会员</td><td>440,477</td><td>85.13%</td><td>83.88%</td><td>-0.002</td><td class="ev-bad">-811.533</td><td>-716.360</td></tr><tr><td>高频熟客</td><td>360,063</td><td>60.76%</td><td>51.11%</td><td>+0.155</td><td class="">+55,778.348</td><td>+56,320.120</td></tr><tr><td>临近升级</td><td>359,486</td><td>86.45%</td><td>77.13%</td><td>+0.170</td><td class="">+60,989.157</td><td>+58,833.470</td></tr><tr><td>首单新客</td><td>500,081</td><td>90.67%</td><td>80.07%</td><td>+0.176</td><td class="">+87,773.838</td><td>+84,195.320</td></tr></tbody></table></div><small>模拟器在策略选完动作后才计算理论上界。回放共享同一批会员，不能当成多组独立样本做显著性检验。实际实验无法直接看到同一人在其他动作下的结果。</small></section><details><summary>模拟设定与训练样本</summary><p>每轮先随机探索 80,000 人，用符合资格的训练记录拟合模型，再固定模型评估新生成的 20,000 人。本次共 7,545,593 条有效训练记录。分群最优按会员阶段在训练样本中选择合法动作里平均净收益最高的一项。</p><p>固定规则依次考虑加购提醒、沉默会员赠礼、临近升级邮件、菜单推送和不触达。10% 探索在合格动作中随机选择，当前窗口不计未来学习收益。授权偏差场景仅调整各动作及自然购买的模拟概率。</p></details></div><p class="ev-local">模拟数据来自独立生成的会员、行为和订单。模型只使用决策时已有的特征和历史随机分配记录。净收益扣除触达与已核销赠品的成本，未扣商品成本。模拟器的真实概率仅用于生成结果和事后诊断。</p></main></body></html>

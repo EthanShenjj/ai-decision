@@ -1,8 +1,10 @@
 'use client'
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   ChartNoAxesCombined,
+  ChartColumnIncreasing,
   Layers3,
   FlaskConical,
   ScrollText,
@@ -27,6 +29,7 @@ import {
 } from 'lucide-react'
 import Agent from './agent'
 import type { State, Draft } from '@/lib/domain'
+import type { EvaluationRun } from '@/lib/evaluation'
 import { Modal, type Filter, type Props } from './ui'
 import { Models } from './models'
 import Analytics from './analytics'
@@ -34,6 +37,9 @@ import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
+
+const inEvaluation = () => /^#evaluation(?:-lifetime|-differences|-objective)?$/.test(location.hash)
+const EvaluationCenter = dynamic(() => import('./evaluation'))
 
 const pages = [
   '模型分析',
@@ -44,6 +50,7 @@ const pages = [
   '接入配置',
   '大模型配置',
   '营销决策 Agent',
+  '效果评估中心',
 ]
 const pageIcons = [
   ChartNoAxesCombined,
@@ -54,6 +61,7 @@ const pageIcons = [
   Settings2,
   BrainCircuit,
   Sparkles,
+  ChartColumnIncreasing,
 ]
 const groups: Record<number, string> = { 7: '决策工作台', 3: '数据管理', 5: '系统设置' }
 
@@ -100,8 +108,10 @@ export default function Home() {
     [token, auth] = useState(''),
     [newDraft, create] = useState(0)
   const [agentDraft, setAgentDraft] = useState<Draft>()
+  const [reports, setReports] = useState<EvaluationRun[]>([])
   const timer = useRef<number>(0),
-    seq = useRef(0)
+    seq = useRef(0),
+    selection = useRef(0)
   const b = s?.bindings.find((v) => v.id === s.id)
   const notify = (text: string) => {
     msg(text)
@@ -125,11 +135,35 @@ export default function Home() {
         AGENT_AUDIENCE: 'TA 分群仅支持 CSV 批量和 Webhook、邮件双渠道，请改用属性分流或调整渠道',
         AGENT_FEATURES: '个性化策略需要评分特征，全局模式只使用渠道资格',
         AGENT_DUPLICATE: '候选渠道或评分特征重复，请调整后重试',
+        AGENT_WINDOWS: '请仅为当前可选路径配置归因窗口',
+        LOGIN_WINDOW_FIXED: '1772 专用登录任务固定从决策生效起算 72 小时',
+        EXECUTION_TIME_INVALID: '回执时间应在决策生效后且不晚于当前时间',
+        EXECUTION_TIME_REQUIRED: '请填写执行发生时间和回执状态',
+        EXECUTION_ID_CONFLICT: '同一回执编号已用于其他内容，本批未导入',
+        EXECUTION_CONFLICT: '回执与已记录的执行结果冲突，本批未导入',
+        EXECUTION_ORDER: '发送时间不能晚于送达或失败时间',
+        EXECUTION_NO_ACTION: '不触达路径无需执行回执',
+        NOT_ACCEPTED: '未找到已确认回写的决策，请检查版本与玩家标识',
+        ACTION_MISMATCH: '回执渠道与决策路径不符',
+        DECISION_MISMATCH: '回执的决策编号与玩家记录不符',
         TA_NOT_CONFIGURED: '未启用 TA 分群同步，请检查服务端配置',
         TA_ACCOUNT_DENIED: '导入名单含演示范围外的账号，已停止同步',
         TA_BUSY: '另一批分群正在同步，请稍后刷新',
         TA_TARGET_CHANGED: '同步目标已变化，请核对项目和用户实体',
-        PRECOMPUTE_EXPIRED: '批次已过期，请在新轮次重新决策',
+        PRECOMPUTE_EXPIRED: '预计算已过期，请检查有效期并重新决策',
+        AUTH_REQUIRED: '管理员令牌无效或服务端尚未配置，请核对后重试',
+        SESSION_REQUIRED: '请允许本站使用 Cookie 并刷新页面后重试',
+        WORKSPACE_CONFLICT: '其他页面已更新模拟数据，请刷新后重试',
+        WORKSPACE_UNAVAILABLE: '暂时无法加载模拟工作区，请稍后重试',
+        RUN_EXPIRED: '当前轮次已过期，请发布新轮次',
+        RUN_REUSED: '该轮次 ID 已使用，请在「联调与发布」填写新的轮次 ID',
+        LEARNING_PREVIEW_STALE: '配置或版本已变化，请刷新学习预览后重新确认',
+        NO_COMPATIBLE_HISTORY: '没有可调整的兼容历史，发布后将自动从空模型开始',
+        SHARED_LEARNING: '1772 专用共享模型沿用累计学习，暂不支持衰减、重置或监测',
+        LEARNING_UNAVAILABLE: '当前模型不支持调整学习起点',
+        PROPERTY_CONFLICT: '该路由属性已被其他生效策略使用，请更换属性',
+        REVISION_CONFLICT: '草稿已发生变化，请刷新数据后重新编辑',
+        PAYLOAD_LIMIT: '请求内容超过 2 MB，请减少数据量后重试',
         LLM_URL_INVALID: '请输入公网 HTTPS Base URL，地址不能包含凭证、查询参数或 IP',
         LLM_PROVIDER_URL: '请使用服务商预设地址，其他地址请选择自定义接口',
         LLM_AUTH_FAILED: '鉴权失败，请检查 API Key 和模型权限',
@@ -152,21 +186,25 @@ export default function Home() {
   }
   async function load(id = s?.id, env = s?.env ?? 'simulation', secret = token) {
     const nr = ++seq.current
+    if (env !== s?.env || id !== s?.id) selection.current++
     loading(true)
     try {
       const next: State = await api('state?binding_id=' + (id ?? ''), undefined, env, secret)
       if (seq.current === nr) {
         set(next)
         setError('')
-        if (next.env !== s?.env) {
-          setAgentDraft(undefined)
+        if (next.id !== s?.id || next.env !== s?.env) filters({})
+        if (id === '' || next.env !== s?.env) {
           auth(secret)
           show('')
-          setPage(next.id ? 0 : 1)
-          filters({})
+        }
+        if (next.env !== s?.env) {
+          setAgentDraft(undefined)
+          setPage(inEvaluation() ? 8 : next.id ? 0 : 1)
         }
       }
     } catch (e) {
+      if (seq.current !== nr) return
       if (s) notify(String(e))
       else setError(String(e))
     } finally {
@@ -174,19 +212,37 @@ export default function Home() {
     }
   }
   useEffect(() => {
+    const followHash = () => {
+      if (inEvaluation()) setPage(8)
+      else setPage((current) => (current === 8 ? 0 : current))
+    }
+    followHash()
+    window.addEventListener('hashchange', followHash)
     void load()
+    return () => window.removeEventListener('hashchange', followHash)
   }, [])
   const post: Props['post'] = async (path, body, message, refresh = true) => {
+    const current = selection.current
     try {
       const data = await api(path, body)
+      // A delayed response must never reload a previously selected environment or version.
+      if (selection.current !== current) return
       if (refresh) await load()
+      if (selection.current !== current) return
       if (message) notify(message)
       return data
     } catch (e) {
-      notify(String(e))
+      if (selection.current === current) notify(String(e))
     }
   }
   function go(n: number, f?: Filter) {
+    if (n === 8 || inEvaluation()) {
+      history.replaceState(
+        history.state,
+        '',
+        location.pathname + location.search + (n === 8 ? f?.from != null ? '#evaluation-differences' : '#evaluation' : ''),
+      )
+    }
     setPage(n)
     filters(f ?? {})
     show('')
@@ -222,7 +278,7 @@ export default function Home() {
   )
   const navigation = (
     <nav aria-label="决策工作台">
-      {[7, 0, 1, 2, 3, 4, 5, 6].map((i) => {
+      {[7, 0, 8, 1, 2, 3, 4, 5, 6].map((i) => {
         const name = pages[i]
         const Icon = pageIcons[i]
         return (
@@ -286,96 +342,106 @@ export default function Home() {
         </aside>
       )}
       <main>
-        <div className="between heading">
-          <div className="row">
-            <h1>{pages[page]}</h1>
-            {page !== 0 && page !== 6 && page !== 7 && b && (
-              <select
-                aria-label="策略版本"
-                className="compact"
-                value={b.id}
-                onChange={(e) => load(e.target.value)}
-              >
-                {s?.bindings.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.config.name} · V{v.version} · {v.config.run}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-          <div className="row">
-            <button
-              aria-label="刷新数据"
-              title="刷新数据"
-              className={'square ' + (busy ? 'spin' : '')}
-              onClick={() => load()}
-            >
-              <RefreshCw />
-            </button>
-            {page === 0 && (
-              <>
-                <button className="route-link" onClick={() => go(5)}>
-                  <Route />
-                  验证特征分流
-                </button>
-                <button className="primary" onClick={() => show('sim')}>
-                  <Play size={15} />
-                  运行模拟
-                </button>
-              </>
-            )}
-            {page === 1 && (
-              <>
-                <button className="route-link" onClick={() => go(7)}>
-                  <Sparkles />用 Agent 创建
-                </button>
-                <button className="primary" onClick={() => create(newDraft + 1)}>
-                  <Plus />
-                  新建策略
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-        {!s ? (
-          <div className="empty">{error || '正在加载工作台…'}</div>
-        ) : !b && page !== 1 && page !== 6 && page !== 7 ? (
-          <button onClick={() => go(1)}>先创建并发布策略</button>
+        {page === 8 ? (
+          <EvaluationCenter
+            history={reports}
+            observed={b && s && filter.from != null ? { b, s, filter, go } : undefined}
+            save={(run) => setReports((all) => [run, ...all].slice(0, 5))}
+          />
         ) : (
-          <div key={s.env + page + (page === 1 ? '' : s.id)}>
-            {page === 0 ? (
-              <Analytics {...props} />
-            ) : page === 1 ? (
-              <Strategies
-                {...props}
-                initial={agentDraft}
-                create={newDraft}
-                reset={() => {
-                  create(0)
-                  setAgentDraft(undefined)
-                }}
-              />
-            ) : page === 7 ? (
-              <Agent
-                {...props}
-                onSaved={(draft) => {
-                  setAgentDraft(draft)
-                  go(1)
-                }}
-              />
-            ) : page === 2 ? (
-              <Debug {...props} />
-            ) : page === 3 ? (
-              <Records {...props} filter={filter} />
-            ) : page === 4 ? (
-              <Feedback {...props} />
-            ) : page === 6 ? (
-              <Models {...props} />
+          <>
+            <div className="between heading">
+              <div className="row">
+                <h1>{pages[page]}</h1>
+                {page !== 0 && page !== 6 && page !== 7 && b && (
+                  <select
+                    aria-label="策略版本"
+                    className="compact"
+                    value={b.id}
+                    onChange={(e) => load(e.target.value)}
+                  >
+                    {s?.bindings.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.config.name} · V{v.version} · {v.config.run}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              <div className="row">
+                <button
+                  aria-label="刷新数据"
+                  title="刷新数据"
+                  className={'square ' + (busy ? 'spin' : '')}
+                  onClick={() => load()}
+                >
+                  <RefreshCw />
+                </button>
+                {page === 0 && (
+                  <>
+                    <button className="route-link" onClick={() => go(5)}>
+                      <Route />
+                      验证特征分流
+                    </button>
+                    <button className="primary" onClick={() => show('sim')}>
+                      <Play size={15} />
+                      运行模拟
+                    </button>
+                  </>
+                )}
+                {page === 1 && (
+                  <>
+                    <button className="route-link" onClick={() => go(7)}>
+                      <Sparkles />用 Agent 创建
+                    </button>
+                    <button className="primary" onClick={() => create(newDraft + 1)}>
+                      <Plus />
+                      新建策略
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            {!s ? (
+              <div className="empty">{error || '正在加载工作台…'}</div>
+            ) : !b && page !== 1 && page !== 6 && page !== 7 ? (
+              <button onClick={() => go(1)}>先创建并发布策略</button>
             ) : (
-              <Integration {...props} />
+              <div inert={busy} key={s.env + page + (page === 1 ? '' : s.id)}>
+                {page === 0 ? (
+                  <Analytics {...props} />
+                ) : page === 1 ? (
+                  <Strategies
+                    {...props}
+                    initial={agentDraft}
+                    create={newDraft}
+                    reset={() => {
+                      create(0)
+                      setAgentDraft(undefined)
+                    }}
+                  />
+                ) : page === 7 ? (
+                  <Agent
+                    {...props}
+                    onSaved={(draft) => {
+                      setAgentDraft(draft)
+                      go(1)
+                    }}
+                  />
+                ) : page === 2 ? (
+                  <Debug {...props} />
+                ) : page === 3 ? (
+                  <Records {...props} filter={filter} />
+                ) : page === 4 ? (
+                  <Feedback {...props} />
+                ) : page === 6 ? (
+                  <Models {...props} />
+                ) : (
+                  <Integration {...props} />
+                )}
+              </div>
             )}
-          </div>
+          </>
         )}
       </main>
       {dialog && (
@@ -395,20 +461,33 @@ export default function Home() {
           ) : dialog === 'env' ? (
             <>
               <h3>演示项目 · demo_game</h3>
-              <p>模拟环境使用虚拟时间，所有路由写入均在本机模拟。切换环境后数据独立保存。</p>
-              <button onClick={() => load('', 'simulation', '')}>进入模拟环境</button>
-              <h3>Hermes 测试联调</h3>
-              <p>仅限已配置服务端凭证的测试项目。测试网关需另外启用。</p>
-              <form
-                className="row"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  load('', 'test', String(new FormData(e.currentTarget).get('token')))
-                }}
-              >
-                <input name="token" type="password" required placeholder="管理员令牌" />
-                <button>进入联调环境</button>
-              </form>
+              {process.env.NEXT_PUBLIC_NETLIFY_SIMULATION === '1' ? (
+                <p>
+                  在线版仅提供模拟环境。数据按浏览器独立保存，清除本站 Cookie
+                  后将无法找回原工作区。请仅使用脱敏数据。
+                </p>
+              ) : (
+                <>
+                  <p>模拟环境使用虚拟时间，所有路由写入均在本机模拟。切换环境后数据独立保存。</p>
+                  <button
+                    onClick={() => (s?.env === 'simulation' ? show('') : load('', 'simulation', ''))}
+                  >
+                    进入模拟环境
+                  </button>
+                  <h3>Hermes 测试联调</h3>
+                  <p>仅限已配置服务端凭证的测试项目。测试网关需另外启用。</p>
+                  <form
+                    className="row"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      load('', 'test', String(new FormData(e.currentTarget).get('token')))
+                    }}
+                  >
+                    <input name="token" type="password" required placeholder="管理员令牌" />
+                    <button>进入联调环境</button>
+                  </form>
+                </>
+              )}
             </>
           ) : (
             <>

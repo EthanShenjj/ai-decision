@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoffeeBar · 决策差异与长期价值评审样例</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1b191b;--dim:#656265;--rule:#e6e4e5;--soft:#f6f5f5;--plum:#813565;--rose:#f7eef4;--loss:#a32c21}
+body{margin:0;color:var(--ink);background:white;font:14px/1.65 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body>header,main,footer{width:min(1200px,93%);margin:auto}
+body>header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+body>header{padding:20px 0;border-bottom:1px solid var(--rule)}
+main{padding:30px 0}
+b,strong{font-weight:600}
+.brand{display:flex;align-items:center;gap:8px;font-size:18px;letter-spacing:-.3px}
+.brand svg{width:28px;height:28px}
+.tag,small,footer,p,.sub{font-size:13px;color:var(--dim)}
+.tag{background:var(--soft);padding:4px 11px;border-radius:5px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,40px);font-weight:500;line-height:1.25;letter-spacing:-1px}h2{font-weight:550;font-size:21px;letter-spacing:-.4px}h3{font-size:16px}
+h1+p,h2+p{margin-top:7px}
+button,select{cursor:pointer;border:1px solid var(--rule);background:#fff;border-radius:30px;padding:8px 15px;font:inherit;color:inherit}
+button:hover,select:hover{background:var(--soft)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+nav{background:var(--soft);padding:4px;border-radius:30px;gap:2px}
+nav button{border:none;font-weight:500;background:none}
+nav [aria-pressed=true],.on,.on:hover{background:#171617;color:white}
+.kpis{margin:26px 0;display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--rule);gap:14px}
+.kpis div{padding:19px 0 22px}.kpis strong{display:block;text-align:left;font-weight:500;font-size:clamp(24px,2.5vw,34px);line-height:1.45;letter-spacing:-.6px}
+.kpis span{display:block;font-size:13px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(312px,1fr);gap:34px;margin-top:25px}
+.left,aside{min-width:0}
+aside{padding:21px 22px;background:#f8f7f7;border-radius:7px;align-self:start}
+aside hr{height:1px;border:none;background:#e1dfe0;margin:18px 0}
+aside .total{font-weight:500;font-size:28px;letter-spacing:-.4px}aside .row{gap:4px}
+.small{font-size:13px;color:var(--dim)}
+.positive{color:var(--plum)}.negative{color:var(--loss)}
+aside h3{margin:0 0 7px}aside p{margin:8px 0 0;color:#575356}
+.text{font-size:14px;color:#343135}
+.scroll{overflow:auto;max-width:100%;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+td,th{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:right}
+th{font-weight:500;color:#655f63;background:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+.matrix{border-collapse:separate;border-spacing:4px;min-width:594px}
+.matrix th,.matrix td{padding:0;border:0;text-align:center;border-radius:4px}
+.matrix th{background:white;text-align:center;height:30px}
+.matrix th:first-child{text-align:left;padding-right:6px}
+.matrix td{width:16.6%;height:61px;background:#f9f9f9;color:#aaa}
+.cell{display:block;width:100%;height:100%;background:none;color:var(--ink);border:2px solid transparent;padding:4px 2px;font-size:15px;font-weight:500;border-radius:4px}
+.mobileHint{display:none}
+@media(max-width:670px){.mobileHint{display:inline}#segments td,#segments th{padding:9px 4px;font-size:12px}}
+.cell:hover,.cell[aria-pressed=true]{border-color:var(--ink);background:transparent}
+.cell:focus-visible{outline-offset:-3px}
+.cell small{display:block;font-size:11px;color:inherit}
+.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;background:var(--c);border-radius:2px;margin-right:5px}
+.hint{border-left:3px solid var(--plum);padding-left:15px;margin:20px 0 0;color:#42373d;font-size:14px}
+.facts{display:grid;grid-template-columns:1fr auto;gap:7px 20px;margin:13px 0}
+.facts span{color:var(--dim)}.facts b{text-align:right;font-weight:500}
+aside table{margin-top:10px}aside td,aside th{padding:7px 4px;border-color:#e4e0e1}
+aside th{background:#eeebed}
+.samp{font-family:ui-monospace,monospace;font-size:12px}
+.tblLink{font-size:inherit;border:none;border-radius:0;text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:4px;padding:2px 0}
+.sect{margin-top:28px;border-top:1px solid var(--rule);padding-top:21px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.mini{padding:5px 12px;font-size:13px}
+.note{background:var(--rose);color:#592d47;padding:12px 15px;border-radius:5px;margin:20px 0}
+input[type=range]{width:100%;display:block;accent-color:var(--plum);cursor:pointer;margin:20px 0 2px}
+output{color:var(--plum);font-size:23px;font-weight:500}
+#ledger{margin:24px 0 8px}
+.barRow{display:grid;grid-template-columns:92px 1fr 112px;gap:10px;align-items:center;margin:12px 0}
+.track{position:relative;height:19px;background:#f6f5f5;border-radius:3px}
+.track:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#797579}
+.track i{display:block;position:absolute;height:100%;background:var(--plum);border-radius:2px}
+.barRow b{text-align:right}
+footer{border-top:1px solid var(--rule);padding:18px 0 32px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+a{color:var(--plum);text-underline-offset:4px}
+[hidden]{display:none!important}
+@media(max-width:960px){.grid{grid-template-columns:100%;gap:20px}.kpis{grid-template-columns:repeat(2,1fr);gap:0 14px}.kpis div{padding:13px 0}}
+@media(max-width:600px){body>header,main,footer{width:91%}body>header{padding:13px 0}.brand{font-size:16px}.tag{font-size:12px}main{padding:22px 0}.kpis{margin:18px 0}.kpis strong{font-size:23px}.kpis span,.kpis small{font-size:12px}.grid{margin-top:16px}aside{padding:16px}.barRow{font-size:12px;grid-template-columns:76px 1fr 85px;gap:5px}.matrix{min-width:514px}.matrix th:first-child{position:sticky;left:0;background:white;z-index:2}.cell{font-size:13px}}
+</style>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" d="M20 20 15 30a7 7 0 1 1-6-10h22a7 7 0 1 0-6-10Z" transform="rotate(-16 20 20)"/></svg><b>Looptavi</b><span class="small"> /　CoffeeBar</span></div>
+  <span class="tag">离线评审样例 · 仅用合成数据</span>
+</header>
+<main>
+  <div class="row">
+    <div><h1 id="title">AI 改了哪些决策？</h1><p id="desc">同人模拟回放　/　个性化净收益 M001 与固定运营规则　/　72 小时</p></div>
+    <nav aria-label="查看内容"><button id="shortTab" aria-pressed="true">决策差异</button><button id="longTab" aria-pressed="false">长期价值</button></nav>
+  </div>
+  <section id="shortView">
+    <div class="kpis" id="summary"></div>
+    <div class="row">
+      <h2>运营规则 → AI 动作</h2>
+      <div class="controls">
+        <select id="stage" aria-label="筛选会员阶段"><option value="">全部会员</option><option>加购未付</option><option>高频熟客</option><option>首单新客</option><option>临近升级</option><option>沉默会员</option></select>
+        <select id="measure" aria-label="格内主指标"><option value="n">人数</option><option value="net">净收益差</option><option value="cost">营销成本差</option><option value="rev">支付收入差</option></select>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="left">
+        <p>行是运营规则，列是 AI 决策。<span class="mobileHint">左右滑动查看全部路径。</span>点击有数字的格子，查看收入、费用和一条会员记录。</p>
+        <div class="scroll" id="matrix"></div>
+        <div class="legend small"><span><i style="--c:#e6cadc"></i>净收益增加</span><span><i style="--c:#f8d9cf"></i>净收益减少</span><span><i style="--c:#ececec"></i>无净差</span><span>— 无样本</span></div>
+        <div class="hint" id="insight"></div>
+        <div class="sect">
+          <div class="row"><h3>按会员阶段追溯</h3><button id="loss" class="mini">查看最大损失</button></div>
+          <div class="scroll" id="segments"></div>
+          <p>点击人群聚焦到该阶段。净差使用实付减渠道费及核销赠品成本，保留全部未触达会员。</p>
+        </div>
+      </div>
+      <aside id="detail" aria-live="polite"></aside>
+    </div>
+    <div class="sect row"><div><h3>前三天赚到的钱，三个月后还能留住多少？</h3><p>使用整批 20,000 名会员的净差做敏感性分析。</p></div><button class="on" id="next">查看长期价值 →</button></div>
+  </section>
+  <section id="longView" hidden>
+    <div class="note">仅有前三天的同人回放结果。下方试算使用手动输入的假设，未观察第 4–90 天，没有产生预测或实验结论。</div>
+    <div class="kpis" id="longSummary"></div>
+    <div class="grid">
+      <div class="left">
+        <h2>如果赠品只让订单提前了呢？</h2>
+        <p class="text">如果赠品让第 8 天的自然订单提前到第 2 天，前三天会多一单。到第 90 天，两种策略的订单数相同，AI 还多付了一份赠品的成本。</p>
+        <div class="sect">
+          <div class="row"><h3>假设后 87 天每人累计净差</h3><output id="val" for="slider"></output></div>
+          <input type="range" id="slider" aria-label="第 4 至 90 天人均净收益差，单位为元" min="-100" max="100" step="1" value="-30">
+          <div class="row small"><span>−¥1.00</span><span>与规则持平</span><span>+¥1.00</span></div>
+          <div class="controls" style="margin-top:16px"><button class="mini" data-val="-30">少赚 ¥0.30</button><button class="mini" data-val="0">后续持平</button><button class="mini" data-val="30">多赚 ¥0.30</button></div>
+          <div id="ledger"></div>
+          <p class="hint" id="result" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside>
+        <h3>90 天评审条件</h3><p>同一批会员按首次随机分组统计。正式实验以现行运营为主对照，另设本场景不触达组。</p>
+        <div class="facts"><span>首次入组与分组校验</span><b>待建实验</b><span>90 天人均净收益差</span><b>未采集</b><span>无补贴复购率</span><b>未采集</b><span>第 61–90 天购买率</span><b>未采集</b><span>新增退订率</span><b>未采集</b></div>
+        <hr><h3>当前建议</h3><p class="text">先验证加购用户的赠品是否仅让订单提前，再验证减少高频熟客的推送是否能维持后期购买。确认收益达到事先约定的门槛、退订和复购均达标后，再考虑扩大。</p>
+      </aside>
+    </div>
+    <div class="sect"><h2>需要补齐的观察窗口</h2><div class="scroll"><table><thead><tr><th>入组后</th><th>复盘问题</th><th>优先指标</th><th>数据状态</th></tr></thead>
+    <tbody><tr><td>72 小时</td><td>是否促进当次付款</td><td>转化率、净收益</td><td>仅单轮模拟</td></tr><tr><td>7 天</td><td>自然购买是否追平</td><td>阶段净差、订单数</td><td>未采集</td></tr><tr><td>30 天</td><td>是否依赖补贴</td><td>无补贴复购率、触达频次</td><td>未采集</td></tr><tr><td>90 天</td><td>是否值得持续采用</td><td>累计人均净差、后期购买与退订</td><td>未采集</td></tr></tbody></table></div></div>
+  </section>
+</main>
+<footer><span>固定种子 20261226 · 每名会员一次模拟决策 · 未调用外部服务或发送消息</span><a href="decision-value-plan.md">阅读完整评审方案 ↗</a></footer>
+<script>
+const records = [{"s":"临近升级","a":1,"b":4,"n":443,"from":95,"to":134,"rev":143600,"cost":99415,"skip":0,"ex":{"key":"SIMCB080001","days":14,"progress":99,"allowed":[1,0,1],"score":[[4,917,970],[1,773,801],[0,760,800]],"result":[0,1,0,6]}},{"s":"高频熟客","a":0,"b":0,"n":877,"from":326,"to":326,"rev":0,"cost":0,"skip":203,"ex":{"key":"SIMCB080002","days":0,"progress":66,"allowed":[0,0,1],"score":[[0,1439,1470],[4,1222,1226]],"result":[3400,0,3400,0]}},{"s":"加购未付","a":3,"b":3,"n":2519,"from":803,"to":803,"rev":0,"cost":0,"skip":0,"ex":{"key":"SIMCB080003","days":0,"progress":78,"allowed":[1,1,0],"score":[[3,1112,1121],[1,728,726],[2,673,621],[0,565,570]],"result":[1900,1,1900,1]}},{"s":"高频熟客","a":1,"b":0,"n":2331,"from":806,"to":853,"rev":166400,"cost":-2331,"skip":0,"ex":{"key":"SIMCB080004","days":0,"progress":17,"allowed":[1,1,0],"score":[[0,1439,1455],[2,1386,1413],[1,1332,1321]],"result":[0,1,0,0]}},{"s":"首单新客","a":0,"b":0,"n":261,"from":30,"to":30,"rev":0,"cost":0,"skip":261,"ex":{"key":"SIMCB080005","days":14,"progress":17,"allowed":[0,0,0],"score":[[0,230,213]],"result":[0,0,0,0]}},{"s":"临近升级","a":2,"b":2,"n":2215,"from":671,"to":671,"rev":0,"cost":0,"skip":0,"ex":{"key":"SIMCB080006","days":13,"progress":94,"allowed":[1,1,0],"score":[[2,1161,1153],[0,760,842],[1,773,759]],"result":[0,2,0,2]}},{"s":"临近升级","a":0,"b":4,"n":183,"from":40,"to":62,"rev":91200,"cost":37998,"skip":0,"ex":{"key":"SIMCB080007","days":5,"progress":91,"allowed":[0,0,1],"score":[[4,917,953],[0,760,759]],"result":[0,0,0,6]}},{"s":"沉默会员","a":1,"b":1,"n":1640,"from":85,"to":85,"rev":0,"cost":0,"skip":0,"ex":{"key":"SIMCB080008","days":24,"progress":11,"allowed":[1,1,0],"score":[[1,141,152],[2,124,125],[0,85,90]],"result":[0,1,0,1]}},{"s":"沉默会员","a":4,"b":4,"n":1992,"from":248,"to":248,"rev":0,"cost":0,"skip":0,"ex":{"key":"SIMCB080012","days":62,"progress":58,"allowed":[1,1,1],"score":[[4,254,251],[1,141,125],[2,124,114],[0,85,83]],"result":[0,6,0,6]}},{"s":"临近升级","a":1,"b":1,"n":343,"from":81,"to":81,"rev":0,"cost":0,"skip":0,"ex":{"key":"SIMCB080013","days":7,"progress":92,"allowed":[1,0,0],"score":[[1,773,753],[0,760,748]],"result":[3500,1,3500,1]}},{"s":"加购未付","a":0,"b":2,"n":308,"from":46,"to":53,"rev":28400,"cost":616,"skip":0,"ex":{"key":"SIMCB080015","days":0,"progress":10,"allowed":[0,1,0],"score":[[2,673,664],[0,565,538]],"result":[1900,0,1900,2]}},{"s":"首单新客","a":1,"b":1,"n":3597,"from":645,"to":645,"rev":0,"cost":0,"skip":0,"ex":{"key":"SIMCB080021","days":5,"progress":8,"allowed":[1,1,1],"score":[[1,461,459],[4,365,391],[2,308,324],[0,230,228]],"result":[0,1,0,1]}},{"s":"沉默会员","a":0,"b":2,"n":399,"from":11,"to":15,"rev":10000,"cost":798,"skip":0,"ex":{"key":"SIMCB080022","days":89,"progress":62,"allowed":[0,1,0],"score":[[2,124,110],[0,85,85]],"result":[0,0,0,2]}},{"s":"加购未付","a":0,"b":0,"n":189,"from":39,"to":39,"rev":0,"cost":0,"skip":188,"ex":{"key":"SIMCB080032","days":0,"progress":50,"allowed":[0,0,0],"score":[[0,565,609]],"result":[0,0,0,0]}},{"s":"高频熟客","a":1,"b":1,"n":21,"from":9,"to":9,"rev":0,"cost":0,"skip":0,"ex":{"key":"SIMCB080054","days":1,"progress":56,"allowed":[1,0,0],"score":[[1,1332,1420],[0,1439,1410]],"result":[0,1,0,1]}},{"s":"首单新客","a":0,"b":2,"n":442,"from":33,"to":39,"rev":15300,"cost":884,"skip":0,"ex":{"key":"SIMCB080063","days":11,"progress":16,"allowed":[0,1,0],"score":[[2,308,310],[0,230,230]],"result":[0,0,0,2]}},{"s":"加购未付","a":0,"b":4,"n":425,"from":64,"to":146,"rev":305000,"cost":111450,"skip":0,"ex":{"key":"SIMCB080066","days":0,"progress":63,"allowed":[0,0,1],"score":[[4,1000,950],[0,565,548]],"result":[0,0,0,6]}},{"s":"高频熟客","a":0,"b":2,"n":98,"from":31,"to":30,"rev":-2400,"cost":196,"skip":0,"ex":{"key":"SIMCB080077","days":2,"progress":52,"allowed":[0,1,0],"score":[[2,1386,1435],[0,1439,1404]],"result":[0,0,0,2]}},{"s":"沉默会员","a":0,"b":0,"n":251,"from":4,"to":4,"rev":0,"cost":0,"skip":251,"ex":{"key":"SIMCB080093","days":78,"progress":62,"allowed":[0,0,0],"score":[[0,85,84]],"result":[0,0,0,0]}},{"s":"首单新客","a":0,"b":4,"n":620,"from":70,"to":151,"rev":203500,"cost":118920,"skip":0,"ex":{"key":"SIMCB080102","days":1,"progress":24,"allowed":[0,1,1],"score":[[4,365,345],[2,308,323],[0,230,249]],"result":[0,0,2800,906]}},{"s":"沉默会员","a":1,"b":2,"n":155,"from":6,"to":5,"rev":-2400,"cost":155,"skip":0,"ex":{"key":"SIMCB080103","days":31,"progress":46,"allowed":[1,1,0],"score":[[2,124,133],[1,141,124],[0,85,84]],"result":[0,1,0,2]}},{"s":"临近升级","a":1,"b":0,"n":190,"from":41,"to":40,"rev":-4200,"cost":-190,"skip":0,"ex":{"key":"SIMCB080117","days":2,"progress":97,"allowed":[1,0,0],"score":[[0,760,807],[1,773,725]],"result":[0,1,0,0]}},{"s":"高频熟客","a":1,"b":2,"n":264,"from":97,"to":99,"rev":6900,"cost":264,"skip":0,"ex":{"key":"SIMCB080124","days":1,"progress":36,"allowed":[1,1,0],"score":[[2,1386,1440],[0,1439,1394],[1,1332,1314]],"result":[3400,1,3400,2]}},{"s":"临近升级","a":0,"b":0,"n":207,"from":36,"to":36,"rev":0,"cost":0,"skip":207,"ex":{"key":"SIMCB080189","days":1,"progress":94,"allowed":[0,0,0],"score":[[0,760,730]],"result":[0,0,0,0]}},{"s":"加购未付","a":3,"b":4,"n":30,"from":10,"to":10,"rev":0,"cost":7350,"skip":0,"ex":{"key":"SIMCB081077","days":0,"progress":29,"allowed":[1,1,1],"score":[[4,1000,1043],[3,1112,1031],[1,728,709],[2,673,624],[0,565,585]],"result":[0,1,0,6]}}]
+const $ = id => document.getElementById(id)
+const names=['不触达','新品推送','会员邮件','加购提醒','赠品短信']
+const num=n=>n.toLocaleString('zh-CN')
+const sign=n=>n>0?'+':n<0?'−':''
+const money=(n,d=2)=>sign(n)+'¥'+(Math.abs(n)/100).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d})
+const amount=n=>money(n).replace('+','')
+const style=n=>n>0?'positive':n<0?'negative':''
+const diff=n=>'<span class="'+style(n)+'">'+money(n)+'</span>'
+const pct=n=>(100*n).toFixed(2)+'%'
+const cards=data=>data.map(([label,v,small])=>'<div><span>'+label+'</span><strong>'+v+'</strong><small>'+small+'</small></div>').join('')
+const sum=(rows,fn)=>rows.reduce((n,r)=>n+fn(r),0)
+const agg=rows=>{
+ const result={}
+ for(const key of ['n','from','to','rev','cost','skip'])result[key]=sum(rows,r=>r[key])
+ result.net=result.rev-result.cost
+ result.changed=sum(rows,r=>r.a!==r.b?r.n:0)
+ return result
+}
+const all=agg(records)
+let current=[0,4]
+function groupRows(){
+ return records.filter(r=>!$('stage').value||r.s===$('stage').value)
+}
+const byNet=(x,y)=>(y.rev-y.cost)-(x.rev-x.cost)
+function rank(rows,neg=false){
+ const result=rows.filter(r=>r.a!==r.b).sort(byNet)
+ return neg?result.at(-1):result[0]
+}
+function focusStage(s){
+ $('stage').value=s
+ const r=rank(groupRows())
+ current=[r.a,r.b]
+ update()
+}
+function update(){
+ const rows=groupRows(),tot=agg(rows),m=$('measure').value
+
+ const key=(a,b)=>rows.filter(r=>r.a===a&&r.b===b)
+ const order=[0,4,1,3,2]
+ const header='<thead><tr><th>规则 ↓　AI →</th>'+order.map(id=>'<th>'+names[id]+'</th>').join('')+'</tr></thead>'
+ $('summary').innerHTML=cards([
+   ['评估会员',num(tot.n),num(tot.skip)+' 人无触达资格'],
+   ['改变动作',num(tot.changed),pct(tot.changed/tot.n)+' 的会员'],
+   ['付费人数差',sign(tot.to-tot.from)+num(tot.to-tot.from),num(tot.from)+' 人 → '+num(tot.to)+' 人'],
+   ['净收益差',money(tot.net),'人均 '+money(tot.net/tot.n,3)+($('stage').value?'':'　·　+4.00%')]
+ ])
+ $('matrix').innerHTML='<table class="matrix" aria-label="动作分配变化">'+header+'<tbody>'+order.map(a=>'<tr><th scope="row">'+names[a]+'</th>'+order.map(b=>{
+   const n=names[a],v=names[b]
+   const z=agg(key(a,b))
+   if(!z.n)return '<td>—</td>'
+   const color=z.net>0?'#e9d1e1':z.net<0?'#f9ddd5':'#efeeee'
+   const cell=m==='n'?num(z.n):money(z[m])
+   const desc=m==='n'?money(z.net):num(z.n)+' 人'
+   return '<td style="background:'+color+'"><button class="cell" data-a="'+a+'" data-b="'+b+'" aria-label="'+n+'改为'+v+'，'+num(z.n)+'人，净差'+money(z.net)+'" aria-pressed="'+(a===current[0]&&b===current[1])+'">'+cell+'<small>'+desc+'</small></button></td>'
+ }).join('')+'</tr>').join('')+'</tbody></table>'
+ const high=rank(rows),low=rank(rows,true)
+ $('loss').disabled=low.rev>=low.cost
+ $('loss').hidden=$('loss').disabled
+ $('insight').innerHTML='收入变化 '+money(tot.rev)+'，营销成本变化 '+money(tot.cost)+'。该范围内贡献最大的单项变化来自<strong>'+high.s+'</strong>，'+num(high.n)+' 人从'+names[high.a]+'改为'+names[high.b]+'，净差 '+money(high.rev-high.cost)+'。'
+ const active=$('matrix').querySelector('.cell[aria-pressed="true"]')
+ const boundary=$('matrix').getBoundingClientRect()
+ const box=active.getBoundingClientRect()
+ if(box.left<boundary.left+88||box.right>boundary.right)$('matrix').scrollLeft+=box.right-boundary.right+4
+ const groups=Array.from(new Set(records.map(r=>r.s))).map(s=>({s,...agg(records.filter(r=>r.s===s))})).sort((x,y)=>y.net-x.net)
+ $('segments').innerHTML='<table><thead><tr><th>入组人群</th><th>全体人数</th><th>改变动作</th><th>净差</th><th>占全部净差</th></tr></thead><tbody>'+groups.map(g=>'<tr style="background:'+($('stage').value===g.s?'#f7eef4':'white')+'"><td><button class="tblLink" data-stage="'+g.s+'">'+g.s+'</button></td><td>'+num(g.n)+'</td><td>'+num(g.changed)+'</td><td>'+money(g.net)+'</td><td>'+pct(g.net/all.net)+'</td></tr>').join('')+'</tbody></table>'
+ showDetail(key(...current))
+}
+function showDetail(rows){
+ const [a,b]=current,z=agg(rows),g=rows.slice().sort((x,y)=>x.ex.key.localeCompare(y.ex.key))[0],e=g.ex
+ const rule=['未命中提醒、召回或升级条件，且无 Push 授权，规则不触达。','未命中加购、召回或升级动作，规则选择新品推送。','升级进度达到 85% 且邮件已授权，规则发送会员进度邮件。','有未付款购物车且 Push 已授权，规则优先发送加购提醒。','沉默满 21 天且有短信授权，规则发送赠品短信。'][a]
+ const eligible=e.allowed.map((v,i)=>v?['Push','邮件','短信'][i]:'').filter(Boolean)
+ const best=e.score.slice().sort((x,y)=>y[1]-x[1])[0]
+ const why=e.score.length===1?'没有合格的触达动作，AI 被迫跳过。':best[0]===b?'该动作的预计净收益与本次抽样分均居首。':'预计净收益最高的是'+names[best[0]]+'，本次抽样分最高的是'+names[b]+'。'
+ const [r0,c0,r1,c1]=e.result
+ $('detail').innerHTML='<span class="small">所选动作 · '+num(z.n)+' 人</span><h2>'+names[a]+' → '+names[b]+'</h2><div class="total">'+diff(z.net)+'</div><p>该格模拟净差 · 每人 '+money(z.net/z.n,3)+'</p>'+
+   '<div class="facts"><span>付费人数</span><b>'+num(z.from)+' → '+num(z.to)+'</b><span>支付收入差</span><b>'+money(z.rev)+'</b><span>营销成本差</span><b>'+money(z.cost)+'</b>'+
+   (b===0?'<span>AI 无资格 / 主动不发</span><b>'+num(z.skip)+' / '+num(z.n-z.skip)+'</b>':'')+'</div>'+
+   (rows.length>1?'<details><summary>查看 '+rows.length+' 个阶段</summary><div class="facts">'+rows.slice().sort(byNet).map(r=>'<span>'+r.s+' · '+r.n+' 人</span><b>'+money(r.rev-r.cost)+'</b>').join('')+'</div></details>':'')+
+   '<hr><div class="row"><h3>核对一条决策</h3><small class="samp">'+e.key+'</small></div>'+
+   '<p class="text">'+g.s+'，'+(eligible.length?'已授权 '+eligible.join('、'):'没有可用渠道')+'。'+rule+'</p>'+
+   '<table><thead><tr><th>候选路径</th><th>预计净额</th><th>抽样分</th></tr></thead><tbody>'+e.score.map(([id,v,d])=>'<tr style="font-weight:'+(id===b?'600':'400')+'"><td>'+(id===b?'✓ ':'')+names[id]+'</td><td>'+amount(v)+'</td><td>'+amount(d)+'</td></tr>').join('')+'</tbody></table>'+
+   '<p>'+why+'抽样分按元显示，无法当作实际收入。</p><p class="text">本例结算 · 规则实付 '+amount(r0)+'，成本 '+amount(c0)+'。AI 实付 '+amount(r1)+'，成本 '+amount(c1)+'。净差 '+diff(r1-c1-r0+c0)+'。</p><p>按所选格内最小模拟编号取例，保留未成交样本。只有同人模拟能同时查看两套结果。</p>'
+}
+function project(){
+ const v=+$('slider').value,late=v*all.n,total=all.net+late
+ $('val').value=money(v)
+ $('longSummary').innerHTML=cards([
+   ['首 72 小时净差',money(all.net),'同人模拟 · 20,000 名会员'],
+   ['后 87 天盈亏平衡点',money(-all.net/all.n,3),'每人累计净差，四舍五入'],
+   ['后 87 天假设净差',money(late),'每人 '+money(v)+' × 20,000 人'],
+   ['90 天试算净差',money(total),'仅作假设 · 每人 '+money(total/all.n,3)]
+ ])
+ const values=[['前三天模拟',all.net],['后续假设',late],['90 天试算',total]]
+ const max=Math.max(...values.map(d=>Math.abs(d[1])))
+ $('ledger').innerHTML=values.map(([k,x])=>'<div class="barRow"><span>'+k+'</span><div class="track"><i style="'+(x>=0?'left':'right')+':50%;width:'+Math.abs(x)*50/max+'%;background:'+(x<0?'#c7593c':'#813565')+'"></i></div><b>'+diff(x)+'</b></div>').join('')
+ $('result').textContent='若后续每人'+(v===0?'与规则持平':(v<0?'少赚':'多赚')+amount(Math.abs(v)))+'，这批会员到第 90 天将比规则'+(total>=0?'多赚':'少赚')+amount(Math.abs(total))+'。当后续合计少赚 '+amount(all.net)+' 时，初期优势归零。'
+ document.querySelectorAll('[data-val]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.val===v)))
+}
+function view(long){
+ $('shortView').hidden=long
+ $('longView').hidden=!long
+ $('shortTab').setAttribute('aria-pressed',String(!long))
+ $('longTab').setAttribute('aria-pressed',String(long))
+ $('title').textContent=long?'短期提升能保持 90 天吗？':'AI 改了哪些决策？'
+ $('desc').textContent=long?'盈亏敏感性试算　/　全体 20,000 人　/　固定 72 小时营销成本口径':'同人模拟回放　/　个性化净收益 M001 与固定运营规则　/　72 小时'
+ window.scrollTo(0,0)
+}
+$('stage').onchange=e=>focusStage(e.target.value)
+$('measure').onchange=update
+$('segments').onclick=e=>{const el=e.target.closest('[data-stage]');if(el){focusStage(el.dataset.stage);$('stage').focus()}}
+$('matrix').onclick=e=>{
+ const el=e.target.closest('.cell')
+ if(!el)return
+ current=[+el.dataset.a,+el.dataset.b]
+ document.querySelectorAll('.cell').forEach(c=>c.setAttribute('aria-pressed',String(c===el)))
+ showDetail(groupRows().filter(r=>r.a===current[0]&&r.b===current[1]))
+ if(matchMedia('(max-width:960px)').matches)$('detail').scrollIntoView({block:'start'})
+}
+$('loss').onclick=()=>{
+ const r=rank(groupRows(),true)
+ $('stage').value=r.s;current=[r.a,r.b];update()
+ $('detail').scrollIntoView({block:'nearest'})
+}
+$('slider').oninput=project
+document.querySelectorAll('[data-val]').forEach(el=>el.onclick=()=>{$('slider').value=el.dataset.val;project()})
+$('shortTab').onclick=()=>view(false)
+$('next').onclick=$('longTab').onclick=()=>{view(true);$('longTab').focus()}
+update();project()
+</script>
+</html>

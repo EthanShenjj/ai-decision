@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Policy, Row } from './domain'
+import type { Policy, Row, Score } from './domain'
 
 const amount = z.number().int().min(0).max(1_000_000_000)
 export const rulesSchema = z.strictObject({
@@ -30,7 +30,11 @@ export const rulesSchema = z.strictObject({
 })
 export type Rules = z.infer<typeof rulesSchema>
 export type Condition = Rules['audience'][number]
-export type Usage = { contacts: number; spent: Record<string, number> }
+export type Usage = {
+  contacts: number
+  spent: Record<string, number>
+  shared?: { dailyCents: number; spentCents: number; batchProgress?: number }
+}
 export const emptyUsage = (): Usage => ({ contacts: 0, spent: {} })
 export const emptyRules = (): Rules => ({ audience: [], frequency: null, budgets: [] })
 export const fields = { inactive_days: '未登录天数', total_pay: '累计付费（元）', segment: '用户分段' }
@@ -85,10 +89,54 @@ export function audienceFailures(conditions: Condition[], features: Row) {
   return common
 }
 
+export function sharedLimit(p: Policy) {
+  const v = p.revenue?.uplift?.v250
+  return v?.balanced ? v.sharedDailyCents : undefined
+}
+
+// Reserve the known per-contact price once, independently of the eventual
+// payment. The old budget price may be higher than the fixed cost. A paid
+// coupon or a redemption gift is an outcome, not a known assignment cost.
+export function sharedUnit(p: Policy, action: string) {
+  if (action === 'no_action') return 0
+  const unit = p.rules?.budgets.find((b) => b.action === action)?.unitCents ?? 0
+  const price = p.revenue?.costs?.find((c) => c.action === action)
+  const fixed = (price?.smsCents ?? 0) + (price?.channelCents ?? 0)
+  const gift = price?.giftOn === 'contact' ? (price.giftCents ?? 0) : 0
+  return Math.max(fixed, unit) + gift
+}
+
+const sharedSpend = (usage: Usage) =>
+  usage.shared?.spentCents ?? Object.values(usage.spent).reduce((sum, n) => sum + n, 0)
+
+// Pacing only changes preferences. Actual expected effects, costs and the
+// payment guard stay in currency units. A flat budget trajectory interpolates
+// between maximizing lift and maximizing lift per reserved cent when ahead.
+export function paceSharedBudget(p: Policy, scores: Score[], usage?: Usage, at?: number) {
+  const daily = sharedLimit(p)
+  if (!daily || !usage) return
+  const dayMs = 86400000
+  const elapsed = at == null ? 0 : ((at + dayMs / 3) % dayMs) / dayMs
+  const progress = usage.shared?.batchProgress ?? elapsed
+  const fraction = sharedSpend(usage) / daily
+  if (fraction <= progress || progress >= 1) return
+  const pressure = Math.min(1, (fraction - progress) / (1 - progress))
+  const choices = scores.filter((s) => s.id !== 'no_action' && s.draw > 1e-12)
+  if (choices.length < 2) return
+  const units = choices.map((s) => sharedUnit(p, s.id))
+  const anchor = Math.max(1, Math.min(...units))
+  for (const [i, s] of choices.entries()) {
+    const efficiency = Math.min(1, anchor / Math.max(1, units[i]))
+    s.draw *= 1 - pressure * (1 - efficiency)
+  }
+}
+
 export function ruleExclusions(p: Policy, features: Row, usage: Usage) {
-  const r = p.rules
+  const daily = sharedLimit(p)
   const reasons: Record<string, string> = {}
-  if (!r) return reasons
+  if (!p.rules && daily == null) return reasons
+  const r = p.rules ?? emptyRules()
+  const available = daily == null ? undefined : Math.max(0, daily - sharedSpend(usage))
   const common = audienceFailures(r.audience, features)
   if (r.frequency && usage.contacts >= r.frequency.max)
     common.push(
@@ -103,6 +151,11 @@ export function ruleExclusions(p: Policy, features: Row, usage: Usage) {
   for (const a of p.actions) {
     if (a.id === 'no_action') continue
     const reasonsForAction = [...common]
+    if (available != null) {
+      const unit = sharedUnit(p, a.id)
+      if (available < unit)
+        reasonsForAction.push('共享预算不足 · 今日剩余 ' + yuan(available) + '，单次 ' + yuan(unit))
+    }
     const b = r.budgets.find((b) => b.action === a.id)
     if (b) {
       const remaining = b.dailyCents - (usage.spent[a.id] ?? 0)

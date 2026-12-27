@@ -1,0 +1,1905 @@
+<!doctype html><html lang="zh-CN"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>CoffeeBar 模拟实验 · AI 决策效果评估</title><style>:root {
+  --ink: #000;
+  --body: #333;
+  --muted: #686868;
+  --line: #e5e7eb;
+  --cloud: #f1f1f1;
+  --paper: #fff;
+  --focus: #3b82f6;
+  --edge: clamp(32px, 3.6vw, 64px);
+  --radius: 6px;
+  --pill: 999px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px/1.5 Inter,
+    'Helvetica Neue',
+    Arial,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'ss01';
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(34px, 3.5vw, 48px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 500;
+}
+p {
+  color: var(--body);
+  line-height: 1.75;
+}
+small,
+.note {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+svg.lucide {
+  flex-shrink: 0;
+  stroke-width: 1.7;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+button,
+input,
+select,
+textarea,
+.button {
+  font: inherit;
+  line-height: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #d9d9d9;
+  padding: 9px 16px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--pill);
+}
+button,
+select,
+summary,
+.button {
+  cursor: pointer;
+}
+button,
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button:hover,
+.button:hover {
+  background: var(--cloud);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button svg,
+.button svg {
+  width: 16px;
+  height: 16px;
+}
+.primary {
+  background: var(--ink);
+  border-color: transparent;
+  color: var(--paper);
+  padding-inline: 20px;
+}
+.primary:hover {
+  background: var(--body);
+}
+.icon,
+.text,
+.guide,
+.brand,
+.tabs button,
+.steps button,
+nav button,
+.legend button,
+.hit,
+.stat {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.icon,
+.square {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+}
+.text {
+  gap: 4px;
+  white-space: normal;
+  text-align: left;
+  text-underline-offset: 4px;
+}
+.text:hover,
+summary:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+.text.danger {
+  color: #a32c21;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.stack > .button {
+  align-self: flex-start;
+}
+.row,
+.between,
+.tools,
+.steps,
+.tabs,
+.formline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+.between,
+.guide {
+  justify-content: space-between;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--body);
+  font-size: 14px;
+  min-width: 0;
+}
+label.row {
+  flex-direction: row;
+  gap: 8px;
+}
+input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+}
+input:not([type='checkbox']),
+select {
+  text-overflow: ellipsis;
+}
+.select {
+  display: inline-flex;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+}
+.select select {
+  appearance: none;
+  padding-right: 38px;
+  width: 100%;
+}
+.select svg {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+  color: var(--body);
+}
+.select svg:first-child {
+  left: 16px;
+}
+.select svg + select {
+  padding-left: 40px;
+}
+.select select:hover,
+.compact:hover {
+  border-color: #aaa;
+}
+.tag,
+.environment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--cloud);
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body);
+}
+.green::before,
+.orange::before,
+.environment i,
+.legend i {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.orange::before {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.environment {
+  padding: 8px 14px;
+  gap: 9px;
+  color: var(--ink);
+}
+.environment:hover {
+  background: #e7e7e7;
+}
+.environment svg {
+  width: 14px;
+}
+
+/* Workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+.mobile-tools,
+.environment .environment-icon {
+  display: none;
+}
+.sidebar {
+  background: #fafafa;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 16px 20px;
+}
+aside.sidebar,
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+aside.sidebar {
+  position: sticky;
+  top: 0;
+  border-right: 1px solid var(--line);
+}
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+}
+.sidebar-top .icon {
+  color: var(--muted);
+}
+.brand {
+  gap: 6px;
+  font-size: 23px;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+.brand:hover {
+  background: transparent;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+.tools {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.sidebar .tools {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sidebar .environment {
+  flex: 1;
+  min-height: 40px;
+}
+.sidebar .environment svg:last-child {
+  margin-left: auto;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+nav small {
+  margin: 24px 14px 10px;
+  font-size: 12px;
+}
+nav div:first-child small {
+  margin-top: 0;
+}
+nav button {
+  width: 100%;
+  height: 44px;
+  gap: 12px;
+  padding: 0 14px;
+  justify-content: flex-start;
+  color: var(--body);
+  font-size: 15px;
+  font-weight: 400;
+}
+nav button svg {
+  width: 19px;
+  height: 19px;
+}
+nav button[aria-current] {
+  background: #eaeaea;
+  color: var(--ink);
+  font-weight: 500;
+}
+nav button[aria-current] svg {
+  stroke-width: 2;
+}
+.sidebar.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(280px, 86vw);
+  max-height: none;
+  border-radius: 0;
+}
+body:has(.drawer[open]) {
+  overflow: hidden;
+}
+main {
+  min-width: 0;
+  width: min(1280px, 100% - 2 * var(--edge));
+  margin-inline: auto;
+  padding-block: 48px 80px;
+  container-type: inline-size;
+}
+.heading {
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.heading > .row:first-child {
+  gap: 24px;
+}
+.heading .primary,
+.heading .route-link {
+  padding: 13px 22px;
+}
+.heading .square {
+  width: 48px;
+  height: 48px;
+}
+.heading .row:last-child {
+  gap: 8px;
+}
+.compact {
+  max-width: min(450px, 100%);
+  padding-right: 12px;
+}
+.panel {
+  min-width: 0;
+}
+.inner {
+  padding: 24px;
+}
+.panel.inner {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 72px 16px;
+  margin: auto;
+}
+.note {
+  padding: 16px 0;
+}
+.note svg {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* Analytics */
+.dashboard {
+  gap: 0;
+}
+.filters {
+  gap: 12px;
+}
+.filters .row {
+  gap: 8px;
+}
+.filters .select:first-child {
+  max-width: min(100%, 340px);
+}
+.filters .select:last-child {
+  max-width: min(100%, 220px);
+}
+.example-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--cloud);
+  border-radius: var(--pill);
+  max-width: 100%;
+}
+.example-switch button {
+  border: 0;
+  padding: 7px 14px;
+  color: var(--muted);
+  background: transparent;
+}
+.example-switch button:hover {
+  color: var(--ink);
+}
+.example-switch button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 36px 40px;
+  padding-block: 28px;
+  border-block: 1px solid var(--line);
+}
+.stat {
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: clamp(20px, 3vw, 48px) 12px;
+  gap: 6px;
+}
+.stat:first-child {
+  padding-left: 0;
+}
+.stat + .stat {
+  border-left: 1px solid var(--line);
+}
+.stat span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--body);
+}
+.stat svg {
+  color: var(--muted);
+  width: 15px;
+  height: 15px;
+}
+.stat strong {
+  font-size: clamp(32px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.stat small {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.stat:hover {
+  background: transparent;
+}
+.stat:hover svg {
+  transform: translate(2px, -2px);
+  color: var(--ink);
+}
+.stat:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
+  gap: clamp(40px, 5vw, 80px);
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 304px;
+}
+.chart > .between {
+  min-height: 40px;
+}
+.chart select {
+  padding-block: 7px;
+  font-size: 13px;
+}
+.plot {
+  position: relative;
+  flex: 1;
+  margin: 28px 18px 32px 46px;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 180px;
+}
+.gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.gridline span {
+  position: absolute;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--ink);
+}
+.hit {
+  height: 100%;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: inherit;
+  font-size: inherit;
+  border-radius: 0;
+  max-width: 48px;
+}
+.hit i {
+  position: absolute;
+  border: 1.75px solid var(--ink);
+  background: var(--paper);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateY(50%);
+}
+.hit:hover {
+  background: none;
+}
+.hit:is(:hover, :focus-visible)::before {
+  content: '';
+  border-left: 1px dashed var(--muted);
+  height: 100%;
+  position: absolute;
+}
+.hit:is(:hover, :focus-visible) i {
+  width: 11px;
+  height: 11px;
+  background: var(--ink);
+  border-color: var(--paper);
+}
+.hit span,
+.column span {
+  position: absolute;
+  top: calc(100% + 12px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tooltip {
+  width: 152px;
+  text-align: center;
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+}
+.split {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+}
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 100%;
+  max-width: 58px;
+}
+.column button {
+  width: 72%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.column button:last-of-type {
+  border-radius: 3px 3px 0 0;
+}
+.column button:hover {
+  opacity: 0.75;
+}
+.allocation {
+  display: flex;
+  align-items: center;
+  gap: 7%;
+  flex: 1;
+  padding-top: 12px;
+}
+.ring {
+  width: 48%;
+  max-width: 212px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ring svg {
+  width: 100%;
+  overflow: visible;
+}
+.ring circle {
+  cursor: pointer;
+}
+.ring circle:hover {
+  stroke-width: 20;
+}
+.ring div {
+  position: absolute;
+  text-align: center;
+  pointer-events: none;
+}
+.ring b {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.legend {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.legend button {
+  gap: 10px;
+  padding: 10px 0;
+  font-weight: 400;
+  white-space: normal;
+  text-align: left;
+  border-radius: 0;
+}
+.legend button:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.legend strong {
+  margin-left: auto;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+}
+.results {
+  margin-top: 44px;
+}
+.results > .between {
+  margin-bottom: 20px;
+}
+
+/* Records and editors */
+.tabs,
+.steps {
+  gap: 4px;
+}
+.tabs button,
+.steps button {
+  padding: 9px 16px;
+  color: var(--muted);
+}
+.tabs button.active,
+.steps button.selected {
+  background: var(--ink);
+  color: var(--paper);
+}
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+  background: #f8f8f8;
+  padding-block: 12px;
+}
+td b {
+  font-weight: 500;
+}
+td input {
+  width: 160px;
+}
+td .row {
+  flex-wrap: nowrap;
+}
+tr:hover td {
+  background: #fafafa;
+}
+.badge {
+  display: grid;
+  place-items: center;
+}
+.bar {
+  width: 86px;
+  height: 7px;
+  background: var(--cloud);
+  border-radius: var(--pill);
+  overflow: hidden;
+}
+.bar i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+}
+.fields,
+.editor,
+.decision-picker,
+.model-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.four,
+.model-presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.editor > * {
+  align-self: start;
+  min-width: 0;
+}
+.preview,
+.flow-steps,
+.model-empty,
+.guide,
+pre {
+  background: var(--cloud);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.preview .tag {
+  background: var(--paper);
+}
+.flow-steps {
+  padding: 12px 16px;
+  gap: 12px;
+  font-size: 13px;
+}
+.flow-steps svg {
+  width: 16px;
+  color: var(--muted);
+}
+.formline {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  gap: 8px;
+}
+.formline input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 100px;
+}
+details {
+  font-size: 14px;
+  color: var(--body);
+}
+summary {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+pre,
+textarea {
+  font:
+    13px/1.7 'SFMono-Regular',
+    Consolas,
+    monospace;
+  resize: vertical;
+  border-radius: var(--radius);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--body);
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+}
+td pre {
+  max-width: 320px;
+}
+.num {
+  width: 90px;
+}
+.model-form {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.model-form input[readonly] {
+  background: var(--cloud);
+  color: var(--muted);
+}
+.model-presets {
+  gap: 8px;
+}
+.model-presets button {
+  padding-inline: 6px;
+}
+.model-presets button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.model-empty {
+  text-align: center;
+  padding: 40px 16px;
+}
+.model-empty h3 {
+  margin: 10px 0 4px;
+}
+.saved-model {
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.saved-model .row {
+  gap: 18px;
+}
+.llm-options {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  gap: 12px;
+}
+.llm-options label.row {
+  flex-wrap: nowrap;
+}
+.decision-picker button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  padding: 16px;
+  border-radius: var(--radius);
+  gap: 10px;
+}
+.decision-picker button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--cloud);
+}
+.decision-picker strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.decision-picker small {
+  color: var(--body);
+  line-height: 1.6;
+}
+.decision-picker .between {
+  width: 100%;
+}
+.decision-picker svg {
+  width: 20px;
+  height: 20px;
+}
+.mode-info {
+  min-width: 0;
+}
+.mode-info p {
+  margin-top: 8px;
+}
+dialog {
+  border: 0;
+  width: min(620px, 94vw);
+  max-height: 90dvh;
+  border-radius: 16px;
+  color: var(--ink);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+dialog.wide {
+  width: min(1080px, 94vw);
+}
+dialog::backdrop {
+  background: #0006;
+}
+.modalhead {
+  padding: 16px 24px;
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.guide {
+  text-align: left;
+  white-space: normal;
+}
+.guide:hover {
+  background: #e7e7e7;
+}
+.toast {
+  position: fixed;
+  inset: 18px auto auto 50%;
+  margin: 0;
+  border: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  max-width: 90vw;
+  border-radius: 16px;
+  transform: translateX(-50%);
+}
+.toast svg {
+  width: 17px;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .button,
+  .stat svg,
+  .ring circle {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      transform 0.16s,
+      stroke-width 0.16s;
+  }
+  .spin svg {
+    animation: rotate 1s infinite linear;
+  }
+  @keyframes rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 1120px) {
+  :root {
+    --edge: 28px;
+  }
+  .workspace {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .sidebar {
+    padding-inline: 12px;
+  }
+  .sidebar-top {
+    padding-left: 4px;
+  }
+}
+@media (width > 960px) {
+  .workspace.collapsed {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .collapsed .sidebar {
+    padding-inline: 12px;
+    align-items: center;
+  }
+  .collapsed .brand,
+  .collapsed nav small,
+  .collapsed nav span,
+  .collapsed .environment > :not(.environment-icon) {
+    display: none;
+  }
+  .collapsed .sidebar-top {
+    padding: 0;
+  }
+  .collapsed nav button {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .collapsed nav div:not(:first-child):has(small) {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 8px;
+  }
+  .collapsed .tools {
+    flex-direction: column;
+  }
+  .collapsed .environment {
+    padding: 0;
+    width: 40px;
+  }
+  .collapsed .environment-icon {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+}
+@container (max-width: 1040px) {
+  .model-presets,
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters > .row:first-child {
+    flex: 1;
+  }
+  .filters .select:first-child {
+    max-width: min(100%, 270px);
+  }
+  .example-switch button {
+    padding-inline: 10px;
+  }
+  .charts {
+    gap: 32px;
+  }
+}
+@media (max-width: 960px) {
+  .workspace {
+    display: block;
+  }
+  aside.sidebar {
+    display: none;
+  }
+  .mobile-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 60px;
+    padding: 0 var(--edge);
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-tools .menu {
+    margin-left: -8px;
+  }
+  .mobile-tools .tools {
+    margin-left: auto;
+  }
+  main {
+    padding-block: 36px 60px;
+  }
+}
+@container (max-width: 868px) {
+  .heading {
+    margin-bottom: 24px;
+  }
+  .filters > .row:first-child {
+    flex: auto;
+  }
+  .cards {
+    margin-block: 28px;
+    padding-block: 24px;
+  }
+  .stat {
+    padding-left: 16px;
+  }
+  .charts,
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart:last-child {
+    min-height: 0;
+  }
+  .allocation {
+    gap: 10%;
+    justify-content: center;
+  }
+  .legend {
+    max-width: 320px;
+  }
+  .inner {
+    padding: 20px;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --edge: 20px;
+  }
+  .heading > .row:first-child {
+    gap: 12px;
+  }
+  .heading .primary,
+  .heading .route-link {
+    padding: 9px 16px;
+  }
+  .heading .square {
+    width: 40px;
+    height: 40px;
+  }
+  .heading .row:last-child {
+    flex-wrap: nowrap;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+  .stat:nth-child(odd) {
+    border: 0;
+    padding-left: 0;
+  }
+  .stat {
+    gap: 4px;
+  }
+  .stat strong {
+    font-size: 30px;
+  }
+  .results {
+    margin-top: 32px;
+  }
+  .tabs button,
+  .steps button {
+    padding: 8px 12px;
+  }
+  .decision-picker,
+  .fields:not(.four) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modalhead,
+  .inner {
+    padding: 16px;
+  }
+  .stack:not(.dashboard) {
+    gap: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .mobile-tools {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .environment {
+    font-size: 12px;
+    gap: 5px;
+    padding: 6px 10px;
+  }
+  .tools .icon {
+    width: 34px;
+  }
+  main {
+    padding-top: 28px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .filters > .row {
+    display: contents;
+  }
+  .filters .select:first-child,
+  .filters .select:last-child {
+    max-width: 100%;
+  }
+  .filters > .row:first-child > :not(:last-child),
+  .filters input {
+    grid-column: span 2;
+  }
+  .filters .tag {
+    justify-self: start;
+  }
+  .example-switch button {
+    flex: 1;
+    gap: 5px;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .select select {
+    font-size: 13px;
+  }
+  .stat small {
+    font-size: 12px;
+  }
+  .charts {
+    gap: 28px;
+  }
+  .chart {
+    min-height: 268px;
+  }
+  .chart > .between {
+    gap: 6px;
+  }
+  .chart select {
+    padding-left: 12px;
+  }
+  .allocation {
+    gap: 5%;
+    justify-content: flex-start;
+  }
+  .ring {
+    width: 44%;
+  }
+  .ring b {
+    font-size: 21px;
+  }
+  .ring small {
+    font-size: 11px;
+  }
+  .legend button {
+    padding: 7px 0;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .plot {
+    font-size: 11px;
+    margin-left: 36px;
+  }
+  .tabs,
+  .steps {
+    gap: 2px;
+  }
+  .tabs button,
+  .steps button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .preview {
+    padding: 12px;
+  }
+  .fields,
+  .decision-picker {
+    gap: 12px;
+  }
+  .formline {
+    flex-wrap: wrap;
+  }
+  .results > .between {
+    margin-bottom: 12px;
+  }
+  .results > .between > button {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+}
+@media (max-width: 374px) {
+  :root {
+    --edge: 14px;
+  }
+  .example-switch button,
+  .heading .primary,
+  .heading .route-link {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .example-switch svg {
+    display: none;
+  }
+  .allocation {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend {
+    width: 100%;
+  }
+}
+
+.ev-center {
+  --ev-accent: #8a3a6f;
+}
+.ev-center .heading {
+  margin-bottom: 26px;
+}
+.ev-top {
+  margin-bottom: 24px;
+  gap: 14px;
+}
+.ev-top select {
+  max-width: min(100%, 390px);
+}
+.ev-name {
+  font-size: 15px;
+  color: var(--body);
+}
+.ev-filters,
+.ev-inputs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.ev-filters label {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.ev-filters label:last-child:not(:nth-child(3)) {
+  margin-left: auto;
+}
+.ev-filters select {
+  max-width: min(260px, 100%);
+  padding-right: 8px;
+}
+.ev-filters button {
+  color: var(--muted);
+}
+.ev-meta {
+  margin: 16px 0 22px;
+}
+.ev-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  gap: 18px;
+  padding-block: 24px;
+}
+.ev-metrics strong,
+.ev-plan strong {
+  display: block;
+  font-weight: 500;
+  font-size: clamp(24px, 2.5cqw, 34px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 10px 0 8px;
+}
+.ev-blocks {
+  display: grid;
+  gap: 36px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ev-blocks p,
+.ev-planner p {
+  margin: 10px 0 18px;
+  color: var(--muted);
+}
+.ev-blocks section > small,
+.ev-planner > small {
+  margin-top: 14px;
+  line-height: 1.75;
+}
+.ev-center td,
+.ev-center th {
+  text-align: right;
+  padding: 14px 12px;
+}
+.ev-center th {
+  padding-block: 12px;
+}
+.ev-center :is(td, th):first-child {
+  text-align: left;
+}
+.ev-center .ev-focus {
+  background: #faf6f9;
+}
+.ev-center .ev-focus td:first-child {
+  color: var(--ev-accent);
+  font-weight: 500;
+}
+.ev-ref {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ev-center .ev-axis {
+  width: 35%;
+  min-width: 170px;
+}
+.ev-axis span:first-child {
+  float: left;
+}
+.ev-track {
+  position: relative;
+  height: 20px;
+  color: var(--ev-accent);
+}
+.ev-track i,
+.ev-track b,
+.ev-track em {
+  position: absolute;
+  top: 50%;
+}
+.ev-track i {
+  width: 1px;
+  height: 49px;
+  background: #bababa;
+  transform: translateY(-50%);
+}
+.ev-track b {
+  height: 3px;
+  background: currentColor;
+  border-radius: 4px;
+  transform: translateY(-50%);
+}
+.ev-track em {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.ev-good {
+  color: #166749;
+}
+.ev-bad,
+.ev-center [role='alert'] {
+  color: #a32c21;
+}
+.ev-ratio {
+  display: inline-grid;
+  grid-template-columns: 82px 64px;
+  align-items: center;
+}
+.ev-ratio i,
+.ev-ratio b {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: #eee;
+}
+.ev-ratio b {
+  background: var(--ev-accent);
+}
+.ev-center summary {
+  font-size: 15px;
+}
+.ev-local {
+  margin-top: 38px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ev-setup {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ev-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ev-checks {
+  margin-top: 12px;
+}
+.ev-checks label.row {
+  flex-wrap: nowrap;
+}
+.ev-center progress {
+  accent-color: var(--ev-accent);
+}
+.ev-planner {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.ev-inputs {
+  gap: 18px;
+}
+.ev-inputs label {
+  flex: 1 1 140px;
+}
+.ev-inputs label:nth-child(2) {
+  flex-grow: 1.6;
+}
+.ev-plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 28px;
+  margin: 28px 0 14px;
+  background: #faf6f9;
+  border-radius: var(--radius);
+}
+.ev-plan > div {
+  flex: 1 1 175px;
+}
+.ev-plan > div:last-child {
+  flex-grow: 1.5;
+}
+.ev-plan b {
+  font-weight: 500;
+  display: block;
+  margin: 8px 0;
+}
+.ev-plan progress {
+  display: block;
+  height: 8px;
+  width: 100%;
+}
+@container (max-width: 880px) {
+  .ev-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ev-filters label {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ev-filters label:not(:last-child),
+  .ev-filters label:nth-child(3) {
+    flex: 1;
+  }
+}
+@container (max-width: 580px) {
+  .ev-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 10px;
+  }
+  .ev-filters button {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    width: 36px;
+    transform: rotate(90deg);
+  }
+  .ev-filters label {
+    display: grid;
+    grid-template-columns: 57px minmax(0, 1fr);
+    align-items: center;
+  }
+  .ev-filters select {
+    width: 100%;
+    max-width: none;
+    padding-left: 10px;
+    font-size: 13px;
+  }
+  .ev-filters label:last-child:not(:nth-child(3)) {
+    margin: 0;
+    grid-column: 1;
+  }
+  .ev-top {
+    align-items: start;
+  }
+  .ev-center .tabs {
+    flex-wrap: wrap;
+  }
+  .ev-center .tabs button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .ev-metrics {
+    gap: 22px 12px;
+    padding-block: 20px;
+  }
+  .ev-metrics strong {
+    font-size: 22px;
+  }
+  .ev-blocks {
+    gap: 28px;
+  }
+  .ev-plan {
+    padding: 20px;
+  }
+  .ev-center table:not(.ev-forest) tr > :first-child {
+    position: sticky;
+    left: 0;
+    min-width: 116px;
+    max-width: 120px;
+    background: white;
+    z-index: 1;
+    white-space: normal;
+  }
+  .ev-center table:not(.ev-forest) thead tr > :first-child {
+    background: #f8f8f8;
+  }
+  .ev-center table:not(.ev-forest) .ev-focus td:first-child {
+    background: #faf6f9;
+  }
+  .ev-center .ev-forest,
+  .ev-forest tbody {
+    display: block;
+  }
+  .ev-forest thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ev-forest tr {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ev-center .ev-forest td {
+    padding: 0;
+    border: none;
+    font-size: 12px;
+  }
+  .ev-center .ev-forest td:first-child {
+    grid-column: 1/3;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .ev-center .ev-forest td:nth-child(2) {
+    font-size: 15px;
+  }
+  .ev-forest td:nth-child(2)::after {
+    content: ' 元';
+  }
+  .ev-forest td:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .ev-track i {
+    height: 24px;
+  }
+  .ev-center .ev-forest td:nth-child(4) {
+    text-align: left;
+  }
+  .ev-forest td:nth-child(5)::before {
+    content: '校正 p ';
+  }
+}
+.ev-win-chart {
+  display: flex;
+  height: 26px;
+  gap: clamp(1px, 0.22cqw, 4px);
+}
+.ev-win-chart span {
+  flex: 1;
+  border-radius: 2px;
+}
+.ev-win-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 12px 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ev-win-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+:is(.ev-win-chart, .ev-win-key) .win {
+  background: #287460;
+}
+:is(.ev-win-chart, .ev-win-key) .tie {
+  background: #d9d9db;
+}
+:is(.ev-win-chart, .ev-win-key) .loss {
+  background: #aa4e37;
+}
+.ev-blocks details .scroll {
+  margin-top: 16px;
+  max-height: 460px;
+}
+.ev-member-pair {
+  margin-top: 26px;
+  padding-left: 18px;
+  border-left: 3px solid #c9abc1;
+}
+.ev-member-pair small {
+  margin-top: 12px;
+}
+.ev-blocks .ev-assumption {
+  background: #faf6f9;
+  color: #663053;
+  padding: 12px 16px;
+  margin-top: 0;
+  border-radius: 6px;
+}
+
+.ev-learning-overview :is(button, a) {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  white-space: normal;
+  padding: 0;
+  color: var(--ev-accent);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ev-learning details > .ev-learning-detail,
+.ev-learning details small {
+  margin-top: 20px;
+}
+.ev-learning > details > summary {
+  padding-block: 12px;
+  margin-bottom: 24px;
+  font-weight: 500;
+  font-size: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.ev-learning .ev-metrics strong {
+  font-size: clamp(20px, 2.35cqw, 31px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ev-months {
+  display: grid;
+  overflow-x: auto;
+  padding: 10px 0 16px;
+  margin-bottom: 16px;
+  grid-template-columns: repeat(8, minmax(92px, 1fr));
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.ev-months strong {
+  font-weight: 500;
+}
+.ev-months span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ev-column {
+  height: 164px;
+  position: relative;
+  margin-block: 12px;
+  background: linear-gradient(
+    transparent calc(50% - 0.5px),
+    var(--line) calc(50% - 0.5px),
+    var(--line) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+.ev-column i {
+  position: absolute;
+  width: 40%;
+  left: 30%;
+}
+.ev-column .positive {
+  bottom: 50%;
+  background: #177865;
+  border-radius: 4px 4px 0 0;
+}
+.ev-column .negative {
+  top: 50%;
+  background: #ad4b43;
+  border-radius: 0 0 4px 4px;
+}
+.ev-rapid-key {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin: 18px 0;
+}
+.ev-rapid-key span:before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: #117869;
+}
+.ev-rapid-key span:nth-child(2):before {
+  background: #8a3a6f;
+}
+.ev-rapid-key span:nth-child(3):before {
+  background: #f8edda;
+}
+.ev-rapid-chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(87px, 1fr));
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  overflow-x: auto;
+  margin-bottom: 18px;
+  padding-block: 0 12px;
+}
+.ev-rapid-chart .quiet {
+  background: #fcf6ec;
+}
+.ev-rapid-chart b {
+  color: #117869;
+  display: block;
+  font-weight: 500;
+  padding-top: 4px;
+}
+.ev-rapid-chart b:last-child {
+  color: #8a3a6f;
+  padding-bottom: 12px;
+}
+.ev-rapid-axis {
+  position: relative;
+  height: 164px;
+  margin-block: 14px;
+  background: linear-gradient(
+    transparent calc(50% - 0.5px),
+    #afaca8 calc(50% - 0.5px),
+    #afaca8 calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+.ev-rapid-axis i {
+  position: absolute;
+  width: 21%;
+  left: 27%;
+  background: #117869;
+  border-radius: 2px;
+}
+.ev-rapid-axis i + i {
+  left: 52%;
+  background: #8a3a6f;
+}
+
+.ev-top .tabs {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.lt-audit {
+  margin-top: 32px;
+}
+.lt-audit p {
+  margin-block: 12px;
+}
+.lt-audit summary {
+  cursor: pointer;
+}
+
+        main {max-width:1160px}
+        .report-title {margin:52px 0 24px; font-size:28px}
+        .report-title span {color:#8a3a6f; font-size:20px; margin-right:14px}
+        .report-lead {font-size:17px; margin:18px 0 0}
+        .report-summary {background:#faf6f9; padding:20px; margin:28px 0; border-radius:6px}
+        .report-summary p + p {margin-top:12px}
+        .report-sub {font-size:17px;margin:12px 0 20px}
+        @media print { main {width:100%;padding:0} tr, .ev-metrics {break-inside:avoid} .scroll {overflow:visible} .ev-center :is(td,th) {font-size:10px;padding:8px 4px} }
+      </style></head><body><main class="ev-center"><h1 class="report-title"><span>Looptavi</span>持续止损与渐进恢复验证</h1><div class="ev-blocks ev-learning ev-resilience"><section><h2>CoffeeBar · 持续止损与渐进恢复</h2><p>每个场景 12 条独立路径，每条先随机分配 4 万名合成会员，再按每月 5000 次决策持续评估一年。八个常规场景与两个渠道压力测试分开统计。</p><div class="ev-metrics"><div><small>稳定超过分群最优</small><strong>1 / 8</strong><small>各分群按月更新历史最佳合法动作</small></div><div><small>稳定超过冻结 AI</small><strong>0 / 8</strong><small>锁定首月初始模型与风险规则</small></div><div><small>同时稳定超过两者</small><strong>0 / 8</strong><small>全年和最后四个月均通过</small></div><div><small>常规场景决策</small><strong>5,760,000</strong><small>独立列示两项压力测试</small></div></div></section><section class="ev-learning-overview"><h2>哪些场景能稳定领先</h2><p>每 2 万次决策的净收益差，单位为元。选择场景查看每月收益和分群贡献。</p><div class="scroll"><table><thead><tr><th>场景</th><th>较分群全年</th><th>较分群后四个月</th><th>较冻结 AI 全年</th><th>较冻结 AI 后四个月</th><th>长期判断</th></tr></thead><tbody><tr class=""><td><a href="#case-mixed">混合差异</a></td><td>+483.67</td><td>+209.08</td><td>-287.75</td><td>-370.36</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-heterogeneous">明显差异</a></td><td>+549.32</td><td>+348.08</td><td>-319.95</td><td>-449.03</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-base">原始场景</a></td><td>-294.96</td><td>-543.67</td><td>-210.01</td><td>-325.66</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-weak">弱差异</a></td><td>-183.76</td><td>-450.90</td><td>-195.19</td><td>-292.99</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-higher">短信授权者自然购买率偏高</a></td><td>+7,107.73</td><td>+7,105.62</td><td>-252.07</td><td>-384.04</td><td>仅领先分群</td></tr><tr class=""><td><a href="#case-lower">短信授权者自然购买率偏低</a></td><td>+908.33</td><td>+671.37</td><td>-684.07</td><td>-963.29</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-fade">中途差异消失</a></td><td>+32.73</td><td>-374.34</td><td>+287.13</td><td>+505.50</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-return">差异消失后恢复</a></td><td>+196.14</td><td>+115.90</td><td>-73.44</td><td>-576.22</td><td>未证实领先</td></tr><tr class=""><td><a href="#case-shock">渠道响应突降</a><small>压力测试</small></td><td>+8,526.10</td><td>+5,155.02</td><td>+18,403.62</td><td>+28,860.77</td><td>同时领先两者</td></tr><tr class=""><td><a href="#case-rebound">渠道突降后恢复</a><small>压力测试</small></td><td>+5,333.11</td><td>-4,423.97</td><td>+5,111.23</td><td>-11,016.41</td><td>未证实领先</td></tr></tbody></table></div><small>每个窗口至少 7 胜，且配对 95% 校正区间下限为正。常规场景共校正 32 次，渠道压力测试单独校正 8 次。</small></section><section class="ev-resilience-recovery"><h2>渠道恢复后，AI 能否重新放量</h2><p>第 5 月，新客新品推送购买率从 17.5% 降至 3%，另外两个分群的赠品短信购买率从 50% 降至 10%。第 9 月，一组恢复原购买率，另一组持续低迷。前八个月两组使用完全相同的历史。</p><div class="ev-metrics"><div><small>第 9 月仍受保护</small><strong>36</strong><small>3 种分群动作组合 × 12 条路径</small></div><div><small>解除保护</small><strong>35 / 36</strong><small>出现回升并通过分阶段复查</small></div><div><small>持续放量 30 天</small><strong>33 / 36</strong><small>连续两个半月达到原量的一半</small></div><div><small>持续低迷时误解除</small><strong>0 / 36</strong><small>与回升组一一配对</small></div></div><div class="scroll"><table><thead><tr><th>分群及动作</th><th>30 天内进入保护</th><th>回升 60 天内解除</th><th>回升 90 天内解除</th><th>平均等待（天）</th><th>恢复后解除</th><th>恢复后常规分配</th><th>持续放量 30 天</th><th>持续低迷误解除</th></tr></thead><tbody><tr><td>首单新客 · 新品推送</td><td>12 / 12</td><td>10 / 12</td><td>12 / 12</td><td>55.0</td><td>12 / 12</td><td>12 / 12</td><td>12 / 12</td><td>0 / 12</td></tr><tr><td>临近升级 · 赠品短信</td><td>12 / 12</td><td>8 / 12</td><td>11 / 12</td><td>65.0</td><td>11 / 12</td><td>11 / 12</td><td>11 / 12</td><td>0 / 12</td></tr><tr><td>加购未付 · 赠品短信</td><td>12 / 12</td><td>6 / 12</td><td>10 / 12</td><td>66.3</td><td>12 / 12</td><td>12 / 12</td><td>10 / 12</td><td>0 / 12</td></tr></tbody></table></div><small>等待时间按 105 天封顶。30 天识别率排除突降时已受保护的实例，其余列以第 9 月初仍在保护中的实例为分母。解除只代表重新获得资格，常规分配要求实际执行过非探索推荐。持续放量以第 1–4 月每半月平均分配量的 50% 为门槛，含随机复查。</small><h3>回升后的等待成本</h3><div class="scroll"><table><thead><tr><th>月份</th><th>回升组较冻结 AI</th><th>回升组较分群</th><th>持续低迷组较冻结 AI</th><th>持续低迷组较分群</th></tr></thead><tbody><tr><td>9 月</td><td>-20,719.74</td><td>-12,902.78</td><td>+28,829.94</td><td>+6,192.90</td></tr><tr><td>10 月</td><td>-16,758.99</td><td>-9,849.71</td><td>+28,337.90</td><td>+4,765.00</td></tr><tr><td>11 月</td><td>-5,311.88</td><td>+1,308.87</td><td>+28,934.74</td><td>+5,055.63</td></tr><tr><td>12 月</td><td>-1,275.02</td><td>+3,747.75</td><td>+29,340.51</td><td>+4,606.56</td></tr></tbody></table></div><small>每 2 万次全体决策的净收益差，单位为元。回升组恢复到初始响应水平，冻结 AI 仍按原模型执行。差额包含其他策略变化，不能全部归因于等待。</small><details><summary>对照两种环境下的逐半月分配</summary><div class="scroll"><table><thead><tr><th>分群</th><th>月份</th><th>回升后分配</th><th>回升组复查</th><th>回升组仍受保护的路径</th><th>持续低迷时分配</th><th>低迷组复查</th><th>低迷组仍受保护的路径</th></tr></thead><tbody><tr><td>首单新客</td><td>9 月上半月</td><td>4,597 → 306</td><td>299</td><td>12 / 12</td><td>4,597 → 306</td><td>299</td><td>12 / 12</td></tr><tr><td>首单新客</td><td>9 月下半月</td><td>4,559 → 359</td><td>355</td><td>12 / 12</td><td>4 → 265</td><td>261</td><td>12 / 12</td></tr><tr><td>首单新客</td><td>10 月上半月</td><td>4,486 → 478</td><td>468</td><td>12 / 12</td><td>10 → 264</td><td>254</td><td>12 / 12</td></tr><tr><td>首单新客</td><td>10 月下半月</td><td>4,583 → 2,848</td><td>289</td><td>6 / 12</td><td>4 → 306</td><td>302</td><td>12 / 12</td></tr><tr><td>首单新客</td><td>11 月上半月</td><td>5,469 → 4,442</td><td>85</td><td>2 / 12</td><td>922 → 268</td><td>262</td><td>12 / 12</td></tr><tr><td>首单新客</td><td>11 月下半月</td><td>5,444 → 5,252</td><td>0</td><td>0 / 12</td><td>1 → 254</td><td>253</td><td>12 / 12</td></tr><tr><td>首单新客</td><td>12 月上半月</td><td>5,394 → 5,177</td><td>0</td><td>0 / 12</td><td>1 → 269</td><td>268</td><td>12 / 12</td></tr><tr><td>首单新客</td><td>12 月下半月</td><td>5,406 → 5,168</td><td>0</td><td>0 / 12</td><td>4,468 → 260</td><td>257</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>9 月上半月</td><td>2,477 → 111</td><td>109</td><td>12 / 12</td><td>2,477 → 111</td><td>109</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>9 月下半月</td><td>2,525 → 147</td><td>147</td><td>12 / 12</td><td>0 → 108</td><td>108</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>10 月上半月</td><td>2,522 → 199</td><td>199</td><td>12 / 12</td><td>0 → 114</td><td>114</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>10 月下半月</td><td>2,440 → 638</td><td>168</td><td>10 / 12</td><td>1 → 97</td><td>96</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>11 月上半月</td><td>2,446 → 1,657</td><td>65</td><td>4 / 12</td><td>2 → 115</td><td>113</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>11 月下半月</td><td>2,520 → 2,298</td><td>9</td><td>1 / 12</td><td>1 → 110</td><td>109</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>12 月上半月</td><td>2,464 → 2,267</td><td>21</td><td>1 / 12</td><td>0 → 129</td><td>129</td><td>12 / 12</td></tr><tr><td>临近升级</td><td>12 月下半月</td><td>2,444 → 2,261</td><td>25</td><td>1 / 12</td><td>2,444 → 118</td><td>118</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>9 月上半月</td><td>2,000 → 97</td><td>97</td><td>12 / 12</td><td>2,000 → 97</td><td>97</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>9 月下半月</td><td>2,157 → 168</td><td>166</td><td>12 / 12</td><td>235 → 141</td><td>139</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>10 月上半月</td><td>2,324 → 370</td><td>151</td><td>11 / 12</td><td>2 → 105</td><td>104</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>10 月下半月</td><td>2,307 → 1,041</td><td>107</td><td>7 / 12</td><td>0 → 103</td><td>103</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>11 月上半月</td><td>2,359 → 1,268</td><td>94</td><td>6 / 12</td><td>1 → 110</td><td>110</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>11 月下半月</td><td>2,362 → 1,830</td><td>66</td><td>3 / 12</td><td>1 → 119</td><td>118</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>12 月上半月</td><td>2,292 → 1,932</td><td>36</td><td>2 / 12</td><td>0 → 107</td><td>107</td><td>12 / 12</td></tr><tr><td>加购未付</td><td>12 月下半月</td><td>2,384 → 2,384</td><td>0</td><td>0 / 12</td><td>2,197 → 84</td><td>84</td><td>12 / 12</td></tr></tbody></table></div><small>箭头表示同批上版 → 新版。分配为 12 条路径合计，复查为其中新版随机抽中的恢复验证次数。</small></details></section><section><h2>同一分群内的个体差异重新出现时</h2><p>与渠道突然失效分开检验。第 5 月个体差异消失，第 9 月重新出现。新版在 11 个符合条件的分群实例中恢复 11 个，持续 30 天的有 10 个。持续消失的对照中误重启 0 个。</p><p>两版共同符合条件的 11 个实例中，恢复数为 10 → 11，误重启数为 1 → 0。上版和新版平均等待时间分别为 62.7 天和 46.4 天，未恢复按观察上限 105 天计。</p></section><section class="ev-resilience-calm"><h2>响应平稳时，预测偏差和误判有没有减少</h2><div class="scroll"><table><thead><tr><th>场景</th><th>预警次数</th><th>衰减与止损改选</th><th>校准前 → 后平均绝对偏差（元）</th><th>保护改选期望差（元）</th></tr></thead><tbody><tr><td>混合差异</td><td>83 → 2</td><td>10,548 → 2,658</td><td>0.62 → 0.62</td><td>-246.63</td></tr><tr><td>明显差异</td><td>2</td><td>2,658</td><td>0.62 → 0.61</td><td>-244.70</td></tr><tr><td>原始场景</td><td>78 → 1</td><td>11,056 → 2,537</td><td>0.62 → 0.60</td><td>-247.95</td></tr><tr><td>弱差异</td><td>1</td><td>2,537</td><td>0.61 → 0.60</td><td>-156.26</td></tr><tr><td>短信授权者自然购买率偏高</td><td>201 → 4</td><td>58,483 → 5,049</td><td>0.65 → 0.59</td><td>-317.27</td></tr><tr><td>短信授权者自然购买率偏低</td><td>4</td><td>8,630</td><td>0.71 → 0.64</td><td>-483.40</td></tr></tbody></table></div><small>前两列数字的箭头为同批上版 → 新版，单值仅有新版。连续多期预警只记一次。预警可能源自模型偏差和抽样波动。校准前后在新版相同已执行样本上比较，按分群、动作和半月统计每次净收益的平均预测偏差，取绝对值后按人数加权，每格至少 100 条。最后一列按每 2 万次决策折算，仅用于模拟诊断。</small></section><section class="ev-resilience-models"><h2>新旧模型是否获得了更多有效比较</h2><div class="scroll"><table><thead><tr><th>场景</th><th>分歧次数</th><th>定向抽中</th><th>有分歧的模型对</th><th>样本达标</th><th>新模型获选</th><th>成为留存模型</th><th>定向探索期望损失（元）</th><th>总探索率</th></tr></thead><tbody><tr><td>混合差异</td><td>2,745 → 1,855</td><td>228 → 173</td><td>35 → 27</td><td>8 → 6</td><td>0 → 0</td><td>0 → 0</td><td>4.67 → 2.06</td><td>0.67%</td></tr><tr><td>明显差异</td><td>2,261</td><td>217</td><td>30</td><td>7</td><td>0</td><td>0</td><td>1.94</td><td>0.69%</td></tr><tr><td>原始场景</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0.00 → 0.00</td><td>0.34%</td></tr><tr><td>弱差异</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.00</td><td>0.34%</td></tr><tr><td>短信授权者自然购买率偏高</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0.00 → 0.00</td><td>0.38%</td></tr><tr><td>短信授权者自然购买率偏低</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.00</td><td>0.39%</td></tr><tr><td>中途差异消失</td><td>527 → 324</td><td>48 → 30</td><td>12 → 9</td><td>2 → 1</td><td>0 → 0</td><td>0 → 0</td><td>-0.09 → -0.25</td><td>0.66%</td></tr><tr><td>差异消失后恢复</td><td>2,629 → 2,846</td><td>214 → 238</td><td>23 → 23</td><td>9 → 10</td><td>0 → 0</td><td>0 → 0</td><td>2.86 → 2.18</td><td>0.69%</td></tr><tr><td>渠道响应突降</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0.00 → 0.00</td><td>1.42%</td></tr><tr><td>渠道突降后恢复</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0 → 0</td><td>0.00 → 0.00</td><td>1.28%</td></tr></tbody></table></div><small>按种子、分群和版本组合去重。样本达标要求至少 100 次分歧，且两边有效样本量分别达到 6。新模型获选表示在与历史模型比较时实际被采用，成为留存模型表示它在重训时替换了原有历史模型，两列可能重叠。箭头从上版指向新版，金额为每 2 万次决策的模拟期望损失。总探索率以有触达候选的决策为分母。</small></section><section class="ev-resilience-paired"><h2>和上版「动作衰减监测与止损」直接比较</h2><div class="scroll"><table><thead><tr><th>场景</th><th>全年净收益差</th><th>全年校正区间</th><th>第 9–12 月净收益差</th><th>第 9–12 月校正区间</th><th>新版恢复复查次数</th><th>复查期望损失（元）</th></tr></thead><tbody><tr><td>混合差异</td><td>-42.53</td><td>-928.25 至 +843.19</td><td>-200.20</td><td>-1,419.10 至 +1,018.70</td><td>162</td><td>-14.77</td></tr><tr><td>原始场景</td><td>-36.07</td><td>-891.96 至 +819.82</td><td>-264.58</td><td>-1,487.00 至 +957.84</td><td>150</td><td>-14.88</td></tr><tr><td>短信授权者自然购买率偏高</td><td>+724.92</td><td>-463.15 至 +1,912.99</td><td>+564.09</td><td>-1,288.07 至 +2,416.24</td><td>410</td><td>-15.83</td></tr><tr><td>中途差异消失</td><td>+33.63</td><td>-882.34 至 +949.60</td><td>-105.80</td><td>-1,361.88 至 +1,150.28</td><td>150</td><td>-14.88</td></tr><tr><td>差异消失后恢复</td><td>+88.25</td><td>-825.80 至 +1,002.30</td><td>+58.05</td><td>-1,259.19 至 +1,375.30</td><td>150</td><td>-14.88</td></tr><tr><td>渠道响应突降</td><td>+2,305.79</td><td>+1,214.84 至 +3,396.75</td><td>+5,684.84</td><td>+3,784.79 至 +7,584.90</td><td>7,655</td><td>896.69</td></tr><tr><td>渠道突降后恢复</td><td>-3,058.39</td><td>-4,640.16 至 -1,476.62</td><td>-10,407.71</td><td>-13,838.48 至 -6,976.95</td><td>6,696</td><td>145.91</td></tr></tbody></table></div><small>上版在七个场景使用同一批模拟会员重新运行。两版各自学习，只计实际执行动作的结算。每 2 万次决策折算为元，已计入触达及核销补贴。两个窗口共校正 14 次。复查期望损失已经体现在实际探索结果中，无需再次扣减。</small></section><details open="" id="case-mixed"><summary>混合差异 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>混合差异 · 每月净收益差</h2><p>全年保持相同类型的行为响应。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +939.08 元" style="height:49%;bottom:50%"></i><i title="较冻结 AI +22.20 元" style="height:1.1585375809743543%;bottom:50%"></i></div><span>1 月</span><b>+939.08</b><b>+22.20</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +712.08 元" style="height:37.155122903540686%;bottom:50%"></i><i title="较冻结 AI -217.44 元" style="height:11.345702369331796%;top:50%"></i></div><span>2 月</span><b>+712.08</b><b>-217.44</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +835.97 元" style="height:43.619522584080215%;bottom:50%"></i><i title="较冻结 AI +16.67 元" style="height:0.8698163102316089%;bottom:50%"></i></div><span>3 月</span><b>+835.97</b><b>+16.67</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +879.77 元" style="height:45.90494276333303%;bottom:50%"></i><i title="较冻结 AI -45.14 元" style="height:2.3551654982695887%;top:50%"></i></div><span>4 月</span><b>+879.77</b><b>-45.14</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +633.36 元" style="height:33.0478019345106%;bottom:50%"></i><i title="较冻结 AI +0.87 元" style="height:0.04539533232762446%;bottom:50%"></i></div><span>5 月</span><b>+633.36</b><b>+0.87</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +727.89 元" style="height:37.98006566687372%;bottom:50%"></i><i title="较冻结 AI -317.44 元" style="height:16.56338273138699%;top:50%"></i></div><span>6 月</span><b>+727.89</b><b>-317.44</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +59.84 元" style="height:3.1221900789777264%;bottom:50%"></i><i title="较冻结 AI -798.47 元" style="height:41.66300115360725%;top:50%"></i></div><span>7 月</span><b>+59.84</b><b>-798.47</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +179.74 元" style="height:9.378745230277753%;bottom:50%"></i><i title="较冻结 AI -632.85 元" style="height:33.021016949152546%;top:50%"></i></div><span>8 月</span><b>+179.74</b><b>-632.85</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -261.91 元" style="height:13.665908243854824%;top:50%"></i><i title="较冻结 AI -914.27 元" style="height:47.70510249356642%;top:50%"></i></div><span>9 月</span><b>-261.91</b><b>-914.27</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -173.67 元" style="height:9.062021474842487%;top:50%"></i><i title="较冻结 AI -728.58 元" style="height:38.016242789954745%;top:50%"></i></div><span>10 月</span><b>-173.67</b><b>-728.58</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +656.72 元" style="height:34.266692696778776%;bottom:50%"></i><i title="较冻结 AI +92.95 元" style="height:4.849995563049073%;bottom:50%"></i></div><span>11 月</span><b>+656.72</b><b>+92.95</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +615.18 元" style="height:32.099196024491974%;bottom:50%"></i><i title="较冻结 AI +68.45 元" style="height:3.5717951903451945%;bottom:50%"></i></div><span>12 月</span><b>+615.18</b><b>+68.45</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>+939.08</td><td>+22.20</td><td>172</td><td>0</td><td>0</td><td>12,366</td><td>0</td><td>0</td><td>0.73%</td></tr><tr><td>2 月</td><td>+712.08</td><td>-217.44</td><td>139</td><td>0</td><td>0</td><td>12,157</td><td>0</td><td>0</td><td>0.63%</td></tr><tr><td>3 月</td><td>+835.97</td><td>+16.67</td><td>163</td><td>0</td><td>0</td><td>12,233</td><td>0</td><td>0</td><td>0.63%</td></tr><tr><td>4 月</td><td>+879.77</td><td>-45.14</td><td>169</td><td>0</td><td>0</td><td>12,245</td><td>170</td><td>20</td><td>0.58%</td></tr><tr><td>5 月</td><td>+633.36</td><td>+0.87</td><td>159</td><td>0</td><td>0</td><td>12,490</td><td>189</td><td>15</td><td>0.56%</td></tr><tr><td>6 月</td><td>+727.89</td><td>-317.44</td><td>132</td><td>0</td><td>0</td><td>12,111</td><td>164</td><td>12</td><td>0.64%</td></tr><tr><td>7 月</td><td>+59.84</td><td>-798.47</td><td>145</td><td>645</td><td>0</td><td>12,670</td><td>189</td><td>26</td><td>0.65%</td></tr><tr><td>8 月</td><td>+179.74</td><td>-632.85</td><td>115</td><td>643</td><td>0</td><td>12,446</td><td>116</td><td>11</td><td>0.72%</td></tr><tr><td>9 月</td><td>-261.91</td><td>-914.27</td><td>147</td><td>610</td><td>0</td><td>12,482</td><td>90</td><td>6</td><td>0.78%</td></tr><tr><td>10 月</td><td>-173.67</td><td>-728.58</td><td>144</td><td>639</td><td>0</td><td>12,534</td><td>93</td><td>9</td><td>0.81%</td></tr><tr><td>11 月</td><td>+656.72</td><td>+92.95</td><td>181</td><td>0</td><td>0</td><td>12,208</td><td>417</td><td>37</td><td>0.64%</td></tr><tr><td>12 月</td><td>+615.18</td><td>+68.45</td><td>199</td><td>121</td><td>0</td><td>12,234</td><td>427</td><td>37</td><td>0.64%</td></tr></tbody></table></div></details><p>全年有 4,523 次常规推荐被改选，其中高成本优势不足 1,865 次、响应衰减 2,658 次、净收益止损 0 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -246.63 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+579.01</td><td>-6.00</td><td>1,796</td><td>35,392</td><td>16,581</td><td>+559.53</td></tr><tr><td>高频熟客</td><td>+142.30</td><td>-1.01</td><td>0</td><td>44</td><td>44</td><td>-2.32</td></tr><tr><td>加购未付</td><td>-268.54</td><td>-209.20</td><td>2,537</td><td>16,311</td><td>1,109</td><td>-57.15</td></tr><tr><td>临近升级</td><td>+45.59</td><td>-77.80</td><td>190</td><td>23,845</td><td>966</td><td>+27.15</td></tr><tr><td>沉默会员</td><td>-14.69</td><td>+6.25</td><td>0</td><td>72,584</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+483.67</td><td>9 / 0 / 3</td><td>-406.77 至 +1,374.11</td><td>未证实领先</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>+209.08</td><td>8 / 0 / 4</td><td>-958.08 至 +1,376.24</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>-287.75</td><td>7 / 0 / 5</td><td>-1,243.51 至 +668.00</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-370.36</td><td>7 / 0 / 5</td><td>-1,830.56 至 +1,089.84</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 6386.97 元，已计入净收益。模型探索预期损失为 78.68 元，不重复扣减。</small></section></div></details><details open="" id="case-heterogeneous"><summary>明显差异 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>明显差异 · 每月净收益差</h2><p>全年保持相同类型的行为响应。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +975.04 元" style="height:45.29107168249253%;bottom:50%"></i><i title="较冻结 AI +22.20 元" style="height:1.0313589180478093%;bottom:50%"></i></div><span>1 月</span><b>+975.04</b><b>+22.20</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,047.68 元" style="height:48.665555432670274%;bottom:50%"></i><i title="较冻结 AI -217.45 元" style="height:10.100535604253235%;top:50%"></i></div><span>2 月</span><b>+1,047.68</b><b>-217.45</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,014.03 元" style="height:47.10233675129951%;bottom:50%"></i><i title="较冻结 AI +16.62 元" style="height:0.772164378367276%;bottom:50%"></i></div><span>3 月</span><b>+1,014.03</b><b>+16.62</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +804.59 元" style="height:37.37387072820059%;bottom:50%"></i><i title="较冻结 AI -55.68 元" style="height:2.5865261561310096%;top:50%"></i></div><span>4 月</span><b>+804.59</b><b>-55.68</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +460.49 元" style="height:21.39020744790103%;bottom:50%"></i><i title="较冻结 AI -0.05 元" style="height:0.0024773671654053373%;top:50%"></i></div><span>5 月</span><b>+460.49</b><b>-0.05</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +553.58 元" style="height:25.714296999668207%;bottom:50%"></i><i title="较冻结 AI -318.17 元" style="height:14.77935316701689%;top:50%"></i></div><span>6 月</span><b>+553.58</b><b>-318.17</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +114.10 元" style="height:5.300172214936881%;bottom:50%"></i><i title="较冻结 AI -820.90 元" style="height:38.13148057447111%;top:50%"></i></div><span>7 月</span><b>+114.10</b><b>-820.90</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +229.97 元" style="height:10.682407217227814%;bottom:50%"></i><i title="较冻结 AI -669.88 元" style="height:31.116350939282388%;top:50%"></i></div><span>8 月</span><b>+229.97</b><b>-669.88</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -225.46 元" style="height:10.472760020855388%;top:50%"></i><i title="较冻结 AI -1,054.88 元" style="height:49%;top:50%"></i></div><span>9 月</span><b>-225.46</b><b>-1,054.88</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -107.87 元" style="height:5.010475092032294%;top:50%"></i><i title="较冻结 AI -852.74 元" style="height:39.61031393677026%;top:50%"></i></div><span>10 月</span><b>-107.87</b><b>-852.74</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +984.82 元" style="height:45.745358886448734%;bottom:50%"></i><i title="较冻结 AI +76.19 元" style="height:3.5392286666771997%;bottom:50%"></i></div><span>11 月</span><b>+984.82</b><b>+76.19</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +740.85 元" style="height:34.41279762374986%;bottom:50%"></i><i title="较冻结 AI +35.31 元" style="height:1.640017063498333%;bottom:50%"></i></div><span>12 月</span><b>+740.85</b><b>+35.31</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>+975.04</td><td>+22.20</td><td>172</td><td>0</td><td>0</td><td>12,366</td><td>0</td><td>0</td><td>0.75%</td></tr><tr><td>2 月</td><td>+1,047.68</td><td>-217.45</td><td>141</td><td>0</td><td>0</td><td>12,155</td><td>0</td><td>0</td><td>0.64%</td></tr><tr><td>3 月</td><td>+1,014.03</td><td>+16.62</td><td>163</td><td>0</td><td>0</td><td>12,232</td><td>0</td><td>0</td><td>0.64%</td></tr><tr><td>4 月</td><td>+804.59</td><td>-55.68</td><td>170</td><td>0</td><td>0</td><td>12,244</td><td>309</td><td>35</td><td>0.60%</td></tr><tr><td>5 月</td><td>+460.49</td><td>-0.05</td><td>159</td><td>0</td><td>0</td><td>12,490</td><td>306</td><td>30</td><td>0.59%</td></tr><tr><td>6 月</td><td>+553.58</td><td>-318.17</td><td>132</td><td>0</td><td>0</td><td>12,111</td><td>305</td><td>23</td><td>0.66%</td></tr><tr><td>7 月</td><td>+114.10</td><td>-820.90</td><td>146</td><td>645</td><td>0</td><td>12,668</td><td>192</td><td>26</td><td>0.66%</td></tr><tr><td>8 月</td><td>+229.97</td><td>-669.88</td><td>115</td><td>643</td><td>0</td><td>12,446</td><td>116</td><td>11</td><td>0.73%</td></tr><tr><td>9 月</td><td>-225.46</td><td>-1,054.88</td><td>147</td><td>610</td><td>0</td><td>12,481</td><td>90</td><td>6</td><td>0.79%</td></tr><tr><td>10 月</td><td>-107.87</td><td>-852.74</td><td>144</td><td>639</td><td>0</td><td>12,534</td><td>93</td><td>9</td><td>0.84%</td></tr><tr><td>11 月</td><td>+984.82</td><td>+76.19</td><td>181</td><td>0</td><td>0</td><td>12,209</td><td>422</td><td>40</td><td>0.67%</td></tr><tr><td>12 月</td><td>+740.85</td><td>+35.31</td><td>199</td><td>121</td><td>0</td><td>12,233</td><td>428</td><td>37</td><td>0.66%</td></tr></tbody></table></div></details><p>全年有 4,527 次常规推荐被改选，其中高成本优势不足 1,869 次、响应衰减 2,658 次、净收益止损 0 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -244.70 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+579.01</td><td>-6.00</td><td>1,796</td><td>35,392</td><td>16,581</td><td>+559.53</td></tr><tr><td>高频熟客</td><td>+206.72</td><td>-1.60</td><td>0</td><td>42</td><td>42</td><td>-1.82</td></tr><tr><td>加购未付</td><td>-290.20</td><td>-228.97</td><td>2,537</td><td>16,309</td><td>1,107</td><td>-60.32</td></tr><tr><td>临近升级</td><td>+45.59</td><td>-77.80</td><td>190</td><td>23,845</td><td>966</td><td>+27.15</td></tr><tr><td>沉默会员</td><td>+8.20</td><td>-5.59</td><td>4</td><td>72,581</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+549.32</td><td>10 / 0 / 2</td><td>-530.00 至 +1,628.64</td><td>未证实领先</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>+348.08</td><td>9 / 0 / 3</td><td>-1,242.73 至 +1,938.90</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>-319.95</td><td>6 / 0 / 6</td><td>-1,344.97 至 +705.07</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-449.03</td><td>5 / 0 / 7</td><td>-2,105.44 至 +1,207.38</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 6389.11 元，已计入净收益。模型探索预期损失为 77.86 元，不重复扣减。</small></section></div></details><details open="" id="case-base"><summary>原始场景 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>原始场景 · 每月净收益差</h2><p>全年保持相同类型的行为响应。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -19.77 元" style="height:1.0326144115974987%;top:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>1 月</span><b>-19.77</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -68.39 元" style="height:3.571930073905628%;top:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>2 月</span><b>-68.39</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +89.28 元" style="height:4.663043632745878%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>3 月</span><b>+89.28</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +54.11 元" style="height:2.8262400511654353%;bottom:50%"></i><i title="较冻结 AI +1.71 元" style="height:0.08914155770324048%;bottom:50%"></i></div><span>4 月</span><b>+54.11</b><b>+1.71</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +8.98 元" style="height:0.4692119101762365%;bottom:50%"></i><i title="较冻结 AI +6.68 元" style="height:0.34890562819783966%;bottom:50%"></i></div><span>5 月</span><b>+8.98</b><b>+6.68</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -20.63 元" style="height:1.077359295054008%;top:50%"></i><i title="较冻结 AI +8.29 元" style="height:0.43299815235929506%;bottom:50%"></i></div><span>6 月</span><b>-20.63</b><b>+8.29</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -670.19 元" style="height:35.00494954519614%;top:50%"></i><i title="较冻结 AI -668.61 元" style="height:34.92242396247868%;top:50%"></i></div><span>7 月</span><b>-670.19</b><b>-668.61</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -738.21 元" style="height:38.55755400795906%;top:50%"></i><i title="较冻结 AI -565.47 元" style="height:29.535453382603748%;top:50%"></i></div><span>8 月</span><b>-738.21</b><b>-565.47</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -938.13 元" style="height:49%;top:50%"></i><i title="较冻结 AI -714.47 元" style="height:37.317755116543495%;top:50%"></i></div><span>9 月</span><b>-938.13</b><b>-714.47</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -734.70 元" style="height:38.374221859010795%;top:50%"></i><i title="较冻结 AI -541.46 元" style="height:28.281029704377488%;top:50%"></i></div><span>10 月</span><b>-734.70</b><b>-541.46</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -236.82 元" style="height:12.369261654349062%;top:50%"></i><i title="较冻结 AI +0.36 元" style="height:0.018977401932916426%;bottom:50%"></i></div><span>11 月</span><b>-236.82</b><b>+0.36</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -265.05 元" style="height:13.843753553155201%;top:50%"></i><i title="较冻结 AI -47.09 元" style="height:2.459749857873792%;top:50%"></i></div><span>12 月</span><b>-265.05</b><b>-47.09</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>-19.77</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>11,565</td><td>0</td><td>0</td><td>0.31%</td></tr><tr><td>2 月</td><td>-68.39</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>11,512</td><td>0</td><td>0</td><td>0.30%</td></tr><tr><td>3 月</td><td>+89.28</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>11,579</td><td>0</td><td>0</td><td>0.29%</td></tr><tr><td>4 月</td><td>+54.11</td><td>+1.71</td><td>0</td><td>0</td><td>0</td><td>11,528</td><td>0</td><td>0</td><td>0.28%</td></tr><tr><td>5 月</td><td>+8.98</td><td>+6.68</td><td>0</td><td>0</td><td>0</td><td>11,759</td><td>0</td><td>0</td><td>0.30%</td></tr><tr><td>6 月</td><td>-20.63</td><td>+8.29</td><td>0</td><td>0</td><td>0</td><td>11,405</td><td>0</td><td>0</td><td>0.32%</td></tr><tr><td>7 月</td><td>-670.19</td><td>-668.61</td><td>0</td><td>645</td><td>0</td><td>11,913</td><td>0</td><td>0</td><td>0.38%</td></tr><tr><td>8 月</td><td>-738.21</td><td>-565.47</td><td>0</td><td>643</td><td>0</td><td>11,867</td><td>0</td><td>0</td><td>0.40%</td></tr><tr><td>9 月</td><td>-938.13</td><td>-714.47</td><td>0</td><td>610</td><td>0</td><td>11,813</td><td>0</td><td>0</td><td>0.41%</td></tr><tr><td>10 月</td><td>-734.70</td><td>-541.46</td><td>0</td><td>639</td><td>0</td><td>11,913</td><td>0</td><td>0</td><td>0.44%</td></tr><tr><td>11 月</td><td>-236.82</td><td>+0.36</td><td>0</td><td>0</td><td>0</td><td>11,384</td><td>0</td><td>0</td><td>0.31%</td></tr><tr><td>12 月</td><td>-265.05</td><td>-47.09</td><td>0</td><td>0</td><td>0</td><td>11,493</td><td>0</td><td>0</td><td>0.30%</td></tr></tbody></table></div></details><p>全年有 2,537 次常规推荐被改选，其中高成本优势不足 0 次、响应衰减 2,537 次、净收益止损 0 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -247.95 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>-91.80</td><td>-0.39</td><td>0</td><td>27,457</td><td>4,654</td><td>-71.08</td></tr><tr><td>高频熟客</td><td>+85.85</td><td>-1.20</td><td>0</td><td>41</td><td>41</td><td>-2.57</td></tr><tr><td>加购未付</td><td>-268.54</td><td>-209.20</td><td>2,537</td><td>16,311</td><td>1,109</td><td>-57.15</td></tr><tr><td>临近升级</td><td>-22.47</td><td>-2.05</td><td>0</td><td>23,338</td><td>39</td><td>-1.88</td></tr><tr><td>沉默会员</td><td>+2.00</td><td>+2.83</td><td>0</td><td>72,584</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>-294.96</td><td>2 / 0 / 10</td><td>-1,241.88 至 +651.97</td><td>未证实领先</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>-543.67</td><td>2 / 0 / 10</td><td>-1,886.37 至 +799.02</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>-210.01</td><td>4 / 0 / 8</td><td>-1,081.46 至 +661.45</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-325.66</td><td>4 / 1 / 7</td><td>-1,615.30 至 +963.97</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 5807.40 元，已计入净收益。模型探索预期损失为 32.23 元，不重复扣减。</small></section></div></details><details open="" id="case-weak"><summary>弱差异 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>弱差异 · 每月净收益差</h2><p>全年保持相同类型的行为响应。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +71.14 元" style="height:4.2815767709604255%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>1 月</span><b>+71.14</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -75.64 元" style="height:4.552410274886795%;top:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>2 月</span><b>-75.64</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +186.00 元" style="height:11.19465211303358%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>3 月</span><b>+186.00</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +122.21 元" style="height:7.355436731819559%;bottom:50%"></i><i title="较冻结 AI +28.89 元" style="height:1.7389517126176066%;bottom:50%"></i></div><span>4 月</span><b>+122.21</b><b>+28.89</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +17.32 元" style="height:1.0422074465907323%;bottom:50%"></i><i title="较冻结 AI +3.16 元" style="height:0.190185304979406%;bottom:50%"></i></div><span>5 月</span><b>+17.32</b><b>+3.16</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +263.93 元" style="height:15.88488654880735%;bottom:50%"></i><i title="较冻结 AI +18.72 元" style="height:1.1264667589233806%;bottom:50%"></i></div><span>6 月</span><b>+263.93</b><b>+18.72</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -505.82 元" style="height:30.44268892837549%;top:50%"></i><i title="较冻结 AI -660.91 元" style="height:39.77681517814007%;top:50%"></i></div><span>7 月</span><b>-505.82</b><b>-660.91</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -480.68 元" style="height:28.929833037183823%;top:50%"></i><i title="较冻结 AI -560.18 元" style="height:33.71435765580603%;top:50%"></i></div><span>8 月</span><b>-480.68</b><b>-560.18</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -814.15 元" style="height:49%;top:50%"></i><i title="较冻结 AI -690.53 元" style="height:41.55970210361685%;top:50%"></i></div><span>9 月</span><b>-814.15</b><b>-690.53</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -693.77 元" style="height:41.75450160903351%;top:50%"></i><i title="较冻结 AI -547.06 元" style="height:32.92512876362356%;top:50%"></i></div><span>10 月</span><b>-693.77</b><b>-547.06</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -132.86 元" style="height:7.996008122958001%;top:50%"></i><i title="较冻结 AI +28.37 元" style="height:1.707254161787706%;bottom:50%"></i></div><span>11 月</span><b>-132.86</b><b>+28.37</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -162.81 元" style="height:9.798956789466358%;top:50%"></i><i title="较冻结 AI +37.25 元" style="height:2.2421001776897063%;bottom:50%"></i></div><span>12 月</span><b>-162.81</b><b>+37.25</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>+71.14</td><td>0.00</td><td>406</td><td>0</td><td>0</td><td>11,161</td><td>0</td><td>0</td><td>0.31%</td></tr><tr><td>2 月</td><td>-75.64</td><td>0.00</td><td>423</td><td>0</td><td>0</td><td>11,089</td><td>0</td><td>0</td><td>0.30%</td></tr><tr><td>3 月</td><td>+186.00</td><td>0.00</td><td>444</td><td>0</td><td>0</td><td>11,135</td><td>0</td><td>0</td><td>0.29%</td></tr><tr><td>4 月</td><td>+122.21</td><td>+28.89</td><td>418</td><td>0</td><td>0</td><td>11,110</td><td>0</td><td>0</td><td>0.28%</td></tr><tr><td>5 月</td><td>+17.32</td><td>+3.16</td><td>415</td><td>0</td><td>0</td><td>11,345</td><td>0</td><td>0</td><td>0.30%</td></tr><tr><td>6 月</td><td>+263.93</td><td>+18.72</td><td>401</td><td>0</td><td>0</td><td>11,005</td><td>0</td><td>0</td><td>0.32%</td></tr><tr><td>7 月</td><td>-505.82</td><td>-660.91</td><td>388</td><td>645</td><td>0</td><td>11,526</td><td>0</td><td>0</td><td>0.38%</td></tr><tr><td>8 月</td><td>-480.68</td><td>-560.18</td><td>450</td><td>643</td><td>0</td><td>11,416</td><td>0</td><td>0</td><td>0.40%</td></tr><tr><td>9 月</td><td>-814.15</td><td>-690.53</td><td>410</td><td>610</td><td>0</td><td>11,408</td><td>0</td><td>0</td><td>0.41%</td></tr><tr><td>10 月</td><td>-693.77</td><td>-547.06</td><td>419</td><td>639</td><td>0</td><td>11,494</td><td>0</td><td>0</td><td>0.44%</td></tr><tr><td>11 月</td><td>-132.86</td><td>+28.37</td><td>409</td><td>0</td><td>0</td><td>10,979</td><td>0</td><td>0</td><td>0.31%</td></tr><tr><td>12 月</td><td>-162.81</td><td>+37.25</td><td>455</td><td>0</td><td>0</td><td>11,037</td><td>0</td><td>0</td><td>0.30%</td></tr></tbody></table></div></details><p>全年有 7,575 次常规推荐被改选，其中高成本优势不足 5,038 次、响应衰减 2,537 次、净收益止损 0 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -156.26 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>-7.39</td><td>+10.18</td><td>5,038</td><td>22,428</td><td>29</td><td>-0.26</td></tr><tr><td>高频熟客</td><td>+142.30</td><td>-1.01</td><td>0</td><td>44</td><td>44</td><td>-2.32</td></tr><tr><td>加购未付</td><td>-273.29</td><td>-210.61</td><td>2,537</td><td>16,312</td><td>1,110</td><td>-56.82</td></tr><tr><td>临近升级</td><td>-30.69</td><td>-0.01</td><td>0</td><td>23,337</td><td>39</td><td>-1.63</td></tr><tr><td>沉默会员</td><td>-14.69</td><td>+6.25</td><td>0</td><td>72,584</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>-183.76</td><td>2 / 0 / 10</td><td>-1,175.91 至 +808.39</td><td>未证实领先</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>-450.90</td><td>0 / 0 / 12</td><td>-1,761.04 至 +859.24</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>-195.19</td><td>4 / 0 / 8</td><td>-1,079.52 至 +689.14</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-292.99</td><td>5 / 1 / 6</td><td>-1,625.88 至 +1,039.89</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 5603.05 元，已计入净收益。模型探索预期损失为 32.80 元，不重复扣减。</small></section></div></details><details open="" id="case-higher"><summary>短信授权者自然购买率偏高 · 仅领先分群</summary><div class="ev-blocks ev-learning-detail"><section><h2>短信授权者自然购买率偏高 · 每月净收益差</h2><p>全年保持相同类型的行为响应。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +6,854.11 元" style="height:42.778948114791724%;bottom:50%"></i><i title="较冻结 AI -19.01 元" style="height:0.11862739395318642%;top:50%"></i></div><span>1 月</span><b>+6,854.11</b><b>-19.01</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +7,051.47 元" style="height:44.010742352108494%;bottom:50%"></i><i title="较冻结 AI +16.67 元" style="height:0.10404342286213353%;bottom:50%"></i></div><span>2 月</span><b>+7,051.47</b><b>+16.67</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +7,278.86 元" style="height:45.42996454314753%;bottom:50%"></i><i title="较冻结 AI -12.90 元" style="height:0.08049270207030484%;top:50%"></i></div><span>3 月</span><b>+7,278.86</b><b>-12.90</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +7,457.02 元" style="height:46.541945528662055%;bottom:50%"></i><i title="较冻结 AI +50.62 元" style="height:0.31593749641758845%;bottom:50%"></i></div><span>4 月</span><b>+7,457.02</b><b>+50.62</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +7,407.09 元" style="height:46.230293764120006%;bottom:50%"></i><i title="较冻结 AI -27.69 元" style="height:0.17280237358385944%;top:50%"></i></div><span>5 月</span><b>+7,407.09</b><b>-27.69</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +7,543.85 元" style="height:47.08388256568179%;bottom:50%"></i><i title="较冻结 AI -5.41 元" style="height:0.033744937388998315%;top:50%"></i></div><span>6 月</span><b>+7,543.85</b><b>-5.41</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +6,527.40 元" style="height:40.73985514107377%;bottom:50%"></i><i title="较冻结 AI -842.59 元" style="height:5.258905079148476%;top:50%"></i></div><span>7 月</span><b>+6,527.40</b><b>-842.59</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +6,750.47 元" style="height:42.13211466943947%;bottom:50%"></i><i title="较冻结 AI -648.35 元" style="height:4.046563071460991%;top:50%"></i></div><span>8 月</span><b>+6,750.47</b><b>-648.35</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +6,681.23 元" style="height:41.69992149476681%;bottom:50%"></i><i title="较冻结 AI -737.99 元" style="height:4.606038321932596%;top:50%"></i></div><span>9 月</span><b>+6,681.23</b><b>-737.99</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +7,221.76 元" style="height:45.07358305271994%;bottom:50%"></i><i title="较冻结 AI -542.39 元" style="height:3.385228873112361%;top:50%"></i></div><span>10 月</span><b>+7,221.76</b><b>-542.39</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +6,668.63 元" style="height:41.621301199826604%;bottom:50%"></i><i title="较冻结 AI -236.02 元" style="height:1.4730851028146823%;top:50%"></i></div><span>11 月</span><b>+6,668.63</b><b>-236.02</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +7,850.86 元" style="height:49%;bottom:50%"></i><i title="较冻结 AI -19.76 元" style="height:0.12335002082575278%;top:50%"></i></div><span>12 月</span><b>+7,850.86</b><b>-19.76</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>+6,854.11</td><td>-19.01</td><td>181</td><td>389</td><td>0</td><td>10,969</td><td>0</td><td>0</td><td>0.34%</td></tr><tr><td>2 月</td><td>+7,051.47</td><td>+16.67</td><td>189</td><td>353</td><td>0</td><td>10,882</td><td>0</td><td>0</td><td>0.35%</td></tr><tr><td>3 月</td><td>+7,278.86</td><td>-12.90</td><td>180</td><td>351</td><td>0</td><td>10,924</td><td>0</td><td>0</td><td>0.38%</td></tr><tr><td>4 月</td><td>+7,457.02</td><td>+50.62</td><td>83</td><td>185</td><td>0</td><td>11,011</td><td>0</td><td>0</td><td>0.34%</td></tr><tr><td>5 月</td><td>+7,407.09</td><td>-27.69</td><td>104</td><td>362</td><td>0</td><td>11,226</td><td>0</td><td>0</td><td>0.34%</td></tr><tr><td>6 月</td><td>+7,543.85</td><td>-5.41</td><td>98</td><td>350</td><td>0</td><td>10,887</td><td>0</td><td>0</td><td>0.40%</td></tr><tr><td>7 月</td><td>+6,527.40</td><td>-842.59</td><td>107</td><td>841</td><td>0</td><td>11,406</td><td>0</td><td>0</td><td>0.44%</td></tr><tr><td>8 月</td><td>+6,750.47</td><td>-648.35</td><td>94</td><td>643</td><td>0</td><td>11,323</td><td>0</td><td>0</td><td>0.40%</td></tr><tr><td>9 月</td><td>+6,681.23</td><td>-737.99</td><td>85</td><td>610</td><td>0</td><td>11,318</td><td>0</td><td>0</td><td>0.41%</td></tr><tr><td>10 月</td><td>+7,221.76</td><td>-542.39</td><td>109</td><td>639</td><td>0</td><td>11,380</td><td>0</td><td>0</td><td>0.45%</td></tr><tr><td>11 月</td><td>+6,668.63</td><td>-236.02</td><td>101</td><td>326</td><td>0</td><td>11,014</td><td>0</td><td>0</td><td>0.37%</td></tr><tr><td>12 月</td><td>+7,850.86</td><td>-19.76</td><td>91</td><td>0</td><td>0</td><td>10,945</td><td>0</td><td>0</td><td>0.30%</td></tr></tbody></table></div></details><p>全年有 6,471 次常规推荐被改选，其中高成本优势不足 1,422 次、响应衰减 5,049 次、净收益止损 0 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -317.27 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+1,725.02</td><td>+19.61</td><td>1,422</td><td>21,002</td><td>0</td><td>0.00</td></tr><tr><td>高频熟客</td><td>+1,982.19</td><td>-0.00</td><td>0</td><td>39</td><td>15</td><td>+0.67</td></tr><tr><td>加购未付</td><td>+1,597.74</td><td>-258.74</td><td>2,863</td><td>16,443</td><td>11</td><td>-0.77</td></tr><tr><td>临近升级</td><td>+1,783.92</td><td>-11.36</td><td>0</td><td>23,333</td><td>3</td><td>-0.50</td></tr><tr><td>沉默会员</td><td>+18.87</td><td>-1.57</td><td>2,186</td><td>72,468</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+7,107.73</td><td>12 / 0 / 0</td><td>+3,570.14 至 +10,645.32</td><td>通过</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>+7,105.62</td><td>12 / 0 / 0</td><td>+3,127.12 至 +11,084.11</td><td>通过</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>-252.07</td><td>4 / 1 / 7</td><td>-1,342.70 至 +838.56</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-384.04</td><td>6 / 2 / 4</td><td>-2,137.11 至 +1,369.03</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 6602.42 元，已计入净收益。模型探索预期损失为 32.36 元，不重复扣减。</small></section></div></details><details open="" id="case-lower"><summary>短信授权者自然购买率偏低 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>短信授权者自然购买率偏低 · 每月净收益差</h2><p>全年保持相同类型的行为响应。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,382.39 元" style="height:27.051302633488145%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>1 月</span><b>+1,382.39</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,238.28 元" style="height:24.231227261654215%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>2 月</span><b>+1,238.28</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +2,504.03 元" style="height:49%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>3 月</span><b>+2,504.03</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,248.63 元" style="height:24.433760777626468%;bottom:50%"></i><i title="较冻结 AI -523.96 元" style="height:10.253153250293858%;top:50%"></i></div><span>4 月</span><b>+1,248.63</b><b>-523.96</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +622.50 元" style="height:12.1814288699949%;bottom:50%"></i><i title="较冻结 AI -544.54 元" style="height:10.655872067560425%;top:50%"></i></div><span>5 月</span><b>+622.50</b><b>-544.54</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,044.95 元" style="height:20.44805773093773%;bottom:50%"></i><i title="较冻结 AI -596.26 元" style="height:11.667887365566706%;top:50%"></i></div><span>6 月</span><b>+1,044.95</b><b>-596.26</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -41.76 元" style="height:0.8171787079228283%;top:50%"></i><i title="较冻结 AI -1,258.01 元" style="height:24.617378119804208%;top:50%"></i></div><span>7 月</span><b>-41.76</b><b>-1,258.01</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +215.46 元" style="height:4.216284682425264%;bottom:50%"></i><i title="较冻结 AI -1,432.93 元" style="height:28.04016192564253%;top:50%"></i></div><span>8 月</span><b>+215.46</b><b>-1,432.93</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -39.30 元" style="height:0.7691055352105739%;top:50%"></i><i title="较冻结 AI -1,604.70 元" style="height:31.401566008926938%;top:50%"></i></div><span>9 月</span><b>-39.30</b><b>-1,604.70</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +126.19 元" style="height:2.469408646595022%;bottom:50%"></i><i title="较冻结 AI -1,333.10 元" style="height:26.08670822633914%;top:50%"></i></div><span>10 月</span><b>+126.19</b><b>-1,333.10</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,270.47 元" style="height:24.861070620825895%;bottom:50%"></i><i title="较冻结 AI -416.55 元" style="height:8.151305428981814%;top:50%"></i></div><span>11 月</span><b>+1,270.47</b><b>-416.55</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,328.14 元" style="height:25.989648686317654%;bottom:50%"></i><i title="较冻结 AI -498.81 元" style="height:9.76100659070911%;top:50%"></i></div><span>12 月</span><b>+1,328.14</b><b>-498.81</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>+1,382.39</td><td>0.00</td><td>996</td><td>0</td><td>0</td><td>13,100</td><td>0</td><td>0</td><td>0.31%</td></tr><tr><td>2 月</td><td>+1,238.28</td><td>0.00</td><td>961</td><td>0</td><td>0</td><td>13,045</td><td>0</td><td>0</td><td>0.30%</td></tr><tr><td>3 月</td><td>+2,504.03</td><td>0.00</td><td>928</td><td>0</td><td>0</td><td>13,068</td><td>0</td><td>0</td><td>0.29%</td></tr><tr><td>4 月</td><td>+1,248.63</td><td>-523.96</td><td>821</td><td>497</td><td>203</td><td>12,860</td><td>0</td><td>0</td><td>0.33%</td></tr><tr><td>5 月</td><td>+622.50</td><td>-544.54</td><td>782</td><td>508</td><td>442</td><td>12,932</td><td>0</td><td>0</td><td>0.38%</td></tr><tr><td>6 月</td><td>+1,044.95</td><td>-596.26</td><td>847</td><td>492</td><td>427</td><td>12,673</td><td>0</td><td>0</td><td>0.43%</td></tr><tr><td>7 月</td><td>-41.76</td><td>-1,258.01</td><td>811</td><td>922</td><td>0</td><td>13,554</td><td>0</td><td>0</td><td>0.41%</td></tr><tr><td>8 月</td><td>+215.46</td><td>-1,432.93</td><td>776</td><td>1,190</td><td>0</td><td>13,586</td><td>0</td><td>0</td><td>0.46%</td></tr><tr><td>9 月</td><td>-39.30</td><td>-1,604.70</td><td>886</td><td>1,424</td><td>0</td><td>13,646</td><td>0</td><td>0</td><td>0.51%</td></tr><tr><td>10 月</td><td>+126.19</td><td>-1,333.10</td><td>818</td><td>1,459</td><td>0</td><td>13,578</td><td>0</td><td>0</td><td>0.56%</td></tr><tr><td>11 月</td><td>+1,270.47</td><td>-416.55</td><td>841</td><td>543</td><td>0</td><td>13,048</td><td>0</td><td>0</td><td>0.36%</td></tr><tr><td>12 月</td><td>+1,328.14</td><td>-498.81</td><td>829</td><td>523</td><td>0</td><td>13,017</td><td>0</td><td>0</td><td>0.35%</td></tr></tbody></table></div></details><p>全年有 18,926 次常规推荐被改选，其中高成本优势不足 10,296 次、响应衰减 7,558 次、净收益止损 1,072 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -483.40 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+267.17</td><td>+29.77</td><td>8,685</td><td>38,688</td><td>27,825</td><td>+267.79</td></tr><tr><td>高频熟客</td><td>+335.59</td><td>+0.49</td><td>0</td><td>47</td><td>47</td><td>-0.58</td></tr><tr><td>加购未付</td><td>-280.43</td><td>-336.29</td><td>3,364</td><td>18,867</td><td>5,019</td><td>-48.98</td></tr><tr><td>临近升级</td><td>+495.14</td><td>-380.85</td><td>6,877</td><td>27,919</td><td>19,558</td><td>+837.47</td></tr><tr><td>沉默会员</td><td>+90.87</td><td>+2.80</td><td>0</td><td>72,586</td><td>2,831</td><td>+106.20</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+908.33</td><td>9 / 0 / 3</td><td>-1,558.18 至 +3,374.84</td><td>未证实领先</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>+671.37</td><td>9 / 0 / 3</td><td>-2,456.51 至 +3,799.26</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>-684.07</td><td>5 / 0 / 7</td><td>-2,280.92 至 +912.78</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-963.29</td><td>5 / 1 / 6</td><td>-3,262.56 至 +1,335.97</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 5437.86 元，已计入净收益。模型探索预期损失为 8.35 元，不重复扣减。</small></section></div></details><details open="" id="case-fade"><summary>中途差异消失 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>中途差异消失 · 每月净收益差</h2><p>第 5 月起个体差异消失并持续至年末。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span><span>差异消失期</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +939.08 元" style="height:49%;bottom:50%"></i><i title="较冻结 AI +22.20 元" style="height:1.1585375809743543%;bottom:50%"></i></div><span>1 月</span><b>+939.08</b><b>+22.20</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +712.08 元" style="height:37.155122903540686%;bottom:50%"></i><i title="较冻结 AI -217.44 元" style="height:11.345702369331796%;top:50%"></i></div><span>2 月</span><b>+712.08</b><b>-217.44</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +835.97 元" style="height:43.619522584080215%;bottom:50%"></i><i title="较冻结 AI +16.67 元" style="height:0.8698163102316089%;bottom:50%"></i></div><span>3 月</span><b>+835.97</b><b>+16.67</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +879.77 元" style="height:45.90494276333303%;bottom:50%"></i><i title="较冻结 AI -45.14 元" style="height:2.3551654982695887%;top:50%"></i></div><span>4 月</span><b>+879.77</b><b>-45.14</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -440.02 元" style="height:22.959602449196915%;top:50%"></i><i title="较冻结 AI +399.82 元" style="height:20.86219895287958%;bottom:50%"></i></div><span>5 月</span><b>-440.02</b><b>+399.82</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -9.31 元" style="height:0.48595616292483806%;top:50%"></i><i title="较冻结 AI +822.32 元" style="height:42.90728547342266%;bottom:50%"></i></div><span>6 月</span><b>-9.31</b><b>+822.32</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -635.49 元" style="height:33.15894223089892%;top:50%"></i><i title="较冻结 AI +73.57 元" style="height:3.838601473067708%;bottom:50%"></i></div><span>7 月</span><b>-635.49</b><b>+73.57</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -391.94 元" style="height:20.450684177832994%;top:50%"></i><i title="较冻结 AI +351.59 元" style="height:18.345453900079868%;bottom:50%"></i></div><span>8 月</span><b>-391.94</b><b>+351.59</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -780.82 元" style="height:40.742049871328426%;top:50%"></i><i title="较冻结 AI +198.24 元" style="height:10.34404827402609%;bottom:50%"></i></div><span>9 月</span><b>-780.82</b><b>+198.24</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -603.62 元" style="height:31.496012068506527%;top:50%"></i><i title="较冻结 AI +179.80 元" style="height:9.381702014375723%;bottom:50%"></i></div><span>10 月</span><b>-603.62</b><b>+179.80</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -38.80 元" style="height:2.024353536249889%;top:50%"></i><i title="较冻结 AI +828.47 元" style="height:43.22853136924306%;bottom:50%"></i></div><span>11 月</span><b>-38.80</b><b>+828.47</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -74.11 元" style="height:3.8667778862365783%;top:50%"></i><i title="较冻结 AI +815.47 元" style="height:42.550036382997604%;bottom:50%"></i></div><span>12 月</span><b>-74.11</b><b>+815.47</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>+939.08</td><td>+22.20</td><td>172</td><td>0</td><td>0</td><td>12,366</td><td>0</td><td>0</td><td>0.73%</td></tr><tr><td>2 月</td><td>+712.08</td><td>-217.44</td><td>139</td><td>0</td><td>0</td><td>12,157</td><td>0</td><td>0</td><td>0.63%</td></tr><tr><td>3 月</td><td>+835.97</td><td>+16.67</td><td>163</td><td>0</td><td>0</td><td>12,233</td><td>0</td><td>0</td><td>0.63%</td></tr><tr><td>4 月</td><td>+879.77</td><td>-45.14</td><td>169</td><td>0</td><td>0</td><td>12,245</td><td>170</td><td>20</td><td>0.58%</td></tr><tr><td>5 月</td><td>-440.02</td><td>+399.82</td><td>154</td><td>0</td><td>0</td><td>12,376</td><td>108</td><td>6</td><td>0.53%</td></tr><tr><td>6 月</td><td>-9.31</td><td>+822.32</td><td>454</td><td>0</td><td>0</td><td>11,740</td><td>43</td><td>4</td><td>0.61%</td></tr><tr><td>7 月</td><td>-635.49</td><td>+73.57</td><td>399</td><td>645</td><td>0</td><td>12,013</td><td>3</td><td>0</td><td>0.71%</td></tr><tr><td>8 月</td><td>-391.94</td><td>+351.59</td><td>450</td><td>643</td><td>0</td><td>11,857</td><td>0</td><td>0</td><td>0.74%</td></tr><tr><td>9 月</td><td>-780.82</td><td>+198.24</td><td>410</td><td>610</td><td>0</td><td>11,821</td><td>0</td><td>0</td><td>0.72%</td></tr><tr><td>10 月</td><td>-603.62</td><td>+179.80</td><td>423</td><td>639</td><td>0</td><td>11,895</td><td>0</td><td>0</td><td>0.76%</td></tr><tr><td>11 月</td><td>-38.80</td><td>+828.47</td><td>411</td><td>0</td><td>0</td><td>11,407</td><td>0</td><td>0</td><td>0.68%</td></tr><tr><td>12 月</td><td>-74.11</td><td>+815.47</td><td>455</td><td>0</td><td>0</td><td>11,444</td><td>0</td><td>0</td><td>0.65%</td></tr></tbody></table></div></details><p>全年有 6,336 次常规推荐被改选，其中高成本优势不足 3,799 次、响应衰减 2,537 次、净收益止损 0 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -190.31 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+101.66</td><td>+355.29</td><td>3,678</td><td>31,014</td><td>10,030</td><td>+128.35</td></tr><tr><td>高频熟客</td><td>+208.48</td><td>-1.95</td><td>0</td><td>44</td><td>44</td><td>-3.32</td></tr><tr><td>加购未付</td><td>-268.54</td><td>-209.20</td><td>2,537</td><td>16,311</td><td>1,109</td><td>-57.15</td></tr><tr><td>临近升级</td><td>+2.38</td><td>+137.66</td><td>121</td><td>23,601</td><td>638</td><td>+4.79</td></tr><tr><td>沉默会员</td><td>-11.25</td><td>+5.34</td><td>0</td><td>72,584</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+32.73</td><td>7 / 0 / 5</td><td>-957.26 至 +1,022.72</td><td>未证实领先</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>-374.34</td><td>3 / 0 / 9</td><td>-1,817.94 至 +1,069.27</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>+287.13</td><td>9 / 0 / 3</td><td>-547.32 至 +1,121.58</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>+505.50</td><td>9 / 0 / 3</td><td>-823.58 至 +1,834.57</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 6065.58 元，已计入净收益。模型探索预期损失为 65.93 元，不重复扣减。</small></section></div></details><details open="" id="case-return"><summary>差异消失后恢复 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>差异消失后恢复 · 每月净收益差</h2><p>第 5 月起个体差异消失，第 9 月起再次出现。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span><span>差异消失期</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +939.08 元" style="height:29.932078621841086%;bottom:50%"></i><i title="较冻结 AI +22.20 元" style="height:0.7077028155118767%;bottom:50%"></i></div><span>1 月</span><b>+939.08</b><b>+22.20</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +712.08 元" style="height:22.696531835774454%;bottom:50%"></i><i title="较冻结 AI -217.44 元" style="height:6.93062153752751%;top:50%"></i></div><span>2 月</span><b>+712.08</b><b>-217.44</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +835.97 元" style="height:26.645366927221673%;bottom:50%"></i><i title="较冻结 AI +16.67 元" style="height:0.5313349017226987%;bottom:50%"></i></div><span>3 月</span><b>+835.97</b><b>+16.67</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +879.77 元" style="height:28.041435835167338%;bottom:50%"></i><i title="较冻结 AI -45.14 元" style="height:1.4386734461561812%;top:50%"></i></div><span>4 月</span><b>+879.77</b><b>-45.14</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -440.02 元" style="height:14.025073992562799%;top:50%"></i><i title="较冻结 AI +399.82 元" style="height:12.743856720042498%;bottom:50%"></i></div><span>5 月</span><b>-440.02</b><b>+399.82</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -9.31 元" style="height:0.2968505729680504%;top:50%"></i><i title="较冻结 AI +822.32 元" style="height:26.21029065796463%;bottom:50%"></i></div><span>6 月</span><b>-9.31</b><b>+822.32</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -635.49 元" style="height:20.255429915762313%;top:50%"></i><i title="较冻结 AI +73.57 元" style="height:2.344843287546482%;bottom:50%"></i></div><span>7 月</span><b>-635.49</b><b>+73.57</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 -391.94 元" style="height:12.492479320027321%;top:50%"></i><i title="较冻结 AI +351.59 元" style="height:11.206480989603097%;bottom:50%"></i></div><span>8 月</span><b>-391.94</b><b>+351.59</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -766.05 元" style="height:24.41675646960613%;top:50%"></i><i title="较冻结 AI -1,537.32 元" style="height:49%;top:50%"></i></div><span>9 月</span><b>-766.05</b><b>-1,537.32</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -298.68 元" style="height:9.51993625256128%;top:50%"></i><i title="较冻结 AI -927.92 元" style="height:29.576367913789177%;top:50%"></i></div><span>10 月</span><b>-298.68</b><b>-927.92</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +828.38 元" style="height:26.403657888745542%;bottom:50%"></i><i title="较冻结 AI +30.65 元" style="height:0.9770357440995674%;bottom:50%"></i></div><span>11 月</span><b>+828.38</b><b>+30.65</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +699.92 元" style="height:22.309159899825453%;bottom:50%"></i><i title="较冻结 AI +129.71 元" style="height:4.134233892388252%;bottom:50%"></i></div><span>12 月</span><b>+699.92</b><b>+129.71</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>+939.08</td><td>+22.20</td><td>172</td><td>0</td><td>0</td><td>12,366</td><td>0</td><td>0</td><td>0.73%</td></tr><tr><td>2 月</td><td>+712.08</td><td>-217.44</td><td>139</td><td>0</td><td>0</td><td>12,157</td><td>0</td><td>0</td><td>0.63%</td></tr><tr><td>3 月</td><td>+835.97</td><td>+16.67</td><td>163</td><td>0</td><td>0</td><td>12,233</td><td>0</td><td>0</td><td>0.63%</td></tr><tr><td>4 月</td><td>+879.77</td><td>-45.14</td><td>169</td><td>0</td><td>0</td><td>12,245</td><td>170</td><td>20</td><td>0.58%</td></tr><tr><td>5 月</td><td>-440.02</td><td>+399.82</td><td>154</td><td>0</td><td>0</td><td>12,376</td><td>108</td><td>6</td><td>0.53%</td></tr><tr><td>6 月</td><td>-9.31</td><td>+822.32</td><td>454</td><td>0</td><td>0</td><td>11,740</td><td>43</td><td>4</td><td>0.61%</td></tr><tr><td>7 月</td><td>-635.49</td><td>+73.57</td><td>399</td><td>645</td><td>0</td><td>12,013</td><td>3</td><td>0</td><td>0.71%</td></tr><tr><td>8 月</td><td>-391.94</td><td>+351.59</td><td>450</td><td>643</td><td>0</td><td>11,857</td><td>0</td><td>0</td><td>0.74%</td></tr><tr><td>9 月</td><td>-766.05</td><td>-1,537.32</td><td>437</td><td>610</td><td>0</td><td>11,822</td><td>22</td><td>1</td><td>0.82%</td></tr><tr><td>10 月</td><td>-298.68</td><td>-927.92</td><td>93</td><td>639</td><td>0</td><td>12,267</td><td>512</td><td>56</td><td>0.93%</td></tr><tr><td>11 月</td><td>+828.38</td><td>+30.65</td><td>161</td><td>0</td><td>0</td><td>12,135</td><td>1,032</td><td>79</td><td>0.74%</td></tr><tr><td>12 月</td><td>+699.92</td><td>+129.71</td><td>195</td><td>0</td><td>0</td><td>12,306</td><td>956</td><td>72</td><td>0.65%</td></tr></tbody></table></div></details><p>全年有 5,523 次常规推荐被改选，其中高成本优势不足 2,986 次、响应衰减 2,537 次、净收益止损 0 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 -209.03 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+248.14</td><td>+86.99</td><td>2,807</td><td>32,759</td><td>12,522</td><td>+261.94</td></tr><tr><td>高频熟客</td><td>+200.88</td><td>-1.01</td><td>0</td><td>44</td><td>44</td><td>-3.32</td></tr><tr><td>加购未付</td><td>-268.54</td><td>-209.20</td><td>2,537</td><td>16,311</td><td>1,109</td><td>-57.15</td></tr><tr><td>临近升级</td><td>+30.19</td><td>+42.97</td><td>179</td><td>23,819</td><td>936</td><td>+22.57</td></tr><tr><td>沉默会员</td><td>-14.52</td><td>+6.81</td><td>0</td><td>72,584</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+196.14</td><td>8 / 0 / 4</td><td>-725.08 至 +1,117.37</td><td>未证实领先</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>+115.90</td><td>8 / 0 / 4</td><td>-1,173.92 至 +1,405.71</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>-73.44</td><td>9 / 0 / 3</td><td>-944.43 至 +797.55</td><td>未证实领先</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-576.22</td><td>4 / 0 / 8</td><td>-2,092.52 至 +940.08</td><td>未证实领先</td></tr></tbody></table></div><small>该场景所在实验共校正 32 次。触达和核销补贴成本为每 2 万次 6199.82 元，已计入净收益。模型探索预期损失为 68.01 元，不重复扣减。</small></section></div></details><details open="" id="case-shock"><summary>渠道响应突降 · 同时领先两者</summary><div class="ev-blocks ev-learning-detail"><section><h2>渠道响应突降 · 每月净收益差</h2><p>第 5 月起，部分会员对新品推送和赠品短信的响应突然下降，此后保持低位。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span><span>响应下降期</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -24.43 元" style="height:0.03846320268890369%;top:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>1 月</span><b>-24.43</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -66.74 元" style="height:0.10507187624976677%;top:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>2 月</span><b>-66.74</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +67.62 元" style="height:0.10646261833089102%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>3 月</span><b>+67.62</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +78.43 元" style="height:0.12347690447053158%;bottom:50%"></i><i title="较冻结 AI +4.76 元" style="height:0.007489014904770851%;bottom:50%"></i></div><span>4 月</span><b>+78.43</b><b>+4.76</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +15,929.95 元" style="height:25.080516736994557%;bottom:50%"></i><i title="较冻结 AI +15,412.29 元" style="height:24.265489396622502%;bottom:50%"></i></div><span>5 月</span><b>+15,929.95</b><b>+15,412.29</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +30,337.25 元" style="height:47.76371950729708%;bottom:50%"></i><i title="较冻结 AI +31,122.47 元" style="height:49%;bottom:50%"></i></div><span>6 月</span><b>+30,337.25</b><b>+31,122.47</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +22,762.30 元" style="height:35.8375341205744%;bottom:50%"></i><i title="较冻结 AI +29,491.73 元" style="height:46.43251693149495%;bottom:50%"></i></div><span>7 月</span><b>+22,762.30</b><b>+29,491.73</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +12,608.76 元" style="height:19.851541683383775%;bottom:50%"></i><i title="较冻结 AI +29,369.13 元" style="height:46.23949242680156%;bottom:50%"></i></div><span>8 月</span><b>+12,608.76</b><b>+29,369.13</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +6,192.90 元" style="height:9.750261815095673%;bottom:50%"></i><i title="较冻结 AI +28,829.94 元" style="height:45.390572964316675%;bottom:50%"></i></div><span>9 月</span><b>+6,192.90</b><b>+28,829.94</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +4,765.00 元" style="height:7.502135113083344%;bottom:50%"></i><i title="较冻结 AI +28,337.90 元" style="height:44.61590338471385%;bottom:50%"></i></div><span>10 月</span><b>+4,765.00</b><b>+28,337.90</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +5,055.63 元" style="height:7.959705002023189%;bottom:50%"></i><i title="较冻结 AI +28,934.74 元" style="height:45.555583200221236%;bottom:50%"></i></div><span>11 月</span><b>+5,055.63</b><b>+28,934.74</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +4,606.56 元" style="height:7.252688464562907%;bottom:50%"></i><i title="较冻结 AI +29,340.51 元" style="height:46.19443763145645%;bottom:50%"></i></div><span>12 月</span><b>+4,606.56</b><b>+29,340.51</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>-24.43</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>18,063</td><td>0</td><td>0</td><td>0.31%</td></tr><tr><td>2 月</td><td>-66.74</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>17,958</td><td>0</td><td>0</td><td>0.30%</td></tr><tr><td>3 月</td><td>+67.62</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>17,953</td><td>0</td><td>0</td><td>0.29%</td></tr><tr><td>4 月</td><td>+78.43</td><td>+4.76</td><td>0</td><td>0</td><td>0</td><td>17,900</td><td>0</td><td>0</td><td>0.28%</td></tr><tr><td>5 月</td><td>+15,929.95</td><td>+15,412.29</td><td>0</td><td>5,251</td><td>4,956</td><td>15,592</td><td>0</td><td>0</td><td>1.04%</td></tr><tr><td>6 月</td><td>+30,337.25</td><td>+31,122.47</td><td>0</td><td>10,521</td><td>9,723</td><td>12,983</td><td>0</td><td>0</td><td>1.96%</td></tr><tr><td>7 月</td><td>+22,762.30</td><td>+29,491.73</td><td>0</td><td>10,985</td><td>9,635</td><td>13,292</td><td>0</td><td>0</td><td>2.02%</td></tr><tr><td>8 月</td><td>+12,608.76</td><td>+29,369.13</td><td>0</td><td>11,078</td><td>9,561</td><td>13,103</td><td>0</td><td>0</td><td>2.20%</td></tr><tr><td>9 月</td><td>+6,192.90</td><td>+28,829.94</td><td>0</td><td>11,198</td><td>9,658</td><td>13,198</td><td>0</td><td>0</td><td>2.20%</td></tr><tr><td>10 月</td><td>+4,765.00</td><td>+28,337.90</td><td>0</td><td>11,244</td><td>9,607</td><td>13,144</td><td>0</td><td>0</td><td>2.26%</td></tr><tr><td>11 月</td><td>+5,055.63</td><td>+28,934.74</td><td>0</td><td>10,948</td><td>9,706</td><td>13,086</td><td>0</td><td>0</td><td>2.14%</td></tr><tr><td>12 月</td><td>+4,606.56</td><td>+29,340.51</td><td>0</td><td>10,493</td><td>9,600</td><td>13,020</td><td>0</td><td>0</td><td>2.05%</td></tr></tbody></table></div></details><p>全年有 154,164 次常规推荐被改选，其中高成本优势不足 0 次、响应衰减 81,718 次、净收益止损 72,446 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 +19,495.04 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+2,443.75</td><td>+5,029.60</td><td>78,831</td><td>60,035</td><td>7,853</td><td>+563.84</td></tr><tr><td>高频熟客</td><td>+85.85</td><td>-1.20</td><td>0</td><td>41</td><td>41</td><td>-2.57</td></tr><tr><td>加购未付</td><td>+2,163.51</td><td>+6,569.27</td><td>36,639</td><td>22,608</td><td>824</td><td>-202.67</td></tr><tr><td>临近升级</td><td>+3,830.99</td><td>+6,803.13</td><td>38,694</td><td>24,024</td><td>570</td><td>-136.52</td></tr><tr><td>沉默会员</td><td>+2.00</td><td>+2.83</td><td>0</td><td>72,584</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+8,526.10</td><td>12 / 0 / 0</td><td>+7,447.59 至 +9,604.62</td><td>通过</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>+5,155.02</td><td>12 / 0 / 0</td><td>+3,333.47 至 +6,976.58</td><td>通过</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>+18,403.62</td><td>12 / 0 / 0</td><td>+17,095.51 至 +19,711.74</td><td>通过</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>+28,860.77</td><td>12 / 0 / 0</td><td>+26,809.52 至 +30,912.02</td><td>通过</td></tr></tbody></table></div><small>该场景所在实验共校正 8 次。触达和核销补贴成本为每 2 万次 8724.67 元，已计入净收益。模型探索预期损失为 943.56 元，不重复扣减。</small></section></div></details><details open="" id="case-rebound"><summary>渠道突降后恢复 · 未证实领先</summary><div class="ev-blocks ev-learning-detail"><section><h2>渠道突降后恢复 · 每月净收益差</h2><p>第 5 月渠道响应突降，第 9 月恢复到最初水平。金额按每 2 万次决策折算为元。</p><div class="ev-rapid-key"><span>较滚动分群最优</span><span>较冻结首月 AI</span><span>响应下降期</span></div><div class="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差"><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -24.43 元" style="height:0.03846320268890369%;top:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>1 月</span><b>-24.43</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -66.74 元" style="height:0.10507187624976677%;top:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>2 月</span><b>-66.74</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +67.62 元" style="height:0.10646261833089102%;bottom:50%"></i><i title="较冻结 AI 0.00 元" style="height:0%;bottom:50%"></i></div><span>3 月</span><b>+67.62</b><b>0.00</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +78.43 元" style="height:0.12347690447053158%;bottom:50%"></i><i title="较冻结 AI +4.76 元" style="height:0.007489014904770851%;bottom:50%"></i></div><span>4 月</span><b>+78.43</b><b>+4.76</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +15,929.95 元" style="height:25.080516736994557%;bottom:50%"></i><i title="较冻结 AI +15,412.29 元" style="height:24.265489396622502%;bottom:50%"></i></div><span>5 月</span><b>+15,929.95</b><b>+15,412.29</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +30,337.25 元" style="height:47.76371950729708%;bottom:50%"></i><i title="较冻结 AI +31,122.47 元" style="height:49%;bottom:50%"></i></div><span>6 月</span><b>+30,337.25</b><b>+31,122.47</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +22,762.30 元" style="height:35.8375341205744%;bottom:50%"></i><i title="较冻结 AI +29,491.73 元" style="height:46.43251693149495%;bottom:50%"></i></div><span>7 月</span><b>+22,762.30</b><b>+29,491.73</b></div><div class="quiet"><div class="ev-rapid-axis"><i title="较滚动分群 +12,608.76 元" style="height:19.851541683383775%;bottom:50%"></i><i title="较冻结 AI +29,369.13 元" style="height:46.23949242680156%;bottom:50%"></i></div><span>8 月</span><b>+12,608.76</b><b>+29,369.13</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -12,902.78 元" style="height:20.31445412114847%;top:50%"></i><i title="较冻结 AI -20,719.74 元" style="height:32.6216818457659%;top:50%"></i></div><span>9 月</span><b>-12,902.78</b><b>-20,719.74</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 -9,849.71 元" style="height:15.507634890200459%;top:50%"></i><i title="较冻结 AI -16,758.99 元" style="height:26.38576754075458%;top:50%"></i></div><span>10 月</span><b>-9,849.71</b><b>-16,758.99</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +1,308.87 元" style="height:2.0607123983933584%;bottom:50%"></i><i title="较冻结 AI -5,311.88 元" style="height:8.363151407632342%;top:50%"></i></div><span>11 月</span><b>+1,308.87</b><b>-5,311.88</b></div><div class=""><div class="ev-rapid-axis"><i title="较滚动分群 +3,747.75 元" style="height:5.900551284377356%;bottom:50%"></i><i title="较冻结 AI -1,275.02 元" style="height:2.0074286083946626%;top:50%"></i></div><span>12 月</span><b>+3,747.75</b><b>-1,275.02</b></div></div><details><summary>逐月查看衰减、止损和探索</summary><div class="scroll"><table><thead><tr><th>月份</th><th>较分群（元）</th><th>较冻结 AI（元）</th><th>优势不足切换</th><th>衰减切换</th><th>止损切换</th><th>赠品短信</th><th>新旧分歧</th><th>定向抽中</th><th>总探索率</th></tr></thead><tbody><tr><td>1 月</td><td>-24.43</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>18,063</td><td>0</td><td>0</td><td>0.31%</td></tr><tr><td>2 月</td><td>-66.74</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>17,958</td><td>0</td><td>0</td><td>0.30%</td></tr><tr><td>3 月</td><td>+67.62</td><td>0.00</td><td>0</td><td>0</td><td>0</td><td>17,953</td><td>0</td><td>0</td><td>0.29%</td></tr><tr><td>4 月</td><td>+78.43</td><td>+4.76</td><td>0</td><td>0</td><td>0</td><td>17,900</td><td>0</td><td>0</td><td>0.28%</td></tr><tr><td>5 月</td><td>+15,929.95</td><td>+15,412.29</td><td>0</td><td>5,251</td><td>4,956</td><td>15,592</td><td>0</td><td>0</td><td>1.04%</td></tr><tr><td>6 月</td><td>+30,337.25</td><td>+31,122.47</td><td>0</td><td>10,521</td><td>9,723</td><td>12,983</td><td>0</td><td>0</td><td>1.96%</td></tr><tr><td>7 月</td><td>+22,762.30</td><td>+29,491.73</td><td>0</td><td>10,985</td><td>9,635</td><td>13,292</td><td>0</td><td>0</td><td>2.02%</td></tr><tr><td>8 月</td><td>+12,608.76</td><td>+29,369.13</td><td>0</td><td>11,078</td><td>9,561</td><td>13,103</td><td>0</td><td>0</td><td>2.20%</td></tr><tr><td>9 月</td><td>-12,902.78</td><td>-20,719.74</td><td>0</td><td>11,198</td><td>9,658</td><td>13,224</td><td>0</td><td>0</td><td>2.48%</td></tr><tr><td>10 月</td><td>-9,849.71</td><td>-16,758.99</td><td>0</td><td>8,687</td><td>7,982</td><td>13,826</td><td>0</td><td>0</td><td>2.98%</td></tr><tr><td>11 月</td><td>+1,308.87</td><td>-5,311.88</td><td>0</td><td>1,332</td><td>2,841</td><td>15,697</td><td>0</td><td>0</td><td>1.03%</td></tr><tr><td>12 月</td><td>+3,747.75</td><td>-1,275.02</td><td>0</td><td>147</td><td>804</td><td>17,174</td><td>0</td><td>0</td><td>0.52%</td></tr></tbody></table></div></details><p>全年有 114,359 次常规推荐被改选，其中高成本优势不足 0 次、响应衰减 59,199 次、净收益止损 55,160 次。相对同一模型保护前的首选，改选的模拟期望净收益差为每 2 万次 +5,230.76 元。</p><small>切换按探索抽样前的单次推荐计数，持续生效会重复计入。止损会暂停常规分配和定向探索，仍有少量随机复查。改选的期望差仅用于模拟诊断，不代表两个独立策略的实际收益差。</small></section><section><h2>各分群贡献了多少收益</h2><div class="scroll"><table><thead><tr><th>分群</th><th>较分群基准（元）</th><th>较冻结 AI（元）</th><th>改选次数</th><th>赠品短信</th><th>分群未选短信时 AI 选短信</th><th>该部分净差（元）</th></tr></thead><tbody><tr><td>首单新客</td><td>+1,275.13</td><td>+1,771.45</td><td>56,312</td><td>50,608</td><td>7,853</td><td>+563.84</td></tr><tr><td>高频熟客</td><td>+85.85</td><td>-1.20</td><td>0</td><td>41</td><td>41</td><td>-2.57</td></tr><tr><td>加购未付</td><td>+1,797.68</td><td>+1,829.36</td><td>28,241</td><td>30,832</td><td>6,591</td><td>+474.07</td></tr><tr><td>临近升级</td><td>+2,172.45</td><td>+1,508.78</td><td>29,806</td><td>32,700</td><td>2,800</td><td>+301.39</td></tr><tr><td>沉默会员</td><td>+2.00</td><td>+2.83</td><td>0</td><td>72,584</td><td>0</td><td>0.00</td></tr></tbody></table></div><small>次数为 12 条路径全年合计。金额统一按每 2 万次全体决策折算，各分群贡献可加总。最后一列仅含 AI 选赠品短信而分群基准选了其他动作的记录。</small></section><section><h2>全年与最后四个月的配对检验</h2><div class="scroll"><table><thead><tr><th>参照</th><th>窗口</th><th>差额（元）</th><th>胜 / 平 / 负</th><th>校正区间（元）</th><th>判断</th></tr></thead><tbody><tr><td>滚动分群最优</td><td>全年</td><td>+5,333.11</td><td>12 / 0 / 0</td><td>+3,997.65 至 +6,668.56</td><td>通过</td></tr><tr><td>滚动分群最优</td><td>最后四个月</td><td>-4,423.97</td><td>0 / 0 / 12</td><td>-7,023.18 至 -1,824.76</td><td>显著落后</td></tr><tr><td>冻结首月 AI</td><td>全年</td><td>+5,111.23</td><td>12 / 0 / 0</td><td>+3,596.09 至 +6,626.36</td><td>通过</td></tr><tr><td>冻结首月 AI</td><td>最后四个月</td><td>-11,016.41</td><td>0 / 0 / 12</td><td>-13,872.86 至 -8,159.95</td><td>显著落后</td></tr></tbody></table></div><small>该场景所在实验共校正 8 次。触达和核销补贴成本为每 2 万次 10143.01 元，已计入净收益。模型探索预期损失为 192.10 元，不重复扣减。</small></section></div></details><small>合成会员均为分批新样本。模拟用于验证策略随反馈变化的效果，不能直接推断同一会员的长期复购或真实经营收益。</small></div></main></body></html>

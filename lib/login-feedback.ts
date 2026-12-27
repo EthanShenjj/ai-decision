@@ -10,7 +10,8 @@ import {
   type Model,
 } from './domain'
 import { ingest, settle } from './feedback'
-import { choose, train } from './engine'
+import { choose } from './engine'
+import { fitDecisions, sampleKey, trainable } from './learning'
 import { isLoginPolicy, pool } from './login-model'
 import { digest, Store } from './store'
 import type { ReadLogins, LoginResult } from './login-query'
@@ -145,17 +146,13 @@ function progressCheck(rows: Entry[], model: Model) {
 // One snapshot per unique set of final labels. The compatibility check above
 // prevents pooling different feature scales, action orders or optimization goals.
 function publishPool(main: Store, rows: Entry[]) {
-  const samples = rows.map((r) => r.d)
-  const manifest = samples.map((d) => d.id + '@' + d.rewards.length + '=' + reward(d))
+  const samples = rows.map((r) => r.d).filter(trainable)
+  const manifest = samples.map(sampleKey)
   const prev = main.model(pool)
-  if (digest(prev.manifest) === digest(manifest)) return prev
-  const params = train(
-    'contextual',
-    samples.map((d) => ({ action: d.eval.action, x: d.eval.x, value: reward(d)! })),
-  )
+  if ((!prev.n || prev.encoding) && digest(prev.manifest) === digest(manifest)) return prev
   const version = {
     id: 'L' + String(main.all('model', pool).length + 1).padStart(3, '0'),
-    params,
+    ...(samples.length ? fitDecisions(rows[0].b.config, samples) : { params: {} }),
     manifest,
     at: main.now(),
     n: samples.length,
@@ -236,7 +233,10 @@ export async function syncLogins(main: Store, isolated: Store[], query: ReadLogi
       model: model.id,
       samples: model.n,
       skipped,
-      progressCheck: progressCheck(validated, model),
+      progressCheck: progressCheck(
+        validated.filter(({ d }) => trainable(d)),
+        model,
+      ),
       rows: rows.map((entry) => {
         const { b, d } = entry
         return {

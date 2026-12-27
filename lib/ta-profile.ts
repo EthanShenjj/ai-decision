@@ -49,7 +49,7 @@ export async function writeProfile(p: Policy, d: Decision) {
         },
       }),
     })
-    if (!response.ok) return response.status >= 500 ? 'unknown' : 'rejected'
+    if (!response.ok) return response.status >= 500 || response.status === 408 ? 'unknown' : 'rejected'
     const result = await response.json()
     if (typeof result?.code !== 'number') return 'unknown'
     return result.code === 0 ? 'accepted' : 'rejected'

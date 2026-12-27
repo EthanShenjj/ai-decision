@@ -1,9 +1,22 @@
 import type { SimulationIntent } from './simulation-intent'
 import { rulesSchema } from '../constraints'
 import { usageReader } from '../quota'
+import { touchReader } from '../multitouch'
 import type { Store } from '../store'
 import { z } from 'zod'
-import { check, example, key, schema, template, type Evaluation, type Policy } from '../domain'
+import {
+  check,
+  anchorSchema,
+  multiTouchSchema,
+  revenueSchema,
+  example,
+  key,
+  schema,
+  template,
+  windowSchema,
+  type Evaluation,
+  type Policy,
+} from '../domain'
 import { choose } from '../engine'
 import { uid } from '../store'
 import { inputs, outputs, routing } from './connectors'
@@ -27,7 +40,28 @@ export const planSchema = z.strictObject({
   name: z.string().trim().min(1).max(60),
   audience: z.string().trim().min(1).max(160).describe('目标人群描述，实际条件同时写入 rules.audience'),
   event: key.describe('目标事件英文 ID，例如 login、first_pay、tutorial_complete'),
-  hours: z.number().int().min(1).max(8760),
+  hours: windowSchema,
+  multiTouch: multiTouchSchema.optional(),
+  revenue: revenueSchema.optional(),
+  attributionFrom: z
+    .strictObject({
+      email: anchorSchema.optional(),
+      push: anchorSchema.optional(),
+      sms: anchorSchema.optional(),
+      in_app: anchorSchema.optional(),
+      webhook: anchorSchema.optional(),
+    })
+    .optional(),
+  attributionHours: z
+    .strictObject({
+      email: windowSchema.optional(),
+      push: windowSchema.optional(),
+      sms: windowSchema.optional(),
+      in_app: windowSchema.optional(),
+      webhook: windowSchema.optional(),
+      no_action: windowSchema.optional(),
+    })
+    .optional(),
   channels: z
     .array(z.enum(keys(channels)))
     .min(1)
@@ -53,6 +87,16 @@ export function preview(plan: Plan, store?: Store): Proposal {
     'AGENT_DUPLICATE',
   )
   check((algorithm === 'contextual') === !!features.length, 'AGENT_FEATURES')
+  check(
+    Object.keys(plan.attributionFrom ?? {}).every((id) => paths.some((path) => path === id)),
+    'AGENT_WINDOWS',
+  )
+  check(
+    Object.keys(plan.attributionHours ?? {}).every((id) =>
+      id === 'no_action' ? output !== 'audiences' : paths.some((path) => path === id),
+    ),
+    'AGENT_WINDOWS',
+  )
   const id = uid('agent_')
   const actions = paths.map((id) => ({ id, name: channels[id], condition: id + '_allowed' }))
   const config = schema.parse({
@@ -68,7 +112,20 @@ export function preview(plan: Plan, store?: Store): Proposal {
     algorithm,
     event: plan.event,
     hours: plan.hours,
-    actions: [...actions, { id: 'no_action', name: '不触达', condition: '' }],
+    multiTouch: plan.multiTouch,
+    revenue: plan.revenue,
+    actions: [...actions, { id: 'no_action' as const, name: '不触达', condition: '' }].map((a) => {
+      const hours = plan.attributionHours?.[a.id]
+      const anchor =
+        a.id === 'no_action'
+          ? undefined
+          : (plan.attributionFrom?.[a.id] ?? (plan.multiTouch ? 'delivered' : undefined))
+      return {
+        ...a,
+        ...(hours === undefined ? {} : { attributionHours: hours }),
+        ...(anchor ? { attributionFrom: anchor } : {}),
+      }
+    }),
     features: [
       ...features.map((name) => ({
         name,
@@ -106,6 +163,7 @@ export function preview(plan: Plan, store?: Store): Proposal {
       { id: 'M000', params: {} },
       42,
       store ? usageReader(store, config).read('P007') : undefined,
+      store ? touchReader(store, config, store.now())('P007') : undefined,
     ),
   }
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { X, ChevronDown, Upload } from 'lucide-react'
 import type { Binding, State } from '@/lib/domain'
 
-export type Filter = { action?: string; from?: string; to?: string; settled?: boolean; status?: string }
+export type Filter = { action?: string; from?: string; to?: string; status?: string }
 export type Props = {
   s: State
   b: Binding
@@ -133,7 +133,8 @@ export function csv(rows: unknown[][]) {
           (x) =>
             '"' +
             String(x ?? '')
-              .replace(/^(?=\s*[=+@\-\t\r])/, "'")
+              // Computed negative amounts must remain summable. Keep guarding untrusted text.
+              .replace(/^(?=\s*[=+@\-\t\r])/, Number.isFinite(x) ? '' : "'")
               .replaceAll('"', '""') +
             '"',
         )
@@ -150,13 +151,17 @@ export function download(name: string, content: string) {
 }
 export { parseCSV } from '@/lib/csv'
 export function FileBox({
+  label = 'CSV 内容',
   value,
   set,
   notify,
+  reading,
 }: {
+  label?: string
   value: string
   set: (s: string) => void
   notify: Props['notify']
+  reading: (busy: boolean) => void
 }) {
   return (
     <>
@@ -170,12 +175,20 @@ export function FileBox({
           onChange={async (e) => {
             const f = e.target.files?.[0]
             if (!f) return
-            if (f.size > 1500000) return notify('请上传小于 1.5 MB 的文件')
-            set(await f.text())
+            e.target.value = ''
+            if (f.size > 1500000) return notify('文件不能超过 1.5 MB')
+            reading(true)
+            try {
+              set(await f.text())
+            } catch {
+              notify('无法读取 CSV 文件，请重新选择')
+            } finally {
+              reading(false)
+            }
           }}
         />
       </label>
-      <textarea aria-label="CSV 内容" rows={5} value={value} onChange={(e) => set(e.target.value)} />
+      <textarea aria-label={label} rows={5} value={value} onChange={(e) => set(e.target.value)} />
     </>
   )
 }

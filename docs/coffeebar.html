@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoffeeBar · 会员营销决策回放</title>
+<style>
+:root{--ink:#211d20;--muted:#6e686a;--line:#e8e4e4;--light:#f6f4f5;--plum:#843867;--good:#0b7458;--loss:#a33225}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+main,header,footer{max-width:1200px;margin:auto;padding:0 38px}
+header,footer,.row,.brand,nav,.pager,label{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}
+header{min-height:68px;border-bottom:1px solid var(--line)}
+.brand{gap:8px;font-size:18px;font-weight:600;letter-spacing:-.03em}
+.brand span{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted);border-left:1px solid var(--line);padding-left:13px;margin-left:5px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#c6bec4}
+a:hover{color:var(--plum);text-decoration-color:currentColor}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.035em;font-weight:540;line-height:1.22}
+h2{font-size:20px;letter-spacing:-.02em;font-weight:550}
+.intro{margin:36px 0 24px}
+.intro p{margin-top:10px;color:var(--muted);font-size:15px}
+button,select{cursor:pointer;background:#fff;color:inherit;font:inherit;border-radius:999px;border:1px solid var(--line);padding:8px 15px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
+button:hover,select:hover{background:var(--light)}
+button[aria-pressed="true"]{color:white;background:var(--ink);border-color:var(--ink)}
+nav{gap:8px;flex-wrap:wrap}
+nav small{margin-left:7px;font-size:12px;color:var(--muted)}
+nav button[aria-pressed="true"] small{color:#e1dedf}
+select{padding:6px 12px;font-size:14px;color:var(--ink)}
+small,.hint,label,footer{color:var(--muted);font-size:13px}
+.compare{margin:27px 0 0;padding:21px 24px 24px;background:#f7f4f6;border-radius:10px}
+.compare h2{font-size:17px}
+.compare .row{flex-wrap:wrap}
+#metrics{display:grid;grid-template-columns:1.1fr 1.15fr 1fr 1fr;gap:18px;margin-top:18px}
+#metrics dt{color:#5f555b}
+#metrics .value{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;font-weight:500;line-height:1.25;margin:4px 0}
+#metrics div:first-child .value{color:var(--plum)}
+.gain{color:var(--good)}.loss{color:var(--loss)}
+.results{display:grid;grid-template-columns:1.9fr 1fr;gap:38px;margin:34px 0}
+section{min-width:0}
+section .hint{margin-top:5px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:12px 7px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}
+thead th{font-size:12px;color:var(--muted)}
+th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+tbody tr:last-child>*{border:0}
+#strategies{margin-top:8px}
+#strategies tr.mine>*{font-weight:600;color:var(--plum)}
+#strategies tr.base th{font-weight:600}
+#strategies tbody td:first-of-type{position:relative;isolation:isolate}
+#strategies tbody td i{position:absolute;top:50%;height:19px;left:5%;transform:translateY(-50%);background:#ece9eb;z-index:-1;border-radius:2px}
+#strategies .mine td i{background:#efdce9}
+#strategies .base td i{background:#d9d4d7}
+#strategies .base th:after,.chosen{font-size:11px;display:inline-block;vertical-align:1px;padding:1px 6px;border-radius:5px;background:var(--light);margin-left:7px;font-weight:400}
+#strategies .base th:after{content:"对照"}
+#allocation{display:flex;gap:2px;height:26px;border-radius:5px;overflow:hidden;margin:23px 0 10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:1px;margin-right:8px}
+#routes th,#routes td{padding-top:9px;padding-bottom:9px}
+#routes th{white-space:normal}
+#routes td:nth-child(2){color:var(--muted)}
+#routes td:last-child{font-weight:500}
+.note{border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--muted)}
+.detail{margin:36px 0}
+.pager button{padding:0;width:38px;height:38px;display:grid;place-items:center}
+.pager{gap:10px}
+.pager span{font-size:13px;color:var(--muted)}
+.inspect{display:grid;grid-template-columns:1fr 2fr;gap:32px;margin-top:16px}
+.identity{background:var(--light);border-radius:8px;padding:22px}
+#profile{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:17px}
+#profile dt{font-size:13px;color:var(--muted)}
+#profile dd{font-size:16px;font-weight:500}
+#chosen{font-size:19px;font-weight:550;margin-top:4px}
+#why{border-top:1px solid #dfd9dd;padding-top:13px;margin-top:18px;color:#564c52}
+#samplekey{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+#candidates .picked{color:var(--plum);font-weight:600}
+#candidates .picked th,#candidates .picked td:last-child{font-weight:600}
+.chosen{color:var(--plum);background:#f3e8f0}
+.off{color:var(--muted)}
+.off td{text-align:left;white-space:normal;overflow-wrap:anywhere}
+footer{padding-top:18px;padding-bottom:32px;border-top:1px solid var(--line);flex-wrap:wrap}
+@media(max-width:1000px){
+  main,header,footer{padding-left:22px;padding-right:22px}
+  .results{grid-template-columns:1fr;gap:28px;margin-bottom:24px}
+  .inspect{grid-template-columns:1fr;gap:14px}
+  #profile{grid-template-columns:repeat(4,1fr)}
+  #allocation{margin-top:16px}
+}
+@media(max-width:720px){
+  main,header,footer{padding-left:16px;padding-right:16px}
+  .intro{margin:24px 0 18px}
+  .intro p{font-size:14px}
+  .compare{margin-top:20px;padding:16px}
+  #metrics,#profile{grid-template-columns:1fr 1fr}
+  #metrics{gap:18px 8px}
+  #metrics .value{font-size:clamp(21px,5.8vw,29px)}
+  .compare .row{gap:9px}
+  label{gap:8px}
+  .identity{padding:18px}
+  .detail{margin-top:25px}
+  nav button{padding:9px 13px}
+  .pager button{width:42px;height:42px}
+  .results{margin-top:26px}
+  th,td{padding:11px 3px}
+  table{font-size:13px}
+  #strategies .base th:after{display:none}
+  #strategies .base th{text-decoration:underline;text-decoration-color:#c6bec4;text-underline-offset:4px}
+  #strategies tbody td i{height:4px;top:auto;bottom:5px;left:auto;right:3px}
+  #strategies tr>*:nth-child(4){display:none}
+  #candidates .dot{display:none}
+}
+@media(max-width:530px){
+  header{min-height:58px}
+  .brand span,nav small{display:none}
+  nav{gap:6px}
+  nav button{font-size:13px}
+  #strategies tr>*:nth-child(5){display:none}
+  #strategies tr th:first-child{white-space:normal;max-width:100px}
+  #candidates .chosen{display:block;width:fit-content;margin:2px 0 0}
+  #candidates th:first-child{white-space:normal}
+  #candidates tr>*:nth-child(2):not([colspan]),#candidates tr>*:nth-child(3){display:none}
+  #candidates .off td{font-size:12px}
+  .detail .row{gap:5px}
+  .pager{gap:6px}
+}
+@media(max-width:370px){
+  #strategies tr>*:last-child{display:none}
+  h2{font-size:18px}
+  .compare{padding:12px}
+  .detail .row,.compare .row{flex-wrap:wrap}
+}
+@media print{nav,header a,.pager{display:none}body{print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" aria-hidden="true" viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" d="M20 20 15 30a7 7 0 1 1-6-10h22a7 7 0 1 0-6-10Z" transform="rotate(-16 20 20)"/></svg>
+    Looptavi <span>离线模拟</span>
+  </div>
+  <a href="../examples/coffeebar/summary.csv" download>下载分群汇总 ↓</a>
+</header>
+<main>
+  <section class="intro">
+    <h1>CoffeeBar 会员营销决策</h1>
+    <p id="scope"></p>
+  </section>
+  <nav id="groups" aria-label="选择评估人群"></nav>
+  <section class="compare">
+    <div class="row">
+      <h2 id="caption"></h2>
+      <label>对照策略 <select id="baseline"></select></label>
+    </div>
+    <dl id="metrics" aria-live="polite"></dl>
+  </section>
+  <div class="results">
+    <section>
+      <h2>策略对比</h2>
+      <p class="hint" id="comparison"></p>
+      <table id="strategies" aria-label="不同策略在相同会员上的模拟表现">
+        <thead><tr><th>策略</th><th>人均净收益</th><th>付费率</th><th>支付收入</th><th>成本</th><th>净收益</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>个性化策略如何分配</h2>
+      <p class="hint" id="silent"></p>
+      <div id="allocation" aria-hidden="true"></div>
+      <table id="routes" aria-label="个性化净收益策略的各路径分配"><tbody></tbody></table>
+    </section>
+  </div>
+  <p class="note" id="note"></p>
+  <section class="detail">
+    <div class="row">
+      <h2>单人决策回放</h2>
+      <div class="pager">
+        <button type="button" id="prev" aria-label="上一个样例">←</button>
+        <span id="position"></span>
+        <button type="button" id="next" aria-label="下一个样例">→</button>
+      </div>
+    </div>
+    <div class="inspect">
+      <div class="identity" aria-live="polite">
+        <small id="samplekey"></small>
+        <p id="chosen"></p>
+        <dl id="profile"></dl>
+        <p id="why"></p>
+      </div>
+      <section>
+        <table id="candidates" aria-label="单人决策的候选路径">
+          <thead><tr><th>路径</th><th>预计收入</th><th>预计成本</th><th>预计净收益</th><th>抽样分数</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint">模型按会员阶段估计收入和成本，渠道授权与购物车状态决定可选路径。每次从估计分布中抽样，选择本次分数最高的可用路径。分数按元展示。</p>
+      </section>
+    </div>
+  </section>
+</main>
+<footer><span id="footnote"></span><a href="../examples/coffeebar/README.md">查看模拟假设与计算方法 ↗</a></footer>
+<script>
+const data = {"seed":20261226,"train":80000,"usable":75484,"test":20000,"hours":72,"decisionAt":1797904800000,"actions":[{"id":"menu","name":"新品推送","condition":"push_allowed"},{"id":"member","name":"会员进度邮件","condition":"email_allowed"},{"id":"cart","name":"加购提醒","condition":"cart_allowed"},{"id":"gift","name":"赠品短信","condition":"sms_allowed"},{"id":"no_action","name":"不触达","condition":""}],"strategies":[{"id":"personal","name":"个性化净收益"},{"id":"conversion","name":"个性化转化率"},{"id":"global","name":"全局净收益"},{"id":"rules","name":"运营规则"},{"id":"random","name":"均匀随机"},{"id":"none","name":"全部不触达"}],"groups":[{"id":"all","name":"全部会员","forced":1110,"metrics":{"personal":{"n":20000,"paid":4614,"gross":15812600,"cost":580740,"net":15231860,"allocation":{"menu":5601,"member":3881,"cart":2519,"gift":3693,"no_action":4306}},"conversion":{"n":20000,"paid":4752,"gross":16266800,"cost":1685026,"net":14581774,"allocation":{"menu":4007,"member":3250,"cart":1407,"gift":8402,"no_action":2934}},"global":{"n":20000,"paid":4641,"gross":15954200,"cost":1529293,"net":14424907,"allocation":{"menu":2866,"member":5768,"cart":2549,"gift":7707,"no_action":1110}},"rules":{"n":20000,"paid":4327,"gross":14851300,"cost":205215,"net":14646085,"allocation":{"menu":8984,"member":2215,"cart":2549,"gift":1992,"no_action":4260}},"random":{"n":20000,"paid":3882,"gross":13482100,"cost":566527,"net":12915573,"allocation":{"menu":4802,"member":4021,"cart":645,"gift":2773,"no_action":7759}},"none":{"n":20000,"paid":3230,"gross":11331800,"cost":0,"net":11331800,"allocation":{"menu":0,"member":0,"cart":0,"gift":0,"no_action":20000}}},"samples":[{"key":"SIMCB080001","stage":"临近升级","orders":14,"days":14,"progress":99,"cart":false,"action":"gift","scores":[{"id":"gift","expectedCents":1135.4991509689855,"expectedCostCents":218.41128048542654,"netCents":917.087870483559,"drawCents":970.0423616000983},{"id":"menu","expectedCents":773.7145587580206,"expectedCostCents":1,"netCents":772.7145587580206,"drawCents":801.377960561903},{"id":"no_action","expectedCents":760.0211600743376,"expectedCostCents":0,"netCents":760.0211600743376,"drawCents":799.9411418466856}],"excluded":{"member":"未授权邮件","cart":"无待支付购物车"}},{"key":"SIMCB080002","stage":"高频熟客","orders":60,"days":0,"progress":66,"cart":false,"action":"no_action","scores":[{"id":"no_action","expectedCents":1438.5851076183187,"expectedCostCents":0,"netCents":1438.5851076183187,"drawCents":1469.6102093275215},{"id":"gift","expectedCents":1521.7522043533559,"expectedCostCents":299.8965235423358,"netCents":1221.8556808110202,"drawCents":1226.0763730721114}],"excluded":{"menu":"未授权推送","member":"未授权邮件","cart":"无待支付购物车"}},{"key":"SIMCB080003","stage":"加购未付","orders":17,"days":0,"progress":78,"cart":true,"action":"cart","scores":[{"id":"cart","expectedCents":1112.9304083088607,"expectedCostCents":1,"netCents":1111.9304083088607,"drawCents":1120.615954400214},{"id":"menu","expectedCents":728.780229269386,"expectedCostCents":1,"netCents":727.780229269386,"drawCents":725.8014546634446},{"id":"member","expectedCents":674.693344316933,"expectedCostCents":2,"netCents":672.693344316933,"drawCents":620.7390932493379},{"id":"no_action","expectedCents":565.2983976749606,"expectedCostCents":0,"netCents":565.2983976749606,"drawCents":570.3381654294252}],"excluded":{"gift":"未授权短信"}}]},{"id":"first","name":"首单新客","forced":261,"metrics":{"personal":{"n":4920,"paid":865,"gross":2232000,"cost":123401,"net":2108599,"allocation":{"menu":3597,"member":442,"cart":0,"gift":620,"no_action":261}},"conversion":{"n":4920,"paid":921,"gross":2380600,"cost":383374,"net":1997226,"allocation":{"menu":2008,"member":435,"cart":0,"gift":2216,"no_action":261}},"global":{"n":4920,"paid":847,"gross":2190100,"cost":379963,"net":1810137,"allocation":{"menu":839,"member":1624,"cart":0,"gift":2196,"no_action":261}},"rules":{"n":4920,"paid":778,"gross":2013200,"cost":3597,"net":2009603,"allocation":{"menu":3597,"member":0,"cart":0,"gift":0,"no_action":1323}},"random":{"n":4920,"paid":689,"gross":1783100,"cost":117321,"net":1665779,"allocation":{"menu":1227,"member":1032,"cart":0,"gift":705,"no_action":1956}},"none":{"n":4920,"paid":488,"gross":1265700,"cost":0,"net":1265700,"allocation":{"menu":0,"member":0,"cart":0,"gift":0,"no_action":4920}}},"samples":[{"key":"SIMCB080005","stage":"首单新客","orders":1,"days":14,"progress":17,"cart":false,"action":"no_action","scores":[{"id":"no_action","expectedCents":229.7113933627985,"expectedCostCents":0,"netCents":229.7113933627985,"drawCents":212.68670761416826}],"excluded":{"menu":"未授权推送","member":"未授权邮件","cart":"无待支付购物车","gift":"未授权短信"}},{"key":"SIMCB080021","stage":"首单新客","orders":1,"days":5,"progress":8,"cart":false,"action":"menu","scores":[{"id":"menu","expectedCents":461.8259504509618,"expectedCostCents":1,"netCents":460.8259504509618,"drawCents":459.27548276708933},{"id":"gift","expectedCents":512.7010507096737,"expectedCostCents":147.76771489289482,"netCents":364.93333581677894,"drawCents":391.3859210386328},{"id":"member","expectedCents":309.73311362587486,"expectedCostCents":2,"netCents":307.73311362587486,"drawCents":323.62424284722704},{"id":"no_action","expectedCents":229.7113933627985,"expectedCostCents":0,"netCents":229.7113933627985,"drawCents":227.99692903612302}],"excluded":{"cart":"无待支付购物车"}},{"key":"SIMCB080023","stage":"首单新客","orders":1,"days":11,"progress":8,"cart":false,"action":"menu","scores":[{"id":"menu","expectedCents":461.8259504509618,"expectedCostCents":1,"netCents":460.8259504509618,"drawCents":447.17945357934695},{"id":"gift","expectedCents":512.7010507096737,"expectedCostCents":147.76771489289482,"netCents":364.93333581677894,"drawCents":341.9800500295142},{"id":"no_action","expectedCents":229.7113933627985,"expectedCostCents":0,"netCents":229.7113933627985,"drawCents":230.3364060913721}],"excluded":{"member":"未授权邮件","cart":"无待支付购物车"}}]},{"id":"near","name":"临近升级","forced":207,"metrics":{"personal":{"n":3581,"paid":1024,"gross":3936600,"cost":142629,"net":3793971,"allocation":{"menu":343,"member":2215,"cart":0,"gift":626,"no_action":397}},"conversion":{"n":3581,"paid":1036,"gross":3983700,"cost":254209,"net":3729491,"allocation":{"menu":335,"member":1771,"cart":0,"gift":1072,"no_action":403}},"global":{"n":3581,"paid":1039,"gross":3999200,"cost":374274,"net":3624926,"allocation":{"menu":594,"member":1200,"cart":0,"gift":1580,"no_action":207}},"rules":{"n":3581,"paid":964,"gross":3706000,"cost":5406,"net":3700594,"allocation":{"menu":976,"member":2215,"cart":0,"gift":0,"no_action":390}},"random":{"n":3581,"paid":893,"gross":3436500,"cost":118880,"net":3317620,"allocation":{"menu":882,"member":775,"cart":0,"gift":508,"no_action":1416}},"none":{"n":3581,"paid":752,"gross":2895200,"cost":0,"net":2895200,"allocation":{"menu":0,"member":0,"cart":0,"gift":0,"no_action":3581}}},"samples":[{"key":"SIMCB080001","stage":"临近升级","orders":14,"days":14,"progress":99,"cart":false,"action":"gift","scores":[{"id":"gift","expectedCents":1135.4991509689855,"expectedCostCents":218.41128048542654,"netCents":917.087870483559,"drawCents":970.0423616000983},{"id":"menu","expectedCents":773.7145587580206,"expectedCostCents":1,"netCents":772.7145587580206,"drawCents":801.377960561903},{"id":"no_action","expectedCents":760.0211600743376,"expectedCostCents":0,"netCents":760.0211600743376,"drawCents":799.9411418466856}],"excluded":{"member":"未授权邮件","cart":"无待支付购物车"}},{"key":"SIMCB080006","stage":"临近升级","orders":8,"days":13,"progress":94,"cart":false,"action":"member","scores":[{"id":"member","expectedCents":1162.7541925957667,"expectedCostCents":2,"netCents":1160.7541925957667,"drawCents":1152.7543313808571},{"id":"no_action","expectedCents":760.0211600743376,"expectedCostCents":0,"netCents":760.0211600743376,"drawCents":841.7182071110767},{"id":"menu","expectedCents":773.7145587580206,"expectedCostCents":1,"netCents":772.7145587580206,"drawCents":758.6851210512488}],"excluded":{"cart":"无待支付购物车","gift":"未授权短信"}},{"key":"SIMCB080007","stage":"临近升级","orders":17,"days":5,"progress":91,"cart":false,"action":"gift","scores":[{"id":"gift","expectedCents":1135.4991509689855,"expectedCostCents":218.41128048542654,"netCents":917.087870483559,"drawCents":952.9187564805344},{"id":"no_action","expectedCents":760.0211600743376,"expectedCostCents":0,"netCents":760.0211600743376,"drawCents":758.6378459646066}],"excluded":{"menu":"未授权推送","member":"未授权邮件","cart":"无待支付购物车"}}]},{"id":"basket","name":"加购未付","forced":188,"metrics":{"personal":{"n":3471,"paid":1051,"gross":3825600,"cost":121965,"net":3703635,"allocation":{"menu":0,"member":308,"cart":2519,"gift":455,"no_action":189}},"conversion":{"n":3471,"paid":1058,"gross":3850500,"cost":384925,"net":3465575,"allocation":{"menu":0,"member":308,"cart":1407,"gift":1567,"no_action":189}},"global":{"n":3471,"paid":1049,"gross":3820400,"cost":111853,"net":3708547,"allocation":{"menu":0,"member":325,"cart":2549,"gift":409,"no_action":188}},"rules":{"n":3471,"paid":962,"gross":3492200,"cost":2549,"net":3489651,"allocation":{"menu":0,"member":0,"cart":2549,"gift":0,"no_action":922}},"random":{"n":3471,"paid":759,"gross":2795900,"cost":99533,"net":2696367,"allocation":{"menu":638,"member":570,"cart":645,"gift":435,"no_action":1183}},"none":{"n":3471,"paid":535,"gross":1950100,"cost":0,"net":1950100,"allocation":{"menu":0,"member":0,"cart":0,"gift":0,"no_action":3471}}},"samples":[{"key":"SIMCB080003","stage":"加购未付","orders":17,"days":0,"progress":78,"cart":true,"action":"cart","scores":[{"id":"cart","expectedCents":1112.9304083088607,"expectedCostCents":1,"netCents":1111.9304083088607,"drawCents":1120.615954400214},{"id":"menu","expectedCents":728.780229269386,"expectedCostCents":1,"netCents":727.780229269386,"drawCents":725.8014546634446},{"id":"member","expectedCents":674.693344316933,"expectedCostCents":2,"netCents":672.693344316933,"drawCents":620.7390932493379},{"id":"no_action","expectedCents":565.2983976749606,"expectedCostCents":0,"netCents":565.2983976749606,"drawCents":570.3381654294252}],"excluded":{"gift":"未授权短信"}},{"key":"SIMCB080014","stage":"加购未付","orders":19,"days":0,"progress":58,"cart":true,"action":"cart","scores":[{"id":"cart","expectedCents":1112.9304083088607,"expectedCostCents":1,"netCents":1111.9304083088607,"drawCents":1088.7333696769176},{"id":"menu","expectedCents":728.780229269386,"expectedCostCents":1,"netCents":727.780229269386,"drawCents":751.8670891023867},{"id":"no_action","expectedCents":565.2983976749606,"expectedCostCents":0,"netCents":565.2983976749606,"drawCents":547.7991170994665}],"excluded":{"member":"未授权邮件","gift":"未授权短信"}},{"key":"SIMCB080015","stage":"加购未付","orders":15,"days":0,"progress":10,"cart":true,"action":"member","scores":[{"id":"member","expectedCents":674.693344316933,"expectedCostCents":2,"netCents":672.693344316933,"drawCents":663.7903578073724},{"id":"no_action","expectedCents":565.2983976749606,"expectedCostCents":0,"netCents":565.2983976749606,"drawCents":538.0326576855186}],"excluded":{"menu":"未授权推送","cart":"未授权推送","gift":"未授权短信"}}]},{"id":"sleep","name":"沉默会员","forced":251,"metrics":{"personal":{"n":4437,"paid":357,"gross":972600,"cost":192000,"net":780600,"allocation":{"menu":1640,"member":554,"cart":0,"gift":1992,"no_action":251}},"conversion":{"n":4437,"paid":357,"gross":972600,"cost":191988,"net":780612,"allocation":{"menu":1652,"member":542,"cart":0,"gift":1992,"no_action":251}},"global":{"n":4437,"paid":353,"gross":962900,"cost":186279,"net":776621,"allocation":{"menu":821,"member":1433,"cart":0,"gift":1932,"no_action":251}},"rules":{"n":4437,"paid":354,"gross":965000,"cost":191047,"net":773953,"allocation":{"menu":1795,"member":0,"cart":0,"gift":1992,"no_action":650}},"random":{"n":4437,"paid":226,"gross":620800,"cost":64209,"net":556591,"allocation":{"menu":1147,"member":895,"cart":0,"gift":612,"no_action":1783}},"none":{"n":4437,"paid":132,"gross":356700,"cost":0,"net":356700,"allocation":{"menu":0,"member":0,"cart":0,"gift":0,"no_action":4437}}},"samples":[{"key":"SIMCB080008","stage":"沉默会员","orders":6,"days":24,"progress":11,"cart":false,"action":"menu","scores":[{"id":"menu","expectedCents":141.84135652126557,"expectedCostCents":1,"netCents":140.84135652126557,"drawCents":151.86743184271202},{"id":"member","expectedCents":126.37731705495109,"expectedCostCents":2,"netCents":124.37731705495109,"drawCents":125.48702435534999},{"id":"no_action","expectedCents":84.89517303061596,"expectedCostCents":0,"netCents":84.89517303061596,"drawCents":89.52537700458983}],"excluded":{"cart":"无待支付购物车","gift":"未授权短信"}},{"key":"SIMCB080012","stage":"沉默会员","orders":7,"days":62,"progress":58,"cart":false,"action":"gift","scores":[{"id":"gift","expectedCents":350.9385961427981,"expectedCostCents":97.23106130300322,"netCents":253.70753483979485,"drawCents":251.4821595872519},{"id":"menu","expectedCents":141.84135652126557,"expectedCostCents":1,"netCents":140.84135652126557,"drawCents":125.01535861388672},{"id":"member","expectedCents":126.37731705495109,"expectedCostCents":2,"netCents":124.37731705495109,"drawCents":113.52190087088881},{"id":"no_action","expectedCents":84.89517303061596,"expectedCostCents":0,"netCents":84.89517303061596,"drawCents":83.11967080585434}],"excluded":{"cart":"无待支付购物车"}},{"key":"SIMCB080018","stage":"沉默会员","orders":18,"days":72,"progress":34,"cart":false,"action":"gift","scores":[{"id":"gift","expectedCents":350.9385961427981,"expectedCostCents":97.23106130300322,"netCents":253.70753483979485,"drawCents":275.2382344325898},{"id":"member","expectedCents":126.37731705495109,"expectedCostCents":2,"netCents":124.37731705495109,"drawCents":122.97714670726245},{"id":"no_action","expectedCents":84.89517303061596,"expectedCostCents":0,"netCents":84.89517303061596,"drawCents":79.76053243768087}],"excluded":{"menu":"未授权推送","cart":"无待支付购物车"}}]},{"id":"regular","name":"高频熟客","forced":203,"metrics":{"personal":{"n":3591,"paid":1317,"gross":4845800,"cost":745,"net":4845055,"allocation":{"menu":21,"member":362,"cart":0,"gift":0,"no_action":3208}},"conversion":{"n":3591,"paid":1380,"gross":5079400,"cost":470530,"net":4608870,"allocation":{"menu":12,"member":194,"cart":0,"gift":1555,"no_action":1830}},"global":{"n":3591,"paid":1353,"gross":4981600,"cost":476924,"net":4504676,"allocation":{"menu":612,"member":1186,"cart":0,"gift":1590,"no_action":203}},"rules":{"n":3591,"paid":1269,"gross":4674900,"cost":2616,"net":4672284,"allocation":{"menu":2616,"member":0,"cart":0,"gift":0,"no_action":975}},"random":{"n":3591,"paid":1315,"gross":4845800,"cost":166584,"net":4679216,"allocation":{"menu":908,"member":749,"cart":0,"gift":513,"no_action":1421}},"none":{"n":3591,"paid":1323,"gross":4864100,"cost":0,"net":4864100,"allocation":{"menu":0,"member":0,"cart":0,"gift":0,"no_action":3591}}},"samples":[{"key":"SIMCB080002","stage":"高频熟客","orders":60,"days":0,"progress":66,"cart":false,"action":"no_action","scores":[{"id":"no_action","expectedCents":1438.5851076183187,"expectedCostCents":0,"netCents":1438.5851076183187,"drawCents":1469.6102093275215},{"id":"gift","expectedCents":1521.7522043533559,"expectedCostCents":299.8965235423358,"netCents":1221.8556808110202,"drawCents":1226.0763730721114}],"excluded":{"menu":"未授权推送","member":"未授权邮件","cart":"无待支付购物车"}},{"key":"SIMCB080004","stage":"高频熟客","orders":82,"days":0,"progress":17,"cart":false,"action":"no_action","scores":[{"id":"no_action","expectedCents":1438.5851076183187,"expectedCostCents":0,"netCents":1438.5851076183187,"drawCents":1455.205517144203},{"id":"member","expectedCents":1388.1418121856184,"expectedCostCents":2,"netCents":1386.1418121856184,"drawCents":1413.0730040052695},{"id":"menu","expectedCents":1332.5645725955085,"expectedCostCents":1,"netCents":1331.5645725955085,"drawCents":1321.4153149575213}],"excluded":{"cart":"无待支付购物车","gift":"未授权短信"}},{"key":"SIMCB080009","stage":"高频熟客","orders":73,"days":0,"progress":45,"cart":false,"action":"no_action","scores":[{"id":"no_action","expectedCents":1438.5851076183187,"expectedCostCents":0,"netCents":1438.5851076183187,"drawCents":1380.41922956561},{"id":"menu","expectedCents":1332.5645725955085,"expectedCostCents":1,"netCents":1331.5645725955085,"drawCents":1378.279624845558}],"excluded":{"member":"未授权邮件","cart":"无待支付购物车","gift":"未授权短信"}}]}],"noEffectCost":274740}
+const el = id => document.getElementById(id)
+const num = n => n.toLocaleString('zh-CN')
+const money = (n, digits = 2) => (n < 0 ? '−' : '') + '¥' +
+  (Math.abs(n) / 100).toLocaleString('zh-CN', {minimumFractionDigits:digits, maximumFractionDigits:digits})
+const pct = (n, digits = 2) => (n * 100).toFixed(digits) + '%'
+const esc = x => String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const color = ['#8a3a6f','#ff9365','#ffe15b','#c9abc1','#70686f']
+let current = data.groups[0], sample = 0
+const actions = new Map(data.actions.map((a,i) => [a.id, {...a, color: color[i]}]))
+const dot = id => '<span class="dot" style="background:'+actions.get(id).color+'"></span>'
+const nameOf = id => esc(actions.get(id).name)
+const personal = data.strategies.find(s => s.id === 'personal').name
+const baseline = el('baseline')
+el('scope').textContent = num(data.train + data.test)+' 名合成会员。前 '+num(data.train)+' 人随机探索，剔除无可用渠道的记录后用 '+num(data.usable)+' 人训练，再用另 '+num(data.test)+' 人评估。'
+el('note').textContent = '净收益为 '+data.hours+' 小时内的支付收入减去渠道费和实际核销的赠品成本，未扣商品及运营成本。人均指标按全体入组会员计算。'
+el('footnote').textContent = '全部行为和反馈均为模拟，结果仅适用于本次假设。随机种子 '+data.seed+'。'
+for (const s of data.strategies) if (s.id !== 'personal') baseline.add(new Option(s.name, s.id))
+baseline.value = 'rules'
+for (const g of data.groups) {
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.innerHTML = esc(g.name)+'<small>'+num(g.metrics.personal.n)+'</small>'
+  btn.onclick = () => { current = g; sample = 0; render() }
+  el('groups').append(btn)
+}
+
+function delta(n, text, inverse = false) {
+  const sign = n > 0 ? '+' : n < 0 ? '−' : ''
+  const style = !n ? '' : (inverse ? -n : n) > 0 ? 'gain' : 'loss'
+  return '<small class="'+style+'">'+sign+text+'</small>'
+}
+function render() {
+  Array.from(el('groups').children).forEach((btn,i) =>
+    btn.setAttribute('aria-pressed', String(current === data.groups[i])))
+  const p = current.metrics.personal, b = current.metrics[baseline.value]
+  el('silent').textContent = '模型主动跳过 '+num(p.allocation.no_action-current.forced)+' 人，另有 '+num(current.forced)+' 人无可用渠道。'
+  const diff = p.net - b.net, rate = p.paid / p.n - b.paid / b.n
+  el('caption').textContent = personal+' · '+current.name+' '+num(p.n)+' 人'
+  const cells = [
+    ['人均净收益', money(p.net / p.n), delta(diff, money(Math.abs(diff) / p.n))],
+    ['总净收益', money(p.net, 0), delta(diff, money(Math.abs(diff), 0)+(b.net > 0 ? ' ('+(diff>0?'+':'')+pct(diff/b.net)+')' : ''))],
+    ['付费率', pct(p.paid / p.n), delta(rate, (Math.abs(rate)*100).toFixed(2)+' 个百分点')],
+    ['人均成本', money(p.cost / p.n), delta(p.cost-b.cost, money(Math.abs(p.cost-b.cost) / p.n), true)]
+  ]
+  el('metrics').innerHTML = cells.map(([key,val,d]) =>
+    '<div><dt>'+key+'</dt><dd class="value">'+val+'</dd><dd>'+d+'</dd></div>').join('')
+  el('comparison').textContent = '各策略使用同一批会员，观察期均为 '+data.hours+' 小时。总额取整至元。'
+  const max = Math.max(1,...Object.values(current.metrics).map(m => m.net/m.n))
+  el('strategies').tBodies[0].innerHTML = data.strategies.map(s => {
+    const m = current.metrics[s.id]
+    const style = s.id === 'personal' ? 'mine' : s.id === baseline.value ? 'base' : ''
+    return '<tr class="'+style+'"><th scope="row">'+esc(s.name)+'</th><td><i style="width:'+
+      pct(Math.max(0,m.net/m.n/max)*.9)+'"></i>'+money(m.net/m.n)+'</td><td>'+pct(m.paid/m.n)+
+      '</td><td>'+money(m.gross,0)+'</td><td>'+money(m.cost,0)+'</td><td>'+money(m.net,0)+'</td></tr>'
+  }).join('')
+  el('allocation').innerHTML = data.actions.flatMap(({id}) => p.allocation[id] ?
+    ['<span style="flex:'+p.allocation[id]+';background:'+actions.get(id).color+'"></span>'] : []).join('')
+  el('routes').tBodies[0].innerHTML = data.actions.map(({id}) => {
+    const n = p.allocation[id] || 0
+    return '<tr><th scope="row">'+dot(id)+nameOf(id)+'</th><td>'+num(n)+' 人</td><td>'+pct(n/p.n)+'</td></tr>'
+  }).join('')
+  renderSample()
+}
+function renderSample() {
+  const s = current.samples[sample], scores = [...s.scores].sort((a,b) => b.drawCents - a.drawCents)
+  el('samplekey').textContent = s.stage+' · '+s.key
+  el('position').textContent = (sample+1)+' / '+current.samples.length
+  el('chosen').innerHTML = '选中 '+dot(s.action)+nameOf(s.action)
+  el('profile').innerHTML = [
+    ['历史订单',num(s.orders)+' 单'], ['距上次活跃',num(s.days)+' 天'],
+    ['会员升级进度',num(s.progress)+'%'],['购物车未支付',s.cart ? '有' : '无']
+  ].map(([k,v]) => '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
+  const top = scores.find(v => v.id === s.action), runner = scores.find(v => v.id !== s.action)
+  const other = scores.find(v => v.netCents > top.netCents)
+  el('why').textContent = !runner ? '其余路径均未满足资格条件，只有这条路径可用。' :
+    (other ? actions.get(other.id).name+'的预计净收益更高。' : '') +
+    (top.drawCents === runner.drawCents ? '两条路径的抽样分数相同，本次随机选取其中一条。' :
+      '本次抽样中，'+actions.get(s.action).name+'比'+actions.get(runner.id).name+'高 '+
+      money(top.drawCents-runner.drawCents,3)+'。')
+  el('candidates').tBodies[0].innerHTML = scores.map(v => {
+    const pick = v.id === s.action
+    return '<tr class="'+(pick?'picked':'')+'"><th scope="row">'+dot(v.id)+nameOf(v.id)+
+      (pick?'<span class="chosen">选中</span>':'')+'</th><td>'+money(v.expectedCents)+
+      '</td><td>'+money(v.expectedCostCents)+'</td><td>'+money(v.netCents)+'</td><td>'+money(v.drawCents,3)+'</td></tr>'
+  }).join('') + Object.entries(s.excluded).map(([id,reason]) =>
+    '<tr class="off"><th scope="row">'+dot(id)+nameOf(id)+'</th><td colspan="4">'+esc(reason)+'</td></tr>').join('')
+}
+baseline.onchange = render
+function step(d) { sample = (sample + d + current.samples.length) % current.samples.length; renderSample() }
+el('prev').onclick = () => step(-1)
+el('next').onclick = () => step(1)
+render()
+</script>
+</body>
+</html>

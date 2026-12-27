@@ -98,7 +98,9 @@ export function simulatedBranch(
   const accepted = !error && d?.write === 'accepted'
   const old = (p.run === 'R00' ? 'OLD' : 'R00') + '|' + p.actions[0].id
   const visible = visibility === 'old' ? old : visibility === 'current' && accepted ? d.route : undefined
-  return { visible, ...split(p, !accepted, visible) }
+  const branch = split(p, !accepted, visible)
+  if (branch.outcome === 'skip' && d?.eval.blocked) branch.label = '规则拦截 · 不触达'
+  return { visible, ...branch }
 }
 
 // An unqualified account stays out of both TA groups.

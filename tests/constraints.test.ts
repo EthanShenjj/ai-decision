@@ -4,9 +4,11 @@ import { template, example, hour, schema, type Policy, type Binding } from '../l
 import { type Rules, emptyUsage } from '../lib/constraints'
 import { candidates, choose } from '../lib/engine'
 import { Store } from '../lib/store'
-import { prepare, finish, precompute, bindBatch, save, publish } from '../lib/service'
+import { prepare, finish, precompute, bindBatch, save, publish, webhook } from '../lib/service'
 import { usageReader, refreshEligibility } from '../lib/quota'
 import { decideLLM } from '../lib/llm'
+import { ingest, settle } from '../lib/feedback'
+import { simulatedBranch } from '../lib/paths'
 
 const start = Date.parse('2026-01-01T23:00:00+08:00')
 const rules: Rules = {
@@ -122,6 +124,30 @@ test('same strategy across versions shares spend, cross-strategy cap expires at 
   assert.deepEqual(usageReader(s, p).read('a'), emptyUsage())
   assert.equal(take(next, 'a').d?.eval.action, 'sms')
 })
+
+test('a forced skip can settle without reporting a nonexistent training snapshot', () => {
+  const { s, launch, take } = setup()
+  const b = launch(p)
+  const blocked = take(b, 'filtered', false, 1)
+  finish(s, blocked, 'accepted')
+  s.put('clock', 'time', start + p.hours * hour)
+  ingest(s, {
+    source_id: p.source,
+    population_id: p.population,
+    event_name: p.event,
+    batch_id: 'filtered',
+    is_complete: true,
+    events: [],
+    coverage_start: new Date(start).toISOString(),
+    coverage_end: new Date(s.now()).toISOString(),
+  })
+  assert.equal(settle(s), 1)
+  const decision = s.get('decision', 'filtered', b.id)!
+  assert.match(simulatedBranch(p, decision, undefined, 'current').label, /规则拦截/)
+  assert.equal(simulatedBranch(p, decision, undefined, 'old').outcome, 'unmatched')
+  assert.match(decision.rewards[0].model, /未训练/)
+  assert.equal(s.all('model', b.id).length, 0)
+})
 test('CSV simulates spend in file order, live eligibility is checked again when the predictions activate', () => {
   const { s, launch, take } = setup(),
     b = launch({ ...p, mode: 'batch' })
@@ -193,4 +219,45 @@ test('unpriced historical contacts count for frequency without inferring spend',
   s.indexHistoricalContacts()
   s.indexHistoricalContacts()
   assert.deepEqual(usageReader(s, p).read('old'), { contacts: 1, spent: { sms: 0 } })
+})
+
+test('gateway errors retain quota until an explicit rejection and ambiguous retries stay reserved', async (t) => {
+  const settings = {
+    TA_TEST_ENABLED: 'yes',
+    TA_TEST_GATEWAY: 'https://gateway.invalid',
+    TA_TEST_TOKEN: 'fixture',
+  }
+  for (const [key, value] of Object.entries(settings)) {
+    const old = process.env[key]
+    t.after(() => {
+      if (old === undefined) delete process.env[key]
+      else process.env[key] = old
+    })
+    process.env[key] = value
+  }
+  const s = new Store('test', ':memory:')
+  t.after(() => s.db.close())
+  s.now = () => start
+  const policy = { ...p, mode: 'batch' as const }
+  save(s, policy, 0)
+  const b = publish(s, p.id, 1, row('a'))
+  const data = precompute(s, b, [row('a')], 'quota')
+  data.rows[0].eval = choose(policy, row('a'), model, seed)
+  s.put('batch', data.id, data, b.id)
+  bindBatch(s, b, data.id, 1)
+  const responses = [
+    Response.json({ accepted: false }),
+    Response.json({}, { status: 503 }),
+    Response.json({ accepted: false }),
+  ]
+  t.mock.method(globalThis, 'fetch', async () => responses.shift()!)
+  const call = async () =>
+    (await webhook(s, b.id, [{ params: { run_id: p.run }, custom_params: row('a') }])).data.fail_list[0]
+      .message
+  assert.equal(await call(), 'WRITE_REJECTED')
+  assert.deepEqual(usageReader(s, p).read('a'), emptyUsage())
+  assert.equal(await call(), 'WRITE_TIMEOUT')
+  assert.deepEqual(usageReader(s, p).read('a'), { contacts: 1, spent: { sms: 5 } })
+  assert.equal(await call(), 'WRITE_REJECTED')
+  assert.deepEqual(usageReader(s, p).read('a'), { contacts: 1, spent: { sms: 5 } })
 })

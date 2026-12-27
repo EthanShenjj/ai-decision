@@ -105,6 +105,7 @@ export class Store {
         `)
         this.indexHistoricalContacts()
       }
+      this.db.exec('CREATE INDEX IF NOT EXISTS decision_player ON decision(id,scope)')
     })
   }
   // Version 3 decisions and built-in samples predate pricing. Never infer historical costs.

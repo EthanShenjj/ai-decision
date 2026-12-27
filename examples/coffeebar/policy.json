@@ -1,0 +1,112 @@
+{
+  "id": "cb_synthetic",
+  "name": "CoffeeBar · 72 小时复购",
+  "mode": "realtime",
+  "point": "coffee_repeat",
+  "run": "R01",
+  "event": "order_payment_succeeded",
+  "hours": 72,
+  "algorithm": "contextual",
+  "revenue": {
+    "capCents": 10000,
+    "costs": [
+      {
+        "action": "menu",
+        "channelCents": 1
+      },
+      {
+        "action": "member",
+        "channelCents": 2
+      },
+      {
+        "action": "cart",
+        "channelCents": 1
+      },
+      {
+        "action": "gift",
+        "smsCents": 6,
+        "giftCents": 900
+      }
+    ]
+  },
+  "property": "ai_cb_synthetic",
+  "identity": "player_key",
+  "identityType": "account_id",
+  "source": "cb_synthetic",
+  "population": "cb_synthetic_R01",
+  "features": [
+    {
+      "name": "customer_stage",
+      "type": "enum",
+      "values": [
+        "首单新客",
+        "临近升级",
+        "加购未付",
+        "沉默会员",
+        "高频熟客"
+      ],
+      "max": 1,
+      "required": true
+    },
+    {
+      "name": "push_allowed",
+      "type": "bool",
+      "values": [],
+      "max": 1,
+      "required": true,
+      "eligibilityOnly": true
+    },
+    {
+      "name": "email_allowed",
+      "type": "bool",
+      "values": [],
+      "max": 1,
+      "required": true,
+      "eligibilityOnly": true
+    },
+    {
+      "name": "cart_allowed",
+      "type": "bool",
+      "values": [],
+      "max": 1,
+      "required": true,
+      "eligibilityOnly": true
+    },
+    {
+      "name": "sms_allowed",
+      "type": "bool",
+      "values": [],
+      "max": 1,
+      "required": true,
+      "eligibilityOnly": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "menu",
+      "name": "新品推送",
+      "condition": "push_allowed"
+    },
+    {
+      "id": "member",
+      "name": "会员进度邮件",
+      "condition": "email_allowed"
+    },
+    {
+      "id": "cart",
+      "name": "加购提醒",
+      "condition": "cart_allowed"
+    },
+    {
+      "id": "gift",
+      "name": "赠品短信",
+      "condition": "sms_allowed"
+    },
+    {
+      "id": "no_action",
+      "name": "不触达",
+      "condition": ""
+    }
+  ],
+  "validHours": 2160
+}

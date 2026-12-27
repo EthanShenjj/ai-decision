@@ -1,0 +1,3142 @@
+{
+  "train": 80000,
+  "test": 20000,
+  "hours": 72,
+  "minSamples": 100,
+  "exploreBps": {
+    "uplift": 0,
+    "explore10": 1000
+  },
+  "original": {
+    "seed": 20261226,
+    "usable": 75484,
+    "totals": {
+      "uplift": {
+        "n": 20000,
+        "paid": 4624,
+        "contacted": 15502,
+        "grossCents": 15842800,
+        "costCents": 575420,
+        "netCents": 15267380,
+        "incrementalCents": 3935580,
+        "payRate": 0.2312,
+        "incrementalCentsPerMember": 196.779,
+        "allocation": {
+          "menu": 5923,
+          "member": 3358,
+          "cart": 2549,
+          "gift": 3672,
+          "no_action": 4498
+        }
+      },
+      "explore10": {
+        "n": 20000,
+        "paid": 4571,
+        "contacted": 15201,
+        "grossCents": 15687800,
+        "costCents": 588312,
+        "netCents": 15099488,
+        "incrementalCents": 3767688,
+        "payRate": 0.22855,
+        "incrementalCentsPerMember": 188.3844,
+        "allocation": {
+          "menu": 5796,
+          "member": 3436,
+          "cart": 2374,
+          "gift": 3595,
+          "no_action": 4799
+        }
+      },
+      "stage": {
+        "n": 20000,
+        "paid": 4624,
+        "contacted": 15502,
+        "grossCents": 15842800,
+        "costCents": 575420,
+        "netCents": 15267380,
+        "incrementalCents": 3935580,
+        "payRate": 0.2312,
+        "incrementalCentsPerMember": 196.779,
+        "allocation": {
+          "menu": 5923,
+          "member": 3358,
+          "cart": 2549,
+          "gift": 3672,
+          "no_action": 4498
+        }
+      },
+      "personal": {
+        "n": 20000,
+        "paid": 4614,
+        "contacted": 15694,
+        "grossCents": 15812600,
+        "costCents": 580740,
+        "netCents": 15231860,
+        "incrementalCents": 3900060,
+        "payRate": 0.2307,
+        "incrementalCentsPerMember": 195.003,
+        "allocation": {
+          "menu": 5601,
+          "member": 3881,
+          "cart": 2519,
+          "gift": 3693,
+          "no_action": 4306
+        }
+      },
+      "none": {
+        "n": 20000,
+        "paid": 3230,
+        "contacted": 0,
+        "grossCents": 11331800,
+        "costCents": 0,
+        "netCents": 11331800,
+        "incrementalCents": 0,
+        "payRate": 0.1615,
+        "incrementalCentsPerMember": 0,
+        "allocation": {
+          "menu": 0,
+          "member": 0,
+          "cart": 0,
+          "gift": 0,
+          "no_action": 20000
+        }
+      }
+    },
+    "segments": {
+      "首单新客": {
+        "uplift": {
+          "n": 4920,
+          "paid": 866,
+          "contacted": 4659,
+          "grossCents": 2233800,
+          "costCents": 125229,
+          "netCents": 2108571,
+          "incrementalCents": 842871,
+          "payRate": 0.17601626016260163,
+          "incrementalCentsPerMember": 171.31524390243902,
+          "allocation": {
+            "menu": 3597,
+            "member": 435,
+            "cart": 0,
+            "gift": 627,
+            "no_action": 261
+          }
+        },
+        "explore10": {
+          "n": 4920,
+          "paid": 850,
+          "contacted": 4476,
+          "grossCents": 2200700,
+          "costCents": 128755,
+          "netCents": 2071945,
+          "incrementalCents": 806245,
+          "payRate": 0.17276422764227642,
+          "incrementalCentsPerMember": 163.8709349593496,
+          "allocation": {
+            "menu": 3341,
+            "member": 499,
+            "cart": 0,
+            "gift": 636,
+            "no_action": 444
+          }
+        },
+        "stage": {
+          "n": 4920,
+          "paid": 866,
+          "contacted": 4659,
+          "grossCents": 2233800,
+          "costCents": 125229,
+          "netCents": 2108571,
+          "incrementalCents": 842871,
+          "payRate": 0.17601626016260163,
+          "incrementalCentsPerMember": 171.31524390243902,
+          "allocation": {
+            "menu": 3597,
+            "member": 435,
+            "cart": 0,
+            "gift": 627,
+            "no_action": 261
+          }
+        },
+        "personal": {
+          "n": 4920,
+          "paid": 865,
+          "contacted": 4659,
+          "grossCents": 2232000,
+          "costCents": 123401,
+          "netCents": 2108599,
+          "incrementalCents": 842899,
+          "payRate": 0.1758130081300813,
+          "incrementalCentsPerMember": 171.3209349593496,
+          "allocation": {
+            "menu": 3597,
+            "member": 442,
+            "cart": 0,
+            "gift": 620,
+            "no_action": 261
+          }
+        },
+        "none": {
+          "n": 4920,
+          "paid": 488,
+          "contacted": 0,
+          "grossCents": 1265700,
+          "costCents": 0,
+          "netCents": 1265700,
+          "incrementalCents": 0,
+          "payRate": 0.0991869918699187,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 4920
+          }
+        }
+      },
+      "临近升级": {
+        "uplift": {
+          "n": 3581,
+          "paid": 1026,
+          "contacted": 3374,
+          "grossCents": 3944300,
+          "costCents": 143729,
+          "netCents": 3800571,
+          "incrementalCents": 905371,
+          "payRate": 0.2865121474448478,
+          "incrementalCentsPerMember": 252.82630550125663,
+          "allocation": {
+            "menu": 531,
+            "member": 2215,
+            "cart": 0,
+            "gift": 628,
+            "no_action": 207
+          }
+        },
+        "explore10": {
+          "n": 3581,
+          "paid": 1019,
+          "contacted": 3246,
+          "grossCents": 3916900,
+          "costCents": 147002,
+          "netCents": 3769898,
+          "incrementalCents": 874698,
+          "payRate": 0.2845573862049707,
+          "incrementalCentsPerMember": 244.26082099972075,
+          "allocation": {
+            "menu": 554,
+            "member": 2076,
+            "cart": 0,
+            "gift": 616,
+            "no_action": 335
+          }
+        },
+        "stage": {
+          "n": 3581,
+          "paid": 1026,
+          "contacted": 3374,
+          "grossCents": 3944300,
+          "costCents": 143729,
+          "netCents": 3800571,
+          "incrementalCents": 905371,
+          "payRate": 0.2865121474448478,
+          "incrementalCentsPerMember": 252.82630550125663,
+          "allocation": {
+            "menu": 531,
+            "member": 2215,
+            "cart": 0,
+            "gift": 628,
+            "no_action": 207
+          }
+        },
+        "personal": {
+          "n": 3581,
+          "paid": 1024,
+          "contacted": 3184,
+          "grossCents": 3936600,
+          "costCents": 142629,
+          "netCents": 3793971,
+          "incrementalCents": 898771,
+          "payRate": 0.2859536442334543,
+          "incrementalCentsPerMember": 250.9832449036582,
+          "allocation": {
+            "menu": 343,
+            "member": 2215,
+            "cart": 0,
+            "gift": 626,
+            "no_action": 397
+          }
+        },
+        "none": {
+          "n": 3581,
+          "paid": 752,
+          "contacted": 0,
+          "grossCents": 2895200,
+          "costCents": 0,
+          "netCents": 2895200,
+          "incrementalCents": 0,
+          "payRate": 0.20999720748394304,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 3581
+          }
+        }
+      },
+      "加购未付": {
+        "uplift": {
+          "n": 3471,
+          "paid": 1051,
+          "contacted": 3283,
+          "grossCents": 3825600,
+          "costCents": 114617,
+          "netCents": 3710983,
+          "incrementalCents": 1760883,
+          "payRate": 0.3027945836934601,
+          "incrementalCentsPerMember": 507.31287813310286,
+          "allocation": {
+            "menu": 0,
+            "member": 309,
+            "cart": 2549,
+            "gift": 425,
+            "no_action": 188
+          }
+        },
+        "explore10": {
+          "n": 3471,
+          "paid": 1029,
+          "contacted": 3195,
+          "grossCents": 3748400,
+          "costCents": 113641,
+          "netCents": 3634759,
+          "incrementalCents": 1684659,
+          "payRate": 0.2964563526361279,
+          "incrementalCentsPerMember": 485.35263612791704,
+          "allocation": {
+            "menu": 63,
+            "member": 336,
+            "cart": 2374,
+            "gift": 422,
+            "no_action": 276
+          }
+        },
+        "stage": {
+          "n": 3471,
+          "paid": 1051,
+          "contacted": 3283,
+          "grossCents": 3825600,
+          "costCents": 114617,
+          "netCents": 3710983,
+          "incrementalCents": 1760883,
+          "payRate": 0.3027945836934601,
+          "incrementalCentsPerMember": 507.31287813310286,
+          "allocation": {
+            "menu": 0,
+            "member": 309,
+            "cart": 2549,
+            "gift": 425,
+            "no_action": 188
+          }
+        },
+        "personal": {
+          "n": 3471,
+          "paid": 1051,
+          "contacted": 3282,
+          "grossCents": 3825600,
+          "costCents": 121965,
+          "netCents": 3703635,
+          "incrementalCents": 1753535,
+          "payRate": 0.3027945836934601,
+          "incrementalCentsPerMember": 505.1959089599539,
+          "allocation": {
+            "menu": 0,
+            "member": 308,
+            "cart": 2519,
+            "gift": 455,
+            "no_action": 189
+          }
+        },
+        "none": {
+          "n": 3471,
+          "paid": 535,
+          "contacted": 0,
+          "grossCents": 1950100,
+          "costCents": 0,
+          "netCents": 1950100,
+          "incrementalCents": 0,
+          "payRate": 0.15413425525785077,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 3471
+          }
+        }
+      },
+      "沉默会员": {
+        "uplift": {
+          "n": 4437,
+          "paid": 358,
+          "contacted": 4186,
+          "grossCents": 975000,
+          "costCents": 191845,
+          "netCents": 783155,
+          "incrementalCents": 426455,
+          "payRate": 0.08068514762226729,
+          "incrementalCentsPerMember": 96.11336488618436,
+          "allocation": {
+            "menu": 1795,
+            "member": 399,
+            "cart": 0,
+            "gift": 1992,
+            "no_action": 251
+          }
+        },
+        "explore10": {
+          "n": 4437,
+          "paid": 349,
+          "contacted": 4049,
+          "grossCents": 951800,
+          "costCents": 182115,
+          "netCents": 769685,
+          "incrementalCents": 412985,
+          "payRate": 0.07865675005634437,
+          "incrementalCentsPerMember": 93.07752986251973,
+          "allocation": {
+            "menu": 1731,
+            "member": 456,
+            "cart": 0,
+            "gift": 1862,
+            "no_action": 388
+          }
+        },
+        "stage": {
+          "n": 4437,
+          "paid": 358,
+          "contacted": 4186,
+          "grossCents": 975000,
+          "costCents": 191845,
+          "netCents": 783155,
+          "incrementalCents": 426455,
+          "payRate": 0.08068514762226729,
+          "incrementalCentsPerMember": 96.11336488618436,
+          "allocation": {
+            "menu": 1795,
+            "member": 399,
+            "cart": 0,
+            "gift": 1992,
+            "no_action": 251
+          }
+        },
+        "personal": {
+          "n": 4437,
+          "paid": 357,
+          "contacted": 4186,
+          "grossCents": 972600,
+          "costCents": 192000,
+          "netCents": 780600,
+          "incrementalCents": 423900,
+          "payRate": 0.08045977011494253,
+          "incrementalCentsPerMember": 95.53752535496957,
+          "allocation": {
+            "menu": 1640,
+            "member": 554,
+            "cart": 0,
+            "gift": 1992,
+            "no_action": 251
+          }
+        },
+        "none": {
+          "n": 4437,
+          "paid": 132,
+          "contacted": 0,
+          "grossCents": 356700,
+          "costCents": 0,
+          "netCents": 356700,
+          "incrementalCents": 0,
+          "payRate": 0.029749830966869506,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 4437
+          }
+        }
+      },
+      "高频熟客": {
+        "uplift": {
+          "n": 3591,
+          "paid": 1323,
+          "contacted": 0,
+          "grossCents": 4864100,
+          "costCents": 0,
+          "netCents": 4864100,
+          "incrementalCents": 0,
+          "payRate": 0.3684210526315789,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 3591
+          }
+        },
+        "explore10": {
+          "n": 3591,
+          "paid": 1324,
+          "contacted": 235,
+          "grossCents": 4870000,
+          "costCents": 16799,
+          "netCents": 4853201,
+          "incrementalCents": -10899,
+          "payRate": 0.3686995265942634,
+          "incrementalCentsPerMember": -3.0350877192982457,
+          "allocation": {
+            "menu": 107,
+            "member": 69,
+            "cart": 0,
+            "gift": 59,
+            "no_action": 3356
+          }
+        },
+        "stage": {
+          "n": 3591,
+          "paid": 1323,
+          "contacted": 0,
+          "grossCents": 4864100,
+          "costCents": 0,
+          "netCents": 4864100,
+          "incrementalCents": 0,
+          "payRate": 0.3684210526315789,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 3591
+          }
+        },
+        "personal": {
+          "n": 3591,
+          "paid": 1317,
+          "contacted": 383,
+          "grossCents": 4845800,
+          "costCents": 745,
+          "netCents": 4845055,
+          "incrementalCents": -19045,
+          "payRate": 0.366750208855472,
+          "incrementalCentsPerMember": -5.303536619326093,
+          "allocation": {
+            "menu": 21,
+            "member": 362,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 3208
+          }
+        },
+        "none": {
+          "n": 3591,
+          "paid": 1323,
+          "contacted": 0,
+          "grossCents": 4864100,
+          "costCents": 0,
+          "netCents": 4864100,
+          "incrementalCents": 0,
+          "payRate": 0.3684210526315789,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 3591
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "totals": {
+      "uplift": {
+        "n": 400000,
+        "paid": 92054,
+        "contacted": 314744,
+        "grossCents": 317925200,
+        "costCents": 11149490,
+        "netCents": 306775710,
+        "incrementalCents": 77045610,
+        "payRate": 0.230135,
+        "incrementalCentsPerMember": 192.614025,
+        "allocation": {
+          "menu": 112715,
+          "member": 78316,
+          "cart": 49627,
+          "gift": 74086,
+          "no_action": 85256
+        }
+      },
+      "explore10": {
+        "n": 400000,
+        "paid": 90658,
+        "contacted": 307578,
+        "grossCents": 313295500,
+        "costCents": 11187172,
+        "netCents": 302108328,
+        "incrementalCents": 72378228,
+        "payRate": 0.226645,
+        "incrementalCentsPerMember": 180.94557,
+        "allocation": {
+          "menu": 110936,
+          "member": 78179,
+          "cart": 46000,
+          "gift": 72463,
+          "no_action": 92422
+        }
+      },
+      "stage": {
+        "n": 400000,
+        "paid": 92128,
+        "contacted": 309739,
+        "grossCents": 318209800,
+        "costCents": 11140025,
+        "netCents": 307069775,
+        "incrementalCents": 77339675,
+        "payRate": 0.23032,
+        "incrementalCentsPerMember": 193.3491875,
+        "allocation": {
+          "menu": 112170,
+          "member": 73856,
+          "cart": 49627,
+          "gift": 74086,
+          "no_action": 90261
+        }
+      },
+      "personal": {
+        "n": 400000,
+        "paid": 92033,
+        "contacted": 317382,
+        "grossCents": 317857200,
+        "costCents": 11429563,
+        "netCents": 306427637,
+        "incrementalCents": 76697537,
+        "payRate": 0.2300825,
+        "incrementalCentsPerMember": 191.7438425,
+        "allocation": {
+          "menu": 110002,
+          "member": 82556,
+          "cart": 49379,
+          "gift": 75445,
+          "no_action": 82618
+        }
+      },
+      "none": {
+        "n": 400000,
+        "paid": 65049,
+        "contacted": 0,
+        "grossCents": 229730100,
+        "costCents": 0,
+        "netCents": 229730100,
+        "incrementalCents": 0,
+        "payRate": 0.1626225,
+        "incrementalCentsPerMember": 0,
+        "allocation": {
+          "menu": 0,
+          "member": 0,
+          "cart": 0,
+          "gift": 0,
+          "no_action": 400000
+        }
+      }
+    },
+    "segments": {
+      "首单新客": {
+        "uplift": {
+          "n": 100226,
+          "paid": 16926,
+          "contacted": 94601,
+          "grossCents": 43569900,
+          "costCents": 2047630,
+          "netCents": 41522270,
+          "incrementalCents": 17112770,
+          "payRate": 0.16887833496298366,
+          "incrementalCentsPerMember": 170.7418234789376,
+          "allocation": {
+            "menu": 73208,
+            "member": 8959,
+            "cart": 0,
+            "gift": 12434,
+            "no_action": 5625
+          }
+        },
+        "explore10": {
+          "n": 100226,
+          "paid": 16577,
+          "contacted": 91081,
+          "grossCents": 42659700,
+          "costCents": 2072465,
+          "netCents": 40587235,
+          "incrementalCents": 16177735,
+          "payRate": 0.1653962045776545,
+          "incrementalCentsPerMember": 161.4125576197793,
+          "allocation": {
+            "menu": 68353,
+            "member": 10064,
+            "cart": 0,
+            "gift": 12664,
+            "no_action": 9145
+          }
+        },
+        "stage": {
+          "n": 100226,
+          "paid": 16926,
+          "contacted": 94601,
+          "grossCents": 43569900,
+          "costCents": 2047630,
+          "netCents": 41522270,
+          "incrementalCents": 17112770,
+          "payRate": 0.16887833496298366,
+          "incrementalCentsPerMember": 170.7418234789376,
+          "allocation": {
+            "menu": 73208,
+            "member": 8959,
+            "cart": 0,
+            "gift": 12434,
+            "no_action": 5625
+          }
+        },
+        "personal": {
+          "n": 100226,
+          "paid": 16950,
+          "contacted": 94489,
+          "grossCents": 43634500,
+          "costCents": 2148682,
+          "netCents": 41485818,
+          "incrementalCents": 17076318,
+          "payRate": 0.16911779378604355,
+          "incrementalCentsPerMember": 170.37812543651347,
+          "allocation": {
+            "menu": 72568,
+            "member": 8853,
+            "cart": 0,
+            "gift": 13068,
+            "no_action": 5737
+          }
+        },
+        "none": {
+          "n": 100226,
+          "paid": 9497,
+          "contacted": 0,
+          "grossCents": 24409500,
+          "costCents": 0,
+          "netCents": 24409500,
+          "incrementalCents": 0,
+          "payRate": 0.09475585177498852,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 100226
+          }
+        }
+      },
+      "临近升级": {
+        "uplift": {
+          "n": 71774,
+          "paid": 20581,
+          "contacted": 64457,
+          "grossCents": 79941700,
+          "costCents": 3149814,
+          "netCents": 76791886,
+          "incrementalCents": 19197886,
+          "payRate": 0.28674729010505196,
+          "incrementalCentsPerMember": 267.47688578036616,
+          "allocation": {
+            "menu": 7772,
+            "member": 43817,
+            "cart": 0,
+            "gift": 12868,
+            "no_action": 7317
+          }
+        },
+        "explore10": {
+          "n": 71774,
+          "paid": 20279,
+          "contacted": 62242,
+          "grossCents": 78739300,
+          "costCents": 3097509,
+          "netCents": 75641791,
+          "incrementalCents": 18047791,
+          "payRate": 0.28253963830913703,
+          "incrementalCentsPerMember": 251.45304706439657,
+          "allocation": {
+            "menu": 8771,
+            "member": 40847,
+            "cart": 0,
+            "gift": 12624,
+            "no_action": 9532
+          }
+        },
+        "stage": {
+          "n": 71774,
+          "paid": 20579,
+          "contacted": 63925,
+          "grossCents": 79933200,
+          "costCents": 3149282,
+          "netCents": 76783918,
+          "incrementalCents": 19189918,
+          "payRate": 0.2867194248613704,
+          "incrementalCentsPerMember": 267.3658706495388,
+          "allocation": {
+            "menu": 7240,
+            "member": 43817,
+            "cart": 0,
+            "gift": 12868,
+            "no_action": 7849
+          }
+        },
+        "personal": {
+          "n": 71774,
+          "paid": 20592,
+          "contacted": 63429,
+          "grossCents": 79980800,
+          "costCents": 3247770,
+          "netCents": 76733030,
+          "incrementalCents": 19139030,
+          "payRate": 0.28690054894530054,
+          "incrementalCentsPerMember": 266.6568673893053,
+          "allocation": {
+            "menu": 6760,
+            "member": 43351,
+            "cart": 0,
+            "gift": 13318,
+            "no_action": 8345
+          }
+        },
+        "none": {
+          "n": 71774,
+          "paid": 14833,
+          "contacted": 0,
+          "grossCents": 57594000,
+          "costCents": 0,
+          "netCents": 57594000,
+          "incrementalCents": 0,
+          "payRate": 0.20666257976426003,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 71774
+          }
+        }
+      },
+      "加购未付": {
+        "uplift": {
+          "n": 67978,
+          "paid": 20480,
+          "contacted": 63721,
+          "grossCents": 75470900,
+          "costCents": 2113135,
+          "netCents": 73357765,
+          "incrementalCents": 33068965,
+          "payRate": 0.30127394156933124,
+          "incrementalCentsPerMember": 486.46569478360647,
+          "allocation": {
+            "menu": 0,
+            "member": 5664,
+            "cart": 49627,
+            "gift": 8430,
+            "no_action": 4257
+          }
+        },
+        "explore10": {
+          "n": 67978,
+          "paid": 19969,
+          "contacted": 61853,
+          "grossCents": 73576700,
+          "costCents": 2110072,
+          "netCents": 71466628,
+          "incrementalCents": 31177828,
+          "payRate": 0.29375680367177615,
+          "incrementalCentsPerMember": 458.6458560122393,
+          "allocation": {
+            "menu": 1206,
+            "member": 6204,
+            "cart": 46000,
+            "gift": 8443,
+            "no_action": 6125
+          }
+        },
+        "stage": {
+          "n": 67978,
+          "paid": 20487,
+          "contacted": 63706,
+          "grossCents": 75491100,
+          "costCents": 2113105,
+          "netCents": 73377995,
+          "incrementalCents": 33089195,
+          "payRate": 0.3013769160610786,
+          "incrementalCentsPerMember": 486.76329106475623,
+          "allocation": {
+            "menu": 0,
+            "member": 5649,
+            "cart": 49627,
+            "gift": 8430,
+            "no_action": 4272
+          }
+        },
+        "personal": {
+          "n": 67978,
+          "paid": 20484,
+          "contacted": 63643,
+          "grossCents": 75490800,
+          "costCents": 2176319,
+          "netCents": 73314481,
+          "incrementalCents": 33025681,
+          "payRate": 0.30133278413604403,
+          "incrementalCentsPerMember": 485.82895936920767,
+          "allocation": {
+            "menu": 0,
+            "member": 5586,
+            "cart": 49379,
+            "gift": 8678,
+            "no_action": 4335
+          }
+        },
+        "none": {
+          "n": 67978,
+          "paid": 10941,
+          "contacted": 0,
+          "grossCents": 40288800,
+          "costCents": 0,
+          "netCents": 40288800,
+          "incrementalCents": 0,
+          "payRate": 0.16094913060107682,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 67978
+          }
+        }
+      },
+      "沉默会员": {
+        "uplift": {
+          "n": 88215,
+          "paid": 7132,
+          "contacted": 83182,
+          "grossCents": 19345000,
+          "costCents": 3821345,
+          "netCents": 15523655,
+          "incrementalCents": 8228155,
+          "payRate": 0.0808479283568554,
+          "incrementalCentsPerMember": 93.27387632488806,
+          "allocation": {
+            "menu": 31735,
+            "member": 11093,
+            "cart": 0,
+            "gift": 40354,
+            "no_action": 5033
+          }
+        },
+        "explore10": {
+          "n": 88215,
+          "paid": 6895,
+          "contacted": 80099,
+          "grossCents": 18694000,
+          "costCents": 3561315,
+          "netCents": 15132685,
+          "incrementalCents": 7837185,
+          "payRate": 0.07816131043473332,
+          "incrementalCentsPerMember": 88.84186362863458,
+          "allocation": {
+            "menu": 30787,
+            "member": 11686,
+            "cart": 0,
+            "gift": 37626,
+            "no_action": 8116
+          }
+        },
+        "stage": {
+          "n": 88215,
+          "paid": 7131,
+          "contacted": 83182,
+          "grossCents": 19342200,
+          "costCents": 3821358,
+          "netCents": 15520842,
+          "incrementalCents": 8225342,
+          "payRate": 0.08083659241625574,
+          "incrementalCentsPerMember": 93.24198832398118,
+          "allocation": {
+            "menu": 31722,
+            "member": 11106,
+            "cart": 0,
+            "gift": 40354,
+            "no_action": 5033
+          }
+        },
+        "personal": {
+          "n": 88215,
+          "paid": 7119,
+          "contacted": 83148,
+          "grossCents": 19306200,
+          "costCents": 3825320,
+          "netCents": 15480880,
+          "incrementalCents": 8185380,
+          "payRate": 0.08070056112905968,
+          "incrementalCentsPerMember": 92.78898146573712,
+          "allocation": {
+            "menu": 27692,
+            "member": 15102,
+            "cart": 0,
+            "gift": 40354,
+            "no_action": 5067
+          }
+        },
+        "none": {
+          "n": 88215,
+          "paid": 2700,
+          "contacted": 0,
+          "grossCents": 7295500,
+          "costCents": 0,
+          "netCents": 7295500,
+          "incrementalCents": 0,
+          "payRate": 0.030607039619112396,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 88215
+          }
+        }
+      },
+      "高频熟客": {
+        "uplift": {
+          "n": 71807,
+          "paid": 26935,
+          "contacted": 8783,
+          "grossCents": 99597700,
+          "costCents": 17566,
+          "netCents": 99580134,
+          "incrementalCents": -562166,
+          "payRate": 0.37510270586433075,
+          "incrementalCentsPerMember": -7.828846769813528,
+          "allocation": {
+            "menu": 0,
+            "member": 8783,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 63024
+          }
+        },
+        "explore10": {
+          "n": 71807,
+          "paid": 26938,
+          "contacted": 12303,
+          "grossCents": 99625800,
+          "costCents": 345811,
+          "netCents": 99279989,
+          "incrementalCents": -862311,
+          "payRate": 0.3751444845210077,
+          "incrementalCentsPerMember": -12.008731739245478,
+          "allocation": {
+            "menu": 1819,
+            "member": 9378,
+            "cart": 0,
+            "gift": 1106,
+            "no_action": 59504
+          }
+        },
+        "stage": {
+          "n": 71807,
+          "paid": 27005,
+          "contacted": 4325,
+          "grossCents": 99873400,
+          "costCents": 8650,
+          "netCents": 99864750,
+          "incrementalCents": -277550,
+          "payRate": 0.3760775411867924,
+          "incrementalCentsPerMember": -3.8652220535602377,
+          "allocation": {
+            "menu": 0,
+            "member": 4325,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 67482
+          }
+        },
+        "personal": {
+          "n": 71807,
+          "paid": 26888,
+          "contacted": 12673,
+          "grossCents": 99444900,
+          "costCents": 31472,
+          "netCents": 99413428,
+          "incrementalCents": -728872,
+          "payRate": 0.37444817357639226,
+          "incrementalCentsPerMember": -10.150431016474718,
+          "allocation": {
+            "menu": 2982,
+            "member": 9664,
+            "cart": 0,
+            "gift": 27,
+            "no_action": 59134
+          }
+        },
+        "none": {
+          "n": 71807,
+          "paid": 27078,
+          "contacted": 0,
+          "grossCents": 100142300,
+          "costCents": 0,
+          "netCents": 100142300,
+          "incrementalCents": 0,
+          "payRate": 0.3770941551659309,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 71807
+          }
+        }
+      }
+    }
+  },
+  "upliftVsStage": {
+    "wins": 4,
+    "ties": 11,
+    "losses": 5,
+    "meanDeltaCents": -14703.25,
+    "ci95Cents": [
+      -36750.001922754374,
+      7343.501922754374
+    ],
+    "relativeNetChange": -0.0009576487949685052,
+    "relativeIncrementalChange": -0.0038022528540493606
+  },
+  "explore10VsStage": {
+    "wins": 0,
+    "ties": 0,
+    "losses": 20,
+    "meanDeltaCents": -248072.35,
+    "ci95Cents": [
+      -275119.9184942611,
+      -221024.7815057389
+    ],
+    "relativeNetChange": -0.016157392892218063,
+    "relativeIncrementalChange": -0.0641513815515775
+  },
+  "upliftVsPersonal": {
+    "wins": 16,
+    "ties": 0,
+    "losses": 4,
+    "meanDeltaCents": 17403.65,
+    "ci95Cents": [
+      -1449.250103650902,
+      36256.55010365091
+    ],
+    "relativeNetChange": 0.0011359060279539995,
+    "relativeIncrementalChange": 0.0045382552506216724
+  },
+  "runs": [
+    {
+      "seed": 20271233,
+      "usable": 75521,
+      "explored": 1819,
+      "forced": 1161,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4509,
+          "contacted": 15479,
+          "grossCents": 15579100,
+          "costCents": 555994,
+          "netCents": 15023106,
+          "incrementalCents": 3858206,
+          "payRate": 0.22545,
+          "incrementalCentsPerMember": 192.9103,
+          "allocation": {
+            "menu": 5917,
+            "member": 3350,
+            "cart": 2459,
+            "gift": 3753,
+            "no_action": 4521
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4421,
+          "contacted": 15114,
+          "grossCents": 15281100,
+          "costCents": 545220,
+          "netCents": 14735880,
+          "incrementalCents": 3570980,
+          "payRate": 0.22105,
+          "incrementalCentsPerMember": 178.549,
+          "allocation": {
+            "menu": 5769,
+            "member": 3411,
+            "cart": 2295,
+            "gift": 3639,
+            "no_action": 4886
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4509,
+          "contacted": 15479,
+          "grossCents": 15579100,
+          "costCents": 555994,
+          "netCents": 15023106,
+          "incrementalCents": 3858206,
+          "payRate": 0.22545,
+          "incrementalCentsPerMember": 192.9103,
+          "allocation": {
+            "menu": 5917,
+            "member": 3350,
+            "cart": 2459,
+            "gift": 3753,
+            "no_action": 4521
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4508,
+          "contacted": 15660,
+          "grossCents": 15574000,
+          "costCents": 575792,
+          "netCents": 14998208,
+          "incrementalCents": 3833308,
+          "payRate": 0.2254,
+          "incrementalCentsPerMember": 191.6654,
+          "allocation": {
+            "menu": 5733,
+            "member": 3627,
+            "cart": 2459,
+            "gift": 3841,
+            "no_action": 4340
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3167,
+          "contacted": 0,
+          "grossCents": 11164900,
+          "costCents": 0,
+          "netCents": 11164900,
+          "incrementalCents": 0,
+          "payRate": 0.15835,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20281240,
+      "usable": 75500,
+      "explored": 1848,
+      "forced": 1166,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4591,
+          "contacted": 15452,
+          "grossCents": 15904800,
+          "costCents": 584470,
+          "netCents": 15320330,
+          "incrementalCents": 3866030,
+          "payRate": 0.22955,
+          "incrementalCentsPerMember": 193.3015,
+          "allocation": {
+            "menu": 6045,
+            "member": 3258,
+            "cart": 2437,
+            "gift": 3712,
+            "no_action": 4548
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4514,
+          "contacted": 15135,
+          "grossCents": 15622300,
+          "costCents": 582111,
+          "netCents": 15040189,
+          "incrementalCents": 3585889,
+          "payRate": 0.2257,
+          "incrementalCentsPerMember": 179.29445,
+          "allocation": {
+            "menu": 5921,
+            "member": 3311,
+            "cart": 2250,
+            "gift": 3653,
+            "no_action": 4865
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4591,
+          "contacted": 15452,
+          "grossCents": 15904800,
+          "costCents": 584470,
+          "netCents": 15320330,
+          "incrementalCents": 3866030,
+          "payRate": 0.22955,
+          "incrementalCentsPerMember": 193.3015,
+          "allocation": {
+            "menu": 6045,
+            "member": 3258,
+            "cart": 2437,
+            "gift": 3712,
+            "no_action": 4548
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4572,
+          "contacted": 16380,
+          "grossCents": 15837100,
+          "costCents": 588670,
+          "netCents": 15248430,
+          "incrementalCents": 3794130,
+          "payRate": 0.2286,
+          "incrementalCentsPerMember": 189.7065,
+          "allocation": {
+            "menu": 5540,
+            "member": 4685,
+            "cart": 2434,
+            "gift": 3721,
+            "no_action": 3620
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3242,
+          "contacted": 0,
+          "grossCents": 11454300,
+          "costCents": 0,
+          "netCents": 11454300,
+          "incrementalCents": 0,
+          "payRate": 0.1621,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20291247,
+      "usable": 75452,
+      "explored": 1904,
+      "forced": 1144,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4670,
+          "contacted": 14869,
+          "grossCents": 16079900,
+          "costCents": 561394,
+          "netCents": 15518506,
+          "incrementalCents": 3857906,
+          "payRate": 0.2335,
+          "incrementalCentsPerMember": 192.8953,
+          "allocation": {
+            "menu": 5322,
+            "member": 3390,
+            "cart": 2470,
+            "gift": 3687,
+            "no_action": 5131
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4613,
+          "contacted": 14579,
+          "grossCents": 15898400,
+          "costCents": 556143,
+          "netCents": 15342257,
+          "incrementalCents": 3681657,
+          "payRate": 0.23065,
+          "incrementalCentsPerMember": 184.08285,
+          "allocation": {
+            "menu": 5289,
+            "member": 3404,
+            "cart": 2294,
+            "gift": 3592,
+            "no_action": 5421
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4670,
+          "contacted": 14869,
+          "grossCents": 16079900,
+          "costCents": 561394,
+          "netCents": 15518506,
+          "incrementalCents": 3857906,
+          "payRate": 0.2335,
+          "incrementalCentsPerMember": 192.8953,
+          "allocation": {
+            "menu": 5322,
+            "member": 3390,
+            "cart": 2470,
+            "gift": 3687,
+            "no_action": 5131
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4668,
+          "contacted": 15035,
+          "grossCents": 16072100,
+          "costCents": 574726,
+          "netCents": 15497374,
+          "incrementalCents": 3836774,
+          "payRate": 0.2334,
+          "incrementalCentsPerMember": 191.8387,
+          "allocation": {
+            "menu": 5270,
+            "member": 3521,
+            "cart": 2470,
+            "gift": 3774,
+            "no_action": 4965
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3307,
+          "contacted": 0,
+          "grossCents": 11660600,
+          "costCents": 0,
+          "netCents": 11660600,
+          "incrementalCents": 0,
+          "payRate": 0.16535,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20301254,
+      "usable": 75502,
+      "explored": 1959,
+      "forced": 1125,
+      "changed": 544,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4627,
+          "contacted": 14972,
+          "grossCents": 15948500,
+          "costCents": 556552,
+          "netCents": 15391948,
+          "incrementalCents": 4055548,
+          "payRate": 0.23135,
+          "incrementalCentsPerMember": 202.7774,
+          "allocation": {
+            "menu": 5374,
+            "member": 3305,
+            "cart": 2498,
+            "gift": 3795,
+            "no_action": 5028
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4551,
+          "contacted": 14688,
+          "grossCents": 15700200,
+          "costCents": 554024,
+          "netCents": 15146176,
+          "incrementalCents": 3809776,
+          "payRate": 0.22755,
+          "incrementalCentsPerMember": 190.4888,
+          "allocation": {
+            "menu": 5298,
+            "member": 3381,
+            "cart": 2318,
+            "gift": 3691,
+            "no_action": 5312
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4630,
+          "contacted": 15516,
+          "grossCents": 15960700,
+          "costCents": 557096,
+          "netCents": 15403604,
+          "incrementalCents": 4067204,
+          "payRate": 0.2315,
+          "incrementalCentsPerMember": 203.3602,
+          "allocation": {
+            "menu": 5918,
+            "member": 3305,
+            "cart": 2498,
+            "gift": 3795,
+            "no_action": 4484
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4623,
+          "contacted": 15772,
+          "grossCents": 15935000,
+          "costCents": 562474,
+          "netCents": 15372526,
+          "incrementalCents": 4036126,
+          "payRate": 0.23115,
+          "incrementalCentsPerMember": 201.8063,
+          "allocation": {
+            "menu": 5648,
+            "member": 3807,
+            "cart": 2498,
+            "gift": 3819,
+            "no_action": 4228
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3222,
+          "contacted": 0,
+          "grossCents": 11336400,
+          "costCents": 0,
+          "netCents": 11336400,
+          "incrementalCents": 0,
+          "payRate": 0.1611,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20311261,
+      "usable": 75447,
+      "explored": 1879,
+      "forced": 1154,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4561,
+          "contacted": 15448,
+          "grossCents": 15727500,
+          "costCents": 584849,
+          "netCents": 15142651,
+          "incrementalCents": 3874651,
+          "payRate": 0.22805,
+          "incrementalCentsPerMember": 193.73255,
+          "allocation": {
+            "menu": 5898,
+            "member": 3351,
+            "cart": 2429,
+            "gift": 3770,
+            "no_action": 4552
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4496,
+          "contacted": 15119,
+          "grossCents": 15514300,
+          "costCents": 585024,
+          "netCents": 14929276,
+          "incrementalCents": 3661276,
+          "payRate": 0.2248,
+          "incrementalCentsPerMember": 183.0638,
+          "allocation": {
+            "menu": 5770,
+            "member": 3415,
+            "cart": 2256,
+            "gift": 3678,
+            "no_action": 4881
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4561,
+          "contacted": 15448,
+          "grossCents": 15727500,
+          "costCents": 584849,
+          "netCents": 15142651,
+          "incrementalCents": 3874651,
+          "payRate": 0.22805,
+          "incrementalCentsPerMember": 193.73255,
+          "allocation": {
+            "menu": 5898,
+            "member": 3351,
+            "cart": 2429,
+            "gift": 3770,
+            "no_action": 4552
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4557,
+          "contacted": 15574,
+          "grossCents": 15717000,
+          "costCents": 590307,
+          "netCents": 15126693,
+          "incrementalCents": 3858693,
+          "payRate": 0.22785,
+          "incrementalCentsPerMember": 192.93465,
+          "allocation": {
+            "menu": 5306,
+            "member": 4048,
+            "cart": 2423,
+            "gift": 3797,
+            "no_action": 4426
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3180,
+          "contacted": 0,
+          "grossCents": 11268000,
+          "costCents": 0,
+          "netCents": 11268000,
+          "incrementalCents": 0,
+          "payRate": 0.159,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20321268,
+      "usable": 75463,
+      "explored": 1938,
+      "forced": 1150,
+      "changed": 1078,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4556,
+          "contacted": 17651,
+          "grossCents": 15747300,
+          "costCents": 555923,
+          "netCents": 15191377,
+          "incrementalCents": 3960677,
+          "payRate": 0.2278,
+          "incrementalCentsPerMember": 198.03385,
+          "allocation": {
+            "menu": 5933,
+            "member": 5487,
+            "cart": 2454,
+            "gift": 3777,
+            "no_action": 2349
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4490,
+          "contacted": 17080,
+          "grossCents": 15533400,
+          "costCents": 569288,
+          "netCents": 14964112,
+          "incrementalCents": 3733412,
+          "payRate": 0.2245,
+          "incrementalCentsPerMember": 186.6706,
+          "allocation": {
+            "menu": 5781,
+            "member": 5328,
+            "cart": 2255,
+            "gift": 3716,
+            "no_action": 2920
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4554,
+          "contacted": 17651,
+          "grossCents": 15742500,
+          "costCents": 557001,
+          "netCents": 15185499,
+          "incrementalCents": 3954799,
+          "payRate": 0.2277,
+          "incrementalCentsPerMember": 197.73995,
+          "allocation": {
+            "menu": 4855,
+            "member": 6565,
+            "cart": 2454,
+            "gift": 3777,
+            "no_action": 2349
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4565,
+          "contacted": 16766,
+          "grossCents": 15779200,
+          "costCents": 560557,
+          "netCents": 15218643,
+          "incrementalCents": 3987943,
+          "payRate": 0.22825,
+          "incrementalCentsPerMember": 199.39715,
+          "allocation": {
+            "menu": 4994,
+            "member": 5541,
+            "cart": 2441,
+            "gift": 3790,
+            "no_action": 3234
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3163,
+          "contacted": 0,
+          "grossCents": 11230700,
+          "costCents": 0,
+          "netCents": 11230700,
+          "incrementalCents": 0,
+          "payRate": 0.15815,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20331275,
+      "usable": 75459,
+      "explored": 1956,
+      "forced": 1106,
+      "changed": 2173,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4667,
+          "contacted": 17151,
+          "grossCents": 16093000,
+          "costCents": 580318,
+          "netCents": 15512682,
+          "incrementalCents": 3618082,
+          "payRate": 0.23335,
+          "incrementalCentsPerMember": 180.9041,
+          "allocation": {
+            "menu": 5431,
+            "member": 5567,
+            "cart": 2453,
+            "gift": 3700,
+            "no_action": 2849
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4602,
+          "contacted": 16604,
+          "grossCents": 15873900,
+          "costCents": 592675,
+          "netCents": 15281225,
+          "incrementalCents": 3386625,
+          "payRate": 0.2301,
+          "incrementalCentsPerMember": 169.33125,
+          "allocation": {
+            "menu": 5364,
+            "member": 5361,
+            "cart": 2257,
+            "gift": 3622,
+            "no_action": 3396
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4699,
+          "contacted": 14978,
+          "grossCents": 16224600,
+          "costCents": 575972,
+          "netCents": 15648628,
+          "incrementalCents": 3754028,
+          "payRate": 0.23495,
+          "incrementalCentsPerMember": 187.7014,
+          "allocation": {
+            "menu": 5431,
+            "member": 3394,
+            "cart": 2453,
+            "gift": 3700,
+            "no_action": 5022
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4690,
+          "contacted": 16222,
+          "grossCents": 16192100,
+          "costCents": 606091,
+          "netCents": 15586009,
+          "incrementalCents": 3691409,
+          "payRate": 0.2345,
+          "incrementalCentsPerMember": 184.57045,
+          "allocation": {
+            "menu": 5284,
+            "member": 4669,
+            "cart": 2449,
+            "gift": 3820,
+            "no_action": 3778
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3378,
+          "contacted": 0,
+          "grossCents": 11894600,
+          "costCents": 0,
+          "netCents": 11894600,
+          "incrementalCents": 0,
+          "payRate": 0.1689,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20341282,
+      "usable": 75525,
+      "explored": 1887,
+      "forced": 1153,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4569,
+          "contacted": 14901,
+          "grossCents": 15732000,
+          "costCents": 509462,
+          "netCents": 15222538,
+          "incrementalCents": 3622038,
+          "payRate": 0.22845,
+          "incrementalCentsPerMember": 181.1019,
+          "allocation": {
+            "menu": 5482,
+            "member": 3391,
+            "cart": 2474,
+            "gift": 3554,
+            "no_action": 5099
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4508,
+          "contacted": 14644,
+          "grossCents": 15530700,
+          "costCents": 517946,
+          "netCents": 15012754,
+          "incrementalCents": 3412254,
+          "payRate": 0.2254,
+          "incrementalCentsPerMember": 170.6127,
+          "allocation": {
+            "menu": 5429,
+            "member": 3437,
+            "cart": 2285,
+            "gift": 3493,
+            "no_action": 5356
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4569,
+          "contacted": 14901,
+          "grossCents": 15732000,
+          "costCents": 509462,
+          "netCents": 15222538,
+          "incrementalCents": 3622038,
+          "payRate": 0.22845,
+          "incrementalCentsPerMember": 181.1019,
+          "allocation": {
+            "menu": 5482,
+            "member": 3391,
+            "cart": 2474,
+            "gift": 3554,
+            "no_action": 5099
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4567,
+          "contacted": 16106,
+          "grossCents": 15730800,
+          "costCents": 568700,
+          "netCents": 15162100,
+          "incrementalCents": 3561600,
+          "payRate": 0.22835,
+          "incrementalCentsPerMember": 178.08,
+          "allocation": {
+            "menu": 5576,
+            "member": 4474,
+            "cart": 2272,
+            "gift": 3784,
+            "no_action": 3894
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3295,
+          "contacted": 0,
+          "grossCents": 11600500,
+          "costCents": 0,
+          "netCents": 11600500,
+          "incrementalCents": 0,
+          "payRate": 0.16475,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20351289,
+      "usable": 75329,
+      "explored": 1850,
+      "forced": 1121,
+      "changed": 532,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4736,
+          "contacted": 15419,
+          "grossCents": 16446400,
+          "costCents": 547602,
+          "netCents": 15898798,
+          "incrementalCents": 3753898,
+          "payRate": 0.2368,
+          "incrementalCentsPerMember": 187.6949,
+          "allocation": {
+            "menu": 5977,
+            "member": 3313,
+            "cart": 2415,
+            "gift": 3714,
+            "no_action": 4581
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4678,
+          "contacted": 15105,
+          "grossCents": 16259200,
+          "costCents": 546871,
+          "netCents": 15712329,
+          "incrementalCents": 3567429,
+          "payRate": 0.2339,
+          "incrementalCentsPerMember": 178.37145,
+          "allocation": {
+            "menu": 5851,
+            "member": 3406,
+            "cart": 2236,
+            "gift": 3612,
+            "no_action": 4895
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4734,
+          "contacted": 14887,
+          "grossCents": 16437700,
+          "costCents": 547070,
+          "netCents": 15890630,
+          "incrementalCents": 3745730,
+          "payRate": 0.2367,
+          "incrementalCentsPerMember": 187.2865,
+          "allocation": {
+            "menu": 5445,
+            "member": 3313,
+            "cart": 2415,
+            "gift": 3714,
+            "no_action": 5113
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4731,
+          "contacted": 15147,
+          "grossCents": 16429800,
+          "costCents": 562505,
+          "netCents": 15867295,
+          "incrementalCents": 3722395,
+          "payRate": 0.23655,
+          "incrementalCentsPerMember": 186.11975,
+          "allocation": {
+            "menu": 5209,
+            "member": 3748,
+            "cart": 2408,
+            "gift": 3782,
+            "no_action": 4853
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3419,
+          "contacted": 0,
+          "grossCents": 12144900,
+          "costCents": 0,
+          "netCents": 12144900,
+          "incrementalCents": 0,
+          "payRate": 0.17095,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20361296,
+      "usable": 75498,
+      "explored": 1899,
+      "forced": 1119,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4531,
+          "contacted": 15559,
+          "grossCents": 15734000,
+          "costCents": 517895,
+          "netCents": 15216105,
+          "incrementalCents": 3796305,
+          "payRate": 0.22655,
+          "incrementalCentsPerMember": 189.81525,
+          "allocation": {
+            "menu": 6011,
+            "member": 3351,
+            "cart": 2520,
+            "gift": 3677,
+            "no_action": 4441
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4468,
+          "contacted": 15229,
+          "grossCents": 15530600,
+          "costCents": 524425,
+          "netCents": 15006175,
+          "incrementalCents": 3586375,
+          "payRate": 0.2234,
+          "incrementalCentsPerMember": 179.31875,
+          "allocation": {
+            "menu": 5905,
+            "member": 3391,
+            "cart": 2332,
+            "gift": 3601,
+            "no_action": 4771
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4531,
+          "contacted": 15559,
+          "grossCents": 15734000,
+          "costCents": 517895,
+          "netCents": 15216105,
+          "incrementalCents": 3796305,
+          "payRate": 0.22655,
+          "incrementalCentsPerMember": 189.81525,
+          "allocation": {
+            "menu": 6011,
+            "member": 3351,
+            "cart": 2520,
+            "gift": 3677,
+            "no_action": 4441
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4540,
+          "contacted": 15862,
+          "grossCents": 15752000,
+          "costCents": 563511,
+          "netCents": 15188489,
+          "incrementalCents": 3768689,
+          "payRate": 0.227,
+          "incrementalCentsPerMember": 188.43445,
+          "allocation": {
+            "menu": 5433,
+            "member": 3924,
+            "cart": 2520,
+            "gift": 3985,
+            "no_action": 4138
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3214,
+          "contacted": 0,
+          "grossCents": 11419800,
+          "costCents": 0,
+          "netCents": 11419800,
+          "incrementalCents": 0,
+          "payRate": 0.1607,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20371303,
+      "usable": 75449,
+      "explored": 1847,
+      "forced": 1161,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4552,
+          "contacted": 15430,
+          "grossCents": 15608700,
+          "costCents": 574214,
+          "netCents": 15034486,
+          "incrementalCents": 3893986,
+          "payRate": 0.2276,
+          "incrementalCentsPerMember": 194.6993,
+          "allocation": {
+            "menu": 6103,
+            "member": 3274,
+            "cart": 2411,
+            "gift": 3642,
+            "no_action": 4570
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4478,
+          "contacted": 15111,
+          "grossCents": 15373800,
+          "costCents": 568163,
+          "netCents": 14805637,
+          "incrementalCents": 3665137,
+          "payRate": 0.2239,
+          "incrementalCentsPerMember": 183.25685,
+          "allocation": {
+            "menu": 5995,
+            "member": 3312,
+            "cart": 2236,
+            "gift": 3568,
+            "no_action": 4889
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4552,
+          "contacted": 15430,
+          "grossCents": 15608700,
+          "costCents": 574214,
+          "netCents": 15034486,
+          "incrementalCents": 3893986,
+          "payRate": 0.2276,
+          "incrementalCentsPerMember": 194.6993,
+          "allocation": {
+            "menu": 6103,
+            "member": 3274,
+            "cart": 2411,
+            "gift": 3642,
+            "no_action": 4570
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4549,
+          "contacted": 15584,
+          "grossCents": 15599900,
+          "costCents": 574608,
+          "netCents": 15025292,
+          "incrementalCents": 3884792,
+          "payRate": 0.22745,
+          "incrementalCentsPerMember": 194.2396,
+          "allocation": {
+            "menu": 6013,
+            "member": 3519,
+            "cart": 2411,
+            "gift": 3641,
+            "no_action": 4416
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3181,
+          "contacted": 0,
+          "grossCents": 11140500,
+          "costCents": 0,
+          "netCents": 11140500,
+          "incrementalCents": 0,
+          "payRate": 0.15905,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20381310,
+      "usable": 75509,
+      "explored": 1902,
+      "forced": 1149,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4673,
+          "contacted": 15463,
+          "grossCents": 16231900,
+          "costCents": 537445,
+          "netCents": 15694455,
+          "incrementalCents": 4029855,
+          "payRate": 0.23365,
+          "incrementalCentsPerMember": 201.49275,
+          "allocation": {
+            "menu": 5924,
+            "member": 3347,
+            "cart": 2545,
+            "gift": 3647,
+            "no_action": 4537
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4606,
+          "contacted": 15158,
+          "grossCents": 16017000,
+          "costCents": 559457,
+          "netCents": 15457543,
+          "incrementalCents": 3792943,
+          "payRate": 0.2303,
+          "incrementalCentsPerMember": 189.64715,
+          "allocation": {
+            "menu": 5805,
+            "member": 3384,
+            "cart": 2366,
+            "gift": 3603,
+            "no_action": 4842
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4673,
+          "contacted": 15463,
+          "grossCents": 16231900,
+          "costCents": 537445,
+          "netCents": 15694455,
+          "incrementalCents": 4029855,
+          "payRate": 0.23365,
+          "incrementalCentsPerMember": 201.49275,
+          "allocation": {
+            "menu": 5924,
+            "member": 3347,
+            "cart": 2545,
+            "gift": 3647,
+            "no_action": 4537
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4660,
+          "contacted": 15865,
+          "grossCents": 16185500,
+          "costCents": 549967,
+          "netCents": 15635533,
+          "incrementalCents": 3970933,
+          "payRate": 0.233,
+          "incrementalCentsPerMember": 198.54665,
+          "allocation": {
+            "menu": 6066,
+            "member": 3567,
+            "cart": 2545,
+            "gift": 3687,
+            "no_action": 4135
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3277,
+          "contacted": 0,
+          "grossCents": 11664600,
+          "costCents": 0,
+          "netCents": 11664600,
+          "incrementalCents": 0,
+          "payRate": 0.16385,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20391317,
+      "usable": 75410,
+      "explored": 1890,
+      "forced": 1115,
+      "changed": 2285,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4511,
+          "contacted": 17647,
+          "grossCents": 15625800,
+          "costCents": 547462,
+          "netCents": 15078338,
+          "incrementalCents": 3686938,
+          "payRate": 0.22555,
+          "incrementalCentsPerMember": 184.3469,
+          "allocation": {
+            "menu": 4807,
+            "member": 6680,
+            "cart": 2513,
+            "gift": 3647,
+            "no_action": 2353
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4444,
+          "contacted": 17109,
+          "grossCents": 15416300,
+          "costCents": 544419,
+          "netCents": 14871881,
+          "incrementalCents": 3480481,
+          "payRate": 0.2222,
+          "incrementalCentsPerMember": 174.02405,
+          "allocation": {
+            "menu": 4818,
+            "member": 6395,
+            "cart": 2333,
+            "gift": 3563,
+            "no_action": 2891
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4549,
+          "contacted": 15362,
+          "grossCents": 15769900,
+          "costCents": 542892,
+          "netCents": 15227008,
+          "incrementalCents": 3835608,
+          "payRate": 0.22745,
+          "incrementalCentsPerMember": 191.7804,
+          "allocation": {
+            "menu": 4807,
+            "member": 4395,
+            "cart": 2513,
+            "gift": 3647,
+            "no_action": 4638
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4528,
+          "contacted": 16380,
+          "grossCents": 15691100,
+          "costCents": 544689,
+          "netCents": 15146411,
+          "incrementalCents": 3755011,
+          "payRate": 0.2264,
+          "incrementalCentsPerMember": 187.75055,
+          "allocation": {
+            "menu": 5051,
+            "member": 5169,
+            "cart": 2512,
+            "gift": 3648,
+            "no_action": 3620
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3220,
+          "contacted": 0,
+          "grossCents": 11391400,
+          "costCents": 0,
+          "netCents": 11391400,
+          "incrementalCents": 0,
+          "payRate": 0.161,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20401324,
+      "usable": 75434,
+      "explored": 1842,
+      "forced": 1147,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4566,
+          "contacted": 17666,
+          "grossCents": 15840200,
+          "costCents": 584622,
+          "netCents": 15255578,
+          "incrementalCents": 3795478,
+          "payRate": 0.2283,
+          "incrementalCentsPerMember": 189.7739,
+          "allocation": {
+            "menu": 4858,
+            "member": 6526,
+            "cart": 2556,
+            "gift": 3726,
+            "no_action": 2334
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4501,
+          "contacted": 17120,
+          "grossCents": 15632200,
+          "costCents": 578166,
+          "netCents": 15054034,
+          "incrementalCents": 3593934,
+          "payRate": 0.22505,
+          "incrementalCentsPerMember": 179.6967,
+          "allocation": {
+            "menu": 4809,
+            "member": 6271,
+            "cart": 2365,
+            "gift": 3675,
+            "no_action": 2880
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4566,
+          "contacted": 17666,
+          "grossCents": 15840200,
+          "costCents": 584622,
+          "netCents": 15255578,
+          "incrementalCents": 3795478,
+          "payRate": 0.2283,
+          "incrementalCentsPerMember": 189.7739,
+          "allocation": {
+            "menu": 4858,
+            "member": 6526,
+            "cart": 2556,
+            "gift": 3726,
+            "no_action": 2334
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4576,
+          "contacted": 16790,
+          "grossCents": 15877300,
+          "costCents": 585420,
+          "netCents": 15291880,
+          "incrementalCents": 3831780,
+          "payRate": 0.2288,
+          "incrementalCentsPerMember": 191.589,
+          "allocation": {
+            "menu": 5065,
+            "member": 5440,
+            "cart": 2547,
+            "gift": 3738,
+            "no_action": 3210
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3249,
+          "contacted": 0,
+          "grossCents": 11460100,
+          "costCents": 0,
+          "netCents": 11460100,
+          "incrementalCents": 0,
+          "payRate": 0.16245,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20411331,
+      "usable": 75513,
+      "explored": 1944,
+      "forced": 1129,
+      "changed": 306,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4664,
+          "contacted": 14533,
+          "grossCents": 16047900,
+          "costCents": 534335,
+          "netCents": 15513565,
+          "incrementalCents": 3944665,
+          "payRate": 0.2332,
+          "incrementalCentsPerMember": 197.23325,
+          "allocation": {
+            "menu": 5350,
+            "member": 3027,
+            "cart": 2521,
+            "gift": 3635,
+            "no_action": 5467
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4588,
+          "contacted": 14294,
+          "grossCents": 15802800,
+          "costCents": 541818,
+          "netCents": 15260982,
+          "incrementalCents": 3692082,
+          "payRate": 0.2294,
+          "incrementalCentsPerMember": 184.6041,
+          "allocation": {
+            "menu": 5287,
+            "member": 3134,
+            "cart": 2335,
+            "gift": 3538,
+            "no_action": 5706
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4682,
+          "contacted": 14839,
+          "grossCents": 16110200,
+          "costCents": 534947,
+          "netCents": 15575253,
+          "incrementalCents": 4006353,
+          "payRate": 0.2341,
+          "incrementalCentsPerMember": 200.31765,
+          "allocation": {
+            "menu": 5350,
+            "member": 3333,
+            "cart": 2521,
+            "gift": 3635,
+            "no_action": 5161
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4656,
+          "contacted": 16215,
+          "grossCents": 16018800,
+          "costCents": 546490,
+          "netCents": 15472310,
+          "incrementalCents": 3903410,
+          "payRate": 0.2328,
+          "incrementalCentsPerMember": 195.1705,
+          "allocation": {
+            "menu": 5735,
+            "member": 4280,
+            "cart": 2521,
+            "gift": 3679,
+            "no_action": 3785
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3302,
+          "contacted": 0,
+          "grossCents": 11568900,
+          "costCents": 0,
+          "netCents": 11568900,
+          "incrementalCents": 0,
+          "payRate": 0.1651,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20421338,
+      "usable": 75480,
+      "explored": 1893,
+      "forced": 1088,
+      "changed": 321,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4585,
+          "contacted": 15612,
+          "grossCents": 15956400,
+          "costCents": 561363,
+          "netCents": 15395037,
+          "incrementalCents": 3806637,
+          "payRate": 0.22925,
+          "incrementalCentsPerMember": 190.33185,
+          "allocation": {
+            "menu": 6077,
+            "member": 3341,
+            "cart": 2472,
+            "gift": 3722,
+            "no_action": 4388
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4515,
+          "contacted": 15250,
+          "grossCents": 15722100,
+          "costCents": 563242,
+          "netCents": 15158858,
+          "incrementalCents": 3570458,
+          "payRate": 0.22575,
+          "incrementalCentsPerMember": 178.5229,
+          "allocation": {
+            "menu": 5955,
+            "member": 3367,
+            "cart": 2303,
+            "gift": 3625,
+            "no_action": 4750
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4574,
+          "contacted": 15291,
+          "grossCents": 15914300,
+          "costCents": 560721,
+          "netCents": 15353579,
+          "incrementalCents": 3765179,
+          "payRate": 0.2287,
+          "incrementalCentsPerMember": 188.25895,
+          "allocation": {
+            "menu": 6077,
+            "member": 3020,
+            "cart": 2472,
+            "gift": 3722,
+            "no_action": 4709
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4582,
+          "contacted": 15347,
+          "grossCents": 15948400,
+          "costCents": 601438,
+          "netCents": 15346962,
+          "incrementalCents": 3758562,
+          "payRate": 0.2291,
+          "incrementalCentsPerMember": 187.9281,
+          "allocation": {
+            "menu": 5834,
+            "member": 3131,
+            "cart": 2470,
+            "gift": 3912,
+            "no_action": 4653
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3245,
+          "contacted": 0,
+          "grossCents": 11588400,
+          "costCents": 0,
+          "netCents": 11588400,
+          "incrementalCents": 0,
+          "payRate": 0.16225,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20431345,
+      "usable": 75435,
+      "explored": 1889,
+      "forced": 1088,
+      "changed": 1065,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4755,
+          "contacted": 14967,
+          "grossCents": 16490500,
+          "costCents": 593512,
+          "netCents": 15896988,
+          "incrementalCents": 4003588,
+          "payRate": 0.23775,
+          "incrementalCentsPerMember": 200.1794,
+          "allocation": {
+            "menu": 4306,
+            "member": 4355,
+            "cart": 2528,
+            "gift": 3778,
+            "no_action": 5033
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4668,
+          "contacted": 14693,
+          "grossCents": 16187900,
+          "costCents": 597306,
+          "netCents": 15590594,
+          "incrementalCents": 3697194,
+          "payRate": 0.2334,
+          "incrementalCentsPerMember": 184.8597,
+          "allocation": {
+            "menu": 4342,
+            "member": 4308,
+            "cart": 2342,
+            "gift": 3701,
+            "no_action": 5307
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4756,
+          "contacted": 14967,
+          "grossCents": 16492500,
+          "costCents": 592447,
+          "netCents": 15900053,
+          "incrementalCents": 4006653,
+          "payRate": 0.2378,
+          "incrementalCentsPerMember": 200.33265,
+          "allocation": {
+            "menu": 5371,
+            "member": 3290,
+            "cart": 2528,
+            "gift": 3778,
+            "no_action": 5033
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4746,
+          "contacted": 15629,
+          "grossCents": 16454700,
+          "costCents": 600606,
+          "netCents": 15854094,
+          "incrementalCents": 3960694,
+          "payRate": 0.2373,
+          "incrementalCentsPerMember": 198.0347,
+          "allocation": {
+            "menu": 4988,
+            "member": 4297,
+            "cart": 2528,
+            "gift": 3816,
+            "no_action": 4371
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3333,
+          "contacted": 0,
+          "grossCents": 11893400,
+          "costCents": 0,
+          "netCents": 11893400,
+          "incrementalCents": 0,
+          "payRate": 0.16665,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20441352,
+      "usable": 75429,
+      "explored": 1919,
+      "forced": 1157,
+      "changed": 544,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4574,
+          "contacted": 15442,
+          "grossCents": 15689200,
+          "costCents": 540347,
+          "netCents": 15148853,
+          "incrementalCents": 3822353,
+          "payRate": 0.2287,
+          "incrementalCentsPerMember": 191.11765,
+          "allocation": {
+            "menu": 5929,
+            "member": 3305,
+            "cart": 2508,
+            "gift": 3700,
+            "no_action": 4558
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4516,
+          "contacted": 15101,
+          "grossCents": 15500000,
+          "costCents": 537811,
+          "netCents": 14962189,
+          "incrementalCents": 3635689,
+          "payRate": 0.2258,
+          "incrementalCentsPerMember": 181.78445,
+          "allocation": {
+            "menu": 5814,
+            "member": 3340,
+            "cart": 2333,
+            "gift": 3614,
+            "no_action": 4899
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4571,
+          "contacted": 14898,
+          "grossCents": 15677200,
+          "costCents": 539803,
+          "netCents": 15137397,
+          "incrementalCents": 3810897,
+          "payRate": 0.22855,
+          "incrementalCentsPerMember": 190.54485,
+          "allocation": {
+            "menu": 5385,
+            "member": 3305,
+            "cart": 2508,
+            "gift": 3700,
+            "no_action": 5102
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4574,
+          "contacted": 15163,
+          "grossCents": 15684600,
+          "costCents": 549747,
+          "netCents": 15134853,
+          "incrementalCents": 3808353,
+          "payRate": 0.2287,
+          "incrementalCentsPerMember": 190.41765,
+          "allocation": {
+            "menu": 5199,
+            "member": 3699,
+            "cart": 2508,
+            "gift": 3757,
+            "no_action": 4837
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3238,
+          "contacted": 0,
+          "grossCents": 11326500,
+          "costCents": 0,
+          "netCents": 11326500,
+          "incrementalCents": 0,
+          "payRate": 0.1619,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20451359,
+      "usable": 75471,
+      "explored": 1920,
+      "forced": 1126,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4555,
+          "contacted": 15532,
+          "grossCents": 15645700,
+          "costCents": 565929,
+          "netCents": 15079771,
+          "incrementalCents": 4048671,
+          "payRate": 0.22775,
+          "incrementalCentsPerMember": 202.43355,
+          "allocation": {
+            "menu": 5980,
+            "member": 3362,
+            "cart": 2443,
+            "gift": 3747,
+            "no_action": 4468
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4472,
+          "contacted": 15216,
+          "grossCents": 15361300,
+          "costCents": 561636,
+          "netCents": 14799664,
+          "incrementalCents": 3768564,
+          "payRate": 0.2236,
+          "incrementalCentsPerMember": 188.4282,
+          "allocation": {
+            "menu": 5855,
+            "member": 3440,
+            "cart": 2265,
+            "gift": 3656,
+            "no_action": 4784
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4555,
+          "contacted": 15532,
+          "grossCents": 15645700,
+          "costCents": 565929,
+          "netCents": 15079771,
+          "incrementalCents": 4048671,
+          "payRate": 0.22775,
+          "incrementalCentsPerMember": 202.43355,
+          "allocation": {
+            "menu": 5980,
+            "member": 3362,
+            "cart": 2443,
+            "gift": 3747,
+            "no_action": 4468
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4542,
+          "contacted": 16331,
+          "grossCents": 15594500,
+          "costCents": 567251,
+          "netCents": 15027249,
+          "incrementalCents": 3996149,
+          "payRate": 0.2271,
+          "incrementalCentsPerMember": 199.80745,
+          "allocation": {
+            "menu": 6277,
+            "member": 3860,
+            "cart": 2442,
+            "gift": 3752,
+            "no_action": 3669
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3147,
+          "contacted": 0,
+          "grossCents": 11031100,
+          "costCents": 0,
+          "netCents": 11031100,
+          "incrementalCents": 0,
+          "payRate": 0.15735,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    },
+    {
+      "seed": 20461366,
+      "usable": 75345,
+      "explored": 1899,
+      "forced": 1159,
+      "changed": 0,
+      "totals": {
+        "uplift": {
+          "n": 20000,
+          "paid": 4602,
+          "contacted": 15551,
+          "grossCents": 15796400,
+          "costCents": 555802,
+          "netCents": 15240598,
+          "incrementalCents": 3750098,
+          "payRate": 0.2301,
+          "incrementalCentsPerMember": 187.5049,
+          "allocation": {
+            "menu": 5991,
+            "member": 3336,
+            "cart": 2521,
+            "gift": 3703,
+            "no_action": 4449
+          }
+        },
+        "explore10": {
+          "n": 20000,
+          "paid": 4529,
+          "contacted": 15229,
+          "grossCents": 15538000,
+          "costCents": 561427,
+          "netCents": 14976573,
+          "incrementalCents": 3486073,
+          "payRate": 0.22645,
+          "incrementalCentsPerMember": 174.30365,
+          "allocation": {
+            "menu": 5879,
+            "member": 3383,
+            "cart": 2344,
+            "gift": 3623,
+            "no_action": 4771
+          }
+        },
+        "stage": {
+          "n": 20000,
+          "paid": 4602,
+          "contacted": 15551,
+          "grossCents": 15796400,
+          "costCents": 555802,
+          "netCents": 15240598,
+          "incrementalCents": 3750098,
+          "payRate": 0.2301,
+          "incrementalCentsPerMember": 187.5049,
+          "allocation": {
+            "menu": 5991,
+            "member": 3336,
+            "cart": 2521,
+            "gift": 3703,
+            "no_action": 4449
+          }
+        },
+        "personal": {
+          "n": 20000,
+          "paid": 4599,
+          "contacted": 15554,
+          "grossCents": 15783300,
+          "costCents": 556014,
+          "netCents": 15227286,
+          "incrementalCents": 3736786,
+          "payRate": 0.22995,
+          "incrementalCentsPerMember": 186.8393,
+          "allocation": {
+            "menu": 5781,
+            "member": 3550,
+            "cart": 2521,
+            "gift": 3702,
+            "no_action": 4446
+          }
+        },
+        "none": {
+          "n": 20000,
+          "paid": 3270,
+          "contacted": 0,
+          "grossCents": 11490500,
+          "costCents": 0,
+          "netCents": 11490500,
+          "incrementalCents": 0,
+          "payRate": 0.1635,
+          "incrementalCentsPerMember": 0,
+          "allocation": {
+            "menu": 0,
+            "member": 0,
+            "cart": 0,
+            "gift": 0,
+            "no_action": 20000
+          }
+        }
+      }
+    }
+  ]
+}

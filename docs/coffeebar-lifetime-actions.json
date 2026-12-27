@@ -1,0 +1,3594 @@
+{
+  "arms": [
+    {
+      "id": "personal",
+      "name": "个性化净收益"
+    },
+    {
+      "id": "rules",
+      "name": "固定运营规则"
+    },
+    {
+      "id": "none",
+      "name": "不触达"
+    }
+  ],
+  "seed": 49172026,
+  "rounds": 1,
+  "n": 100000,
+  "stages": [
+    {
+      "name": "首单新客",
+      "masks": {
+        "16": 1413,
+        "17": 3700,
+        "18": 2292,
+        "19": 6009,
+        "24": 1175,
+        "25": 3260,
+        "26": 1919,
+        "27": 5185
+      },
+      "cells": {
+        "25": {
+          "i": 0,
+          "j": 1,
+          "x": "menu",
+          "y": "menu",
+          "n": 18015,
+          "forced": 0,
+          "a": {
+            "paid": 3067,
+            "gross": 8046800,
+            "cost": 18015,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 151100
+          },
+          "b": {
+            "paid": 3067,
+            "gross": 8046800,
+            "cost": 18015,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 151100
+          },
+          "example": 9
+        },
+        "34": {
+          "i": 0,
+          "j": 1,
+          "x": "member",
+          "y": "no_action",
+          "n": 2305,
+          "forced": 0,
+          "a": {
+            "paid": 245,
+            "gross": 639100,
+            "cost": 4610,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 14200
+          },
+          "b": {
+            "paid": 201,
+            "gross": 527100,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 14200
+          },
+          "example": 12
+        },
+        "40": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "menu",
+          "n": 139,
+          "forced": 0,
+          "a": {
+            "paid": 35,
+            "gross": 95100,
+            "cost": 24234,
+            "gift": 23400,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 33,
+            "gross": 91000,
+            "cost": 139,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 15
+        },
+        "44": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "no_action",
+          "n": 3081,
+          "forced": 0,
+          "a": {
+            "paid": 603,
+            "gross": 1556000,
+            "cost": 454986,
+            "gift": 436500,
+            "coupon": 0,
+            "refund": 33000
+          },
+          "b": {
+            "paid": 292,
+            "gross": 763500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 21600
+          },
+          "example": 4
+        },
+        "49": {
+          "i": 0,
+          "j": 1,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 1413,
+          "forced": 1413,
+          "a": {
+            "paid": 134,
+            "gross": 335500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 1800
+          },
+          "b": {
+            "paid": 134,
+            "gross": 335500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 1800
+          },
+          "example": 0
+        },
+        "54": {
+          "i": 0,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 18015,
+          "forced": 0,
+          "a": {
+            "paid": 3067,
+            "gross": 8046800,
+            "cost": 18015,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 151100
+          },
+          "b": {
+            "paid": 1689,
+            "gross": 4465100,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 93200
+          },
+          "example": 9
+        },
+        "59": {
+          "i": 0,
+          "j": 2,
+          "x": "member",
+          "y": "no_action",
+          "n": 2305,
+          "forced": 0,
+          "a": {
+            "paid": 245,
+            "gross": 639100,
+            "cost": 4610,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 14200
+          },
+          "b": {
+            "paid": 201,
+            "gross": 527100,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 14200
+          },
+          "example": 12
+        },
+        "69": {
+          "i": 0,
+          "j": 2,
+          "x": "gift",
+          "y": "no_action",
+          "n": 3220,
+          "forced": 0,
+          "a": {
+            "paid": 638,
+            "gross": 1651100,
+            "cost": 479220,
+            "gift": 459900,
+            "coupon": 0,
+            "refund": 33000
+          },
+          "b": {
+            "paid": 312,
+            "gross": 820800,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 21600
+          },
+          "example": 4
+        },
+        "74": {
+          "i": 0,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 1413,
+          "forced": 1413,
+          "a": {
+            "paid": 134,
+            "gross": 335500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 1800
+          },
+          "b": {
+            "paid": 134,
+            "gross": 335500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 1800
+          },
+          "example": 0
+        },
+        "129": {
+          "i": 1,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 18154,
+          "forced": 0,
+          "a": {
+            "paid": 3100,
+            "gross": 8137800,
+            "cost": 18154,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 151100
+          },
+          "b": {
+            "paid": 1709,
+            "gross": 4522400,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 93200
+          },
+          "example": 9
+        },
+        "149": {
+          "i": 1,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 6799,
+          "forced": 1413,
+          "a": {
+            "paid": 627,
+            "gross": 1626100,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 37600
+          },
+          "b": {
+            "paid": 627,
+            "gross": 1626100,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 37600
+          },
+          "example": 0
+        }
+      }
+    },
+    {
+      "name": "临近升级",
+      "masks": {
+        "16": 1052,
+        "17": 2819,
+        "18": 1624,
+        "19": 4269,
+        "24": 840,
+        "25": 2268,
+        "26": 1457,
+        "27": 3685
+      },
+      "cells": {
+        "25": {
+          "i": 0,
+          "j": 1,
+          "x": "menu",
+          "y": "menu",
+          "n": 2444,
+          "forced": 0,
+          "a": {
+            "paid": 515,
+            "gross": 2138600,
+            "cost": 2444,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 38000
+          },
+          "b": {
+            "paid": 515,
+            "gross": 2138600,
+            "cost": 2444,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 38000
+          },
+          "example": 1
+        },
+        "31": {
+          "i": 0,
+          "j": 1,
+          "x": "member",
+          "y": "member",
+          "n": 10941,
+          "forced": 0,
+          "a": {
+            "paid": 3178,
+            "gross": 13084600,
+            "cost": 21882,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 231600
+          },
+          "b": {
+            "paid": 3178,
+            "gross": 13084600,
+            "cost": 21882,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 231600
+          },
+          "example": 13
+        },
+        "40": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "menu",
+          "n": 2264,
+          "forced": 0,
+          "a": {
+            "paid": 725,
+            "gross": 2918800,
+            "cost": 517584,
+            "gift": 504000,
+            "coupon": 0,
+            "refund": 52900
+          },
+          "b": {
+            "paid": 501,
+            "gross": 2077100,
+            "cost": 2264,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 40700
+          },
+          "example": 19
+        },
+        "41": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "member",
+          "n": 94,
+          "forced": 0,
+          "a": {
+            "paid": 26,
+            "gross": 103600,
+            "cost": 19464,
+            "gift": 18900,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 23,
+            "gross": 93300,
+            "cost": 188,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 25
+        },
+        "44": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "no_action",
+          "n": 840,
+          "forced": 0,
+          "a": {
+            "paid": 270,
+            "gross": 1084500,
+            "cost": 187740,
+            "gift": 182700,
+            "coupon": 0,
+            "refund": 18800
+          },
+          "b": {
+            "paid": 182,
+            "gross": 750400,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 13600
+          },
+          "example": 18
+        },
+        "45": {
+          "i": 0,
+          "j": 1,
+          "x": "no_action",
+          "y": "menu",
+          "n": 379,
+          "forced": 0,
+          "a": {
+            "paid": 97,
+            "gross": 410400,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 6100
+          },
+          "b": {
+            "paid": 99,
+            "gross": 417200,
+            "cost": 379,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 6100
+          },
+          "example": 6
+        },
+        "49": {
+          "i": 0,
+          "j": 1,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 1052,
+          "forced": 1052,
+          "a": {
+            "paid": 210,
+            "gross": 876800,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 6100
+          },
+          "b": {
+            "paid": 210,
+            "gross": 876800,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 6100
+          },
+          "example": 11
+        },
+        "54": {
+          "i": 0,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 2444,
+          "forced": 0,
+          "a": {
+            "paid": 515,
+            "gross": 2138600,
+            "cost": 2444,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 38000
+          },
+          "b": {
+            "paid": 502,
+            "gross": 2089500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 38000
+          },
+          "example": 1
+        },
+        "59": {
+          "i": 0,
+          "j": 2,
+          "x": "member",
+          "y": "no_action",
+          "n": 10941,
+          "forced": 0,
+          "a": {
+            "paid": 3178,
+            "gross": 13084600,
+            "cost": 21882,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 231600
+          },
+          "b": {
+            "paid": 2176,
+            "gross": 9159200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 136700
+          },
+          "example": 13
+        },
+        "69": {
+          "i": 0,
+          "j": 2,
+          "x": "gift",
+          "y": "no_action",
+          "n": 3198,
+          "forced": 0,
+          "a": {
+            "paid": 1021,
+            "gross": 4106900,
+            "cost": 724788,
+            "gift": 705600,
+            "coupon": 0,
+            "refund": 71700
+          },
+          "b": {
+            "paid": 689,
+            "gross": 2856600,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 54300
+          },
+          "example": 18
+        },
+        "74": {
+          "i": 0,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 1431,
+          "forced": 1052,
+          "a": {
+            "paid": 307,
+            "gross": 1287200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 12200
+          },
+          "b": {
+            "paid": 307,
+            "gross": 1287200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 12200
+          },
+          "example": 6
+        },
+        "129": {
+          "i": 1,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 5087,
+          "forced": 0,
+          "a": {
+            "paid": 1115,
+            "gross": 4632900,
+            "cost": 5087,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 84800
+          },
+          "b": {
+            "paid": 1087,
+            "gross": 4526800,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 84800
+          },
+          "example": 1
+        },
+        "134": {
+          "i": 1,
+          "j": 2,
+          "x": "member",
+          "y": "no_action",
+          "n": 11035,
+          "forced": 0,
+          "a": {
+            "paid": 3201,
+            "gross": 13177900,
+            "cost": 22070,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 231600
+          },
+          "b": {
+            "paid": 2195,
+            "gross": 9238500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 136700
+          },
+          "example": 13
+        },
+        "149": {
+          "i": 1,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 1892,
+          "forced": 1052,
+          "a": {
+            "paid": 392,
+            "gross": 1627200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 19700
+          },
+          "b": {
+            "paid": 392,
+            "gross": 1627200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 19700
+          },
+          "example": 11
+        }
+      }
+    },
+    {
+      "name": "沉默会员",
+      "masks": {
+        "16": 1278,
+        "17": 3292,
+        "18": 1950,
+        "19": 5245,
+        "24": 1079,
+        "25": 2848,
+        "26": 1702,
+        "27": 4504
+      },
+      "cells": {
+        "25": {
+          "i": 0,
+          "j": 1,
+          "x": "menu",
+          "y": "menu",
+          "n": 5535,
+          "forced": 0,
+          "a": {
+            "paid": 269,
+            "gross": 745000,
+            "cost": 5535,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 9800
+          },
+          "b": {
+            "paid": 269,
+            "gross": 745000,
+            "cost": 5535,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 9800
+          },
+          "example": 7
+        },
+        "30": {
+          "i": 0,
+          "j": 1,
+          "x": "member",
+          "y": "menu",
+          "n": 3002,
+          "forced": 0,
+          "a": {
+            "paid": 141,
+            "gross": 383800,
+            "cost": 6004,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 4400
+          },
+          "b": {
+            "paid": 145,
+            "gross": 392900,
+            "cost": 3002,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 4400
+          },
+          "example": 14
+        },
+        "34": {
+          "i": 0,
+          "j": 1,
+          "x": "member",
+          "y": "no_action",
+          "n": 1950,
+          "forced": 0,
+          "a": {
+            "paid": 73,
+            "gross": 195100,
+            "cost": 3900,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 50,
+            "gross": 136900,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 23
+        },
+        "43": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "gift",
+          "n": 10133,
+          "forced": 0,
+          "a": {
+            "paid": 1141,
+            "gross": 3116100,
+            "cost": 875298,
+            "gift": 814500,
+            "coupon": 0,
+            "refund": 65000
+          },
+          "b": {
+            "paid": 1141,
+            "gross": 3116100,
+            "cost": 875298,
+            "gift": 814500,
+            "coupon": 0,
+            "refund": 65000
+          },
+          "example": 2
+        },
+        "49": {
+          "i": 0,
+          "j": 1,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 1278,
+          "forced": 1278,
+          "a": {
+            "paid": 32,
+            "gross": 85300,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 32,
+            "gross": 85300,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 21
+        },
+        "54": {
+          "i": 0,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 5535,
+          "forced": 0,
+          "a": {
+            "paid": 269,
+            "gross": 745000,
+            "cost": 5535,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 9800
+          },
+          "b": {
+            "paid": 158,
+            "gross": 443700,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 9800
+          },
+          "example": 7
+        },
+        "59": {
+          "i": 0,
+          "j": 2,
+          "x": "member",
+          "y": "no_action",
+          "n": 4952,
+          "forced": 0,
+          "a": {
+            "paid": 214,
+            "gross": 578900,
+            "cost": 9904,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 4400
+          },
+          "b": {
+            "paid": 147,
+            "gross": 396600,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 2000
+          },
+          "example": 14
+        },
+        "69": {
+          "i": 0,
+          "j": 2,
+          "x": "gift",
+          "y": "no_action",
+          "n": 10133,
+          "forced": 0,
+          "a": {
+            "paid": 1141,
+            "gross": 3116100,
+            "cost": 875298,
+            "gift": 814500,
+            "coupon": 0,
+            "refund": 65000
+          },
+          "b": {
+            "paid": 301,
+            "gross": 833500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 13100
+          },
+          "example": 2
+        },
+        "74": {
+          "i": 0,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 1278,
+          "forced": 1278,
+          "a": {
+            "paid": 32,
+            "gross": 85300,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 32,
+            "gross": 85300,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 21
+        },
+        "129": {
+          "i": 1,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 8537,
+          "forced": 0,
+          "a": {
+            "paid": 414,
+            "gross": 1137900,
+            "cost": 8537,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 14200
+          },
+          "b": {
+            "paid": 255,
+            "gross": 703400,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 11800
+          },
+          "example": 7
+        },
+        "144": {
+          "i": 1,
+          "j": 2,
+          "x": "gift",
+          "y": "no_action",
+          "n": 10133,
+          "forced": 0,
+          "a": {
+            "paid": 1141,
+            "gross": 3116100,
+            "cost": 875298,
+            "gift": 814500,
+            "coupon": 0,
+            "refund": 65000
+          },
+          "b": {
+            "paid": 301,
+            "gross": 833500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 13100
+          },
+          "example": 2
+        },
+        "149": {
+          "i": 1,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 3228,
+          "forced": 1278,
+          "a": {
+            "paid": 82,
+            "gross": 222200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 82,
+            "gross": 222200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 21
+        }
+      }
+    },
+    {
+      "name": "高频熟客",
+      "masks": {
+        "16": 1054,
+        "17": 2773,
+        "18": 1548,
+        "19": 4390,
+        "24": 820,
+        "25": 2348,
+        "26": 1369,
+        "27": 3702
+      },
+      "cells": {
+        "25": {
+          "i": 0,
+          "j": 1,
+          "x": "menu",
+          "y": "menu",
+          "n": 4995,
+          "forced": 0,
+          "a": {
+            "paid": 1757,
+            "gross": 7571500,
+            "cost": 4995,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 134700
+          },
+          "b": {
+            "paid": 1757,
+            "gross": 7571500,
+            "cost": 4995,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 134700
+          },
+          "example": 3
+        },
+        "30": {
+          "i": 0,
+          "j": 1,
+          "x": "member",
+          "y": "menu",
+          "n": 2674,
+          "forced": 0,
+          "a": {
+            "paid": 988,
+            "gross": 4180600,
+            "cost": 5348,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 71700
+          },
+          "b": {
+            "paid": 976,
+            "gross": 4135200,
+            "cost": 2674,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 68300
+          },
+          "example": 8
+        },
+        "34": {
+          "i": 0,
+          "j": 1,
+          "x": "member",
+          "y": "no_action",
+          "n": 1350,
+          "forced": 0,
+          "a": {
+            "paid": 455,
+            "gross": 1963700,
+            "cost": 2700,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 62300
+          },
+          "b": {
+            "paid": 473,
+            "gross": 2035000,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 62300
+          },
+          "example": 20
+        },
+        "40": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "menu",
+          "n": 2,
+          "forced": 0,
+          "a": {
+            "paid": 1,
+            "gross": 2400,
+            "cost": 912,
+            "gift": 900,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 1,
+            "gross": 2400,
+            "cost": 2,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 27
+        },
+        "44": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "no_action",
+          "n": 1,
+          "forced": 0,
+          "a": {
+            "paid": 1,
+            "gross": 4500,
+            "cost": 6,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 1,
+            "gross": 4500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 28
+        },
+        "45": {
+          "i": 0,
+          "j": 1,
+          "x": "no_action",
+          "y": "menu",
+          "n": 5542,
+          "forced": 0,
+          "a": {
+            "paid": 2001,
+            "gross": 8574100,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 201900
+          },
+          "b": {
+            "paid": 1914,
+            "gross": 8186800,
+            "cost": 5542,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 191000
+          },
+          "example": 16
+        },
+        "49": {
+          "i": 0,
+          "j": 1,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 3440,
+          "forced": 1054,
+          "a": {
+            "paid": 1290,
+            "gross": 5554500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 107200
+          },
+          "b": {
+            "paid": 1290,
+            "gross": 5554500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 107200
+          },
+          "example": 10
+        },
+        "54": {
+          "i": 0,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 4995,
+          "forced": 0,
+          "a": {
+            "paid": 1757,
+            "gross": 7571500,
+            "cost": 4995,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 134700
+          },
+          "b": {
+            "paid": 1839,
+            "gross": 7927500,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 146700
+          },
+          "example": 3
+        },
+        "59": {
+          "i": 0,
+          "j": 2,
+          "x": "member",
+          "y": "no_action",
+          "n": 4024,
+          "forced": 0,
+          "a": {
+            "paid": 1443,
+            "gross": 6144300,
+            "cost": 8048,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 134000
+          },
+          "b": {
+            "paid": 1489,
+            "gross": 6343300,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 137400
+          },
+          "example": 8
+        },
+        "69": {
+          "i": 0,
+          "j": 2,
+          "x": "gift",
+          "y": "no_action",
+          "n": 3,
+          "forced": 0,
+          "a": {
+            "paid": 2,
+            "gross": 6900,
+            "cost": 918,
+            "gift": 900,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 2,
+            "gross": 6900,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 27
+        },
+        "74": {
+          "i": 0,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 8982,
+          "forced": 1054,
+          "a": {
+            "paid": 3291,
+            "gross": 14128600,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 309100
+          },
+          "b": {
+            "paid": 3291,
+            "gross": 14128600,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 309100
+          },
+          "example": 10
+        },
+        "129": {
+          "i": 1,
+          "j": 2,
+          "x": "menu",
+          "y": "no_action",
+          "n": 13213,
+          "forced": 0,
+          "a": {
+            "paid": 4648,
+            "gross": 19895900,
+            "cost": 13213,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 394000
+          },
+          "b": {
+            "paid": 4857,
+            "gross": 20812300,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 423700
+          },
+          "example": 3
+        },
+        "149": {
+          "i": 1,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 4791,
+          "forced": 1054,
+          "a": {
+            "paid": 1764,
+            "gross": 7594000,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 169500
+          },
+          "b": {
+            "paid": 1764,
+            "gross": 7594000,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 169500
+          },
+          "example": 10
+        }
+      }
+    },
+    {
+      "name": "加购未付",
+      "masks": {
+        "16": 955,
+        "18": 1542,
+        "21": 2577,
+        "23": 4173,
+        "24": 776,
+        "26": 1314,
+        "29": 2213,
+        "31": 3581
+      },
+      "cells": {
+        "34": {
+          "i": 0,
+          "j": 1,
+          "x": "member",
+          "y": "no_action",
+          "n": 1541,
+          "forced": 0,
+          "a": {
+            "paid": 304,
+            "gross": 1181500,
+            "cost": 3082,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 23100
+          },
+          "b": {
+            "paid": 247,
+            "gross": 967900,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 23100
+          },
+          "example": 17
+        },
+        "37": {
+          "i": 0,
+          "j": 1,
+          "x": "cart",
+          "y": "cart",
+          "n": 12532,
+          "forced": 0,
+          "a": {
+            "paid": 3897,
+            "gross": 14864300,
+            "cost": 12532,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 303600
+          },
+          "b": {
+            "paid": 3897,
+            "gross": 14864300,
+            "cost": 12532,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 303600
+          },
+          "example": 5
+        },
+        "42": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "cart",
+          "n": 12,
+          "forced": 0,
+          "a": {
+            "paid": 6,
+            "gross": 20500,
+            "cost": 5472,
+            "gift": 5400,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 6,
+            "gross": 20500,
+            "cost": 12,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 26
+        },
+        "44": {
+          "i": 0,
+          "j": 1,
+          "x": "gift",
+          "y": "no_action",
+          "n": 2090,
+          "forced": 0,
+          "a": {
+            "paid": 682,
+            "gross": 2609500,
+            "cost": 503040,
+            "gift": 490500,
+            "coupon": 0,
+            "refund": 48200
+          },
+          "b": {
+            "paid": 345,
+            "gross": 1346300,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 30800
+          },
+          "example": 22
+        },
+        "49": {
+          "i": 0,
+          "j": 1,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 956,
+          "forced": 955,
+          "a": {
+            "paid": 152,
+            "gross": 564000,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 152,
+            "gross": 564000,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 24
+        },
+        "59": {
+          "i": 0,
+          "j": 2,
+          "x": "member",
+          "y": "no_action",
+          "n": 1541,
+          "forced": 0,
+          "a": {
+            "paid": 304,
+            "gross": 1181500,
+            "cost": 3082,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 23100
+          },
+          "b": {
+            "paid": 247,
+            "gross": 967900,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 23100
+          },
+          "example": 17
+        },
+        "64": {
+          "i": 0,
+          "j": 2,
+          "x": "cart",
+          "y": "no_action",
+          "n": 12532,
+          "forced": 0,
+          "a": {
+            "paid": 3897,
+            "gross": 14864300,
+            "cost": 12532,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 303600
+          },
+          "b": {
+            "paid": 1964,
+            "gross": 7716900,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 147600
+          },
+          "example": 5
+        },
+        "69": {
+          "i": 0,
+          "j": 2,
+          "x": "gift",
+          "y": "no_action",
+          "n": 2102,
+          "forced": 0,
+          "a": {
+            "paid": 688,
+            "gross": 2630000,
+            "cost": 508512,
+            "gift": 495900,
+            "coupon": 0,
+            "refund": 48200
+          },
+          "b": {
+            "paid": 349,
+            "gross": 1357600,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 30800
+          },
+          "example": 22
+        },
+        "74": {
+          "i": 0,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 956,
+          "forced": 955,
+          "a": {
+            "paid": 152,
+            "gross": 564000,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "b": {
+            "paid": 152,
+            "gross": 564000,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 0
+          },
+          "example": 24
+        },
+        "139": {
+          "i": 1,
+          "j": 2,
+          "x": "cart",
+          "y": "no_action",
+          "n": 12544,
+          "forced": 0,
+          "a": {
+            "paid": 3903,
+            "gross": 14884800,
+            "cost": 12544,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 303600
+          },
+          "b": {
+            "paid": 1968,
+            "gross": 7728200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 147600
+          },
+          "example": 5
+        },
+        "149": {
+          "i": 1,
+          "j": 2,
+          "x": "no_action",
+          "y": "no_action",
+          "n": 4587,
+          "forced": 955,
+          "a": {
+            "paid": 744,
+            "gross": 2878200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 53900
+          },
+          "b": {
+            "paid": 744,
+            "gross": 2878200,
+            "cost": 0,
+            "gift": 0,
+            "coupon": 0,
+            "refund": 53900
+          },
+          "example": 17
+        }
+      }
+    }
+  ],
+  "samples": [
+    {
+      "id": "CB90-000001",
+      "seed": 3686850484,
+      "profile": {
+        "days": 6,
+        "progress": 22,
+        "cart": 0,
+        "orders": 1,
+        "push": 0,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "no_action",
+            "gross": 239.7360475359786,
+            "cost": 0,
+            "net": 239.7360475359786,
+            "draw": 247.95060686779246
+          }
+        ]
+      },
+      "ordinal": 1,
+      "segment": "首单新客",
+      "candidates": [
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000002",
+      "seed": 2040092007,
+      "profile": {
+        "days": 7,
+        "progress": 90,
+        "cart": 0,
+        "orders": 11,
+        "push": 1,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "menu",
+            "gross": 893.346154420744,
+            "cost": 1,
+            "net": 892.346154420744,
+            "draw": 949.585668132464
+          },
+          {
+            "id": "no_action",
+            "gross": 841.5332392161735,
+            "cost": 0,
+            "net": 841.5332392161735,
+            "draw": 841.6273421098692
+          }
+        ]
+      },
+      "ordinal": 2,
+      "segment": "临近升级",
+      "candidates": [
+        "menu",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000003",
+      "seed": 2672937750,
+      "profile": {
+        "days": 77,
+        "progress": 16,
+        "cart": 0,
+        "orders": 5,
+        "push": 1,
+        "email": 0,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 325.03194754838313,
+            "cost": 89.74413305862569,
+            "net": 235.28781448975744,
+            "draw": 251.2932861847563
+          },
+          {
+            "id": "menu",
+            "gross": 130.61599192378247,
+            "cost": 1,
+            "net": 129.61599192378247,
+            "draw": 133.5111960424807
+          },
+          {
+            "id": "no_action",
+            "gross": 80.73135135558034,
+            "cost": 0,
+            "net": 80.73135135558034,
+            "draw": 79.16794729443434
+          }
+        ]
+      },
+      "ordinal": 3,
+      "segment": "沉默会员",
+      "candidates": [
+        "menu",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000004",
+      "seed": 1026179265,
+      "profile": {
+        "days": 1,
+        "progress": 77,
+        "cart": 0,
+        "orders": 44,
+        "push": 1,
+        "email": 0,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "menu",
+            "gross": 1577.5295314360878,
+            "cost": 1,
+            "net": 1576.5295314360878,
+            "draw": 1646.4921299650673
+          },
+          {
+            "id": "no_action",
+            "gross": 1582.3407575703063,
+            "cost": 0,
+            "net": 1582.3407575703063,
+            "draw": 1619.5019176925007
+          },
+          {
+            "id": "gift",
+            "gross": 1674.36937070725,
+            "cost": 285.8076039618028,
+            "net": 1388.5617667454471,
+            "draw": 1348.4659323567355
+          }
+        ]
+      },
+      "ordinal": 4,
+      "segment": "高频熟客",
+      "candidates": [
+        "menu",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000007",
+      "seed": 376698322,
+      "profile": {
+        "days": 9,
+        "progress": 10,
+        "cart": 0,
+        "orders": 1,
+        "push": 0,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 530.0482690401324,
+            "cost": 148.5364718554403,
+            "net": 381.51179718469206,
+            "draw": 348.90019329259
+          },
+          {
+            "id": "member",
+            "gross": 316.4256796093666,
+            "cost": 2,
+            "net": 314.4256796093666,
+            "draw": 327.5930225409323
+          },
+          {
+            "id": "no_action",
+            "gross": 239.7360475359786,
+            "cost": 0,
+            "net": 239.7360475359786,
+            "draw": 245.7595283477936
+          }
+        ]
+      },
+      "ordinal": 7,
+      "segment": "首单新客",
+      "candidates": [
+        "member",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000011",
+      "seed": 2308283550,
+      "profile": {
+        "days": 0,
+        "progress": 44,
+        "cart": 1,
+        "orders": 18,
+        "push": 1,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "cart",
+            "gross": 1286.006798897096,
+            "cost": 1,
+            "net": 1285.006798897096,
+            "draw": 1232.5155752127189
+          },
+          {
+            "id": "gift",
+            "gross": 1315.6843644691503,
+            "cost": 245.6436189043206,
+            "net": 1070.0407455648296,
+            "draw": 1033.5193534307455
+          },
+          {
+            "id": "member",
+            "gross": 730.5262776077975,
+            "cost": 2,
+            "net": 728.5262776077975,
+            "draw": 765.2831259073517
+          },
+          {
+            "id": "menu",
+            "gross": 691.2746125638329,
+            "cost": 1,
+            "net": 690.2746125638329,
+            "draw": 665.5738517924547
+          },
+          {
+            "id": "no_action",
+            "gross": 560.6981435115367,
+            "cost": 0,
+            "net": 560.6981435115367,
+            "draw": 551.9074956851601
+          }
+        ]
+      },
+      "ordinal": 11,
+      "segment": "加购未付",
+      "candidates": [
+        "menu",
+        "member",
+        "cart",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "cart",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "cart",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000014",
+      "seed": 3808362923,
+      "profile": {
+        "days": 9,
+        "progress": 94,
+        "cart": 0,
+        "orders": 4,
+        "push": 1,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "no_action",
+            "gross": 841.5332392161735,
+            "cost": 0,
+            "net": 841.5332392161735,
+            "draw": 843.6386532477512
+          },
+          {
+            "id": "menu",
+            "gross": 893.346154420744,
+            "cost": 1,
+            "net": 892.346154420744,
+            "draw": 840.4722735846391
+          }
+        ]
+      },
+      "ordinal": 14,
+      "segment": "临近升级",
+      "candidates": [
+        "menu",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000015",
+      "seed": 12027738,
+      "profile": {
+        "days": 72,
+        "progress": 71,
+        "cart": 0,
+        "orders": 4,
+        "push": 1,
+        "email": 1,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "menu",
+            "gross": 130.61599192378247,
+            "cost": 1,
+            "net": 129.61599192378247,
+            "draw": 125.59846839688065
+          },
+          {
+            "id": "member",
+            "gross": 134.84428668201633,
+            "cost": 2,
+            "net": 132.84428668201633,
+            "draw": 113.16622465800852
+          },
+          {
+            "id": "no_action",
+            "gross": 80.73135135558034,
+            "cost": 0,
+            "net": 80.73135135558034,
+            "draw": 87.77028009372391
+          }
+        ]
+      },
+      "ordinal": 15,
+      "segment": "沉默会员",
+      "candidates": [
+        "menu",
+        "member",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000017",
+      "seed": 3294147268,
+      "profile": {
+        "days": 3,
+        "progress": 13,
+        "cart": 0,
+        "orders": 81,
+        "push": 1,
+        "email": 1,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "member",
+            "gross": 1579.2182904388433,
+            "cost": 2,
+            "net": 1577.2182904388433,
+            "draw": 1592.3943536715176
+          },
+          {
+            "id": "menu",
+            "gross": 1577.5295314360878,
+            "cost": 1,
+            "net": 1576.5295314360878,
+            "draw": 1553.9174085353322
+          },
+          {
+            "id": "no_action",
+            "gross": 1582.3407575703063,
+            "cost": 0,
+            "net": 1582.3407575703063,
+            "draw": 1537.701505294408
+          }
+        ]
+      },
+      "ordinal": 17,
+      "segment": "高频熟客",
+      "candidates": [
+        "menu",
+        "member",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "member",
+          "grossCents": 2400,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 2400,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000018",
+      "seed": 1511073911,
+      "profile": {
+        "days": 8,
+        "progress": 14,
+        "cart": 0,
+        "orders": 1,
+        "push": 1,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "menu",
+            "gross": 442.0331873561778,
+            "cost": 1,
+            "net": 441.0331873561778,
+            "draw": 437.47442625173966
+          },
+          {
+            "id": "no_action",
+            "gross": 239.7360475359786,
+            "cost": 0,
+            "net": 239.7360475359786,
+            "draw": 250.247668790895
+          }
+        ]
+      },
+      "ordinal": 18,
+      "segment": "首单新客",
+      "candidates": [
+        "menu",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000020",
+      "seed": 430057425,
+      "profile": {
+        "days": 3,
+        "progress": 17,
+        "cart": 0,
+        "orders": 41,
+        "push": 0,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "no_action",
+            "gross": 1582.3407575703063,
+            "cost": 0,
+            "net": 1582.3407575703063,
+            "draw": 1545.6676375002703
+          }
+        ]
+      },
+      "ordinal": 20,
+      "segment": "高频熟客",
+      "candidates": [
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000030",
+      "seed": 3480741051,
+      "profile": {
+        "days": 5,
+        "progress": 87,
+        "cart": 0,
+        "orders": 10,
+        "push": 0,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "no_action",
+            "gross": 841.5332392161735,
+            "cost": 0,
+            "net": 841.5332392161735,
+            "draw": 814.8348995278513
+          }
+        ]
+      },
+      "ordinal": 30,
+      "segment": "临近升级",
+      "candidates": [
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000035",
+      "seed": 3831629110,
+      "profile": {
+        "days": 6,
+        "progress": 7,
+        "cart": 0,
+        "orders": 1,
+        "push": 0,
+        "email": 1,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "member",
+            "gross": 316.4256796093666,
+            "cost": 2,
+            "net": 314.4256796093666,
+            "draw": 305.0948198639684
+          },
+          {
+            "id": "no_action",
+            "gross": 239.7360475359786,
+            "cost": 0,
+            "net": 239.7360475359786,
+            "draw": 239.48196482714312
+          }
+        ]
+      },
+      "ordinal": 35,
+      "segment": "首单新客",
+      "candidates": [
+        "member",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "member",
+          "grossCents": 0,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000047",
+      "seed": 1238954362,
+      "profile": {
+        "days": 5,
+        "progress": 90,
+        "cart": 0,
+        "orders": 17,
+        "push": 1,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "member",
+            "gross": 1191.4007756621347,
+            "cost": 2,
+            "net": 1189.4007756621347,
+            "draw": 1135.3437516214976
+          },
+          {
+            "id": "gift",
+            "gross": 1292.8740299285505,
+            "cost": 234.81921105538572,
+            "net": 1058.0548188731648,
+            "draw": 1092.9928949664181
+          },
+          {
+            "id": "menu",
+            "gross": 893.346154420744,
+            "cost": 1,
+            "net": 892.346154420744,
+            "draw": 868.2104419998977
+          },
+          {
+            "id": "no_action",
+            "gross": 841.5332392161735,
+            "cost": 0,
+            "net": 841.5332392161735,
+            "draw": 833.98556838609
+          }
+        ]
+      },
+      "ordinal": 47,
+      "segment": "临近升级",
+      "candidates": [
+        "menu",
+        "member",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "member",
+          "grossCents": 0,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "member",
+          "grossCents": 0,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000050",
+      "seed": 2736939671,
+      "profile": {
+        "days": 26,
+        "progress": 57,
+        "cart": 0,
+        "orders": 5,
+        "push": 1,
+        "email": 1,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "member",
+            "gross": 134.84428668201633,
+            "cost": 2,
+            "net": 132.84428668201633,
+            "draw": 132.51575022985512
+          },
+          {
+            "id": "menu",
+            "gross": 130.61599192378247,
+            "cost": 1,
+            "net": 129.61599192378247,
+            "draw": 122.25065971838579
+          },
+          {
+            "id": "no_action",
+            "gross": 80.73135135558034,
+            "cost": 0,
+            "net": 80.73135135558034,
+            "draw": 87.14214234595455
+          }
+        ]
+      },
+      "ordinal": 50,
+      "segment": "沉默会员",
+      "candidates": [
+        "menu",
+        "member",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "member",
+          "grossCents": 0,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000056",
+      "seed": 3654629565,
+      "profile": {
+        "days": 8,
+        "progress": 16,
+        "cart": 0,
+        "orders": 1,
+        "push": 1,
+        "email": 0,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 530.0482690401324,
+            "cost": 148.5364718554403,
+            "net": 381.51179718469206,
+            "draw": 426.62441469593637
+          },
+          {
+            "id": "menu",
+            "gross": 442.0331873561778,
+            "cost": 1,
+            "net": 441.0331873561778,
+            "draw": 426.17239175312636
+          },
+          {
+            "id": "no_action",
+            "gross": 239.7360475359786,
+            "cost": 0,
+            "net": 239.7360475359786,
+            "draw": 230.47873263355615
+          }
+        ]
+      },
+      "ordinal": 56,
+      "segment": "首单新客",
+      "candidates": [
+        "menu",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000060",
+      "seed": 1358373753,
+      "profile": {
+        "days": 3,
+        "progress": 29,
+        "cart": 0,
+        "orders": 31,
+        "push": 1,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "no_action",
+            "gross": 1582.3407575703063,
+            "cost": 0,
+            "net": 1582.3407575703063,
+            "draw": 1631.9787281310153
+          },
+          {
+            "id": "menu",
+            "gross": 1577.5295314360878,
+            "cost": 1,
+            "net": 1576.5295314360878,
+            "draw": 1589.571414341693
+          },
+          {
+            "id": "member",
+            "gross": 1579.2182904388433,
+            "cost": 2,
+            "net": 1577.2182904388433,
+            "draw": 1466.2002472681754
+          },
+          {
+            "id": "gift",
+            "gross": 1674.36937070725,
+            "cost": 285.8076039618028,
+            "net": 1388.5617667454471,
+            "draw": 1316.0460670769655
+          }
+        ]
+      },
+      "ordinal": 60,
+      "segment": "高频熟客",
+      "candidates": [
+        "menu",
+        "member",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000074",
+      "seed": 4194208559,
+      "profile": {
+        "days": 0,
+        "progress": 78,
+        "cart": 1,
+        "orders": 6,
+        "push": 0,
+        "email": 1,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "member",
+            "gross": 730.5262776077975,
+            "cost": 2,
+            "net": 728.5262776077975,
+            "draw": 726.2117741968971
+          },
+          {
+            "id": "no_action",
+            "gross": 560.6981435115367,
+            "cost": 0,
+            "net": 560.6981435115367,
+            "draw": 602.539512651709
+          }
+        ]
+      },
+      "ordinal": 74,
+      "segment": "加购未付",
+      "candidates": [
+        "member",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "member",
+          "grossCents": 0,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000076",
+      "seed": 3180299913,
+      "profile": {
+        "days": 11,
+        "progress": 85,
+        "cart": 0,
+        "orders": 10,
+        "push": 0,
+        "email": 0,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 1292.8740299285505,
+            "cost": 234.81921105538572,
+            "net": 1058.0548188731648,
+            "draw": 1035.1596125538351
+          },
+          {
+            "id": "no_action",
+            "gross": 841.5332392161735,
+            "cost": 0,
+            "net": 841.5332392161735,
+            "draw": 859.9747122180311
+          }
+        ]
+      },
+      "ordinal": 76,
+      "segment": "临近升级",
+      "candidates": [
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000084",
+      "seed": 2948876305,
+      "profile": {
+        "days": 14,
+        "progress": 97,
+        "cart": 0,
+        "orders": 15,
+        "push": 1,
+        "email": 0,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 1292.8740299285505,
+            "cost": 234.81921105538572,
+            "net": 1058.0548188731648,
+            "draw": 1065.3209283623999
+          },
+          {
+            "id": "menu",
+            "gross": 893.346154420744,
+            "cost": 1,
+            "net": 892.346154420744,
+            "draw": 892.6802427805738
+          },
+          {
+            "id": "no_action",
+            "gross": 841.5332392161735,
+            "cost": 0,
+            "net": 841.5332392161735,
+            "draw": 805.7571161203861
+          }
+        ]
+      },
+      "ordinal": 84,
+      "segment": "临近升级",
+      "candidates": [
+        "menu",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000098",
+      "seed": 3570086855,
+      "profile": {
+        "days": 0,
+        "progress": 62,
+        "cart": 0,
+        "orders": 57,
+        "push": 0,
+        "email": 1,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "member",
+            "gross": 1579.2182904388433,
+            "cost": 2,
+            "net": 1577.2182904388433,
+            "draw": 1663.8020265249006
+          },
+          {
+            "id": "no_action",
+            "gross": 1582.3407575703063,
+            "cost": 0,
+            "net": 1582.3407575703063,
+            "draw": 1555.1590802997428
+          }
+        ]
+      },
+      "ordinal": 98,
+      "segment": "高频熟客",
+      "candidates": [
+        "member",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "member",
+          "grossCents": 5200,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 5200,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 5200,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000117",
+      "seed": 179125216,
+      "profile": {
+        "days": 30,
+        "progress": 10,
+        "cart": 0,
+        "orders": 13,
+        "push": 0,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "no_action",
+            "gross": 80.73135135558034,
+            "cost": 0,
+            "net": 80.73135135558034,
+            "draw": 80.24102059503684
+          }
+        ]
+      },
+      "ordinal": 117,
+      "segment": "沉默会员",
+      "candidates": [
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000186",
+      "seed": 2981743775,
+      "profile": {
+        "days": 0,
+        "progress": 76,
+        "cart": 1,
+        "orders": 12,
+        "push": 0,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 1315.6843644691503,
+            "cost": 245.6436189043206,
+            "net": 1070.0407455648296,
+            "draw": 1107.7491052311661
+          },
+          {
+            "id": "member",
+            "gross": 730.5262776077975,
+            "cost": 2,
+            "net": 728.5262776077975,
+            "draw": 740.3077230580449
+          },
+          {
+            "id": "no_action",
+            "gross": 560.6981435115367,
+            "cost": 0,
+            "net": 560.6981435115367,
+            "draw": 570.1900486135178
+          }
+        ]
+      },
+      "ordinal": 186,
+      "segment": "加购未付",
+      "candidates": [
+        "member",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000198",
+      "seed": 455063779,
+      "profile": {
+        "days": 87,
+        "progress": 69,
+        "cart": 0,
+        "orders": 15,
+        "push": 0,
+        "email": 1,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "member",
+            "gross": 134.84428668201633,
+            "cost": 2,
+            "net": 132.84428668201633,
+            "draw": 117.02105560215732
+          },
+          {
+            "id": "no_action",
+            "gross": 80.73135135558034,
+            "cost": 0,
+            "net": 80.73135135558034,
+            "draw": 79.08613986860973
+          }
+        ]
+      },
+      "ordinal": 198,
+      "segment": "沉默会员",
+      "candidates": [
+        "member",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "member",
+          "grossCents": 0,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-000203",
+      "seed": 806017374,
+      "profile": {
+        "days": 0,
+        "progress": 79,
+        "cart": 1,
+        "orders": 10,
+        "push": 0,
+        "email": 0,
+        "sms": 0
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "no_action",
+            "gross": 560.6981435115367,
+            "cost": 0,
+            "net": 560.6981435115367,
+            "draw": 550.4685429131899
+          }
+        ]
+      },
+      "ordinal": 203,
+      "segment": "加购未付",
+      "candidates": [
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-002162",
+      "seed": 1970675415,
+      "profile": {
+        "days": 2,
+        "progress": 86,
+        "cart": 0,
+        "orders": 16,
+        "push": 1,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 1292.8740299285505,
+            "cost": 234.81921105538572,
+            "net": 1058.0548188731648,
+            "draw": 1173.6605793456272
+          },
+          {
+            "id": "member",
+            "gross": 1191.4007756621347,
+            "cost": 2,
+            "net": 1189.4007756621347,
+            "draw": 1147.8183637581608
+          },
+          {
+            "id": "menu",
+            "gross": 893.346154420744,
+            "cost": 1,
+            "net": 892.346154420744,
+            "draw": 913.2441984151578
+          },
+          {
+            "id": "no_action",
+            "gross": 841.5332392161735,
+            "cost": 0,
+            "net": 841.5332392161735,
+            "draw": 879.9240007871217
+          }
+        ]
+      },
+      "ordinal": 2162,
+      "segment": "临近升级",
+      "candidates": [
+        "menu",
+        "member",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "member",
+          "grossCents": 0,
+          "costCents": 2,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-002882",
+      "seed": 1768971431,
+      "profile": {
+        "days": 0,
+        "progress": 25,
+        "cart": 1,
+        "orders": 19,
+        "push": 1,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 1315.6843644691503,
+            "cost": 245.6436189043206,
+            "net": 1070.0407455648296,
+            "draw": 1199.4110851557282
+          },
+          {
+            "id": "cart",
+            "gross": 1286.006798897096,
+            "cost": 1,
+            "net": 1285.006798897096,
+            "draw": 1190.7970604602183
+          },
+          {
+            "id": "menu",
+            "gross": 691.2746125638329,
+            "cost": 1,
+            "net": 690.2746125638329,
+            "draw": 758.5909674840454
+          },
+          {
+            "id": "member",
+            "gross": 730.5262776077975,
+            "cost": 2,
+            "net": 728.5262776077975,
+            "draw": 719.3362382149469
+          },
+          {
+            "id": "no_action",
+            "gross": 560.6981435115367,
+            "cost": 0,
+            "net": 560.6981435115367,
+            "draw": 562.7551097963837
+          }
+        ]
+      },
+      "ordinal": 2882,
+      "segment": "加购未付",
+      "candidates": [
+        "menu",
+        "member",
+        "cart",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "cart",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-017936",
+      "seed": 1263118101,
+      "profile": {
+        "days": 3,
+        "progress": 50,
+        "cart": 0,
+        "orders": 31,
+        "push": 1,
+        "email": 1,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 1674.36937070725,
+            "cost": 285.8076039618028,
+            "net": 1388.5617667454471,
+            "draw": 1564.0647123925196
+          },
+          {
+            "id": "menu",
+            "gross": 1577.5295314360878,
+            "cost": 1,
+            "net": 1576.5295314360878,
+            "draw": 1562.311881387894
+          },
+          {
+            "id": "member",
+            "gross": 1579.2182904388433,
+            "cost": 2,
+            "net": 1577.2182904388433,
+            "draw": 1560.9941088065489
+          },
+          {
+            "id": "no_action",
+            "gross": 1582.3407575703063,
+            "cost": 0,
+            "net": 1582.3407575703063,
+            "draw": 1518.1689847615662
+          }
+        ]
+      },
+      "ordinal": 17936,
+      "segment": "高频熟客",
+      "candidates": [
+        "menu",
+        "member",
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 0,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "menu",
+          "grossCents": 0,
+          "costCents": 1,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 0,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    },
+    {
+      "id": "CB90-067827",
+      "seed": 567323910,
+      "profile": {
+        "days": 2,
+        "progress": 27,
+        "cart": 0,
+        "orders": 29,
+        "push": 0,
+        "email": 0,
+        "sms": 1
+      },
+      "scores": {
+        "personal": [
+          {
+            "id": "gift",
+            "gross": 1674.36937070725,
+            "cost": 285.8076039618028,
+            "net": 1388.5617667454471,
+            "draw": 1630.844150517114
+          },
+          {
+            "id": "no_action",
+            "gross": 1582.3407575703063,
+            "cost": 0,
+            "net": 1582.3407575703063,
+            "draw": 1560.4190334807513
+          }
+        ]
+      },
+      "ordinal": 67827,
+      "segment": "高频熟客",
+      "candidates": [
+        "gift",
+        "no_action"
+      ],
+      "outcomes": [
+        {
+          "action": "gift",
+          "grossCents": 4500,
+          "costCents": 6,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "已送达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 4500,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        },
+        {
+          "action": "no_action",
+          "grossCents": 4500,
+          "costCents": 0,
+          "giftCents": 0,
+          "refundCents": 0,
+          "delivery": "未触达"
+        }
+      ]
+    }
+  ]
+}

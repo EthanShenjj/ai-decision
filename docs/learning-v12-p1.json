@@ -1,0 +1,489 @@
+{
+  "source": "synthetic-only",
+  "firstSeed": 20300101,
+  "probeRate": 0.02,
+  "minimum": 200,
+  "hours": 72,
+  "candidates": [
+    "webhook",
+    "email",
+    "in_app",
+    "no_action"
+  ],
+  "pair": [
+    "email",
+    "in_app"
+  ],
+  "main": {
+    "daily": 10000,
+    "repeats": 2000,
+    "meanPerArmWeek": 350.0317372881354,
+    "results": {
+      "boundary": {
+        "warning": {
+          "n": 1826,
+          "total": 2000,
+          "pct": 91.3,
+          "intervalPct": [
+            89.98427354074659,
+            92.45737254545105
+          ],
+          "missed": 174,
+          "medianDays": 10,
+          "p90Days": 17,
+          "counts": {
+            "10": 1556,
+            "17": 270
+          }
+        },
+        "confirmed": {
+          "n": 1449,
+          "total": 2000,
+          "pct": 72.45,
+          "intervalPct": [
+            70.45032729547404,
+            74.36359412426293
+          ],
+          "missed": 551,
+          "medianDays": 17,
+          "p90Days": 24,
+          "counts": {
+            "17": 1240,
+            "24": 209
+          }
+        },
+        "windows": 10000,
+        "alerts": 1826,
+        "confirmations": 1449,
+        "trialsWithDecline": 1,
+        "trialsWithEitherNotice": 1826,
+        "short": 0
+      },
+      "midweek": {
+        "warning": {
+          "n": 1322,
+          "total": 2000,
+          "pct": 66.10000000000001,
+          "intervalPct": [
+            63.996259438644685,
+            68.14200937461881
+          ],
+          "missed": 678,
+          "medianDays": 14,
+          "p90Days": 14,
+          "counts": {
+            "7": 32,
+            "14": 1290
+          }
+        },
+        "confirmed": {
+          "n": 1011,
+          "total": 2000,
+          "pct": 50.55,
+          "intervalPct": [
+            48.35983270906173,
+            52.73805846157769
+          ],
+          "missed": 989,
+          "medianDays": 21,
+          "p90Days": 21,
+          "counts": {
+            "14": 26,
+            "21": 985
+          }
+        },
+        "windows": 12000,
+        "alerts": 1322,
+        "confirmations": 1011,
+        "trialsWithDecline": 2,
+        "trialsWithEitherNotice": 1323,
+        "short": 0
+      },
+      "stable": {
+        "warning": {
+          "n": 0,
+          "total": 2000,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.19171176005129348
+          ],
+          "missed": 2000,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "confirmed": {
+          "n": 0,
+          "total": 2000,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.19171176005129348
+          ],
+          "missed": 2000,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "windows": 12000,
+        "alerts": 0,
+        "confirmations": 0,
+        "trialsWithDecline": 2,
+        "trialsWithEitherNotice": 2,
+        "short": 0
+      },
+      "equal": {
+        "warning": {
+          "n": 1,
+          "total": 2000,
+          "pct": 0.05,
+          "intervalPct": [
+            0.008826546015058273,
+            0.28269350227618395
+          ],
+          "missed": 1999,
+          "medianDays": 52,
+          "p90Days": 52,
+          "counts": {
+            "52": 1
+          }
+        },
+        "confirmed": {
+          "n": 0,
+          "total": 2000,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.19171176005129348
+          ],
+          "missed": 2000,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "windows": 12000,
+        "alerts": 1,
+        "confirmations": 0,
+        "trialsWithDecline": 7,
+        "trialsWithEitherNotice": 8,
+        "short": 0
+      },
+      "weekend": {
+        "warning": {
+          "n": 0,
+          "total": 2000,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.19171176005129348
+          ],
+          "missed": 2000,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "confirmed": {
+          "n": 0,
+          "total": 2000,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.19171176005129348
+          ],
+          "missed": 2000,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "windows": 12000,
+        "alerts": 0,
+        "confirmations": 0,
+        "trialsWithDecline": 2,
+        "trialsWithEitherNotice": 2,
+        "short": 0
+      },
+      "temporary": {
+        "warning": {
+          "n": 1556,
+          "total": 2000,
+          "pct": 77.8,
+          "intervalPct": [
+            75.9262620732412,
+            79.56714618817028
+          ],
+          "missed": 444,
+          "medianDays": 10,
+          "p90Days": 10,
+          "counts": {
+            "10": 1556
+          }
+        },
+        "confirmed": {
+          "n": 0,
+          "total": 2000,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.19171176005129348
+          ],
+          "missed": 2000,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "windows": 10000,
+        "alerts": 1556,
+        "confirmations": 0,
+        "trialsWithDecline": 1,
+        "trialsWithEitherNotice": 1557,
+        "short": 0
+      }
+    }
+  },
+  "rolling": {
+    "daily": 10000,
+    "repeats": 2000,
+    "meanPerArmWeek": 350.0317372881354,
+    "results": {
+      "boundary": {
+        "warning": {
+          "n": 1559,
+          "total": 2000,
+          "pct": 77.95,
+          "intervalPct": [
+            76.08037467927517,
+            79.71245844685616
+          ],
+          "missed": 441,
+          "medianDays": 10,
+          "p90Days": 10,
+          "counts": {
+            "10": 1555,
+            "17": 4
+          }
+        },
+        "confirmed": {
+          "n": 1242,
+          "total": 2000,
+          "pct": 62.1,
+          "intervalPct": [
+            59.95250371733308,
+            64.20110203673451
+          ],
+          "missed": 758,
+          "medianDays": 17,
+          "p90Days": 17,
+          "counts": {
+            "17": 1239,
+            "24": 3
+          }
+        },
+        "windows": 10000,
+        "alerts": 1559,
+        "confirmations": 1242,
+        "trialsWithDecline": 2,
+        "trialsWithEitherNotice": 1561,
+        "short": 0
+      },
+      "midweek": {
+        "warning": {
+          "n": 454,
+          "total": 2000,
+          "pct": 22.7,
+          "intervalPct": [
+            20.91747365919296,
+            24.587200961795048
+          ],
+          "missed": 1546,
+          "medianDays": 14,
+          "p90Days": 14,
+          "counts": {
+            "7": 32,
+            "14": 422
+          }
+        },
+        "confirmed": {
+          "n": 347,
+          "total": 2000,
+          "pct": 17.349999999999998,
+          "intervalPct": [
+            15.753370728351463,
+            19.071817050962032
+          ],
+          "missed": 1653,
+          "medianDays": 21,
+          "p90Days": 21,
+          "counts": {
+            "14": 26,
+            "21": 321
+          }
+        },
+        "windows": 12000,
+        "alerts": 454,
+        "confirmations": 347,
+        "trialsWithDecline": 3,
+        "trialsWithEitherNotice": 456,
+        "short": 0
+      }
+    }
+  },
+  "larger": {
+    "daily": 50000,
+    "repeats": 500,
+    "meanPerArmWeek": 1749.5108305084739,
+    "results": {
+      "boundary": {
+        "warning": {
+          "n": 500,
+          "total": 500,
+          "pct": 100,
+          "intervalPct": [
+            99.23753814690966,
+            99.99999999999997
+          ],
+          "missed": 0,
+          "medianDays": 10,
+          "p90Days": 10,
+          "counts": {
+            "10": 500
+          }
+        },
+        "confirmed": {
+          "n": 500,
+          "total": 500,
+          "pct": 100,
+          "intervalPct": [
+            99.23753814690966,
+            99.99999999999997
+          ],
+          "missed": 0,
+          "medianDays": 17,
+          "p90Days": 17,
+          "counts": {
+            "17": 500
+          }
+        },
+        "windows": 2500,
+        "alerts": 500,
+        "confirmations": 500,
+        "trialsWithDecline": 0,
+        "trialsWithEitherNotice": 500,
+        "short": 0
+      },
+      "midweek": {
+        "warning": {
+          "n": 500,
+          "total": 500,
+          "pct": 100,
+          "intervalPct": [
+            99.23753814690966,
+            99.99999999999997
+          ],
+          "missed": 0,
+          "medianDays": 14,
+          "p90Days": 14,
+          "counts": {
+            "14": 500
+          }
+        },
+        "confirmed": {
+          "n": 500,
+          "total": 500,
+          "pct": 100,
+          "intervalPct": [
+            99.23753814690966,
+            99.99999999999997
+          ],
+          "missed": 0,
+          "medianDays": 21,
+          "p90Days": 21,
+          "counts": {
+            "21": 500
+          }
+        },
+        "windows": 3000,
+        "alerts": 500,
+        "confirmations": 500,
+        "trialsWithDecline": 0,
+        "trialsWithEitherNotice": 500,
+        "short": 0
+      }
+    }
+  },
+  "small": {
+    "daily": 1000,
+    "repeats": 500,
+    "meanPerArmWeek": 35.019338983050844,
+    "results": {
+      "boundary": {
+        "warning": {
+          "n": 0,
+          "total": 500,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.7624618530903362
+          ],
+          "missed": 500,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "confirmed": {
+          "n": 0,
+          "total": 500,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.7624618530903362
+          ],
+          "missed": 500,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "windows": 2500,
+        "alerts": 0,
+        "confirmations": 0,
+        "trialsWithDecline": 0,
+        "trialsWithEitherNotice": 0,
+        "short": 2500
+      },
+      "stable": {
+        "warning": {
+          "n": 0,
+          "total": 500,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.7624618530903362
+          ],
+          "missed": 500,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "confirmed": {
+          "n": 0,
+          "total": 500,
+          "pct": 0,
+          "intervalPct": [
+            0,
+            0.7624618530903362
+          ],
+          "missed": 500,
+          "medianDays": null,
+          "p90Days": null,
+          "counts": {}
+        },
+        "windows": 3000,
+        "alerts": 0,
+        "confirmations": 0,
+        "trialsWithDecline": 0,
+        "trialsWithEitherNotice": 0,
+        "short": 3000
+      }
+    }
+  }
+}

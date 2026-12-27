@@ -1,0 +1,6359 @@
+{
+  "config": {
+    "seed": 49172026,
+    "split": 278901,
+    "n": 100000,
+    "warm": 80000,
+    "weeks": 13,
+    "exitCents": 8000,
+    "fatigueCents": 30,
+    "decay": 0.65,
+    "repeatCents": 5000,
+    "minGain": 20,
+    "minLate": -0.005,
+    "maxOptout": 0.002
+  },
+  "overall": {
+    "stage": "全部会员",
+    "points": [
+      {
+        "day": 3,
+        "groups": {
+          "long": {
+            "n": 100000,
+            "gross": 84623600,
+            "refund": 1600900,
+            "subsidy": 2422800,
+            "channel": 171579,
+            "net": 80428321,
+            "orders": 23881,
+            "organic": 21189,
+            "repeat": 22285,
+            "organicRepeat": 19645,
+            "late": 0,
+            "reached": 66544,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 69,
+              "email": 11,
+              "sms": 109
+            },
+            "sent": {
+              "push": 39235,
+              "email": 11035,
+              "sms": 18379
+            },
+            "delivered": {
+              "push": 38042,
+              "email": 10859,
+              "sms": 17643
+            },
+            "actions": {
+              "menu": 26691,
+              "member": 11035,
+              "cart": 12544,
+              "gift": 18379,
+              "no_action": 31351
+            }
+          },
+          "ai": {
+            "n": 100000,
+            "gross": 84491700,
+            "refund": 1585500,
+            "subsidy": 2476800,
+            "channel": 202983,
+            "net": 80226417,
+            "orders": 23868,
+            "organic": 21116,
+            "repeat": 22295,
+            "organicRepeat": 19596,
+            "late": 0,
+            "reached": 83478,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 93,
+              "email": 16,
+              "sms": 111
+            },
+            "sent": {
+              "push": 43521,
+              "email": 23763,
+              "sms": 18656
+            },
+            "delivered": {
+              "push": 42181,
+              "email": 23386,
+              "sms": 17911
+            },
+            "actions": {
+              "menu": 30989,
+              "member": 23763,
+              "cart": 12532,
+              "gift": 18656,
+              "no_action": 14060
+            }
+          },
+          "rules": {
+            "n": 100000,
+            "gross": 80456000,
+            "refund": 1525000,
+            "subsidy": 814500,
+            "channel": 140403,
+            "net": 77976097,
+            "orders": 22693,
+            "organic": 21788,
+            "repeat": 21131,
+            "organicRepeat": 20227,
+            "late": 0,
+            "reached": 76331,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 109,
+              "email": 11,
+              "sms": 64
+            },
+            "sent": {
+              "push": 57535,
+              "email": 11035,
+              "sms": 10133
+            },
+            "delivered": {
+              "push": 55761,
+              "email": 10859,
+              "sms": 9711
+            },
+            "actions": {
+              "menu": 44991,
+              "member": 11035,
+              "cart": 12544,
+              "gift": 10133,
+              "no_action": 21297
+            }
+          },
+          "none": {
+            "n": 100000,
+            "gross": 63504400,
+            "refund": 1191600,
+            "subsidy": 0,
+            "channel": 0,
+            "net": 62312800,
+            "orders": 17577,
+            "organic": 17577,
+            "repeat": 15981,
+            "organicRepeat": 15981,
+            "late": 0,
+            "reached": 0,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "actions": {
+              "menu": 0,
+              "member": 0,
+              "cart": 0,
+              "gift": 0,
+              "no_action": 100000
+            }
+          }
+        },
+        "vs": {
+          "ai": {
+            "delta": 2.01904,
+            "low": 0.6199758630366716,
+            "high": 3.4181041369633283
+          },
+          "rules": {
+            "delta": 24.52224,
+            "low": 21.97409351540997,
+            "high": 27.07038648459003
+          }
+        }
+      },
+      {
+        "day": 7,
+        "groups": {
+          "long": {
+            "n": 100000,
+            "gross": 167114200,
+            "refund": 3319400,
+            "subsidy": 2422800,
+            "channel": 171579,
+            "net": 161200421,
+            "orders": 46673,
+            "organic": 43981,
+            "repeat": 36535,
+            "organicRepeat": 34203,
+            "late": 0,
+            "reached": 66544,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 69,
+              "email": 11,
+              "sms": 109
+            },
+            "sent": {
+              "push": 39235,
+              "email": 11035,
+              "sms": 18379
+            },
+            "delivered": {
+              "push": 38042,
+              "email": 10859,
+              "sms": 17643
+            },
+            "actions": {
+              "menu": 26691,
+              "member": 11035,
+              "cart": 12544,
+              "gift": 18379,
+              "no_action": 31351
+            }
+          },
+          "ai": {
+            "n": 100000,
+            "gross": 166962900,
+            "refund": 3304000,
+            "subsidy": 2476800,
+            "channel": 202983,
+            "net": 160979117,
+            "orders": 46654,
+            "organic": 43902,
+            "repeat": 36585,
+            "organicRepeat": 34203,
+            "late": 0,
+            "reached": 83478,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 93,
+              "email": 16,
+              "sms": 111
+            },
+            "sent": {
+              "push": 43521,
+              "email": 23763,
+              "sms": 18656
+            },
+            "delivered": {
+              "push": 42181,
+              "email": 23386,
+              "sms": 17911
+            },
+            "actions": {
+              "menu": 30989,
+              "member": 23763,
+              "cart": 12532,
+              "gift": 18656,
+              "no_action": 14060
+            }
+          },
+          "rules": {
+            "n": 100000,
+            "gross": 163405000,
+            "refund": 3252200,
+            "subsidy": 814500,
+            "channel": 140403,
+            "net": 159197897,
+            "orders": 45606,
+            "organic": 44701,
+            "repeat": 35691,
+            "organicRepeat": 34805,
+            "late": 0,
+            "reached": 76331,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 109,
+              "email": 11,
+              "sms": 64
+            },
+            "sent": {
+              "push": 57535,
+              "email": 11035,
+              "sms": 10133
+            },
+            "delivered": {
+              "push": 55761,
+              "email": 10859,
+              "sms": 9711
+            },
+            "actions": {
+              "menu": 44991,
+              "member": 11035,
+              "cart": 12544,
+              "gift": 10133,
+              "no_action": 21297
+            }
+          },
+          "none": {
+            "n": 100000,
+            "gross": 148277100,
+            "refund": 2955200,
+            "subsidy": 0,
+            "channel": 0,
+            "net": 145321900,
+            "orders": 40996,
+            "organic": 40996,
+            "repeat": 31301,
+            "organicRepeat": 31301,
+            "late": 0,
+            "reached": 0,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "actions": {
+              "menu": 0,
+              "member": 0,
+              "cart": 0,
+              "gift": 0,
+              "no_action": 100000
+            }
+          }
+        },
+        "vs": {
+          "ai": {
+            "delta": 2.21304,
+            "low": 0.8264330865667029,
+            "high": 3.599646913433297
+          },
+          "rules": {
+            "delta": 20.02524,
+            "low": 17.596490730857102,
+            "high": 22.453989269142898
+          }
+        }
+      },
+      {
+        "day": 30,
+        "groups": {
+          "long": {
+            "n": 100000,
+            "gross": 672706700,
+            "refund": 12633200,
+            "subsidy": 7257600,
+            "channel": 645629,
+            "net": 652170271,
+            "orders": 187754,
+            "organic": 179690,
+            "repeat": 73583,
+            "organicRepeat": 69784,
+            "late": 0,
+            "reached": 79896,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 334,
+              "email": 54,
+              "sms": 675
+            },
+            "sent": {
+              "push": 123917,
+              "email": 30096,
+              "sms": 76920
+            },
+            "delivered": {
+              "push": 120085,
+              "email": 29650,
+              "sms": 73863
+            },
+            "actions": {
+              "menu": 87239,
+              "member": 30096,
+              "cart": 36678,
+              "gift": 76920,
+              "no_action": 269067
+            }
+          },
+          "ai": {
+            "n": 100000,
+            "gross": 677862100,
+            "refund": 12696200,
+            "subsidy": 12056400,
+            "channel": 1088620,
+            "net": 652020880,
+            "orders": 189349,
+            "organic": 175953,
+            "repeat": 74578,
+            "organicRepeat": 69198,
+            "late": 0,
+            "reached": 93776,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 569,
+              "email": 326,
+              "sms": 1015
+            },
+            "sent": {
+              "push": 174098,
+              "email": 137548,
+              "sms": 106571
+            },
+            "delivered": {
+              "push": 168839,
+              "email": 135489,
+              "sms": 102197
+            },
+            "actions": {
+              "menu": 137300,
+              "member": 137548,
+              "cart": 36798,
+              "gift": 106571,
+              "no_action": 81783
+            }
+          },
+          "rules": {
+            "n": 100000,
+            "gross": 665846800,
+            "refund": 12462300,
+            "subsidy": 5437800,
+            "channel": 750613,
+            "net": 647196087,
+            "orders": 185830,
+            "organic": 179788,
+            "repeat": 73960,
+            "organicRepeat": 69693,
+            "late": 0,
+            "reached": 84281,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 1071,
+              "email": 68,
+              "sms": 613
+            },
+            "sent": {
+              "push": 291137,
+              "email": 34198,
+              "sms": 65180
+            },
+            "delivered": {
+              "push": 282292,
+              "email": 33700,
+              "sms": 62520
+            },
+            "actions": {
+              "menu": 254453,
+              "member": 34198,
+              "cart": 36684,
+              "gift": 65180,
+              "no_action": 109485
+            }
+          },
+          "none": {
+            "n": 100000,
+            "gross": 634360600,
+            "refund": 11944300,
+            "subsidy": 0,
+            "channel": 0,
+            "net": 622416300,
+            "orders": 175532,
+            "organic": 175532,
+            "repeat": 68449,
+            "organicRepeat": 68449,
+            "late": 0,
+            "reached": 0,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "actions": {
+              "menu": 0,
+              "member": 0,
+              "cart": 0,
+              "gift": 0,
+              "no_action": 500000
+            }
+          }
+        },
+        "vs": {
+          "ai": {
+            "delta": 1.49391,
+            "low": -4.379546878589403,
+            "high": 7.367366878589403
+          },
+          "rules": {
+            "delta": 49.74184,
+            "low": 43.68768343834604,
+            "high": 55.795996561653965
+          }
+        }
+      },
+      {
+        "day": 60,
+        "groups": {
+          "long": {
+            "n": 100000,
+            "gross": 1327536300,
+            "refund": 24397900,
+            "subsidy": 12861000,
+            "channel": 1090853,
+            "net": 1289186547,
+            "orders": 370096,
+            "organic": 355806,
+            "repeat": 86832,
+            "organicRepeat": 83007,
+            "late": 0,
+            "reached": 84427,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 500,
+              "email": 84,
+              "sms": 1375
+            },
+            "sent": {
+              "push": 181241,
+              "email": 43182,
+              "sms": 137208
+            },
+            "delivered": {
+              "push": 175688,
+              "email": 42525,
+              "sms": 131852
+            },
+            "actions": {
+              "menu": 123621,
+              "member": 43182,
+              "cart": 57620,
+              "gift": 137208,
+              "no_action": 538369
+            }
+          },
+          "ai": {
+            "n": 100000,
+            "gross": 1329323800,
+            "refund": 24289700,
+            "subsidy": 21763800,
+            "channel": 1933451,
+            "net": 1281336849,
+            "orders": 370982,
+            "organic": 346800,
+            "repeat": 87480,
+            "organicRepeat": 82845,
+            "late": 0,
+            "reached": 94195,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 1340,
+              "email": 647,
+              "sms": 2033
+            },
+            "sent": {
+              "push": 315995,
+              "email": 249066,
+              "sms": 186554
+            },
+            "delivered": {
+              "push": 306431,
+              "email": 245362,
+              "sms": 179052
+            },
+            "actions": {
+              "menu": 258157,
+              "member": 249066,
+              "cart": 57838,
+              "gift": 186554,
+              "no_action": 148385
+            }
+          },
+          "rules": {
+            "n": 100000,
+            "gross": 1311388600,
+            "refund": 23943600,
+            "subsidy": 12664800,
+            "channel": 1411975,
+            "net": 1273368225,
+            "orders": 365759,
+            "organic": 351687,
+            "repeat": 87279,
+            "organicRepeat": 82971,
+            "late": 0,
+            "reached": 87157,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 2311,
+              "email": 131,
+              "sms": 1438
+            },
+            "sent": {
+              "push": 515701,
+              "email": 51552,
+              "sms": 132195
+            },
+            "delivered": {
+              "push": 500185,
+              "email": 50785,
+              "sms": 126936
+            },
+            "actions": {
+              "menu": 458262,
+              "member": 51552,
+              "cart": 57439,
+              "gift": 132195,
+              "no_action": 200552
+            }
+          },
+          "none": {
+            "n": 100000,
+            "gross": 1271827500,
+            "refund": 23410000,
+            "subsidy": 0,
+            "channel": 0,
+            "net": 1248417500,
+            "orders": 352085,
+            "organic": 352085,
+            "repeat": 83132,
+            "organicRepeat": 83132,
+            "late": 0,
+            "reached": 0,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "actions": {
+              "menu": 0,
+              "member": 0,
+              "cart": 0,
+              "gift": 0,
+              "no_action": 900000
+            }
+          }
+        },
+        "vs": {
+          "ai": {
+            "delta": 78.49698,
+            "low": 69.21252782395582,
+            "high": 87.78143217604416
+          },
+          "rules": {
+            "delta": 158.18322,
+            "low": 148.69591574945628,
+            "high": 167.67052425054374
+          }
+        }
+      },
+      {
+        "day": 90,
+        "groups": {
+          "long": {
+            "n": 100000,
+            "gross": 1977753300,
+            "refund": 35740700,
+            "subsidy": 17793000,
+            "channel": 1526579,
+            "net": 1922693021,
+            "orders": 551283,
+            "organic": 531513,
+            "repeat": 92132,
+            "organicRepeat": 88840,
+            "late": 70692,
+            "reached": 86767,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 677,
+              "email": 121,
+              "sms": 2037
+            },
+            "sent": {
+              "push": 239137,
+              "email": 59603,
+              "sms": 194706
+            },
+            "delivered": {
+              "push": 231770,
+              "email": 58710,
+              "sms": 187121
+            },
+            "actions": {
+              "menu": 160722,
+              "member": 59603,
+              "cart": 78415,
+              "gift": 194706,
+              "no_action": 806554
+            }
+          },
+          "ai": {
+            "n": 100000,
+            "gross": 1973183800,
+            "refund": 35523800,
+            "subsidy": 30522600,
+            "channel": 2753658,
+            "net": 1904383742,
+            "orders": 550487,
+            "organic": 516573,
+            "repeat": 92559,
+            "organicRepeat": 88971,
+            "late": 71323,
+            "reached": 94236,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 2157,
+              "email": 980,
+              "sms": 3037
+            },
+            "sent": {
+              "push": 466792,
+              "email": 348400,
+              "sms": 265011
+            },
+            "delivered": {
+              "push": 452707,
+              "email": 343236,
+              "sms": 254281
+            },
+            "actions": {
+              "menu": 388401,
+              "member": 348400,
+              "cart": 78391,
+              "gift": 265011,
+              "no_action": 219797
+            }
+          },
+          "rules": {
+            "n": 100000,
+            "gross": 1950064800,
+            "refund": 35076900,
+            "subsidy": 19226700,
+            "channel": 2067920,
+            "net": 1893693280,
+            "orders": 543745,
+            "organic": 522382,
+            "repeat": 92439,
+            "organicRepeat": 88925,
+            "late": 71158,
+            "reached": 88644,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 3586,
+              "email": 195,
+              "sms": 2230
+            },
+            "sent": {
+              "push": 734414,
+              "email": 72750,
+              "sms": 198001
+            },
+            "delivered": {
+              "push": 712380,
+              "email": 71672,
+              "sms": 190062
+            },
+            "actions": {
+              "menu": 656880,
+              "member": 72750,
+              "cart": 77534,
+              "gift": 198001,
+              "no_action": 294835
+            }
+          },
+          "none": {
+            "n": 100000,
+            "gross": 1906460800,
+            "refund": 34518500,
+            "subsidy": 0,
+            "channel": 0,
+            "net": 1871942300,
+            "orders": 528039,
+            "organic": 528039,
+            "repeat": 89217,
+            "organicRepeat": 89217,
+            "late": 68461,
+            "reached": 0,
+            "allowed": {
+              "push": 72841,
+              "email": 61460,
+              "sms": 46045
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "actions": {
+              "menu": 0,
+              "member": 0,
+              "cart": 0,
+              "gift": 0,
+              "no_action": 1300000
+            }
+          }
+        },
+        "vs": {
+          "ai": {
+            "delta": 183.09279,
+            "low": 171.3483416546278,
+            "high": 194.8372383453722
+          },
+          "rules": {
+            "delta": 289.99741,
+            "low": 277.92740442749164,
+            "high": 302.06741557250837
+          }
+        }
+      }
+    ],
+    "guards": {
+      "ai": {
+        "late": {
+          "delta": -0.00631,
+          "low": -0.008254546141971929,
+          "high": -0.0043643518482663225,
+          "state": "证据不足"
+        },
+        "push": {
+          "delta": -0.020318227371947117,
+          "low": -0.022416789325483154,
+          "high": -0.018214794040088408,
+          "state": "通过"
+        },
+        "email": {
+          "delta": -0.013976570126911813,
+          "low": -0.015517873623773194,
+          "high": -0.012431295260021116,
+          "state": "通过"
+        },
+        "sms": {
+          "delta": -0.02171788467803236,
+          "low": -0.025505457931088854,
+          "high": -0.017922074849328846,
+          "state": "通过"
+        }
+      },
+      "rules": {
+        "late": {
+          "delta": -0.00466,
+          "low": -0.006558040946815563,
+          "high": -0.002761145207623465,
+          "state": "证据不足"
+        },
+        "push": {
+          "delta": -0.03993629961148255,
+          "low": -0.04219426453802966,
+          "high": -0.0376687597933539,
+          "state": "通过"
+        },
+        "email": {
+          "delta": -0.0012040351448096324,
+          "low": -0.0018176748764811238,
+          "high": -0.0005900532927863725,
+          "state": "通过"
+        },
+        "sms": {
+          "delta": -0.0041915517428602455,
+          "low": -0.007893078423642196,
+          "high": -0.0004884354029784238,
+          "state": "通过"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "stage": "临近升级",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "long": {
+              "n": 18014,
+              "gross": 20908800,
+              "refund": 353500,
+              "subsidy": 680400,
+              "channel": 40442,
+              "net": 19834458,
+              "orders": 5297,
+              "organic": 4541,
+              "repeat": 5004,
+              "organicRepeat": 4277,
+              "late": 0,
+              "reached": 13802,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 0,
+                "email": 11,
+                "sms": 14
+              },
+              "sent": {
+                "push": 0,
+                "email": 11035,
+                "sms": 3062
+              },
+              "delivered": {
+                "push": 0,
+                "email": 10859,
+                "sms": 2943
+              },
+              "actions": {
+                "menu": 0,
+                "member": 11035,
+                "cart": 0,
+                "gift": 3062,
+                "no_action": 3917
+              }
+            },
+            "ai": {
+              "n": 18014,
+              "gross": 20970800,
+              "refund": 353500,
+              "subsidy": 705600,
+              "channel": 43514,
+              "net": 19868186,
+              "orders": 5314,
+              "organic": 4530,
+              "repeat": 5021,
+              "organicRepeat": 4267,
+              "late": 0,
+              "reached": 16221,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 11,
+                "email": 10,
+                "sms": 15
+              },
+              "sent": {
+                "push": 2444,
+                "email": 10941,
+                "sms": 3198
+              },
+              "delivered": {
+                "push": 2378,
+                "email": 10766,
+                "sms": 3077
+              },
+              "actions": {
+                "menu": 2444,
+                "member": 10941,
+                "cart": 0,
+                "gift": 3198,
+                "no_action": 1431
+              }
+            },
+            "rules": {
+              "n": 18014,
+              "gross": 19774100,
+              "refund": 336100,
+              "subsidy": 0,
+              "channel": 27157,
+              "net": 19410843,
+              "orders": 5001,
+              "organic": 5001,
+              "repeat": 4708,
+              "organicRepeat": 4708,
+              "late": 0,
+              "reached": 15798,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 14,
+                "email": 11,
+                "sms": 0
+              },
+              "sent": {
+                "push": 5087,
+                "email": 11035,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 4939,
+                "email": 10859,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 5087,
+                "member": 11035,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 1892
+              }
+            },
+            "none": {
+              "n": 18014,
+              "gross": 15633700,
+              "refund": 241200,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 15392500,
+              "orders": 3967,
+              "organic": 3967,
+              "repeat": 3674,
+              "organicRepeat": 3674,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 18014
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -1.8723215277006773,
+              "low": -3.8328546685248837,
+              "high": 0.08821161312352888
+            },
+            "rules": {
+              "delta": 23.515876540468525,
+              "low": 15.81313385792328,
+              "high": 31.21861922301377
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "long": {
+              "n": 18014,
+              "gross": 40497100,
+              "refund": 764400,
+              "subsidy": 680400,
+              "channel": 40442,
+              "net": 39011858,
+              "orders": 10262,
+              "organic": 9506,
+              "repeat": 8300,
+              "organicRepeat": 7726,
+              "late": 0,
+              "reached": 13802,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 0,
+                "email": 11,
+                "sms": 14
+              },
+              "sent": {
+                "push": 0,
+                "email": 11035,
+                "sms": 3062
+              },
+              "delivered": {
+                "push": 0,
+                "email": 10859,
+                "sms": 2943
+              },
+              "actions": {
+                "menu": 0,
+                "member": 11035,
+                "cart": 0,
+                "gift": 3062,
+                "no_action": 3917
+              }
+            },
+            "ai": {
+              "n": 18014,
+              "gross": 40559100,
+              "refund": 764400,
+              "subsidy": 705600,
+              "channel": 43514,
+              "net": 39045586,
+              "orders": 10279,
+              "organic": 9495,
+              "repeat": 8315,
+              "organicRepeat": 7720,
+              "late": 0,
+              "reached": 16221,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 11,
+                "email": 10,
+                "sms": 15
+              },
+              "sent": {
+                "push": 2444,
+                "email": 10941,
+                "sms": 3198
+              },
+              "delivered": {
+                "push": 2378,
+                "email": 10766,
+                "sms": 3077
+              },
+              "actions": {
+                "menu": 2444,
+                "member": 10941,
+                "cart": 0,
+                "gift": 3198,
+                "no_action": 1431
+              }
+            },
+            "rules": {
+              "n": 18014,
+              "gross": 39595900,
+              "refund": 755700,
+              "subsidy": 0,
+              "channel": 27157,
+              "net": 38813043,
+              "orders": 10023,
+              "organic": 10023,
+              "repeat": 8095,
+              "organicRepeat": 8095,
+              "late": 0,
+              "reached": 15798,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 14,
+                "email": 11,
+                "sms": 0
+              },
+              "sent": {
+                "push": 5087,
+                "email": 11035,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 4939,
+                "email": 10859,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 5087,
+                "member": 11035,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 1892
+              }
+            },
+            "none": {
+              "n": 18014,
+              "gross": 36085100,
+              "refund": 680800,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 35404300,
+              "orders": 9143,
+              "organic": 9143,
+              "repeat": 7315,
+              "organicRepeat": 7315,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 18014
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -1.8723215277006773,
+              "low": -3.8328546685248837,
+              "high": 0.08821161312352888
+            },
+            "rules": {
+              "delta": 11.03669368269124,
+              "low": 3.9755036612463384,
+              "high": 18.09788370413614
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "long": {
+              "n": 18014,
+              "gross": 159910000,
+              "refund": 2862200,
+              "subsidy": 927000,
+              "channel": 75347,
+              "net": 156045453,
+              "orders": 40512,
+              "organic": 39482,
+              "repeat": 16179,
+              "organicRepeat": 16024,
+              "late": 0,
+              "reached": 16440,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 42,
+                "email": 30,
+                "sms": 23
+              },
+              "sent": {
+                "push": 13359,
+                "email": 18664,
+                "sms": 4110
+              },
+              "delivered": {
+                "push": 12950,
+                "email": 18391,
+                "sms": 3953
+              },
+              "actions": {
+                "menu": 8144,
+                "member": 18664,
+                "cart": 5215,
+                "gift": 4110,
+                "no_action": 53937
+              }
+            },
+            "ai": {
+              "n": 18014,
+              "gross": 162663500,
+              "refund": 2890800,
+              "subsidy": 2958300,
+              "channel": 199920,
+              "net": 156614480,
+              "orders": 41217,
+              "organic": 37930,
+              "repeat": 16325,
+              "organicRepeat": 15642,
+              "late": 0,
+              "reached": 16960,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 91,
+                "email": 89,
+                "sms": 167
+              },
+              "sent": {
+                "push": 25368,
+                "email": 36363,
+                "sms": 16971
+              },
+              "delivered": {
+                "push": 24628,
+                "email": 35839,
+                "sms": 16288
+              },
+              "actions": {
+                "menu": 20117,
+                "member": 36363,
+                "cart": 5251,
+                "gift": 16971,
+                "no_action": 11368
+              }
+            },
+            "rules": {
+              "n": 18014,
+              "gross": 160112900,
+              "refund": 2863000,
+              "subsidy": 720900,
+              "channel": 120580,
+              "net": 156408420,
+              "orders": 40558,
+              "organic": 39757,
+              "repeat": 16249,
+              "organicRepeat": 15870,
+              "late": 0,
+              "reached": 16426,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 181,
+                "email": 36,
+                "sms": 61
+              },
+              "sent": {
+                "push": 45444,
+                "email": 21860,
+                "sms": 5236
+              },
+              "delivered": {
+                "push": 44093,
+                "email": 21554,
+                "sms": 5016
+              },
+              "actions": {
+                "menu": 40236,
+                "member": 21860,
+                "cart": 5208,
+                "gift": 5236,
+                "no_action": 17530
+              }
+            },
+            "none": {
+              "n": 18014,
+              "gross": 153166900,
+              "refund": 2745900,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 150421000,
+              "orders": 38815,
+              "organic": 38815,
+              "repeat": 15801,
+              "organicRepeat": 15801,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 90070
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -31.58804263350727,
+              "low": -48.301577260210394,
+              "high": -14.874508006804152
+            },
+            "rules": {
+              "delta": -20.149161763073167,
+              "low": -36.09549617911999,
+              "high": -4.202827347026343
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "long": {
+              "n": 18014,
+              "gross": 316520100,
+              "refund": 5689800,
+              "subsidy": 1153800,
+              "channel": 95588,
+              "net": 309580912,
+              "orders": 80172,
+              "organic": 78890,
+              "repeat": 17732,
+              "organicRepeat": 17711,
+              "late": 0,
+              "reached": 16788,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 69,
+                "email": 32,
+                "sms": 29
+              },
+              "sent": {
+                "push": 26320,
+                "email": 19904,
+                "sms": 4910
+              },
+              "delivered": {
+                "push": 25512,
+                "email": 19613,
+                "sms": 4723
+              },
+              "actions": {
+                "menu": 16351,
+                "member": 19904,
+                "cart": 9969,
+                "gift": 4910,
+                "no_action": 110992
+              }
+            },
+            "ai": {
+              "n": 18014,
+              "gross": 319021300,
+              "refund": 5671700,
+              "subsidy": 4849200,
+              "channel": 333641,
+              "net": 308166759,
+              "orders": 80827,
+              "organic": 75439,
+              "repeat": 17776,
+              "organicRepeat": 17545,
+              "late": 0,
+              "reached": 16962,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 239,
+                "email": 136,
+                "sms": 302
+              },
+              "sent": {
+                "push": 53703,
+                "email": 58741,
+                "sms": 27076
+              },
+              "delivered": {
+                "push": 52080,
+                "email": 57864,
+                "sms": 25945
+              },
+              "actions": {
+                "menu": 43696,
+                "member": 58741,
+                "cart": 10007,
+                "gift": 27076,
+                "no_action": 22606
+              }
+            },
+            "rules": {
+              "n": 18014,
+              "gross": 315674800,
+              "refund": 5613600,
+              "subsidy": 2037600,
+              "channel": 213408,
+              "net": 307810192,
+              "orders": 79967,
+              "organic": 77703,
+              "repeat": 17768,
+              "organicRepeat": 17602,
+              "late": 0,
+              "reached": 16648,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 411,
+                "email": 44,
+                "sms": 144
+              },
+              "sent": {
+                "push": 89616,
+                "email": 24273,
+                "sms": 12541
+              },
+              "delivered": {
+                "push": 86898,
+                "email": 23933,
+                "sms": 11998
+              },
+              "actions": {
+                "menu": 79703,
+                "member": 24273,
+                "cart": 9913,
+                "gift": 12541,
+                "no_action": 35696
+              }
+            },
+            "none": {
+              "n": 18014,
+              "gross": 307903000,
+              "refund": 5531500,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 302371500,
+              "orders": 78006,
+              "organic": 78006,
+              "repeat": 17689,
+              "organicRepeat": 17689,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 162126
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 78.50299766848002,
+              "low": 52.205144828291814,
+              "high": 104.80085050866822
+            },
+            "rules": {
+              "delta": 98.29688020428512,
+              "low": 73.57014155457634,
+              "high": 123.0236188539939
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "long": {
+              "n": 18014,
+              "gross": 472043600,
+              "refund": 8501200,
+              "subsidy": 1339200,
+              "channel": 119046,
+              "net": 462084154,
+              "orders": 119684,
+              "organic": 118196,
+              "repeat": 17962,
+              "organicRepeat": 17961,
+              "late": 15942,
+              "reached": 16878,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 105,
+                "email": 40,
+                "sms": 33
+              },
+              "sent": {
+                "push": 37770,
+                "email": 23526,
+                "sms": 5704
+              },
+              "delivered": {
+                "push": 36625,
+                "email": 23195,
+                "sms": 5488
+              },
+              "actions": {
+                "menu": 23139,
+                "member": 23526,
+                "cart": 14631,
+                "gift": 5704,
+                "no_action": 167182
+              }
+            },
+            "ai": {
+              "n": 18014,
+              "gross": 473236200,
+              "refund": 8470600,
+              "subsidy": 6537600,
+              "channel": 464869,
+              "net": 457763131,
+              "orders": 120007,
+              "organic": 112743,
+              "repeat": 17970,
+              "organicRepeat": 17907,
+              "late": 16042,
+              "reached": 16962,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 372,
+                "email": 201,
+                "sms": 430
+              },
+              "sent": {
+                "push": 80461,
+                "email": 80517,
+                "sms": 37229
+              },
+              "delivered": {
+                "push": 78068,
+                "email": 79319,
+                "sms": 35694
+              },
+              "actions": {
+                "menu": 65852,
+                "member": 80517,
+                "cart": 14609,
+                "gift": 37229,
+                "no_action": 35975
+              }
+            },
+            "rules": {
+              "n": 18014,
+              "gross": 469273400,
+              "refund": 8379800,
+              "subsidy": 3168900,
+              "channel": 307254,
+              "net": 457417446,
+              "orders": 118995,
+              "organic": 115474,
+              "repeat": 17970,
+              "organicRepeat": 17921,
+              "late": 16021,
+              "reached": 16784,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 634,
+                "email": 56,
+                "sms": 228
+              },
+              "sent": {
+                "push": 131982,
+                "email": 28470,
+                "sms": 19722
+              },
+              "delivered": {
+                "push": 128026,
+                "email": 28075,
+                "sms": 18907
+              },
+              "actions": {
+                "menu": 117573,
+                "member": 28470,
+                "cart": 14409,
+                "gift": 19722,
+                "no_action": 54008
+              }
+            },
+            "none": {
+              "n": 18014,
+              "gross": 461448500,
+              "refund": 8319000,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 453129500,
+              "orders": 117015,
+              "organic": 117015,
+              "repeat": 17956,
+              "organicRepeat": 17956,
+              "late": 15912,
+              "reached": 0,
+              "allowed": {
+                "push": 13041,
+                "email": 11035,
+                "sms": 8250
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 234182
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 239.87026756966816,
+              "low": 206.8917865861558,
+              "high": 272.84874855318054
+            },
+            "rules": {
+              "delta": 259.06006439435987,
+              "low": 227.88913048361812,
+              "high": 290.23099830510165
+            }
+          }
+        }
+      ],
+      "guards": {
+        "ai": {
+          "late": {
+            "delta": -0.005551237926057511,
+            "low": -0.009561075858113718,
+            "high": -0.0015360202303019788,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.02047389003910743,
+            "low": -0.025452271121537893,
+            "high": -0.015468106295067107,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.014589941096511102,
+            "low": -0.01845960290951047,
+            "high": -0.010697204818135608,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.04812121212121212,
+            "low": -0.05557502702918994,
+            "high": -0.040565627830722636,
+            "state": "通过"
+          }
+        },
+        "rules": {
+          "late": {
+            "delta": -0.004385477961585433,
+            "low": -0.008329498418217982,
+            "high": -0.0004372074916304189,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.04056437389770723,
+            "low": -0.04598450816467147,
+            "high": -0.03508994746598036,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.001449932034435886,
+            "low": -0.0029844831610506164,
+            "high": 0.0000869122067503849,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.023636363636363636,
+            "low": -0.031000339735043007,
+            "high": -0.016222400057609263,
+            "state": "通过"
+          }
+        }
+      }
+    },
+    {
+      "stage": "加购未付",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "long": {
+              "n": 17131,
+              "gross": 19401100,
+              "refund": 374900,
+              "subsidy": 490500,
+              "channel": 25084,
+              "net": 18510616,
+              "orders": 5149,
+              "organic": 4604,
+              "repeat": 4984,
+              "organicRepeat": 4458,
+              "late": 0,
+              "reached": 14183,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 27,
+                "email": 0,
+                "sms": 12
+              },
+              "sent": {
+                "push": 12544,
+                "email": 0,
+                "sms": 2090
+              },
+              "delivered": {
+                "push": 12172,
+                "email": 0,
+                "sms": 2011
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 12544,
+                "gift": 2090,
+                "no_action": 2497
+              }
+            },
+            "ai": {
+              "n": 17131,
+              "gross": 19614700,
+              "refund": 374900,
+              "subsidy": 495900,
+              "channel": 28226,
+              "net": 18715674,
+              "orders": 5206,
+              "organic": 4655,
+              "repeat": 5041,
+              "organicRepeat": 4509,
+              "late": 0,
+              "reached": 15706,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 27,
+                "email": 2,
+                "sms": 12
+              },
+              "sent": {
+                "push": 12532,
+                "email": 1541,
+                "sms": 2102
+              },
+              "delivered": {
+                "push": 12160,
+                "email": 1523,
+                "sms": 2023
+              },
+              "actions": {
+                "menu": 0,
+                "member": 1541,
+                "cart": 12532,
+                "gift": 2102,
+                "no_action": 956
+              }
+            },
+            "rules": {
+              "n": 17131,
+              "gross": 18120500,
+              "refund": 357500,
+              "subsidy": 0,
+              "channel": 12544,
+              "net": 17750456,
+              "orders": 4812,
+              "organic": 4812,
+              "repeat": 4647,
+              "organicRepeat": 4647,
+              "late": 0,
+              "reached": 12172,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 27,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 12544,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 12172,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 12544,
+                "gift": 0,
+                "no_action": 4587
+              }
+            },
+            "none": {
+              "n": 17131,
+              "gross": 10807900,
+              "refund": 201500,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 10606400,
+              "orders": 2877,
+              "organic": 2877,
+              "repeat": 2712,
+              "organicRepeat": 2712,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 17131
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -11.969995913840407,
+              "low": -15.918309897219123,
+              "high": -8.02168193046169
+            },
+            "rules": {
+              "delta": 44.373358239448955,
+              "low": 36.065498448389434,
+              "high": 52.681218030508475
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "long": {
+              "n": 17131,
+              "gross": 32545900,
+              "refund": 632800,
+              "subsidy": 490500,
+              "channel": 25084,
+              "net": 31397516,
+              "orders": 8680,
+              "organic": 8135,
+              "repeat": 7493,
+              "organicRepeat": 7047,
+              "late": 0,
+              "reached": 14183,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 27,
+                "email": 0,
+                "sms": 12
+              },
+              "sent": {
+                "push": 12544,
+                "email": 0,
+                "sms": 2090
+              },
+              "delivered": {
+                "push": 12172,
+                "email": 0,
+                "sms": 2011
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 12544,
+                "gift": 2090,
+                "no_action": 2497
+              }
+            },
+            "ai": {
+              "n": 17131,
+              "gross": 32744200,
+              "refund": 632800,
+              "subsidy": 495900,
+              "channel": 28226,
+              "net": 31587274,
+              "orders": 8733,
+              "organic": 8182,
+              "repeat": 7540,
+              "organicRepeat": 7088,
+              "late": 0,
+              "reached": 15706,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 27,
+                "email": 2,
+                "sms": 12
+              },
+              "sent": {
+                "push": 12532,
+                "email": 1541,
+                "sms": 2102
+              },
+              "delivered": {
+                "push": 12160,
+                "email": 1523,
+                "sms": 2023
+              },
+              "actions": {
+                "menu": 0,
+                "member": 1541,
+                "cart": 12532,
+                "gift": 2102,
+                "no_action": 956
+              }
+            },
+            "rules": {
+              "n": 17131,
+              "gross": 31442700,
+              "refund": 615400,
+              "subsidy": 0,
+              "channel": 12544,
+              "net": 30814756,
+              "orders": 8388,
+              "organic": 8388,
+              "repeat": 7234,
+              "organicRepeat": 7234,
+              "late": 0,
+              "reached": 12172,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 27,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 12544,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 12172,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 12544,
+                "gift": 0,
+                "no_action": 4587
+              }
+            },
+            "none": {
+              "n": 17131,
+              "gross": 24965100,
+              "refund": 475800,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 24489300,
+              "orders": 6669,
+              "organic": 6669,
+              "repeat": 5669,
+              "organicRepeat": 5669,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 17131
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -11.076878174070398,
+              "low": -14.883266463147862,
+              "high": -7.270489884992934
+            },
+            "rules": {
+              "delta": 34.0178623547954,
+              "low": 26.252193721671155,
+              "high": 41.78353098791964
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "long": {
+              "n": 17131,
+              "gross": 116865500,
+              "refund": 2337100,
+              "subsidy": 803700,
+              "channel": 60020,
+              "net": 113664680,
+              "orders": 31185,
+              "organic": 30292,
+              "repeat": 14496,
+              "organicRepeat": 14308,
+              "late": 0,
+              "reached": 14968,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 75,
+                "email": 10,
+                "sms": 32
+              },
+              "sent": {
+                "push": 28736,
+                "email": 4209,
+                "sms": 3811
+              },
+              "delivered": {
+                "push": 27865,
+                "email": 4152,
+                "sms": 3668
+              },
+              "actions": {
+                "menu": 10997,
+                "member": 4209,
+                "cart": 17739,
+                "gift": 3811,
+                "no_action": 48899
+              }
+            },
+            "ai": {
+              "n": 17131,
+              "gross": 120051000,
+              "refund": 2423400,
+              "subsidy": 2381400,
+              "channel": 176093,
+              "net": 115070107,
+              "orders": 32045,
+              "organic": 29399,
+              "repeat": 14787,
+              "organicRepeat": 14078,
+              "late": 0,
+              "reached": 16174,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 111,
+                "email": 62,
+                "sms": 160
+              },
+              "sent": {
+                "push": 34009,
+                "email": 23867,
+                "sms": 15725
+              },
+              "delivered": {
+                "push": 33013,
+                "email": 23528,
+                "sms": 15085
+              },
+              "actions": {
+                "menu": 16236,
+                "member": 23867,
+                "cart": 17773,
+                "gift": 15725,
+                "no_action": 12054
+              }
+            },
+            "rules": {
+              "n": 17131,
+              "gross": 116936100,
+              "refund": 2347200,
+              "subsidy": 533700,
+              "channel": 92288,
+              "net": 113962912,
+              "orders": 31235,
+              "organic": 30642,
+              "repeat": 14592,
+              "organicRepeat": 14249,
+              "late": 0,
+              "reached": 14064,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 202,
+                "email": 11,
+                "sms": 43
+              },
+              "sent": {
+                "push": 55854,
+                "email": 4510,
+                "sms": 4569
+              },
+              "delivered": {
+                "push": 54195,
+                "email": 4447,
+                "sms": 4395
+              },
+              "actions": {
+                "menu": 38101,
+                "member": 4510,
+                "cart": 17753,
+                "gift": 4569,
+                "no_action": 20722
+              }
+            },
+            "none": {
+              "n": 17131,
+              "gross": 107352500,
+              "refund": 2165900,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 105186600,
+              "orders": 28651,
+              "organic": 28651,
+              "repeat": 13873,
+              "organicRepeat": 13873,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 85655
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -82.03998599030996,
+              "low": -99.75511319548083,
+              "high": -64.32485878513909
+            },
+            "rules": {
+              "delta": -17.40890782791431,
+              "low": -33.99141243233784,
+              "high": -0.8264032234907823
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "long": {
+              "n": 17131,
+              "gross": 226429700,
+              "refund": 4224900,
+              "subsidy": 1188900,
+              "channel": 90634,
+              "net": 220925266,
+              "orders": 60511,
+              "organic": 59190,
+              "repeat": 16588,
+              "organicRepeat": 16543,
+              "late": 0,
+              "reached": 15274,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 106,
+                "email": 22,
+                "sms": 47
+              },
+              "sent": {
+                "push": 39320,
+                "email": 8761,
+                "sms": 5632
+              },
+              "delivered": {
+                "push": 38132,
+                "email": 8626,
+                "sms": 5410
+              },
+              "actions": {
+                "menu": 17504,
+                "member": 8761,
+                "cart": 21816,
+                "gift": 5632,
+                "no_action": 100466
+              }
+            },
+            "ai": {
+              "n": 17131,
+              "gross": 229890400,
+              "refund": 4274900,
+              "subsidy": 4221000,
+              "channel": 319906,
+              "net": 221074594,
+              "orders": 61473,
+              "organic": 56783,
+              "repeat": 16678,
+              "organicRepeat": 16322,
+              "late": 0,
+              "reached": 16176,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 256,
+                "email": 130,
+                "sms": 334
+              },
+              "sent": {
+                "push": 59136,
+                "email": 46316,
+                "sms": 28023
+              },
+              "delivered": {
+                "push": 57395,
+                "email": 45645,
+                "sms": 26879
+              },
+              "actions": {
+                "menu": 37238,
+                "member": 46316,
+                "cart": 21898,
+                "gift": 28023,
+                "no_action": 20704
+              }
+            },
+            "rules": {
+              "n": 17131,
+              "gross": 226153600,
+              "refund": 4196400,
+              "subsidy": 1864800,
+              "channel": 197547,
+              "net": 219894853,
+              "orders": 60493,
+              "organic": 58421,
+              "repeat": 16636,
+              "organicRepeat": 16392,
+              "late": 0,
+              "reached": 15009,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 426,
+                "email": 31,
+                "sms": 165
+              },
+              "sent": {
+                "push": 94083,
+                "email": 10317,
+                "sms": 13805
+              },
+              "delivered": {
+                "push": 91335,
+                "email": 10164,
+                "sms": 13249
+              },
+              "actions": {
+                "menu": 72272,
+                "member": 10317,
+                "cart": 21811,
+                "gift": 13805,
+                "no_action": 35974
+              }
+            },
+            "none": {
+              "n": 17131,
+              "gross": 214053800,
+              "refund": 4020900,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 210032900,
+              "orders": 57200,
+              "organic": 57200,
+              "repeat": 16445,
+              "organicRepeat": 16445,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 154179
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -8.716829140154914,
+              "low": -35.88134468284488,
+              "high": 18.44768640253506
+            },
+            "rules": {
+              "delta": 60.14902807775343,
+              "low": 34.45848365507703,
+              "high": 85.83957250042982
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "long": {
+              "n": 17131,
+              "gross": 335563600,
+              "refund": 5976100,
+              "subsidy": 1505700,
+              "channel": 118579,
+              "net": 327963221,
+              "orders": 89588,
+              "organic": 87915,
+              "repeat": 17003,
+              "organicRepeat": 16997,
+              "late": 13918,
+              "reached": 15538,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 136,
+                "email": 32,
+                "sms": 60
+              },
+              "sent": {
+                "push": 49481,
+                "email": 12619,
+                "sms": 7310
+              },
+              "delivered": {
+                "push": 47948,
+                "email": 12425,
+                "sms": 7017
+              },
+              "actions": {
+                "menu": 23616,
+                "member": 12619,
+                "cart": 25865,
+                "gift": 7310,
+                "no_action": 153293
+              }
+            },
+            "ai": {
+              "n": 17131,
+              "gross": 338692800,
+              "refund": 6005800,
+              "subsidy": 5861700,
+              "channel": 457630,
+              "net": 326367670,
+              "orders": 90435,
+              "organic": 83922,
+              "repeat": 17024,
+              "organicRepeat": 16889,
+              "late": 14065,
+              "reached": 16176,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 415,
+                "email": 202,
+                "sms": 504
+              },
+              "sent": {
+                "push": 85076,
+                "email": 66415,
+                "sms": 39954
+              },
+              "delivered": {
+                "push": 82530,
+                "email": 65446,
+                "sms": 38290
+              },
+              "actions": {
+                "menu": 59183,
+                "member": 66415,
+                "cart": 25893,
+                "gift": 39954,
+                "no_action": 31258
+              }
+            },
+            "rules": {
+              "n": 17131,
+              "gross": 334314700,
+              "refund": 5919700,
+              "subsidy": 3121200,
+              "channel": 302307,
+              "net": 324971493,
+              "orders": 89279,
+              "organic": 85811,
+              "repeat": 17018,
+              "organicRepeat": 16913,
+              "late": 14067,
+              "reached": 15477,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 664,
+                "email": 45,
+                "sms": 279
+              },
+              "sent": {
+                "push": 131825,
+                "email": 15587,
+                "sms": 23218
+              },
+              "delivered": {
+                "push": 127908,
+                "email": 15354,
+                "sms": 22251
+              },
+              "actions": {
+                "menu": 106102,
+                "member": 15587,
+                "cart": 25723,
+                "gift": 23218,
+                "no_action": 52073
+              }
+            },
+            "none": {
+              "n": 17131,
+              "gross": 320804500,
+              "refund": 5746500,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 315058000,
+              "orders": 85639,
+              "organic": 85639,
+              "repeat": 16974,
+              "organicRepeat": 16974,
+              "late": 13854,
+              "reached": 0,
+              "allowed": {
+                "push": 12544,
+                "email": 10610,
+                "sms": 7884
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 222703
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 93.13822894168425,
+              "low": 59.39749170806131,
+              "high": 126.87896617530718
+            },
+            "rules": {
+              "delta": 174.63825812853884,
+              "low": 142.57108509706154,
+              "high": 206.70543116001613
+            }
+          }
+        }
+      ],
+      "guards": {
+        "ai": {
+          "late": {
+            "delta": -0.008580935146809876,
+            "low": -0.013603575235191656,
+            "high": -0.0035495507679765125,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.02224170918367347,
+            "low": -0.027634823453046083,
+            "high": -0.01681764753528219,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.016022620169651274,
+            "low": -0.020139077346950522,
+            "high": -0.011879808488553655,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.0563165905631659,
+            "low": -0.06481485148625205,
+            "high": -0.047693705277487876,
+            "state": "通过"
+          }
+        },
+        "rules": {
+          "late": {
+            "delta": -0.008697682563773276,
+            "low": -0.013560610733033591,
+            "high": -0.0038258911341232608,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.042091836734693876,
+            "low": -0.04779324378956168,
+            "high": -0.036331862596952036,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.0012252591894439209,
+            "low": -0.003134226711982544,
+            "high": 0.0006857236775028128,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.027777777777777776,
+            "low": -0.036855883898291,
+            "high": -0.018638201532472608,
+            "state": "通过"
+          }
+        }
+      }
+    },
+    {
+      "stage": "沉默会员",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "long": {
+              "n": 21898,
+              "gross": 4555400,
+              "refund": 79200,
+              "subsidy": 814500,
+              "channel": 69335,
+              "net": 3592365,
+              "orders": 1647,
+              "organic": 742,
+              "repeat": 1637,
+              "organicRepeat": 733,
+              "late": 0,
+              "reached": 17986,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 10,
+                "email": 0,
+                "sms": 64
+              },
+              "sent": {
+                "push": 8537,
+                "email": 0,
+                "sms": 10133
+              },
+              "delivered": {
+                "push": 8275,
+                "email": 0,
+                "sms": 9711
+              },
+              "actions": {
+                "menu": 8537,
+                "member": 0,
+                "cart": 0,
+                "gift": 10133,
+                "no_action": 3228
+              }
+            },
+            "ai": {
+              "n": 21898,
+              "gross": 4604500,
+              "refund": 79200,
+              "subsidy": 814500,
+              "channel": 76237,
+              "net": 3634563,
+              "orders": 1666,
+              "organic": 761,
+              "repeat": 1656,
+              "organicRepeat": 752,
+              "late": 0,
+              "reached": 19949,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 9,
+                "email": 0,
+                "sms": 64
+              },
+              "sent": {
+                "push": 5535,
+                "email": 4952,
+                "sms": 10133
+              },
+              "delivered": {
+                "push": 5368,
+                "email": 4870,
+                "sms": 9711
+              },
+              "actions": {
+                "menu": 5535,
+                "member": 4952,
+                "cart": 0,
+                "gift": 10133,
+                "no_action": 1278
+              }
+            },
+            "rules": {
+              "n": 21898,
+              "gross": 4555400,
+              "refund": 79200,
+              "subsidy": 814500,
+              "channel": 69335,
+              "net": 3592365,
+              "orders": 1647,
+              "organic": 742,
+              "repeat": 1637,
+              "organicRepeat": 733,
+              "late": 0,
+              "reached": 17986,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 10,
+                "email": 0,
+                "sms": 64
+              },
+              "sent": {
+                "push": 8537,
+                "email": 0,
+                "sms": 10133
+              },
+              "delivered": {
+                "push": 8275,
+                "email": 0,
+                "sms": 9711
+              },
+              "actions": {
+                "menu": 8537,
+                "member": 0,
+                "cart": 0,
+                "gift": 10133,
+                "no_action": 3228
+              }
+            },
+            "none": {
+              "n": 21898,
+              "gross": 1784000,
+              "refund": 24900,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 1759100,
+              "orders": 648,
+              "organic": 648,
+              "repeat": 638,
+              "organicRepeat": 638,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 21898
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -1.9270252991140744,
+              "low": -3.3966973813753505,
+              "high": -0.4573532168527983
+            },
+            "rules": {
+              "delta": 0,
+              "low": 0,
+              "high": 0
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "long": {
+              "n": 21898,
+              "gross": 6891300,
+              "refund": 137200,
+              "subsidy": 814500,
+              "channel": 69335,
+              "net": 5870265,
+              "orders": 2493,
+              "organic": 1588,
+              "repeat": 2420,
+              "organicRepeat": 1534,
+              "late": 0,
+              "reached": 17986,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 10,
+                "email": 0,
+                "sms": 64
+              },
+              "sent": {
+                "push": 8537,
+                "email": 0,
+                "sms": 10133
+              },
+              "delivered": {
+                "push": 8275,
+                "email": 0,
+                "sms": 9711
+              },
+              "actions": {
+                "menu": 8537,
+                "member": 0,
+                "cart": 0,
+                "gift": 10133,
+                "no_action": 3228
+              }
+            },
+            "ai": {
+              "n": 21898,
+              "gross": 6940400,
+              "refund": 137200,
+              "subsidy": 814500,
+              "channel": 76237,
+              "net": 5912463,
+              "orders": 2512,
+              "organic": 1607,
+              "repeat": 2439,
+              "organicRepeat": 1553,
+              "late": 0,
+              "reached": 19949,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 9,
+                "email": 0,
+                "sms": 64
+              },
+              "sent": {
+                "push": 5535,
+                "email": 4952,
+                "sms": 10133
+              },
+              "delivered": {
+                "push": 5368,
+                "email": 4870,
+                "sms": 9711
+              },
+              "actions": {
+                "menu": 5535,
+                "member": 4952,
+                "cart": 0,
+                "gift": 10133,
+                "no_action": 1278
+              }
+            },
+            "rules": {
+              "n": 21898,
+              "gross": 6891300,
+              "refund": 137200,
+              "subsidy": 814500,
+              "channel": 69335,
+              "net": 5870265,
+              "orders": 2493,
+              "organic": 1588,
+              "repeat": 2420,
+              "organicRepeat": 1534,
+              "late": 0,
+              "reached": 17986,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 10,
+                "email": 0,
+                "sms": 64
+              },
+              "sent": {
+                "push": 8537,
+                "email": 0,
+                "sms": 10133
+              },
+              "delivered": {
+                "push": 8275,
+                "email": 0,
+                "sms": 9711
+              },
+              "actions": {
+                "menu": 8537,
+                "member": 0,
+                "cart": 0,
+                "gift": 10133,
+                "no_action": 3228
+              }
+            },
+            "none": {
+              "n": 21898,
+              "gross": 4179000,
+              "refund": 82900,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 4096100,
+              "orders": 1517,
+              "organic": 1517,
+              "repeat": 1460,
+              "organicRepeat": 1460,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 21898
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -1.9270252991140744,
+              "low": -3.3966973813753505,
+              "high": -0.4573532168527983
+            },
+            "rules": {
+              "delta": 0,
+              "low": 0,
+              "high": 0
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "long": {
+              "n": 21898,
+              "gross": 28103400,
+              "refund": 518900,
+              "subsidy": 3107700,
+              "channel": 319046,
+              "net": 24157754,
+              "orders": 10158,
+              "organic": 6705,
+              "repeat": 8038,
+              "organicRepeat": 5611,
+              "late": 0,
+              "reached": 18757,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 68,
+                "email": 3,
+                "sms": 464
+              },
+              "sent": {
+                "push": 28730,
+                "email": 1554,
+                "sms": 47868
+              },
+              "delivered": {
+                "push": 27863,
+                "email": 1530,
+                "sms": 45971
+              },
+              "actions": {
+                "menu": 27095,
+                "member": 1554,
+                "cart": 1635,
+                "gift": 47868,
+                "no_action": 31338
+              }
+            },
+            "ai": {
+              "n": 21898,
+              "gross": 28348500,
+              "refund": 530500,
+              "subsidy": 2835900,
+              "channel": 344901,
+              "net": 24637199,
+              "orders": 10243,
+              "organic": 7092,
+              "repeat": 8215,
+              "organicRepeat": 5844,
+              "late": 0,
+              "reached": 20620,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 94,
+                "email": 69,
+                "sms": 401
+              },
+              "sent": {
+                "push": 30003,
+                "email": 28512,
+                "sms": 42979
+              },
+              "delivered": {
+                "push": 29108,
+                "email": 28094,
+                "sms": 41253
+              },
+              "actions": {
+                "menu": 28360,
+                "member": 28512,
+                "cart": 1643,
+                "gift": 42979,
+                "no_action": 7996
+              }
+            },
+            "rules": {
+              "n": 21898,
+              "gross": 27427800,
+              "refund": 499600,
+              "subsidy": 2619000,
+              "channel": 290958,
+              "net": 24018242,
+              "orders": 9914,
+              "organic": 7004,
+              "repeat": 8154,
+              "organicRepeat": 5795,
+              "late": 0,
+              "reached": 18754,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 169,
+                "email": 3,
+                "sms": 365
+              },
+              "sent": {
+                "push": 49232,
+                "email": 1706,
+                "sms": 39719
+              },
+              "delivered": {
+                "push": 47767,
+                "email": 1676,
+                "sms": 38138
+              },
+              "actions": {
+                "menu": 47591,
+                "member": 1706,
+                "cart": 1641,
+                "gift": 39719,
+                "no_action": 18833
+              }
+            },
+            "none": {
+              "n": 21898,
+              "gross": 18075900,
+              "refund": 332900,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 17743000,
+              "orders": 6534,
+              "organic": 6534,
+              "repeat": 5635,
+              "organicRepeat": 5635,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 109490
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -21.89446524796785,
+              "low": -28.495268253220104,
+              "high": -15.293662242715596
+            },
+            "rules": {
+              "delta": 6.3709927847291965,
+              "low": 0.0502549365992877,
+              "high": 12.691730632859105
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "long": {
+              "n": 21898,
+              "gross": 53540000,
+              "refund": 968900,
+              "subsidy": 5438700,
+              "channel": 549566,
+              "net": 46582834,
+              "orders": 19316,
+              "organic": 13273,
+              "repeat": 12467,
+              "organicRepeat": 9558,
+              "late": 0,
+              "reached": 18852,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 113,
+                "email": 13,
+                "sms": 945
+              },
+              "sent": {
+                "push": 42154,
+                "email": 3671,
+                "sms": 83345
+              },
+              "delivered": {
+                "push": 40893,
+                "email": 3616,
+                "sms": 80079
+              },
+              "actions": {
+                "menu": 38690,
+                "member": 3671,
+                "cart": 3464,
+                "gift": 83345,
+                "no_action": 67912
+              }
+            },
+            "ai": {
+              "n": 21898,
+              "gross": 53766400,
+              "refund": 965300,
+              "subsidy": 4756500,
+              "channel": 592532,
+              "net": 47452068,
+              "orders": 19410,
+              "organic": 14125,
+              "repeat": 12755,
+              "organicRepeat": 9942,
+              "late": 0,
+              "reached": 20620,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 269,
+                "email": 142,
+                "sms": 783
+              },
+              "sent": {
+                "push": 59014,
+                "email": 51188,
+                "sms": 71857
+              },
+              "delivered": {
+                "push": 57233,
+                "email": 50443,
+                "sms": 69014
+              },
+              "actions": {
+                "menu": 55551,
+                "member": 51188,
+                "cart": 3463,
+                "gift": 71857,
+                "no_action": 15023
+              }
+            },
+            "rules": {
+              "n": 21898,
+              "gross": 52228400,
+              "refund": 928000,
+              "subsidy": 4423500,
+              "channel": 502259,
+              "net": 46374641,
+              "orders": 18857,
+              "organic": 13942,
+              "repeat": 12679,
+              "organicRepeat": 9871,
+              "late": 0,
+              "reached": 18858,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 402,
+                "email": 15,
+                "sms": 724
+              },
+              "sent": {
+                "push": 89661,
+                "email": 4726,
+                "sms": 67191
+              },
+              "delivered": {
+                "push": 86985,
+                "email": 4643,
+                "sms": 64543
+              },
+              "actions": {
+                "menu": 86220,
+                "member": 4726,
+                "cart": 3441,
+                "gift": 67191,
+                "no_action": 35504
+              }
+            },
+            "none": {
+              "n": 21898,
+              "gross": 36350600,
+              "refund": 656600,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 35694000,
+              "orders": 13109,
+              "organic": 13109,
+              "repeat": 9791,
+              "organicRepeat": 9791,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 197082
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -39.694675312813956,
+              "low": -50.49223189166399,
+              "high": -28.897118733963918
+            },
+            "rules": {
+              "delta": 9.507397935884569,
+              "low": -1.0564640523319948,
+              "high": 20.071259924101135
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "long": {
+              "n": 21898,
+              "gross": 77371200,
+              "refund": 1393700,
+              "subsidy": 7433100,
+              "channel": 771638,
+              "net": 67772762,
+              "orders": 27899,
+              "organic": 19640,
+              "repeat": 15330,
+              "organicRepeat": 12557,
+              "late": 7056,
+              "reached": 18930,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 165,
+                "email": 21,
+                "sms": 1399
+              },
+              "sent": {
+                "push": 58328,
+                "email": 5808,
+                "sms": 116949
+              },
+              "delivered": {
+                "push": 56527,
+                "email": 5712,
+                "sms": 112381
+              },
+              "actions": {
+                "menu": 53114,
+                "member": 5808,
+                "cart": 5214,
+                "gift": 116949,
+                "no_action": 103589
+              }
+            },
+            "ai": {
+              "n": 21898,
+              "gross": 77702000,
+              "refund": 1382800,
+              "subsidy": 6432300,
+              "channel": 827831,
+              "net": 69059069,
+              "orders": 28044,
+              "organic": 20897,
+              "repeat": 15617,
+              "organicRepeat": 12980,
+              "late": 7220,
+              "reached": 20620,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 461,
+                "email": 209,
+                "sms": 1148
+              },
+              "sent": {
+                "push": 94505,
+                "email": 67641,
+                "sms": 99674
+              },
+              "delivered": {
+                "push": 91600,
+                "email": 66659,
+                "sms": 95720
+              },
+              "actions": {
+                "menu": 89303,
+                "member": 67641,
+                "cart": 5202,
+                "gift": 99674,
+                "no_action": 22854
+              }
+            },
+            "rules": {
+              "n": 21898,
+              "gross": 75475500,
+              "refund": 1331600,
+              "subsidy": 6007500,
+              "channel": 709261,
+              "net": 67427139,
+              "orders": 27242,
+              "organic": 20567,
+              "repeat": 15527,
+              "organicRepeat": 12875,
+              "late": 7108,
+              "reached": 18943,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 619,
+                "email": 33,
+                "sms": 1054
+              },
+              "sent": {
+                "push": 129399,
+                "email": 8642,
+                "sms": 93763
+              },
+              "delivered": {
+                "push": 125508,
+                "email": 8498,
+                "sms": 90059
+              },
+              "actions": {
+                "menu": 124238,
+                "member": 8642,
+                "cart": 5161,
+                "gift": 93763,
+                "no_action": 52870
+              }
+            },
+            "none": {
+              "n": 21898,
+              "gross": 54137600,
+              "refund": 973100,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 53164500,
+              "orders": 19502,
+              "organic": 19502,
+              "repeat": 12838,
+              "organicRepeat": 12838,
+              "late": 5564,
+              "reached": 0,
+              "allowed": {
+                "push": 15889,
+                "email": 13401,
+                "sms": 10133
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 284674
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -58.74084391268609,
+              "low": -72.1539855989554,
+              "high": -45.327702226416775
+            },
+            "rules": {
+              "delta": 15.783313544615908,
+              "low": 2.752210613238722,
+              "high": 28.81441647599309
+            }
+          }
+        }
+      ],
+      "guards": {
+        "ai": {
+          "late": {
+            "delta": -0.007489268426340305,
+            "low": -0.01175584616547783,
+            "high": -0.003216719567343044,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.018629240354962554,
+            "low": -0.02340817798308753,
+            "high": -0.01382983573791197,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.014028803820610402,
+            "low": -0.0175039565074168,
+            "high": -0.010535378779039692,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": 0.02477055166288365,
+            "low": 0.01941046450259866,
+            "high": 0.030087979151039043,
+            "state": "越界"
+          }
+        },
+        "rules": {
+          "late": {
+            "delta": -0.0023746460864005844,
+            "low": -0.0065261192109480545,
+            "high": 0.0017787203200536304,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.028573226760652024,
+            "low": -0.03294971100594504,
+            "high": -0.024165350579642027,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.0008954555630176853,
+            "low": -0.002146402137565266,
+            "high": 0.0003566573320467663,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": 0.034047172604361985,
+            "low": 0.0278034851726445,
+            "high": 0.04023222423175792,
+            "state": "越界"
+          }
+        }
+      }
+    },
+    {
+      "stage": "首单新客",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "long": {
+              "n": 24953,
+              "gross": 10758800,
+              "refund": 200100,
+              "subsidy": 437400,
+              "channel": 36718,
+              "net": 10084582,
+              "orders": 4110,
+              "organic": 3624,
+              "repeat": 4039,
+              "organicRepeat": 3556,
+              "late": 0,
+              "reached": 20573,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 32,
+                "email": 0,
+                "sms": 19
+              },
+              "sent": {
+                "push": 18154,
+                "email": 0,
+                "sms": 3094
+              },
+              "delivered": {
+                "push": 17595,
+                "email": 0,
+                "sms": 2978
+              },
+              "actions": {
+                "menu": 18154,
+                "member": 0,
+                "cart": 0,
+                "gift": 3094,
+                "no_action": 3705
+              }
+            },
+            "ai": {
+              "n": 24953,
+              "gross": 10872600,
+              "refund": 200100,
+              "subsidy": 459900,
+              "channel": 41945,
+              "net": 10170655,
+              "orders": 4155,
+              "organic": 3644,
+              "repeat": 4084,
+              "organicRepeat": 3576,
+              "late": 0,
+              "reached": 22830,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 32,
+                "email": 2,
+                "sms": 20
+              },
+              "sent": {
+                "push": 18015,
+                "email": 2305,
+                "sms": 3220
+              },
+              "delivered": {
+                "push": 17463,
+                "email": 2270,
+                "sms": 3097
+              },
+              "actions": {
+                "menu": 18015,
+                "member": 2305,
+                "cart": 0,
+                "gift": 3220,
+                "no_action": 1413
+              }
+            },
+            "rules": {
+              "n": 24953,
+              "gross": 9952600,
+              "refund": 188700,
+              "subsidy": 0,
+              "channel": 18154,
+              "net": 9745746,
+              "orders": 3798,
+              "organic": 3798,
+              "repeat": 3727,
+              "organicRepeat": 3727,
+              "late": 0,
+              "reached": 17595,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 32,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 18154,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 17595,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 18154,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 6799
+              }
+            },
+            "none": {
+              "n": 24953,
+              "gross": 6279300,
+              "refund": 130800,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 6148500,
+              "orders": 2407,
+              "organic": 2407,
+              "repeat": 2336,
+              "organicRepeat": 2336,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 24953
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -3.449404881176612,
+              "low": -5.076433832225552,
+              "high": -1.8223759301276714
+            },
+            "rules": {
+              "delta": 13.578968460706127,
+              "low": 10.26524185801874,
+              "high": 16.892695063393514
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "long": {
+              "n": 24953,
+              "gross": 18721400,
+              "refund": 361800,
+              "subsidy": 437400,
+              "channel": 36718,
+              "net": 17885482,
+              "orders": 7139,
+              "organic": 6653,
+              "repeat": 6503,
+              "organicRepeat": 6077,
+              "late": 0,
+              "reached": 20573,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 32,
+                "email": 0,
+                "sms": 19
+              },
+              "sent": {
+                "push": 18154,
+                "email": 0,
+                "sms": 3094
+              },
+              "delivered": {
+                "push": 17595,
+                "email": 0,
+                "sms": 2978
+              },
+              "actions": {
+                "menu": 18154,
+                "member": 0,
+                "cart": 0,
+                "gift": 3094,
+                "no_action": 3705
+              }
+            },
+            "ai": {
+              "n": 24953,
+              "gross": 18831100,
+              "refund": 361800,
+              "subsidy": 459900,
+              "channel": 41945,
+              "net": 17967455,
+              "orders": 7182,
+              "organic": 6671,
+              "repeat": 6542,
+              "organicRepeat": 6094,
+              "late": 0,
+              "reached": 22830,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 32,
+                "email": 2,
+                "sms": 20
+              },
+              "sent": {
+                "push": 18015,
+                "email": 2305,
+                "sms": 3220
+              },
+              "delivered": {
+                "push": 17463,
+                "email": 2270,
+                "sms": 3097
+              },
+              "actions": {
+                "menu": 18015,
+                "member": 2305,
+                "cart": 0,
+                "gift": 3220,
+                "no_action": 1413
+              }
+            },
+            "rules": {
+              "n": 24953,
+              "gross": 17962700,
+              "refund": 350400,
+              "subsidy": 0,
+              "channel": 18154,
+              "net": 17594146,
+              "orders": 6846,
+              "organic": 6846,
+              "repeat": 6233,
+              "organicRepeat": 6233,
+              "late": 0,
+              "reached": 17595,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 32,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 18154,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 17595,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 18154,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 6799
+              }
+            },
+            "none": {
+              "n": 24953,
+              "gross": 14589400,
+              "refund": 292500,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 14296900,
+              "orders": 5568,
+              "organic": 5568,
+              "repeat": 5038,
+              "organicRepeat": 5038,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 24953
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -3.2850959804432334,
+              "low": -4.901345715592774,
+              "high": -1.6688462452936923
+            },
+            "rules": {
+              "delta": 11.675389732697472,
+              "low": 8.434648856108936,
+              "high": 14.916130609286007
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "long": {
+              "n": 24953,
+              "gross": 73001400,
+              "refund": 1280300,
+              "subsidy": 2419200,
+              "channel": 173688,
+              "net": 69128212,
+              "orders": 27832,
+              "organic": 25144,
+              "repeat": 17126,
+              "organicRepeat": 16097,
+              "late": 0,
+              "reached": 21249,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 134,
+                "email": 0,
+                "sms": 156
+              },
+              "sent": {
+                "push": 46870,
+                "email": 16,
+                "sms": 21131
+              },
+              "delivered": {
+                "push": 45393,
+                "email": 15,
+                "sms": 20271
+              },
+              "actions": {
+                "menu": 41003,
+                "member": 16,
+                "cart": 5867,
+                "gift": 21131,
+                "no_action": 56748
+              }
+            },
+            "ai": {
+              "n": 24953,
+              "gross": 74937700,
+              "refund": 1293600,
+              "subsidy": 2841300,
+              "channel": 277823,
+              "net": 70524977,
+              "orders": 28560,
+              "organic": 25403,
+              "repeat": 17502,
+              "organicRepeat": 15977,
+              "late": 0,
+              "reached": 23540,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 200,
+                "email": 60,
+                "sms": 259
+              },
+              "sent": {
+                "push": 59971,
+                "email": 27377,
+                "sms": 27183
+              },
+              "delivered": {
+                "push": 58146,
+                "email": 26953,
+                "sms": 26019
+              },
+              "actions": {
+                "menu": 54052,
+                "member": 27377,
+                "cart": 5919,
+                "gift": 27183,
+                "no_action": 10234
+              }
+            },
+            "rules": {
+              "n": 24953,
+              "gross": 72369600,
+              "refund": 1265800,
+              "subsidy": 1349100,
+              "channel": 168247,
+              "net": 69586453,
+              "orders": 27571,
+              "organic": 26072,
+              "repeat": 17223,
+              "organicRepeat": 16125,
+              "late": 0,
+              "reached": 20335,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 297,
+                "email": 0,
+                "sms": 135
+              },
+              "sent": {
+                "push": 79857,
+                "email": 20,
+                "sms": 14725
+              },
+              "delivered": {
+                "push": 77389,
+                "email": 19,
+                "sms": 14080
+              },
+              "actions": {
+                "menu": 73954,
+                "member": 20,
+                "cart": 5903,
+                "gift": 14725,
+                "no_action": 30163
+              }
+            },
+            "none": {
+              "n": 24953,
+              "gross": 62916200,
+              "refund": 1103200,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 61813000,
+              "orders": 23990,
+              "organic": 23990,
+              "repeat": 15403,
+              "organicRepeat": 15403,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 124765
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -55.975834568989704,
+              "low": -64.8118059683849,
+              "high": -47.139863169594506
+            },
+            "rules": {
+              "delta": -18.364164629503467,
+              "low": -27.40079464608245,
+              "high": -9.327534612924484
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "long": {
+              "n": 24953,
+              "gross": 141460700,
+              "refund": 2649500,
+              "subsidy": 5079600,
+              "channel": 322200,
+              "net": 133409400,
+              "orders": 53845,
+              "organic": 48201,
+              "repeat": 22043,
+              "organicRepeat": 21193,
+              "late": 0,
+              "reached": 21279,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 184,
+                "email": 1,
+                "sms": 354
+              },
+              "sent": {
+                "push": 61286,
+                "email": 494,
+                "sms": 43321
+              },
+              "delivered": {
+                "push": 59359,
+                "email": 483,
+                "sms": 41640
+              },
+              "actions": {
+                "menu": 51076,
+                "member": 494,
+                "cart": 10210,
+                "gift": 43321,
+                "no_action": 119476
+              }
+            },
+            "ai": {
+              "n": 24953,
+              "gross": 144280600,
+              "refund": 2671300,
+              "subsidy": 5448600,
+              "channel": 519802,
+              "net": 135640898,
+              "orders": 54912,
+              "organic": 48858,
+              "repeat": 22268,
+              "organicRepeat": 21041,
+              "late": 0,
+              "reached": 23540,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 413,
+                "email": 156,
+                "sms": 543
+              },
+              "sent": {
+                "push": 97628,
+                "email": 58186,
+                "sms": 50967
+              },
+              "delivered": {
+                "push": 94663,
+                "email": 57318,
+                "sms": 48934
+              },
+              "actions": {
+                "menu": 87281,
+                "member": 58186,
+                "cart": 10347,
+                "gift": 50967,
+                "no_action": 17796
+              }
+            },
+            "rules": {
+              "n": 24953,
+              "gross": 140731900,
+              "refund": 2619100,
+              "subsidy": 3661200,
+              "channel": 351725,
+              "net": 134099875,
+              "orders": 53575,
+              "organic": 49507,
+              "repeat": 22193,
+              "organicRepeat": 21110,
+              "late": 0,
+              "reached": 21074,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 597,
+                "email": 2,
+                "sms": 381
+              },
+              "sent": {
+                "push": 135181,
+                "email": 497,
+                "sms": 35925
+              },
+              "delivered": {
+                "push": 131059,
+                "email": 488,
+                "sms": 34531
+              },
+              "actions": {
+                "menu": 124905,
+                "member": 497,
+                "cart": 10276,
+                "gift": 35925,
+                "no_action": 52974
+              }
+            },
+            "none": {
+              "n": 24953,
+              "gross": 126741600,
+              "refund": 2382100,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 124359500,
+              "orders": 48264,
+              "organic": 48264,
+              "repeat": 21205,
+              "organicRepeat": 21205,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 224577
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -89.42804472408127,
+              "low": -103.5818230807801,
+              "high": -75.27426636738245
+            },
+            "rules": {
+              "delta": -27.671021520458464,
+              "low": -41.418959821740515,
+              "high": -13.923083219176416
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "long": {
+              "n": 24953,
+              "gross": 209569100,
+              "refund": 3912500,
+              "subsidy": 7515000,
+              "channel": 469197,
+              "net": 197672403,
+              "orders": 79765,
+              "organic": 71415,
+              "repeat": 23833,
+              "organicRepeat": 23321,
+              "late": 16051,
+              "reached": 21425,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 224,
+                "email": 5,
+                "sms": 545
+              },
+              "sent": {
+                "push": 75441,
+                "email": 2649,
+                "sms": 64743
+              },
+              "delivered": {
+                "push": 73097,
+                "email": 2606,
+                "sms": 62235
+              },
+              "actions": {
+                "menu": 60853,
+                "member": 2649,
+                "cart": 14588,
+                "gift": 64743,
+                "no_action": 181556
+              }
+            },
+            "ai": {
+              "n": 24953,
+              "gross": 212365100,
+              "refund": 3943300,
+              "subsidy": 7784100,
+              "channel": 756416,
+              "net": 199881284,
+              "orders": 80820,
+              "organic": 72171,
+              "repeat": 23944,
+              "organicRepeat": 23191,
+              "late": 16270,
+              "reached": 23540,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 648,
+                "email": 248,
+                "sms": 832
+              },
+              "sent": {
+                "push": 137714,
+                "email": 86112,
+                "sms": 74413
+              },
+              "delivered": {
+                "push": 133608,
+                "email": 84823,
+                "sms": 71413
+              },
+              "actions": {
+                "menu": 123017,
+                "member": 86112,
+                "cart": 14697,
+                "gift": 74413,
+                "no_action": 26150
+              }
+            },
+            "rules": {
+              "n": 24953,
+              "gross": 208141900,
+              "refund": 3883200,
+              "subsidy": 5769900,
+              "channel": 534357,
+              "net": 197954443,
+              "orders": 79220,
+              "organic": 72809,
+              "repeat": 23920,
+              "organicRepeat": 23212,
+              "late": 16248,
+              "reached": 21407,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 908,
+                "email": 7,
+                "sms": 626
+              },
+              "sent": {
+                "push": 188567,
+                "email": 2807,
+                "sms": 56696
+              },
+              "delivered": {
+                "push": 182932,
+                "email": 2767,
+                "sms": 54438
+              },
+              "actions": {
+                "menu": 174004,
+                "member": 2807,
+                "cart": 14563,
+                "gift": 56696,
+                "no_action": 76319
+              }
+            },
+            "none": {
+              "n": 24953,
+              "gross": 190196100,
+              "refund": 3563300,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 186632800,
+              "orders": 72423,
+              "organic": 72423,
+              "repeat": 23445,
+              "organicRepeat": 23445,
+              "late": 15404,
+              "reached": 0,
+              "allowed": {
+                "push": 18154,
+                "email": 15405,
+                "sms": 11539
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 324389
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": -88.52166072215766,
+              "low": -106.17621384450317,
+              "high": -70.86710759981216
+            },
+            "rules": {
+              "delta": -11.302849356790766,
+              "low": -28.372188211769792,
+              "high": 5.76648949818826
+            }
+          }
+        }
+      ],
+      "guards": {
+        "ai": {
+          "late": {
+            "delta": -0.008776499819660962,
+            "low": -0.013787648973973261,
+            "high": -0.003759209643787384,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.023355734273438362,
+            "low": -0.027819152396809526,
+            "high": -0.018869856326817765,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.015774099318403116,
+            "low": -0.019147709615889595,
+            "high": -0.012382614650796623,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.024872172631943842,
+            "low": -0.034057172876058216,
+            "high": -0.01564955306300072,
+            "state": "通过"
+          }
+        },
+        "rules": {
+          "late": {
+            "delta": -0.007894842303530637,
+            "low": -0.012764093746887082,
+            "high": -0.0030200667448884756,
+            "state": "证据不足"
+          },
+          "push": {
+            "delta": -0.03767764679960339,
+            "low": -0.04213401677084392,
+            "high": -0.033185044471988764,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.00012982797792924374,
+            "low": -0.000998574443124907,
+            "high": 0.0007390656014237859,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.007019672415287287,
+            "low": -0.01646337171566463,
+            "high": 0.002434644185825695,
+            "state": "证据不足"
+          }
+        }
+      }
+    },
+    {
+      "stage": "高频熟客",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "long": {
+              "n": 18004,
+              "gross": 28999500,
+              "refund": 593200,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 28406300,
+              "orders": 7678,
+              "organic": 7678,
+              "repeat": 6621,
+              "organicRepeat": 6621,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 18004
+              }
+            },
+            "ai": {
+              "n": 18004,
+              "gross": 28429100,
+              "refund": 577800,
+              "subsidy": 900,
+              "channel": 13061,
+              "net": 27837339,
+              "orders": 7527,
+              "organic": 7526,
+              "repeat": 6493,
+              "organicRepeat": 6492,
+              "late": 0,
+              "reached": 8772,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 14,
+                "email": 2,
+                "sms": 0
+              },
+              "sent": {
+                "push": 4995,
+                "email": 4024,
+                "sms": 3
+              },
+              "delivered": {
+                "push": 4812,
+                "email": 3957,
+                "sms": 3
+              },
+              "actions": {
+                "menu": 4995,
+                "member": 4024,
+                "cart": 0,
+                "gift": 3,
+                "no_action": 8982
+              }
+            },
+            "rules": {
+              "n": 18004,
+              "gross": 28053400,
+              "refund": 563500,
+              "subsidy": 0,
+              "channel": 13213,
+              "net": 27476687,
+              "orders": 7435,
+              "organic": 7435,
+              "repeat": 6412,
+              "organicRepeat": 6412,
+              "late": 0,
+              "reached": 12780,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 26,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 13213,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 12780,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 13213,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 4791
+              }
+            },
+            "none": {
+              "n": 18004,
+              "gross": 28999500,
+              "refund": 593200,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 28406300,
+              "orders": 7678,
+              "organic": 7678,
+              "repeat": 6621,
+              "organicRepeat": 6621,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 18004
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 31.60192179515663,
+              "low": 25.784945729506227,
+              "high": 37.418897860807036
+            },
+            "rules": {
+              "delta": 51.63369251277494,
+              "low": 44.09654454051621,
+              "high": 59.17084048503367
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "long": {
+              "n": 18004,
+              "gross": 68458500,
+              "refund": 1423200,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 67035300,
+              "orders": 18099,
+              "organic": 18099,
+              "repeat": 11819,
+              "organicRepeat": 11819,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 18004
+              }
+            },
+            "ai": {
+              "n": 18004,
+              "gross": 67888100,
+              "refund": 1407800,
+              "subsidy": 900,
+              "channel": 13061,
+              "net": 66466339,
+              "orders": 17948,
+              "organic": 17947,
+              "repeat": 11749,
+              "organicRepeat": 11748,
+              "late": 0,
+              "reached": 8772,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 14,
+                "email": 2,
+                "sms": 0
+              },
+              "sent": {
+                "push": 4995,
+                "email": 4024,
+                "sms": 3
+              },
+              "delivered": {
+                "push": 4812,
+                "email": 3957,
+                "sms": 3
+              },
+              "actions": {
+                "menu": 4995,
+                "member": 4024,
+                "cart": 0,
+                "gift": 3,
+                "no_action": 8982
+              }
+            },
+            "rules": {
+              "n": 18004,
+              "gross": 67512400,
+              "refund": 1393500,
+              "subsidy": 0,
+              "channel": 13213,
+              "net": 66105687,
+              "orders": 17856,
+              "organic": 17856,
+              "repeat": 11709,
+              "organicRepeat": 11709,
+              "late": 0,
+              "reached": 12780,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 26,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 13213,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 12780,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 13213,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 4791
+              }
+            },
+            "none": {
+              "n": 18004,
+              "gross": 68458500,
+              "refund": 1423200,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 67035300,
+              "orders": 18099,
+              "organic": 18099,
+              "repeat": 11819,
+              "organicRepeat": 11819,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 18004
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 31.60192179515663,
+              "low": 25.784945729506227,
+              "high": 37.418897860807036
+            },
+            "rules": {
+              "delta": 51.63369251277494,
+              "low": 44.09654454051621,
+              "high": 59.17084048503367
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "long": {
+              "n": 18004,
+              "gross": 294826400,
+              "refund": 5634700,
+              "subsidy": 0,
+              "channel": 17528,
+              "net": 289174172,
+              "orders": 78067,
+              "organic": 78067,
+              "repeat": 17744,
+              "organicRepeat": 17744,
+              "late": 0,
+              "reached": 8482,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 15,
+                "email": 11,
+                "sms": 0
+              },
+              "sent": {
+                "push": 6222,
+                "email": 5653,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 6014,
+                "email": 5562,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 5653,
+                "cart": 6222,
+                "gift": 0,
+                "no_action": 78145
+              }
+            },
+            "ai": {
+              "n": 18004,
+              "gross": 291861400,
+              "refund": 5557900,
+              "subsidy": 1039500,
+              "channel": 89883,
+              "net": 285174117,
+              "orders": 77284,
+              "organic": 76129,
+              "repeat": 17749,
+              "organicRepeat": 17657,
+              "late": 0,
+              "reached": 16482,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 73,
+                "email": 46,
+                "sms": 28
+              },
+              "sent": {
+                "push": 24747,
+                "email": 21429,
+                "sms": 3713
+              },
+              "delivered": {
+                "push": 23944,
+                "email": 21075,
+                "sms": 3552
+              },
+              "actions": {
+                "menu": 18535,
+                "member": 21429,
+                "cart": 6212,
+                "gift": 3713,
+                "no_action": 40131
+              }
+            },
+            "rules": {
+              "n": 18004,
+              "gross": 289000400,
+              "refund": 5486700,
+              "subsidy": 215100,
+              "channel": 78540,
+              "net": 283220060,
+              "orders": 76552,
+              "organic": 76313,
+              "repeat": 17742,
+              "organicRepeat": 17654,
+              "late": 0,
+              "reached": 14702,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 222,
+                "email": 18,
+                "sms": 9
+              },
+              "sent": {
+                "push": 60750,
+                "email": 6102,
+                "sms": 931
+              },
+              "delivered": {
+                "push": 58848,
+                "email": 6004,
+                "sms": 891
+              },
+              "actions": {
+                "menu": 54571,
+                "member": 6102,
+                "cart": 6179,
+                "gift": 931,
+                "no_action": 22237
+              }
+            },
+            "none": {
+              "n": 18004,
+              "gross": 292849100,
+              "refund": 5596400,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 287252700,
+              "orders": 77542,
+              "organic": 77542,
+              "repeat": 17737,
+              "organicRepeat": 17737,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 90020
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 222.1759053543657,
+              "low": 205.77396848432622,
+              "high": 238.5778422244052
+            },
+            "rules": {
+              "delta": 330.7105087758276,
+              "low": 311.10352627569904,
+              "high": 350.3174912759561
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "long": {
+              "n": 18004,
+              "gross": 589585800,
+              "refund": 10864800,
+              "subsidy": 0,
+              "channel": 32865,
+              "net": 578688135,
+              "orders": 156252,
+              "organic": 156252,
+              "repeat": 18002,
+              "organicRepeat": 18002,
+              "late": 0,
+              "reached": 12234,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 28,
+                "email": 16,
+                "sms": 0
+              },
+              "sent": {
+                "push": 12161,
+                "email": 10352,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 11792,
+                "email": 10187,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 10352,
+                "cart": 12161,
+                "gift": 0,
+                "no_action": 139523
+              }
+            },
+            "ai": {
+              "n": 18004,
+              "gross": 582365100,
+              "refund": 10706500,
+              "subsidy": 2488500,
+              "channel": 167570,
+              "net": 569002530,
+              "orders": 154360,
+              "organic": 151595,
+              "repeat": 18003,
+              "organicRepeat": 17995,
+              "late": 0,
+              "reached": 16897,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 163,
+                "email": 83,
+                "sms": 71
+              },
+              "sent": {
+                "push": 46514,
+                "email": 34635,
+                "sms": 8631
+              },
+              "delivered": {
+                "push": 45060,
+                "email": 34092,
+                "sms": 8280
+              },
+              "actions": {
+                "menu": 34391,
+                "member": 34635,
+                "cart": 12123,
+                "gift": 8631,
+                "no_action": 72256
+              }
+            },
+            "rules": {
+              "n": 18004,
+              "gross": 576599900,
+              "refund": 10586500,
+              "subsidy": 677700,
+              "channel": 147036,
+              "net": 565188664,
+              "orders": 152867,
+              "organic": 152114,
+              "repeat": 18003,
+              "organicRepeat": 17996,
+              "late": 0,
+              "reached": 15568,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 475,
+                "email": 39,
+                "sms": 24
+              },
+              "sent": {
+                "push": 107160,
+                "email": 11739,
+                "sms": 2733
+              },
+              "delivered": {
+                "push": 103908,
+                "email": 11557,
+                "sms": 2615
+              },
+              "actions": {
+                "menu": 95162,
+                "member": 11739,
+                "cart": 11998,
+                "gift": 2733,
+                "no_action": 40404
+              }
+            },
+            "none": {
+              "n": 18004,
+              "gross": 586778500,
+              "refund": 10818900,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 575959600,
+              "orders": 155506,
+              "organic": 155506,
+              "repeat": 18002,
+              "organicRepeat": 18002,
+              "late": 0,
+              "reached": 0,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 162036
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 537.9696178626972,
+              "low": 512.1724306462864,
+              "high": 563.7668050791079
+            },
+            "rules": {
+              "delta": 749.8039880026661,
+              "low": 719.5153515225638,
+              "high": 780.0926244827683
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "long": {
+              "n": 18004,
+              "gross": 883205800,
+              "refund": 15957200,
+              "subsidy": 0,
+              "channel": 48119,
+              "net": 867200481,
+              "orders": 234347,
+              "organic": 234347,
+              "repeat": 18004,
+              "organicRepeat": 18004,
+              "late": 17725,
+              "reached": 13996,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 47,
+                "email": 23,
+                "sms": 0
+              },
+              "sent": {
+                "push": 18117,
+                "email": 15001,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 17573,
+                "email": 14772,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 15001,
+                "cart": 18117,
+                "gift": 0,
+                "no_action": 200934
+              }
+            },
+            "ai": {
+              "n": 18004,
+              "gross": 871187700,
+              "refund": 15721300,
+              "subsidy": 3906900,
+              "channel": 246912,
+              "net": 851312588,
+              "orders": 231181,
+              "organic": 226840,
+              "repeat": 18004,
+              "organicRepeat": 18004,
+              "late": 17726,
+              "reached": 16938,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 261,
+                "email": 120,
+                "sms": 123
+              },
+              "sent": {
+                "push": 69036,
+                "email": 47715,
+                "sms": 13741
+              },
+              "delivered": {
+                "push": 66901,
+                "email": 46989,
+                "sms": 13164
+              },
+              "actions": {
+                "menu": 51046,
+                "member": 47715,
+                "cart": 17990,
+                "gift": 13741,
+                "no_action": 103560
+              }
+            },
+            "rules": {
+              "n": 18004,
+              "gross": 862859300,
+              "refund": 15562600,
+              "subsidy": 1159200,
+              "channel": 214741,
+              "net": 845922759,
+              "orders": 229009,
+              "organic": 227721,
+              "repeat": 18004,
+              "organicRepeat": 18004,
+              "late": 17714,
+              "reached": 16033,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 761,
+                "email": 54,
+                "sms": 43
+              },
+              "sent": {
+                "push": 152641,
+                "email": 17244,
+                "sms": 4602
+              },
+              "delivered": {
+                "push": 148006,
+                "email": 16978,
+                "sms": 4407
+              },
+              "actions": {
+                "menu": 134963,
+                "member": 17244,
+                "cart": 17678,
+                "gift": 4602,
+                "no_action": 59565
+              }
+            },
+            "none": {
+              "n": 18004,
+              "gross": 879874100,
+              "refund": 15916600,
+              "subsidy": 0,
+              "channel": 0,
+              "net": 863957500,
+              "orders": 233460,
+              "organic": 233460,
+              "repeat": 18004,
+              "organicRepeat": 18004,
+              "late": 17727,
+              "reached": 0,
+              "allowed": {
+                "push": 13213,
+                "email": 11009,
+                "sms": 8239
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "actions": {
+                "menu": 0,
+                "member": 0,
+                "cart": 0,
+                "gift": 0,
+                "no_action": 234052
+              }
+            }
+          },
+          "vs": {
+            "ai": {
+              "delta": 882.4646189735614,
+              "low": 849.5452131701289,
+              "high": 915.3840247769939
+            },
+            "rules": {
+              "delta": 1181.833037102866,
+              "low": 1143.178020764056,
+              "high": 1220.488053441676
+            }
+          }
+        }
+      ],
+      "guards": {
+        "ai": {
+          "late": {
+            "delta": -0.00005554321261941791,
+            "low": -0.001749312531059117,
+            "high": 0.0016382799632212483,
+            "state": "通过"
+          },
+          "push": {
+            "delta": -0.016196170438204798,
+            "low": -0.019775555295697984,
+            "high": -0.01259539030128194,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.008810972840403306,
+            "low": -0.01185998682485934,
+            "high": -0.005747991132549157,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.014928996237407453,
+            "low": -0.019421953557748003,
+            "high": -0.010404424147377772,
+            "state": "通过"
+          }
+        },
+        "rules": {
+          "late": {
+            "delta": 0.000610975338813597,
+            "low": -0.0011981262964339211,
+            "high": 0.0024194845426504805,
+            "state": "通过"
+          },
+          "push": {
+            "delta": -0.05403769015363657,
+            "low": -0.060150340110449056,
+            "high": -0.047853655946764335,
+            "state": "通过"
+          },
+          "email": {
+            "delta": -0.002815877918067036,
+            "low": -0.005035308667811887,
+            "high": -0.0005919832567207253,
+            "state": "通过"
+          },
+          "sms": {
+            "delta": -0.005219079985435126,
+            "low": -0.008145425833912763,
+            "high": -0.002281681819098688,
+            "state": "通过"
+          }
+        }
+      }
+    }
+  ],
+  "validation": {
+    "n": 66666,
+    "vs": {
+      "ai": {
+        "delta": 185.13320133201333,
+        "low": 170.7333568265317,
+        "high": 199.53304583749497
+      },
+      "rules": {
+        "delta": 287.7678576785768,
+        "low": 272.9224618316958,
+        "high": 302.61325352545776
+      }
+    }
+  },
+  "assigned": {
+    "long": 19201.989740205197,
+    "ai": 19022.977650446992,
+    "rules": 19090.364413644136,
+    "nA": 33334,
+    "nB": 33333,
+    "longVsRules": {
+      "delta": 111.62532656106123,
+      "low": -165.16720464710318,
+      "high": 388.41785776922563
+    },
+    "aiVsRules": {
+      "delta": -67.38676319714432,
+      "low": -341.70201309909834,
+      "high": 206.9284867048097
+    }
+  },
+  "migration": [
+    {
+      "from": "menu",
+      "to": "no_action",
+      "n": 259109
+    },
+    {
+      "from": "member",
+      "to": "no_action",
+      "n": 225757
+    },
+    {
+      "from": "no_action",
+      "to": "no_action",
+      "n": 206865
+    },
+    {
+      "from": "gift",
+      "to": "gift",
+      "n": 151691
+    },
+    {
+      "from": "gift",
+      "to": "no_action",
+      "n": 114823
+    },
+    {
+      "from": "menu",
+      "to": "menu",
+      "n": 112318
+    },
+    {
+      "from": "cart",
+      "to": "cart",
+      "n": 78403
+    },
+    {
+      "from": "member",
+      "to": "member",
+      "n": 59490
+    },
+    {
+      "from": "member",
+      "to": "menu",
+      "n": 42013
+    },
+    {
+      "from": "member",
+      "to": "gift",
+      "n": 20550
+    },
+    {
+      "from": "menu",
+      "to": "gift",
+      "n": 18497
+    },
+    {
+      "from": "no_action",
+      "to": "gift",
+      "n": 3968
+    },
+    {
+      "from": "no_action",
+      "to": "menu",
+      "n": 3219
+    },
+    {
+      "from": "gift",
+      "to": "menu",
+      "n": 3172
+    },
+    {
+      "from": "gift",
+      "to": "member",
+      "n": 113
+    },
+    {
+      "from": "gift",
+      "to": "cart",
+      "n": 12
+    }
+  ],
+  "examples": [
+    {
+      "id": "CB90-000002",
+      "day": 0,
+      "entry": "临近升级",
+      "stage": "临近升级",
+      "burden": 0,
+      "previous": "menu",
+      "chosen": "no_action",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        },
+        {
+          "action": "menu",
+          "short": 37.22407552039084,
+          "future": -43.906540205603186,
+          "fatigue": 0,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": -24.763428335463402,
+          "bonus": -0.3978788484311129
+        }
+      ]
+    },
+    {
+      "id": "CB90-000007",
+      "day": 14,
+      "entry": "首单新客",
+      "stage": "普通回购",
+      "burden": 1.65,
+      "previous": "member",
+      "chosen": "no_action",
+      "rule": "no_action",
+      "scores": [
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        },
+        {
+          "action": "gift",
+          "short": 19.028417248676142,
+          "future": 83.96039604073323,
+          "fatigue": 49.5,
+          "risk": 0.011834201969497294,
+          "optout": 94.67361575597835,
+          "total": -41.18480246656898,
+          "bonus": 128.07363609344338
+        }
+      ]
+    },
+    {
+      "id": "CB90-000004",
+      "day": 35,
+      "entry": "高频熟客",
+      "stage": "临近升级",
+      "burden": 0,
+      "previous": "gift",
+      "chosen": "no_action",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        },
+        {
+          "action": "menu",
+          "short": 11.259245630898764,
+          "future": -78.21216277145263,
+          "fatigue": 0,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": -85.03388079080491,
+          "bonus": -0.20575849098021343
+        },
+        {
+          "action": "gift",
+          "short": -9.991375268608351,
+          "future": -380.40862868198684,
+          "fatigue": 0,
+          "risk": 0.005768679533728263,
+          "optout": 46.149436269826104,
+          "total": -436.5494402204213,
+          "bonus": -2.4487449515741626
+        }
+      ]
+    },
+    {
+      "id": "CB90-000011",
+      "day": 28,
+      "entry": "加购未付",
+      "stage": "普通回购",
+      "burden": 0.697125,
+      "previous": "member",
+      "chosen": "menu",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "menu",
+          "short": 86.76340314641376,
+          "future": -24.856709933728666,
+          "fatigue": 20.91375,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": 22.91197956243404,
+          "bonus": 28.65565178563758
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        },
+        {
+          "action": "gift",
+          "short": 86.23137903491534,
+          "future": -37.86333002175154,
+          "fatigue": 20.91375,
+          "risk": 0.005768679533728263,
+          "optout": 46.149436269826104,
+          "total": -18.695137256662306,
+          "bonus": 102.02785133192093
+        }
+      ]
+    },
+    {
+      "id": "CB90-000005",
+      "day": 21,
+      "entry": "沉默会员",
+      "stage": "普通回购",
+      "burden": 2.0725,
+      "previous": "member",
+      "chosen": "gift",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "gift",
+          "short": 73.86142192021077,
+          "future": 238.39166969568058,
+          "fatigue": 62.175,
+          "risk": 0.011834201969497294,
+          "optout": 94.67361575597835,
+          "total": 155.40447585991296,
+          "bonus": 250.88198271485064
+        },
+        {
+          "action": "menu",
+          "short": 51.25162646325227,
+          "future": 66.08182758407251,
+          "fatigue": 62.175,
+          "risk": 0.004836611435772165,
+          "optout": 38.692891486177324,
+          "total": 16.465562561147458,
+          "bonus": 74.62736034396517
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "id": "CB90-000003",
+      "day": 28,
+      "entry": "沉默会员",
+      "stage": "普通回购",
+      "burden": 2.347125,
+      "previous": "menu",
+      "chosen": "gift",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "gift",
+          "short": 73.86142192021077,
+          "future": 238.39166969568058,
+          "fatigue": 70.41375000000001,
+          "risk": 0.011834201969497294,
+          "optout": 94.67361575597835,
+          "total": 147.16572585991298,
+          "bonus": 250.88198271485064
+        },
+        {
+          "action": "menu",
+          "short": 47.67563526163952,
+          "future": 66.08182758407251,
+          "fatigue": 70.41375000000001,
+          "risk": 0.004836611435772165,
+          "optout": 38.692891486177324,
+          "total": 4.65082135953471,
+          "bonus": 74.62736034396517
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "id": "CB90-000022",
+      "day": 7,
+      "entry": "首单新客",
+      "stage": "普通回购",
+      "burden": 1,
+      "previous": "no_action",
+      "chosen": "gift",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "gift",
+          "short": 43.85235301466228,
+          "future": 113.93725201076471,
+          "fatigue": 30,
+          "risk": 0.008282181881502764,
+          "optout": 66.25745505202211,
+          "total": 61.532149973404884,
+          "bonus": 161.25226415279877
+        },
+        {
+          "action": "menu",
+          "short": 34.081695593515384,
+          "future": 32.97569635583767,
+          "fatigue": 30,
+          "risk": 0.003525817293003361,
+          "optout": 28.206538344026885,
+          "total": 8.850853605326161,
+          "bonus": 51.2041856694556
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "id": "CB90-000014",
+      "day": 7,
+      "entry": "临近升级",
+      "stage": "普通回购",
+      "burden": 0,
+      "previous": "no_action",
+      "chosen": "menu",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "menu",
+          "short": 80.85419625956735,
+          "future": -50.59070324617421,
+          "fatigue": 0,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": 12.18252936314208,
+          "bonus": 15.728208061967228
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "id": "CB90-000013",
+      "day": 14,
+      "entry": "加购未付",
+      "stage": "普通回购",
+      "burden": 0.65,
+      "previous": "gift",
+      "chosen": "menu",
+      "rule": "menu",
+      "scores": [
+        {
+          "action": "menu",
+          "short": 77.526177743876,
+          "future": -24.856709933728666,
+          "fatigue": 19.5,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": 15.088504159896281,
+          "bonus": 28.65565178563758
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        },
+        {
+          "action": "gift",
+          "short": 86.23137903491534,
+          "future": -37.86333002175154,
+          "fatigue": 19.5,
+          "risk": 0.005768679533728263,
+          "optout": 46.149436269826104,
+          "total": -17.281387256662306,
+          "bonus": 102.02785133192093
+        }
+      ]
+    },
+    {
+      "id": "CB90-002162",
+      "day": 0,
+      "entry": "临近升级",
+      "stage": "临近升级",
+      "burden": 0,
+      "previous": "gift",
+      "chosen": "member",
+      "rule": "member",
+      "scores": [
+        {
+          "action": "member",
+          "short": 332.66769867945106,
+          "future": -80.38085159379318,
+          "fatigue": 0,
+          "risk": 0.001461733894824766,
+          "optout": 11.693871158598128,
+          "total": 240.59297592705974,
+          "bonus": 70.03841257760558
+        },
+        {
+          "action": "gift",
+          "short": 220.7028498801425,
+          "future": -137.04789677596133,
+          "fatigue": 0,
+          "risk": 0.005768679533728263,
+          "optout": 46.149436269826104,
+          "total": 37.50551683435507,
+          "bonus": 89.2631478676987
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        },
+        {
+          "action": "menu",
+          "short": 22.29644984147911,
+          "future": -43.906540205603186,
+          "fatigue": 0,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": -39.69105401437513,
+          "bonus": -0.3978788484311129
+        }
+      ]
+    },
+    {
+      "id": "CB90-002882",
+      "day": 0,
+      "entry": "加购未付",
+      "stage": "加购未付",
+      "burden": 0,
+      "previous": "gift",
+      "chosen": "cart",
+      "rule": "cart",
+      "scores": [
+        {
+          "action": "cart",
+          "short": 590.4800272326415,
+          "future": 2.535361345595362,
+          "fatigue": 0,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": 574.9344249279858,
+          "bonus": 199.29106957535814
+        },
+        {
+          "action": "gift",
+          "short": 380.2072044896191,
+          "future": -31.568460393848113,
+          "fatigue": 0,
+          "risk": 0.005768679533728263,
+          "optout": 46.149436269826104,
+          "total": 302.4893078259449,
+          "bonus": 200.40985893002735
+        },
+        {
+          "action": "menu",
+          "short": 141.23272001083723,
+          "future": -33.184056151089706,
+          "fatigue": 0,
+          "risk": 0.002260120456281382,
+          "optout": 18.080963650251057,
+          "total": 89.96770020949646,
+          "bonus": 35.989047935958794
+        },
+        {
+          "action": "no_action",
+          "short": 0,
+          "future": 0,
+          "fatigue": 0,
+          "risk": 0,
+          "optout": 0,
+          "total": 0
+        }
+      ]
+    }
+  ]
+}

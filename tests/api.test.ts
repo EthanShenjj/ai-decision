@@ -50,6 +50,30 @@ const config = {
 }
 const sample = example(config)
 const request = [{ params: { run_id: 'R13' }, custom_params: sample }]
+test('unknown subpaths do not mutate state and invalid request headers return client errors', async () => {
+  const initial = await call('state')
+  await call('advance/preview', { hours: 24 }, '', 'simulation', 404)
+  await call('decide/unknown', { binding_id: initial.id, features: sample }, '', 'simulation', 404)
+  await call('policies/onboarding/publish/extra', { revision: 1, sample }, '', 'simulation', 404)
+  await call('state/unknown', undefined, '', 'simulation', 404)
+  const ctx = { params: Promise.resolve({ path: ['advance'] }) }
+  for (const [origin, type, code] of [
+    ['null', 'application/json', 'ORIGIN_DENIED'],
+    ['http://localhost', 'application/jsonp', 'JSON_REQUIRED'],
+  ]) {
+    const response = await POST(
+      new Request('http://localhost/api/v1/advance', {
+        method: 'POST',
+        headers: { host: 'localhost', origin, 'content-type': type },
+        body: JSON.stringify({ hours: 24 }),
+      }),
+      ctx,
+    )
+    assert.equal(response.status, code === 'ORIGIN_DENIED' ? 403 : 400)
+    assert.equal((await response.json()).code, code)
+  }
+  assert.equal((await call('state')).now, initial.now)
+})
 async function create(env = 'simulation', token = '') {
   const draft = await call('policies', { config }, token, env)
   const result = await call(
@@ -260,4 +284,236 @@ test('agent simulation inherits environment auth and cannot activate a batch', a
   for (const key of ['batches', 'drafts', 'decisions', 'bindings'])
     assert.deepEqual(after[key], before[key])
   await call('agent/simulate', { ...body, publish: true }, 'test-admin', 'test', 400)
+})
+
+test('preview and reset in the workbench preserve the Hermes contract and isolate pending feedback', async () => {
+  const p = { ...config, id: 'p0', population: 'p0', property: 'p0_route', learning: 'recent', run: 'A' }
+  const path = 'policies/p0/'
+  const saveFirst = await call('policies', { config: p, revision: 0 })
+  const first = await call(path + 'publish', { revision: saveFirst.revision, sample })
+  const hook = (id: string, run: string) =>
+    call('webhooks/hermes/' + id, [{ params: { run_id: run }, custom_params: sample }])
+  const receipt = { return_code: 0, return_message: '', data: { fail_list: [] } }
+  assert.deepEqual(await hook(first.id, 'A'), receipt)
+  const q = { ...p, run: 'B' }
+  await call(path + 'learning-preview', { config: q }, 'test-hook', 'test', 401)
+  const preview = await call(path + 'learning-preview', { config: q })
+  assert.equal(preview.observing, 1)
+  const saved = await call('policies', { config: q, revision: saveFirst.revision })
+  const publish = {
+    revision: saved.revision,
+    sample,
+    learningChange: { token: preview.token, action: 'reset', reason: '活动改版' },
+  }
+  await call(
+    path + 'publish',
+    { ...publish, learningChange: { ...publish.learningChange, token: 'stale' } },
+    '',
+    'simulation',
+    409,
+  )
+  const second = await call(path + 'publish', publish)
+  assert.equal(second.learningEpoch, 2)
+  assert.deepEqual(await hook(second.id, 'B'), receipt)
+  assert.deepEqual(await hook(second.id, 'B'), receipt)
+  const current = await call('state?binding_id=' + second.id)
+  assert.equal(current.decisions.length, 1)
+  const d = current.decisions[0]
+  assert.equal(d.route, 'B|' + d.eval.action)
+  assert.equal(d.eval.model, 'M000')
+  assert.equal(current.models.length, 0)
+  assert.equal(saved.config.learningChange, undefined)
+})
+
+test('monitoring forecast is an admin preview and opt-in does not change Hermes payloads', async () => {
+  const p = journeyPolicy('thompson')
+  const config: typeof p = {
+    ...p,
+    id: 'alerts',
+    population: 'alerts',
+    property: 'alerts_route',
+    monitor: { pair: ['email', 'in_app'], candidates: p.actions.map((a) => a.id), dailyLimit: 200 },
+  }
+  const path = 'policies/alerts/'
+  await call(path + 'monitor-preview', { config }, 'test-hook', 'test', 401)
+  const estimate = await call(path + 'monitor-preview', { config })
+  assert.deepEqual(estimate, { users: 0, perArm: 0, cost: 0 })
+  const { revision } = await call('policies', { config, revision: 0 })
+  const b = await call(path + 'publish', { revision, sample: example(config) })
+  const body = [{ params: { run_id: p.run }, custom_params: example(config) }]
+  const receipt = await call('webhooks/hermes/' + b.id, body)
+  assert.deepEqual(receipt, { return_code: 0, return_message: '', data: { fail_list: [] } })
+  assert.deepEqual(await call('webhooks/hermes/' + b.id, body), receipt)
+  const current = await call('state?binding_id=' + b.id)
+  assert.equal(current.decisions.length, 1)
+  assert.equal(current.monitoring.checks.length, 0)
+  assert.equal(current.monitoring.next - current.monitoring.start, (21 * 24 + p.hours) * hour)
+})
+
+test('warm preview is read-only and the original Hermes contract routes from the published prior', async () => {
+  const p = journeyPolicy('thompson')
+  const config = {
+    ...p,
+    id: 'newCanvas',
+    population: 'newCanvas_R01',
+    property: 'newCanvas_route',
+    warmStart: { from: p.id },
+  }
+  const path = 'policies/newCanvas/'
+  await call(path + 'warm-preview', { config }, 'test-hook', 'test', 401)
+  const before = await call('state')
+  const preview = await call(path + 'warm-preview', { config })
+  assert.equal(preview.source.policy, p.id)
+  assert.ok(preview.weight > 0)
+  assert.equal(preview.members, undefined)
+  assert.equal((await call('state')).bindings.length, before.bindings.length)
+  const { revision } = await call('policies', { config, revision: 0 })
+  const b = await call(path + 'publish', { revision, sample: example(p) })
+  assert.equal(b.warmStart.policy, p.id)
+  const rows = [{ params: { run_id: p.run }, custom_params: example(p) }]
+  const hook = 'webhooks/hermes/' + b.id
+  const receipt = await call(hook, rows)
+  assert.deepEqual(receipt, { return_code: 0, return_message: '', data: { fail_list: [] } })
+  assert.deepEqual(await call(hook, rows), receipt)
+  const state = await call('state?binding_id=' + b.id)
+  assert.equal(state.decisions.length, 1)
+  assert.equal(state.decisions[0].eval.model, 'M001')
+  assert.equal(state.decisions[0].route, p.run + '|' + state.decisions[0].eval.action)
+  assert.equal(state.models[0].warm.stage, 'prior')
+  assert.equal(state.models[0].n, 0)
+})
+
+test('execution imports share the feedback credential, keep visibility independent and never change Hermes responses', async () => {
+  await call('executions', {}, 'test-hook', 'test', 401)
+  await call('executions', {}, 'test-admin', 'test', 401)
+  await call('executions', {}, 'test-events', 'test', 400)
+  await call('executions/import', {}, 'test-events', 'test', 401)
+  const p = {
+    ...config,
+    id: 'deliveryFlow',
+    property: 'route_receipts',
+    population: 'deliveryAudience',
+    actions: config.actions.map((a) =>
+      a.id === 'no_action' ? a : { ...a, attributionFrom: 'delivered' },
+    ),
+  }
+  const { revision } = await call('policies', { config: p, revision: 0 })
+  const b = await call('policies/deliveryFlow/publish', { revision, sample })
+  const rows = Array.from({ length: 40 }, (_, i) => ({
+    params: { run_id: p.run },
+    custom_params: { ...sample, player_key: 'exec' + i },
+  }))
+  const hook = 'webhooks/hermes/' + b.id
+  const response = await call(hook, rows)
+  assert.deepEqual(response, { return_code: 0, return_message: '', data: { fail_list: [] } })
+  const state = await call('state?binding_id=' + b.id)
+  const d = state.decisions.find((d: { attributionFrom?: string }) => d.attributionFrom === 'delivered')
+  const subject = { binding_id: b.id, player_key: d.player, route: d.route }
+  const seen = await call('observations', subject)
+  assert.equal(seen.visible, state.now)
+  assert.equal(seen.delivery, undefined)
+  const { now } = await call('advance', { hours: 6 })
+  const receipt = {
+    player_key: d.player,
+    decision_id: d.id,
+    receipt_id: 'proof',
+    delivery: 'delivered',
+    occurred_at: new Date(now).toISOString(),
+  }
+  const batch = { binding_id: b.id, receipts: [receipt] }
+  assert.deepEqual(await call('executions', batch), { accepted: 1, duplicate: 0, settled: 0 })
+  assert.equal((await call('executions/import', batch)).duplicate, 1)
+  await call(
+    'executions',
+    { ...batch, receipts: [{ ...receipt, delivery: 'failed' }] },
+    '',
+    'simulation',
+    409,
+  )
+  assert.deepEqual(await call(hook, rows), response)
+  const detail = await call('decisions/' + d.id + '?binding_id=' + b.id)
+  assert.equal(detail.end, now + p.hours * hour)
+  assert.equal(detail.visible, state.now)
+  assert.equal(detail.route, d.route)
+  assert.equal(detail.executions.length, 1)
+})
+
+test('Hermes uses the adaptive limit only after mature payment feedback and freezes it on retry', async () => {
+  const p = {
+    ...journeyPolicy('thompson'),
+    id: 'adaptiveRevenue',
+    property: 'adaptive_route',
+    source: 'adaptiveOrders',
+    population: 'adaptiveAudience',
+    event: 'purchase',
+    revenue: {
+      capCents: 10000,
+      costs: [{ action: 'email', channelCents: 10 }],
+      payGuard: {
+        referenceBps: 1600,
+        maxDropBps: 100,
+        autoCorrect: true,
+        maxCorrectionLossBps: 2000,
+        adaptiveCorrectionLimit: true,
+      },
+    },
+  }
+  const { revision } = await call('policies', { config: p, revision: 0 })
+  const b = await call('policies/' + p.id + '/publish', { revision, sample: example(p) })
+  const endpoint = 'webhooks/hermes/' + b.id
+  const row = (i: number) => ({
+    params: { run_id: p.run },
+    custom_params: { ...example(p), player_key: 'adaptive' + i },
+  })
+  const receipt = { return_code: 0, return_message: '', data: { fail_list: [] } }
+  for (let group = 0; group < 5; group++) {
+    const batch = Array.from({ length: 100 }, (_, i) => row(group * 100 + i))
+    assert.deepEqual(await call(endpoint, batch), receipt)
+  }
+  const state = await call('state?binding_id=' + b.id)
+  assert.equal(state.decisions.length, 500)
+  assert.equal(state.decisions[0].eval.payPlan?.lossLimit, undefined)
+  const { now } = await call('advance', { hours: 25 })
+  const feedback = await call('feedback', {
+    binding_id: b.id,
+    source_id: p.source,
+    population_id: p.population,
+    batch_id: 'adaptiveDay',
+    event_name: p.event,
+    is_complete: true,
+    coverage_start: new Date(state.now).toISOString(),
+    coverage_end: new Date(now).toISOString(),
+    events: Array.from({ length: 25 }, (_, i) => ({
+      player_key: row(i).custom_params.player_key,
+      event_id: 'pay' + i,
+      event_name: p.event,
+      occurred_at: new Date(state.now + hour).toISOString(),
+      amount_cents: 900,
+    })),
+  })
+  assert.equal(feedback.current, 500)
+  const body = [row(500)]
+  assert.deepEqual(await call(endpoint, body), receipt)
+  const s = new Store('simulation')
+  try {
+    const first = s.get('decision', 'adaptive500', b.id)!
+    const limit = first.eval.payPlan!.lossLimit!
+    assert.equal(limit.adaptive!.ceilingBps, 2000)
+    assert.equal(limit.adaptive!.signalRate, 0.01)
+    assert.ok(limit.maxLossBps <= 300)
+    assert.equal(first.route, p.run + '|' + first.eval.action)
+    await call('advance', { hours: 74 })
+    // Settlement can update accounting fields as time advances. The stored
+    // routing and evaluation must survive both settlement and the replay.
+    const settled = s.get('decision', 'adaptive500', b.id)!
+    assert.equal(settled.id, first.id)
+    assert.equal(settled.route, first.route)
+    assert.deepEqual(settled.eval, first.eval)
+    assert.deepEqual(await call(endpoint, body), receipt)
+    assert.deepEqual(s.get('decision', 'adaptive500', b.id), settled)
+    assert.deepEqual(await call(endpoint, [row(501)]), receipt)
+    assert.equal(s.get('decision', 'adaptive501', b.id)!.eval.payPlan?.lossLimit, undefined)
+  } finally {
+    s.db.close()
+  }
 })

@@ -1,8 +1,15 @@
 node_modules/
 .next/
+.netlify/
 .data/
 .env*
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+docs/coffeebar-rapid.json.partial*
+docs/coffeebar-memory.json.partial*
+docs/coffeebar-guard.json.partial*
+docs/coffeebar-resilience.json.partial*
+docs/coffeebar-swift.json.partial*
+.tmp/

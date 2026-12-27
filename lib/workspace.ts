@@ -1,7 +1,19 @@
-import { check, day, example, hour, template, type Decision, type Item, type State } from './domain'
+import {
+  attributionEnd,
+  check,
+  day,
+  example,
+  hour,
+  template,
+  type Decision,
+  type Item,
+  type State,
+} from './domain'
 import { Store } from './store'
 import { choose, random } from './engine'
 import { coverage, ingest, settle } from './feedback'
+import { rebuildModels } from './learning'
+import { adaptation, monitorUsage, report } from './monitoring'
 import { monitor } from './login-feedback'
 import { isLoginPolicy, pool } from './login-model'
 import { save, publish, prepare, finish } from './service'
@@ -12,8 +24,19 @@ import { journeyScenario } from './simulator'
 export function initialize(s: Store) {
   const initialized = () =>
     s.get('meta', 'init') && (s.env !== 'simulation' || s.get('meta', 'audienceExamples'))
-  if (initialized()) return
+  const ready = () => initialized() && s.get('meta', 'learning-v1.1')
+  if (ready()) return
   s.tx(() => {
+    if (ready()) return
+    if (s.get('meta', 'init') && !s.get('meta', 'learning-v1.1')) {
+      // Upgrade from raw historical observations without advancing a window or
+      // changing an already assigned path. The TA-only pool refreshes on sync.
+      rebuildModels(
+        s,
+        s.all('binding').map((b) => ({ b, rows: s.all('decision', b.id) })),
+      )
+    }
+    s.put('meta', 'learning-v1.1', '1')
     if (initialized()) return
     if (s.env === 'simulation') {
       if (!s.get('meta', 'init')) seed(s)
@@ -147,19 +170,20 @@ function seed(s: Store) {
         sms_allowed: rng() < 0.42,
       }
       const ev = choose(p, row, model, Math.floor(rng() * 2 ** 32))
+      const end = attributionEnd(p, ev.action, at)
       const d: Decision = {
         id: 'D' + player.slice(1),
         binding: b.id,
         player,
         at,
-        end: at + 72 * hour,
+        end,
         eval: ev,
         route: p.run + '|' + ev.action,
         write: 'accepted',
         attempts: 1,
         accepted: at + 24,
         visible: at + 3100,
-        gaps: [[at, at + 72 * hour]],
+        gaps: [[at, end]],
         rewards: [],
       }
       s.put('decision', player, d, b.id)
@@ -222,6 +246,13 @@ export function state(s: Store, id?: string): State {
   check(!id || b, 'BINDING_NOT_FOUND')
   const scope = b?.id ?? ''
   const login1772 = s.env === 'test' && b && isLoginPolicy(b.config) ? monitor(s) : undefined
+  const monitorStatus: State['monitorStatus'] = {}
+  const monitoring = b?.config.monitor ? report(s, b.id) : undefined
+  for (const binding of bindings) {
+    if (!binding.config.monitor || binding.end <= s.now()) continue
+    const last = (binding.id === scope ? monitoring : report(s, binding.id))?.checks.at(-1)
+    if (last) monitorStatus[binding.id] = last.status
+  }
   const lastCalls = Object.fromEntries(
     s.db
       .prepare("SELECT scope,MAX(json_extract(data,'$.at')) AS time FROM request_item GROUP BY scope")
@@ -231,6 +262,10 @@ export function state(s: Store, id?: string): State {
   return {
     env: s.env,
     login1772,
+    monitoring,
+    adaptation: b?.config.monitor?.autoAdapt ? adaptation(s, b.id) : undefined,
+    monitorStatus,
+    probeUsage: b?.config.monitor ? monitorUsage(s, b.config, s.now()) : undefined,
     taProject: s.env === 'test' ? taTarget()?.project : undefined,
     lastCalls,
     connections: s.all('connection').map(({ secret, ...publicConfig }) => publicConfig),

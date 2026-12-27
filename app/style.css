@@ -423,6 +423,7 @@ main {
   padding: 24px;
 }
 .panel.inner {
+  margin: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }

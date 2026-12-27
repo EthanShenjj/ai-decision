@@ -1,0 +1,149 @@
+{
+  "study": {
+    "seed": 49172026,
+    "split": 278901,
+    "n": 100000,
+    "warm": 80000,
+    "weeks": 13
+  },
+  "variants": [
+    {
+      "label": "短期校准",
+      "weights": {
+        "exitCents": 0,
+        "fatigueCents": 0,
+        "decay": 0.65,
+        "futureWeight": 0,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150
+      },
+      "totals": {
+        "net": 1922062800,
+        "orders": 554203,
+        "late": 71291,
+        "organic": 525143,
+        "subsidy": 26154000,
+        "channel": 2636500,
+        "sent": 1009596,
+        "push": 1895,
+        "email": 976,
+        "sms": 3083
+      }
+    },
+    {
+      "label": "去掉复购项",
+      "weights": {
+        "exitCents": 8000,
+        "fatigueCents": 30,
+        "decay": 0.65,
+        "futureWeight": 0,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150
+      },
+      "totals": {
+        "net": 1923503919,
+        "orders": 548206,
+        "late": 69745,
+        "organic": 537240,
+        "subsidy": 9869400,
+        "channel": 1314581,
+        "sent": 602911,
+        "push": 710,
+        "email": 701,
+        "sms": 644
+      }
+    },
+    {
+      "label": "去掉疲劳项",
+      "weights": {
+        "exitCents": 8000,
+        "fatigueCents": 0,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150
+      },
+      "totals": {
+        "net": 1922461445,
+        "orders": 546315,
+        "late": 69583,
+        "organic": 540534,
+        "subsidy": 5202900,
+        "channel": 925555,
+        "sent": 423071,
+        "push": 434,
+        "email": 428,
+        "sms": 460
+      }
+    },
+    {
+      "label": "去掉退订项",
+      "weights": {
+        "exitCents": 0,
+        "fatigueCents": 30,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150
+      },
+      "totals": {
+        "net": 1924402845,
+        "orders": 548121,
+        "late": 69941,
+        "organic": 539218,
+        "subsidy": 8012700,
+        "channel": 1105055,
+        "sent": 452310,
+        "push": 516,
+        "email": 335,
+        "sms": 880
+      }
+    },
+    {
+      "label": "两项成本减半",
+      "weights": {
+        "exitCents": 4000,
+        "fatigueCents": 15,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150
+      },
+      "totals": {
+        "net": 1923995630,
+        "orders": 547480,
+        "late": 69745,
+        "organic": 539876,
+        "subsidy": 6843600,
+        "channel": 1027770,
+        "sent": 441345,
+        "push": 488,
+        "email": 388,
+        "sms": 655
+      }
+    },
+    {
+      "label": "两项成本加倍",
+      "weights": {
+        "exitCents": 16000,
+        "fatigueCents": 60,
+        "decay": 0.65,
+        "futureWeight": 1,
+        "calibrationWeight": 0.8,
+        "adjustmentLimitCents": 150
+      },
+      "totals": {
+        "net": 1912382159,
+        "orders": 541611,
+        "late": 69175,
+        "organic": 538951,
+        "subsidy": 2394000,
+        "channel": 442741,
+        "sent": 239825,
+        "push": 329,
+        "email": 137,
+        "sms": 130
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { rulesActive } from './constraints'
 import { DatabaseSync } from 'node:sqlite'
 import { isDeepStrictEqual } from 'node:util'
 import type { Binding, Model, Policy } from './domain'
-import { schema } from './domain'
+import { effectiveActions, schema } from './domain'
 import type { Store } from './store'
 import example from '../examples/coffeebar-0682.json'
 
@@ -20,10 +20,11 @@ export function isLoginPolicy(p: Policy) {
     p.algorithm === 'contextual' &&
     p.event === 'login' &&
     p.hours === 72 &&
+    !p.revenue &&
     !p.audienceSync &&
     !rulesActive(p.rules) &&
     isDeepStrictEqual(p.features, task.features) &&
-    isDeepStrictEqual(p.actions, task.actions)
+    isDeepStrictEqual(effectiveActions(p), effectiveActions(task))
   )
 }
 

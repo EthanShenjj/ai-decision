@@ -3,13 +3,15 @@ import os
 from playwright.sync_api import sync_playwright, expect
 
 token = os.environ.pop('ADMIN_TOKEN')
+port = int(os.environ.get('TEST_PORT', '3210'))
+expected_run = os.environ.get('EXPECTED_RUN', 'CB0682_LIVE_1225153121')
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True)
     page = browser.new_page(viewport={'width': 1440, 'height': 960})
     page.set_default_timeout(12000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto('http://127.0.0.1:3210', wait_until='networkidle')
+    page.goto(f'http://127.0.0.1:{port}', wait_until='networkidle')
     page.get_by_role('button', name='模拟数据', exact=True).click()
     page.get_by_placeholder('管理员令牌').fill(token)
     page.get_by_role('button', name='进入联调环境', exact=True).click()
@@ -22,7 +24,7 @@ with sync_playwright() as pw:
     expect(report).to_be_visible()
     expect(report).to_contain_text('共享模型')
     expect(report).to_contain_text('最近同步成功')
-    expect(report).to_contain_text('CB0682_LIVE_1225153121')
+    expect(report).to_contain_text(expected_run)
     expect(report).to_contain_text('会员进度')
     if os.environ.get('LOGIN_FEEDBACK_SCREENSHOT'):
         report.screenshot(path=os.environ['LOGIN_FEEDBACK_SCREENSHOT'])

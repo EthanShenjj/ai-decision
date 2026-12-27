@@ -9,12 +9,15 @@ import {
 import { randomInt } from 'node:crypto'
 import { z } from 'zod'
 import {
+  initialWindow,
+  usesReceipts,
   check,
   DomainError,
   hour,
   inputFeatures,
   player,
   schema,
+  timestamp,
   type Batch,
   type Binding,
   type Decision,
@@ -22,11 +25,16 @@ import {
   type Item,
   type Row,
 } from './domain'
-import { decisionModel } from './login-model'
+import { decisionModel, isLoginPolicy } from './login-model'
+import { publicationLearning, refreshLearning } from './learning'
+import { freezeDonor } from './history-v250'
+import { assignProbe } from './monitoring'
+import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
 import { connection, decideLLM } from './llm'
 import { digest, Store, uid } from './store'
+import { touchReader } from './multitouch'
 import { usesProfileReceiver, writeProfile } from './ta-profile'
 
 export function binding(s: Store, id: string) {
@@ -37,12 +45,28 @@ export function binding(s: Store, id: string) {
 export function save(s: Store, input: unknown, expected: number) {
   const config = schema.parse(input),
     prev = s.get('draft', config.id)
+  check(!(config.warmStart || config.multiTouch) || !isLoginPolicy(config), 'SHARED_LEARNING')
+  check(s.env !== 'test' || !usesProfileReceiver(config) || !config.revenue, 'SHARED_LEARNING')
+  check(s.env !== 'test' || !usesProfileReceiver(config) || !usesReceipts(config), 'LOGIN_WINDOW_FIXED')
+  if (
+    s.env === 'test' &&
+    usesProfileReceiver(config) &&
+    config.actions.some((a) => a.attributionHours !== undefined)
+  )
+    check(
+      config.hours === 72 && config.actions.every((a) => (a.attributionHours ?? 72) === 72),
+      'LOGIN_WINDOW_FIXED',
+    )
   check((prev?.revision ?? 0) === expected, 'REVISION_CONFLICT', 'revision', 409)
+  check(
+    s.env !== 'test' || (!config.monitor && config.learning !== 'recent') || !isLoginPolicy(config),
+    'SHARED_LEARNING',
+  )
   const draft = { config, revision: expected + 1 }
   s.put('draft', config.id, draft)
   return draft
 }
-export function publish(s: Store, id: string, revision: number, sample: Row) {
+export function publish(s: Store, id: string, revision: number, sample: Row, learningChange?: unknown) {
   const draft = s.get('draft', id)
   check(draft && draft.revision === revision, 'REVISION_CONFLICT', 'revision', 409)
   const p = draft.config,
@@ -63,6 +87,7 @@ export function publish(s: Store, id: string, revision: number, sample: Row) {
     'PROPERTY_CONFLICT',
     'property',
   )
+  const learning = publicationLearning(s, p, older, learningChange)
   for (const old of older)
     if (old.end > s.now()) {
       old.end = s.now()
@@ -77,28 +102,34 @@ export function publish(s: Store, id: string, revision: number, sample: Row) {
     start: s.now(),
     end: s.now() + p.validHours * hour,
     paused: false,
+    ...learning,
   }
+  attachWarmStart(s, b)
+  freezeDonor(s, b, older)
   s.put('binding', b.id, b)
-  // Keep the last trained parameters only for an unchanged learning task.
-  const previous = older.at(-1)
-  const learningKey = (q: Binding['config']) =>
-    digest([q.algorithm, q.event, q.hours, q.source, q.features, q.actions, q.rules])
-  if (
-    p.audienceSync &&
-    previous?.config.audienceSync &&
-    learningKey(previous.config) === learningKey(p)
-  ) {
-    const prior = s.model(previous.id)
-    if (prior.n)
-      s.put('model', 'M000', { ...prior, id: 'M000', parent: prior.id, at: s.now(), manifest: [] }, b.id)
-  }
+  const joint = p.revenue?.uplift?.v250
+  if (older.length || p.monitor || b.warmStart || joint?.donorId || joint?.intelligent)
+    refreshLearning(s, b)
   s.log('发布 V' + b.version + ' · ' + p.run, b.id)
+  if (b.learningEpoch) {
+    const change = b.learningChange
+    const message = change
+      ? (change.action === 'reset' ? '重新学习' : '恢复历史') + ' · ' + change.reason
+      : ''
+    s.log(
+      [p.learning === 'recent' ? '近期优先' : '累计学习', '学习起点 V' + b.learningEpoch, message]
+        .filter(Boolean)
+        .join(' · '),
+      b.id,
+    )
+  }
   return b
 }
 export function pause(s: Store, b: Binding, paused: boolean, reason: string) {
   check(b.end > s.now(), 'RUN_EXPIRED')
   b.paused = paused
   s.put('binding', b.id, b)
+  if (b.config.monitor?.autoAdapt) refreshLearning(s, b)
   s.log((paused ? '暂停 · ' : '恢复 · ') + reason, b.id)
 }
 function active(s: Store, b: Binding) {
@@ -112,6 +143,7 @@ export function precompute(s: Store, b: Binding, rows: Row[], token: string, pre
     model = s.model(b.id),
     at = s.now(),
     usage = usageReader(s, p, at),
+    touches = touchReader(s, p, at),
     seen = new Set<string>()
   const id = 'P' + digest([b.id, token]).slice(0, 16),
     hash = digest(rows),
@@ -130,7 +162,6 @@ export function precompute(s: Store, b: Binding, rows: Row[], token: string, pre
     rows: rows.map((row, i) => {
       const value = row[p.identity],
         raw = row.expires_at
-      const expires = raw ? Date.parse(String(raw)) : b.end
       const base = {
         line: i + 2,
         id: id + '-' + (i + 2),
@@ -142,28 +173,28 @@ export function precompute(s: Store, b: Binding, rows: Row[], token: string, pre
         check(base.player, 'IDENTITY_INVALID', p.identity)
         check(!seen.has(base.player), 'DUPLICATE_PLAYER', p.identity)
         seen.add(base.player)
-        check(
-          !raw || z.iso.datetime({ offset: true }).safeParse(raw).success,
-          'INVALID_TIME',
-          'expires_at',
-        )
+        if (raw != null && raw !== '') {
+          const expiry = timestamp.safeParse(raw)
+          check(expiry.success && Number.isFinite(expiry.data), 'INVALID_TIME', 'expires_at')
+          base.expires = Math.min(b.end, expiry.data)
+          check(base.expires > at, 'PRECOMPUTE_EXPIRED', 'expires_at')
+        }
         if (p.algorithm === 'llm') {
           candidates(p, row)
-          return { ...base, expires: Math.min(b.end, expires) }
+          return base
         }
-        const evaluation = choose(
+        const selected = choose(
           p,
           row,
           model,
           preview ? i + 1 : randomInt(2 ** 32),
-          usage.read(base.player),
+          usage.read(base.player, i / rows.length),
+          touches(base.player),
+          at,
         )
+        const evaluation = preview ? selected : assignProbe(s, b, base.player, at, selected)
         usage.add(evaluation.action)
-        return {
-          ...base,
-          expires: Math.min(b.end, expires),
-          eval: evaluation,
-        }
+        return { ...base, eval: evaluation }
       } catch (e) {
         if (!(e instanceof DomainError)) throw e
         return { ...base, error: e.code + ' ' + e.field }
@@ -240,6 +271,11 @@ export function bindBatch(s: Store, b: Binding, id: string, version: number) {
   if (current.batch === id) return current
   const batch = s.get('batch', id, b.id)
   check(batch && batch.rows.length && batch.rows.every((r) => r.eval), 'BATCH_INVALID')
+  const now = s.now()
+  check(
+    batch.rows.some((r) => r.expires > now),
+    'PRECOMPUTE_EXPIRED',
+  )
   s.indexBatch(b.id, id)
   current.batch = id
   s.put('binding', b.id, current)
@@ -307,12 +343,40 @@ export function prepare(
         check(at < d.end, 'WINDOW_CLOSED')
       }
     } else {
+      // Do this before assigning either arm. If overlapping purchases alone
+      // were rejected at settlement, nonbuyers would be overrepresented.
+      // Population names can change per run, so match on the policy ID too.
+      if (p.revenue?.uplift || b.version > 1) {
+        const activeWindow = s.db
+          .prepare(
+            `SELECT 1 FROM decision d JOIN binding b ON b.scope='' AND b.id=d.scope
+            WHERE d.id=? AND json_extract(d.data,'$.end')>?
+              AND json_extract(d.data,'$.write')!='rejected'
+              AND json_extract(b.data,'$.config.id')=?
+              AND json_extract(b.data,'$.config.identityType')=?
+              AND json_extract(b.data,'$.config.event')=?
+              AND (? OR json_extract(b.data,'$.config.revenue.uplift') IS NOT NULL)
+            LIMIT 1`,
+          )
+          .get(item.player, at, p.id, p.identityType, p.event, Number(!!p.revenue?.uplift))
+        check(!activeWindow, 'UPLIFT_WINDOW_OPEN')
+      }
       const usage = usageReader(s, p).read(item.player)
       let evaluation, prediction
       if (p.mode === 'batch') {
         const pred = b.batch ? s.prediction(b.id, b.batch, item.player) : undefined
         check(pred?.eval, 'PRECOMPUTE_MISSING')
         check(pred.expires > at, 'PRECOMPUTE_EXPIRED')
+        // Recheck the same permissions for controls and contacts. Checking
+        // only the chosen contact would preferentially retain controls.
+        const assigned = pred.eval.uplift
+        if (assigned)
+          check(
+            p.actions.every(
+              (a) => !assigned.candidates.includes(a.id) || eligible(a.condition, signals),
+            ),
+            'ACTION_INELIGIBLE',
+          )
         const a = p.actions.find((a) => a.id === pred.eval!.action)!
         check(eligible(a.condition, signals), 'ACTION_INELIGIBLE')
         evaluation = refreshEligibility(p, pred.eval, input, usage)
@@ -336,20 +400,22 @@ export function prepare(
           decisionModel(s, b),
           preview ? 42 : (seed ?? randomInt(2 ** 32)),
           usage,
+          touchReader(s, p, at)(item.player),
+          at,
         )
+        if (!preview) evaluation = assignProbe(s, b, item.player, at, evaluation)
       }
       d = {
         id: uid('D'),
         binding: id,
         player: item.player,
         at,
-        end: at + p.hours * hour,
+        ...initialWindow(p, evaluation.action, at),
         eval: evaluation,
         prediction,
         write: 'pending',
         attempts: 0,
         route: routeValue(p, evaluation.action),
-        gaps: [[at, at + p.hours * hour]],
         rewards: [],
       }
       item.decision = d.id
@@ -416,8 +482,9 @@ async function write(s: Store, b: Binding, d: Decision): Promise<WriteResult> {
         value: d.route,
       }),
     })
-    if (!res.ok) return 'rejected'
-    return (await res.json()).accepted === true ? 'accepted' : 'unknown'
+    if (!res.ok) return res.status >= 500 || res.status === 408 ? 'unknown' : 'rejected'
+    const accepted = (await res.json())?.accepted
+    return accepted === true ? 'accepted' : accepted === false ? 'rejected' : 'unknown'
   } catch {
     return 'unknown'
   }

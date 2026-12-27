@@ -2,7 +2,7 @@ import { reserveContact } from './quota'
 import {
   check,
   DomainError,
-  hour,
+  initialWindow,
   type AudienceGroup,
   type AudienceSync,
   type Binding,
@@ -156,20 +156,18 @@ export async function syncBatch(
         at = s.now()
       // Start observation only after the complete pair is verified. No delivery is inferred.
       for (const r of batch.rows) {
-        const end = at + b.config.hours * hour
         const d: Decision = {
           id: uid('D'),
           binding: b.id,
           player: r.player,
           at,
-          end,
+          ...initialWindow(b.config, r.eval!.action, at),
           eval: r.eval!,
           prediction: r.id,
           write: 'accepted',
           accepted: at,
           attempts: job.attempt,
           route: routeValue(b.config, r.eval!.action),
-          gaps: [[at, end]],
           rewards: [],
         }
         s.put('decision', d.player, d, b.id)

@@ -1,0 +1,2328 @@
+{
+  "seed": 20371001,
+  "days": 14,
+  "daily": 1000,
+  "ids": [
+    "sms",
+    "email",
+    "push",
+    "no_action"
+  ],
+  "capCents": 50000,
+  "probeRate": 0.02,
+  "results": {
+    "fees": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.16,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.12,
+            "low": 40,
+            "high": 70
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 50
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 8,
+          "channelCents": 135
+        },
+        {
+          "action": "email",
+          "channelCents": 3
+        },
+        {
+          "action": "push",
+          "channelCents": 1
+        }
+      ],
+      "payOnly": {
+        "pay": 0.15366999999999997,
+        "totalNet": 79777.35389999997,
+        "perThousand": 5698.382421428573,
+        "gross": 96899.3,
+        "cost": 17121.946100000005,
+        "expectedPay": 0.15307257142859737,
+        "expectedNet": 79434.2979,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.8536692857142855,
+        "netOptimal": 0.05057571428571429,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.15910571428571432,
+        "last7Expected": 0.15826242857142514,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 5779.112042857142,
+        "sms": 0.8536692857142855,
+        "email": 0.05057571428571429,
+        "push": 0.07317999999999998,
+        "no_action": 0.022574999999999998
+      },
+      "v201": {
+        "pay": 0.12519785714285717,
+        "totalNet": 87874.1936,
+        "perThousand": 6276.728114285714,
+        "gross": 91166.9,
+        "cost": 3292.7064,
+        "expectedPay": 0.12472942142853535,
+        "expectedNet": 87529.12160000001,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.1479507142857143,
+        "netOptimal": 0.7665200000000002,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.12391571428571427,
+        "last7Expected": 0.12320404285714602,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 6482.184814285715,
+        "sms": 0.1479507142857143,
+        "email": 0.7665200000000002,
+        "push": 0.06281928571428573,
+        "no_action": 0.022710000000000004
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.15429461538461534,
+        "threshold": 0.14958430665154857,
+        "pass": 0.86
+      },
+      "v202": {
+        "pay": 0.15125428571428567,
+        "totalNet": 80279.82089999999,
+        "perThousand": 5734.27292142857,
+        "gross": 96161.9,
+        "cost": 15882.0791,
+        "expectedPay": 0.15064096428573456,
+        "expectedNet": 79931.89689999998,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.7905614285714283,
+        "netOptimal": 0.10320428571428569,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.15429461538461534,
+        "guardFloor": 0.14958430665154857,
+        "planned": 0.9285714285714296,
+        "changed": 0.6147285714285714,
+        "mixed": 0.5816392857142858,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.1548414285714286,
+        "last7Expected": 0.15400117142856654,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 5850.340485714285,
+        "sms": 0.7905614285714283,
+        "email": 0.10320428571428569,
+        "push": 0.08352500000000002,
+        "no_action": 0.022709285714285717
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.02605642857142857,
+          "ci95": [
+            0.024929704717579763,
+            0.027183152425277378
+          ]
+        },
+        "net": {
+          "delta": -7594.372699999996,
+          "ci95": [
+            -7994.509626885861,
+            -7194.235773114132
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.0024157142857142862,
+          "ci95": [
+            -0.0031919974021902696,
+            -0.0016394311692383028
+          ]
+        },
+        "net": {
+          "delta": 502.4669999999994,
+          "ci95": [
+            280.78964284051136,
+            724.1443571594875
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0,
+          "vsOracle": 0,
+          "expectedVsOracle": 0,
+          "last7VsOracle": 0,
+          "last7ExpectedVsOracle": 0
+        },
+        "v202": {
+          "vsPayPolicy": 0.96,
+          "vsOracle": 0.7,
+          "expectedVsOracle": 0.76,
+          "last7VsOracle": 0.87,
+          "last7ExpectedVsOracle": 0.95
+        }
+      }
+    },
+    "subsidies": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.16,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.12,
+            "low": 40,
+            "high": 70
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 50
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 6,
+          "channelCents": 8,
+          "couponCents": 1400,
+          "giftCents": 450
+        },
+        {
+          "action": "email",
+          "channelCents": 4,
+          "couponCents": 350
+        },
+        {
+          "action": "push",
+          "channelCents": 2,
+          "giftCents": 25,
+          "giftOn": "contact"
+        }
+      ],
+      "payOnly": {
+        "pay": 0.15366999999999997,
+        "totalNet": 59088.1004,
+        "perThousand": 4220.578600000001,
+        "gross": 96899.3,
+        "cost": 37811.19960000001,
+        "expectedPay": 0.15307257142859737,
+        "expectedNet": 58904.66900000002,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.8536692857142855,
+        "netOptimal": 0.05057571428571429,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.15910571428571432,
+        "last7Expected": 0.15826242857142514,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 4147.093914285713,
+        "sms": 0.8536692857142855,
+        "email": 0.05057571428571429,
+        "push": 0.07317999999999998,
+        "no_action": 0.022574999999999998
+      },
+      "v201": {
+        "pay": 0.12047357142857142,
+        "totalNet": 82528.668,
+        "perThousand": 5894.904857142857,
+        "gross": 89739.6,
+        "cost": 7210.932,
+        "expectedPay": 0.12008104285710486,
+        "expectedNet": 82223.5704,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.03052428571428572,
+        "netOptimal": 0.866665,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.12074999999999997,
+        "last7Expected": 0.12020530000000378,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 6092.489842857143,
+        "sms": 0.03052428571428572,
+        "email": 0.866665,
+        "push": 0.07872142857142858,
+        "no_action": 0.024089285714285712
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.15273076923076928,
+        "threshold": 0.1489839144217016,
+        "pass": 0.79
+      },
+      "v202": {
+        "pay": 0.14957928571428572,
+        "totalNet": 61379.98879999996,
+        "perThousand": 4384.284914285714,
+        "gross": 94965.1,
+        "cost": 33585.11119999999,
+        "expectedPay": 0.14899642857144926,
+        "expectedNet": 61181.27359999999,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.7432778571428571,
+        "netOptimal": 0.11340642857142857,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.15273076923076928,
+        "guardFloor": 0.1489839144217016,
+        "planned": 0.9285714285714296,
+        "changed": 0.774129285714286,
+        "mixed": 0.7370792857142858,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.15260285714285712,
+        "last7Expected": 0.15177594285713783,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 4437.375171428573,
+        "sms": 0.7432778571428571,
+        "email": 0.11340642857142857,
+        "push": 0.11922857142857138,
+        "no_action": 0.024087142857142852
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.02910571428571429,
+          "ci95": [
+            0.0277094302834389,
+            0.03050199828798968
+          ]
+        },
+        "net": {
+          "delta": -21148.67920000001,
+          "ci95": [
+            -21886.035072303897,
+            -20411.323327696122
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.004090714285714286,
+          "ci95": [
+            -0.005202305798564122,
+            -0.0029791227728644507
+          ]
+        },
+        "net": {
+          "delta": 2291.8884,
+          "ci95": [
+            1717.4389139970576,
+            2866.337886002942
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0,
+          "vsOracle": 0,
+          "expectedVsOracle": 0,
+          "last7VsOracle": 0,
+          "last7ExpectedVsOracle": 0
+        },
+        "v202": {
+          "vsPayPolicy": 0.91,
+          "vsOracle": 0.66,
+          "expectedVsOracle": 0.68,
+          "last7VsOracle": 0.8,
+          "last7ExpectedVsOracle": 0.88
+        }
+      },
+      "sensitivity": [
+        {
+          "guard": {
+            "maxDropBps": 0
+          },
+          "observedGuard": {
+            "coverage": 0.9285714285714296,
+            "paid": 0.15627461538461535,
+            "threshold": 0.1587775928761494,
+            "pass": 0.3
+          },
+          "v202": {
+            "pay": 0.15286999999999998,
+            "totalNet": 59118.52099999999,
+            "perThousand": 4222.751500000001,
+            "gross": 95879.9,
+            "cost": 36761.379,
+            "expectedPay": 0.15226038571431158,
+            "expectedNet": 58954.50839999998,
+            "maxPay": 0.16000000000002004,
+            "payOptimal": 0.8275185714285714,
+            "netOptimal": 0.0397392857142857,
+            "guardCoverage": 0.9285714285714296,
+            "guardPaid": 0.15627461538461535,
+            "guardFloor": 0.1587775928761494,
+            "planned": 0.9285714285714296,
+            "changed": 0.8573449999999998,
+            "mixed": 0,
+            "infeasible": 0.9285714285714296,
+            "probe": 0.019983571428571437,
+            "last7Pay": 0.15761714285714284,
+            "last7Expected": 0.15666191428571088,
+            "last7Max": 0.15999999999999792,
+            "last7PerThousand": 4193.117999999999,
+            "sms": 0.8275185714285714,
+            "email": 0.0397392857142857,
+            "push": 0.10865571428571429,
+            "no_action": 0.024086428571428568
+          },
+          "vs201": {
+            "pay": {
+              "delta": 0.03239642857142857,
+              "ci95": [
+                0.030842252327596693,
+                0.033950604815260445
+              ]
+            },
+            "net": {
+              "delta": -23410.146999999997,
+              "ci95": [
+                -24149.63424946983,
+                -22670.659750530165
+              ]
+            }
+          },
+          "vsPayPolicy": {
+            "pay": {
+              "delta": -0.0007999999999999997,
+              "ci95": [
+                -0.002061504004895811,
+                0.0004615040048958118
+              ]
+            },
+            "net": {
+              "delta": 30.42060000000005,
+              "ci95": [
+                -516.5735611268506,
+                577.4147611268506
+              ]
+            }
+          },
+          "compliance": {
+            "v201": {
+              "vsPayPolicy": 0,
+              "vsOracle": 0,
+              "expectedVsOracle": 0,
+              "last7VsOracle": 0,
+              "last7ExpectedVsOracle": 0
+            },
+            "v202": {
+              "vsPayPolicy": 0.7,
+              "vsOracle": 0.04,
+              "expectedVsOracle": 0,
+              "last7VsOracle": 0.51,
+              "last7ExpectedVsOracle": 0
+            }
+          }
+        },
+        {
+          "guard": {
+            "maxDropBps": 50
+          },
+          "observedGuard": {
+            "coverage": 0.9285714285714296,
+            "paid": 0.15616615384615384,
+            "threshold": 0.1538535070676073,
+            "pass": 0.67
+          },
+          "v202": {
+            "pay": 0.1527692857142857,
+            "totalNet": 59176.86249999999,
+            "perThousand": 4226.918750000003,
+            "gross": 95897.6,
+            "cost": 36720.73750000002,
+            "expectedPay": 0.15219535000002546,
+            "expectedNet": 59026.45669999998,
+            "maxPay": 0.16000000000002004,
+            "payOptimal": 0.8265471428571428,
+            "netOptimal": 0.043322142857142865,
+            "guardCoverage": 0.9285714285714296,
+            "guardPaid": 0.15616615384615384,
+            "guardFloor": 0.1538535070676073,
+            "planned": 0.9285714285714296,
+            "changed": 0.8532785714285714,
+            "mixed": 0.27077142857142866,
+            "infeasible": 0,
+            "probe": 0.019983571428571437,
+            "last7Pay": 0.15741571428571427,
+            "last7Expected": 0.15653184285713928,
+            "last7Max": 0.15999999999999792,
+            "last7PerThousand": 4201.452499999998,
+            "sms": 0.8265471428571428,
+            "email": 0.043322142857142865,
+            "push": 0.10604357142857143,
+            "no_action": 0.024087142857142852
+          },
+          "vs201": {
+            "pay": {
+              "delta": 0.032295714285714275,
+              "ci95": [
+                0.030796861806062347,
+                0.0337945667653662
+              ]
+            },
+            "net": {
+              "delta": -23351.805499999995,
+              "ci95": [
+                -24078.394312341217,
+                -22625.216687658773
+              ]
+            }
+          },
+          "vsPayPolicy": {
+            "pay": {
+              "delta": -0.0009007142857142846,
+              "ci95": [
+                -0.002103793371196909,
+                0.0003023647997683393
+              ]
+            },
+            "net": {
+              "delta": 88.76210000000006,
+              "ci95": [
+                -444.8580545661846,
+                622.3822545661847
+              ]
+            }
+          },
+          "compliance": {
+            "v201": {
+              "vsPayPolicy": 0,
+              "vsOracle": 0,
+              "expectedVsOracle": 0,
+              "last7VsOracle": 0,
+              "last7ExpectedVsOracle": 0
+            },
+            "v202": {
+              "vsPayPolicy": 0.9,
+              "vsOracle": 0.52,
+              "expectedVsOracle": 0.64,
+              "last7VsOracle": 0.79,
+              "last7ExpectedVsOracle": 0.9
+            }
+          }
+        },
+        {
+          "guard": {
+            "maxDropBps": 200
+          },
+          "observedGuard": {
+            "coverage": 0.9285714285714296,
+            "paid": 0.14356846153846156,
+            "threshold": 0.13835495644089119,
+            "pass": 0.89
+          },
+          "v202": {
+            "pay": 0.14107142857142857,
+            "totalNet": 66969.7328,
+            "perThousand": 4783.55234285714,
+            "gross": 92407.3,
+            "cost": 25437.5672,
+            "expectedPay": 0.14064558571429292,
+            "expectedNet": 66830.8054,
+            "maxPay": 0.16000000000002004,
+            "payOptimal": 0.5265228571428572,
+            "netOptimal": 0.2982257142857143,
+            "guardCoverage": 0.9285714285714296,
+            "guardPaid": 0.14356846153846156,
+            "guardFloor": 0.13835495644089119,
+            "planned": 0.9285714285714296,
+            "changed": 0.5760921428571425,
+            "mixed": 0.7631921428571428,
+            "infeasible": 0,
+            "probe": 0.019983571428571437,
+            "last7Pay": 0.14264,
+            "last7Expected": 0.14203604285713825,
+            "last7Max": 0.15999999999999792,
+            "last7PerThousand": 4908.119128571429,
+            "sms": 0.5265228571428572,
+            "email": 0.2982257142857143,
+            "push": 0.1511642857142857,
+            "no_action": 0.024087142857142852
+          },
+          "vs201": {
+            "pay": {
+              "delta": 0.020597857142857143,
+              "ci95": [
+                0.019181655559699216,
+                0.02201405872601507
+              ]
+            },
+            "net": {
+              "delta": -15558.935199999998,
+              "ci95": [
+                -16547.868874431875,
+                -14570.001525568121
+              ]
+            }
+          },
+          "vsPayPolicy": {
+            "pay": {
+              "delta": -0.012598571428571428,
+              "ci95": [
+                -0.013769289398129518,
+                -0.011427853459013338
+              ]
+            },
+            "net": {
+              "delta": 7881.632399999998,
+              "ci95": [
+                7038.864909284185,
+                8724.39989071581
+              ]
+            }
+          },
+          "compliance": {
+            "v201": {
+              "vsPayPolicy": 0,
+              "vsOracle": 0,
+              "expectedVsOracle": 0,
+              "last7VsOracle": 0,
+              "last7ExpectedVsOracle": 0
+            },
+            "v202": {
+              "vsPayPolicy": 0.89,
+              "vsOracle": 0.71,
+              "expectedVsOracle": 0.73,
+              "last7VsOracle": 0.73,
+              "last7ExpectedVsOracle": 0.83
+            }
+          }
+        },
+        {
+          "guard": {
+            "maxDropBps": 400
+          },
+          "observedGuard": {
+            "coverage": 0.9285714285714296,
+            "paid": 0.12829307692307693,
+            "threshold": 0.11573579751758815,
+            "pass": 0.99
+          },
+          "v202": {
+            "pay": 0.1268871428571429,
+            "totalNet": 77555.61170000002,
+            "perThousand": 5539.686550000002,
+            "gross": 90111.8,
+            "cost": 12556.188300000002,
+            "expectedPay": 0.12643789285711338,
+            "expectedNet": 77228.03129999996,
+            "maxPay": 0.16000000000002004,
+            "payOptimal": 0.17777928571428567,
+            "netOptimal": 0.6727707142857143,
+            "guardCoverage": 0.9285714285714296,
+            "guardPaid": 0.12829307692307693,
+            "guardFloor": 0.11573579751758815,
+            "planned": 0.9285714285714296,
+            "changed": 0.1998207142857143,
+            "mixed": 0.6074621428571428,
+            "infeasible": 0,
+            "probe": 0.019983571428571437,
+            "last7Pay": 0.12601142857142855,
+            "last7Expected": 0.1253635714285736,
+            "last7Max": 0.15999999999999792,
+            "last7PerThousand": 5805.026,
+            "sms": 0.17777928571428567,
+            "email": 0.6727707142857143,
+            "push": 0.12536357142857144,
+            "no_action": 0.024086428571428568
+          },
+          "vs201": {
+            "pay": {
+              "delta": 0.00641357142857143,
+              "ci95": [
+                0.00545506594612926,
+                0.0073720769110136
+              ]
+            },
+            "net": {
+              "delta": -4973.056299999999,
+              "ci95": [
+                -5755.725589185078,
+                -4190.38701081492
+              ]
+            }
+          },
+          "vsPayPolicy": {
+            "pay": {
+              "delta": -0.026782857142857153,
+              "ci95": [
+                -0.027763789374875836,
+                -0.02580192491083847
+              ]
+            },
+            "net": {
+              "delta": 18467.511300000002,
+              "ci95": [
+                17680.194367252127,
+                19254.828232747877
+              ]
+            }
+          },
+          "compliance": {
+            "v201": {
+              "vsPayPolicy": 1,
+              "vsOracle": 0.57,
+              "expectedVsOracle": 0.49,
+              "last7VsOracle": 0.59,
+              "last7ExpectedVsOracle": 0.67
+            },
+            "v202": {
+              "vsPayPolicy": 1,
+              "vsOracle": 0.85,
+              "expectedVsOracle": 0.93,
+              "last7VsOracle": 0.84,
+              "last7ExpectedVsOracle": 0.89
+            }
+          }
+        },
+        {
+          "guard": {
+            "referenceBps": 1500,
+            "maxDropBps": 100
+          },
+          "observedGuard": {
+            "coverage": 1,
+            "paid": 0.14148071428571438,
+            "threshold": 0.14000000000004145,
+            "pass": 0.89
+          },
+          "v202": {
+            "pay": 0.14148071428571438,
+            "totalNet": 66273.1658,
+            "perThousand": 4733.797557142858,
+            "gross": 91351.4,
+            "cost": 25078.234199999995,
+            "expectedPay": 0.14100370000001264,
+            "expectedNet": 66039.89180000001,
+            "maxPay": 0.16000000000002004,
+            "payOptimal": 0.5218221428571429,
+            "netOptimal": 0.24831214285714293,
+            "guardCoverage": 1,
+            "guardPaid": 0.14148071428571438,
+            "guardFloor": 0.14000000000004145,
+            "planned": 0.9285714285714296,
+            "changed": 0.6110814285714286,
+            "mixed": 0.7601842857142859,
+            "infeasible": 0.09214285714285712,
+            "probe": 0.019983571428571437,
+            "last7Pay": 0.14323714285714292,
+            "last7Expected": 0.1425938428571379,
+            "last7Max": 0.15999999999999792,
+            "last7PerThousand": 4835.0278714285705,
+            "sms": 0.5218221428571429,
+            "email": 0.24831214285714293,
+            "push": 0.2057785714285715,
+            "no_action": 0.024087142857142852
+          },
+          "vs201": {
+            "pay": {
+              "delta": 0.02100714285714285,
+              "ci95": [
+                0.02001708028403115,
+                0.02199720543025455
+              ]
+            },
+            "net": {
+              "delta": -16255.502200000004,
+              "ci95": [
+                -16737.23666690391,
+                -15773.767733096098
+              ]
+            }
+          },
+          "vsPayPolicy": {
+            "pay": {
+              "delta": -0.012189285714285715,
+              "ci95": [
+                -0.013045044349073717,
+                -0.011333527079497713
+              ]
+            },
+            "net": {
+              "delta": 7185.065399999998,
+              "ci95": [
+                6597.574661854026,
+                7772.556138145969
+              ]
+            }
+          },
+          "compliance": {
+            "v201": {
+              "vsPayPolicy": 0,
+              "vsOracle": 0,
+              "expectedVsOracle": 0,
+              "last7VsOracle": 0,
+              "last7ExpectedVsOracle": 0
+            },
+            "v202": {
+              "vsPayPolicy": 0.89,
+              "vsOracle": 0.89,
+              "expectedVsOracle": 0.63,
+              "last7VsOracle": 0.87,
+              "last7ExpectedVsOracle": 0.78
+            }
+          }
+        }
+      ]
+    },
+    "middle": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.22,
+            "low": 10,
+            "high": 30
+          },
+          {
+            "rate": 0.09,
+            "low": 110,
+            "high": 150
+          },
+          {
+            "rate": 0.205,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 5,
+          "couponCents": 200
+        },
+        {
+          "action": "email",
+          "channelCents": 3
+        },
+        {
+          "action": "push",
+          "channelCents": 1
+        }
+      ],
+      "payOnly": {
+        "pay": 0.21066642857142848,
+        "totalNet": 71461.489,
+        "perThousand": 5104.3920714285705,
+        "gross": 76695.4,
+        "cost": 5233.911,
+        "expectedPay": 0.21002398571424102,
+        "expectedNet": 71281.52189999999,
+        "maxPay": 0.21999999999994901,
+        "payOptimal": 0.7552635714285713,
+        "netOptimal": 0.0224407142857143,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.21734571428571428,
+        "last7Expected": 0.2164815642857327,
+        "last7Max": 0.2200000000000227,
+        "last7PerThousand": 4639.3503285714305,
+        "sms": 0.7552635714285713,
+        "email": 0.0224407142857143,
+        "push": 0.1997242857142857,
+        "no_action": 0.022571428571428572
+      },
+      "v201": {
+        "pay": 0.09996857142857145,
+        "totalNet": 156420.84699999998,
+        "perThousand": 11172.917642857145,
+        "gross": 156953,
+        "cost": 532.1529999999999,
+        "expectedPay": 0.09947832499998548,
+        "expectedNet": 155466.88324999998,
+        "maxPay": 0.21999999999994901,
+        "payOptimal": 0.022028571428571425,
+        "netOptimal": 0.8878507142857142,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.09278571428571425,
+        "last7Expected": 0.09193963571428362,
+        "last7Max": 0.2200000000000227,
+        "last7PerThousand": 11664.482328571426,
+        "sms": 0.022028571428571425,
+        "email": 0.8878507142857142,
+        "push": 0.06739785714285712,
+        "no_action": 0.022722857142857142
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.21284769230769224,
+        "threshold": 0.2093784677967789,
+        "pass": 0.8
+      },
+      "v202": {
+        "pay": 0.20751857142857144,
+        "totalNet": 84036.2906,
+        "perThousand": 6002.592185714286,
+        "gross": 88153,
+        "cost": 4116.709400000002,
+        "expectedPay": 0.20690597142853226,
+        "expectedNet": 83709.92189999999,
+        "maxPay": 0.21999999999994901,
+        "payOptimal": 0.5901878571428569,
+        "netOptimal": 0.027804999999999996,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.21284769230769224,
+        "guardFloor": 0.2093784677967789,
+        "planned": 0.9285714285714296,
+        "changed": 0.8255592857142857,
+        "mixed": 0.6417057142857148,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.21226285714285711,
+        "last7Expected": 0.21146455714286622,
+        "last7Max": 0.2200000000000227,
+        "last7PerThousand": 6118.311042857142,
+        "sms": 0.5901878571428569,
+        "email": 0.027804999999999996,
+        "push": 0.3592842857142856,
+        "no_action": 0.022722857142857142
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.10754999999999999,
+          "ci95": [
+            0.10582183504516991,
+            0.10927816495483007
+          ]
+        },
+        "net": {
+          "delta": -72384.55640000003,
+          "ci95": [
+            -77128.90051977265,
+            -67640.21228022741
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.003147857142857141,
+          "ci95": [
+            -0.004094567231508093,
+            -0.0022011470542061887
+          ]
+        },
+        "net": {
+          "delta": 12574.801599999997,
+          "ci95": [
+            8516.63245405418,
+            16632.970745945815
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0,
+          "vsOracle": 0,
+          "expectedVsOracle": 0,
+          "last7VsOracle": 0,
+          "last7ExpectedVsOracle": 0
+        },
+        "v202": {
+          "vsPayPolicy": 0.88,
+          "vsOracle": 0.37,
+          "expectedVsOracle": 0.44,
+          "last7VsOracle": 0.74,
+          "last7ExpectedVsOracle": 0.72
+        }
+      }
+    },
+    "smallTicket": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.075,
+            "low": 3,
+            "high": 5
+          },
+          {
+            "rate": 0.055,
+            "low": 4,
+            "high": 6
+          },
+          {
+            "rate": 0.065,
+            "low": 2,
+            "high": 4
+          },
+          {
+            "rate": 0.025,
+            "low": 2,
+            "high": 4
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 5
+        },
+        {
+          "action": "email",
+          "channelCents": 1
+        }
+      ],
+      "payOnly": {
+        "pay": 0.07083571428571428,
+        "totalNet": 3341.767199999998,
+        "perThousand": 238.69765714285717,
+        "gross": 3850.16,
+        "cost": 508.3928000000001,
+        "expectedPay": 0.07037870000001714,
+        "expectedNet": 3312.2486499999995,
+        "maxPay": 0.07500000000001952,
+        "payOptimal": 0.7109149999999996,
+        "netOptimal": 0.07680214285714283,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.0735642857142857,
+        "last7Expected": 0.0727956571428505,
+        "last7Max": 0.07499999999999325,
+        "last7PerThousand": 246.00288571428572,
+        "sms": 0.7109149999999996,
+        "email": 0.07680214285714283,
+        "push": 0.1882221428571429,
+        "no_action": 0.02406071428571428
+      },
+      "v201": {
+        "pay": 0.06238642857142856,
+        "totalNet": 3538.4634000000015,
+        "perThousand": 252.74738571428563,
+        "gross": 3857.73,
+        "cost": 319.26660000000004,
+        "expectedPay": 0.06188348571428147,
+        "expectedNet": 3505.7351499999995,
+        "maxPay": 0.07500000000001952,
+        "payOptimal": 0.343765,
+        "netOptimal": 0.5616507142857141,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.0628757142857143,
+        "last7Expected": 0.06212144285714363,
+        "last7Max": 0.07499999999999325,
+        "last7PerThousand": 260.07127142857144,
+        "sms": 0.343765,
+        "email": 0.5616507142857141,
+        "push": 0.07114285714285715,
+        "no_action": 0.023441428571428568
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.06969538461538458,
+        "threshold": 0.06524714190554878,
+        "pass": 0.92
+      },
+      "v202": {
+        "pay": 0.06867357142857144,
+        "totalNet": 3427.9040999999997,
+        "perThousand": 244.85029285714285,
+        "gross": 3908.69,
+        "cost": 480.7859,
+        "expectedPay": 0.06833357857143685,
+        "expectedNet": 3401.2923000000005,
+        "maxPay": 0.07500000000001952,
+        "payOptimal": 0.6430942857142857,
+        "netOptimal": 0.21871357142857145,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.06969538461538458,
+        "guardFloor": 0.06524714190554878,
+        "planned": 0.9285714285714296,
+        "changed": 0.34494214285714286,
+        "mixed": 0.4542828571428575,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.07011857142857142,
+        "last7Expected": 0.06944564285713861,
+        "last7Max": 0.07499999999999325,
+        "last7PerThousand": 253.40967142857136,
+        "sms": 0.6430942857142857,
+        "email": 0.21871357142857145,
+        "push": 0.11543642857142858,
+        "no_action": 0.02275571428571428
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.006287142857142856,
+          "ci95": [
+            0.005454431008347623,
+            0.0071198547059380885
+          ]
+        },
+        "net": {
+          "delta": -110.55929999999994,
+          "ci95": [
+            -131.90057580178384,
+            -89.21802419821603
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.002162142857142855,
+          "ci95": [
+            -0.002838005953938397,
+            -0.0014862797603473134
+          ]
+        },
+        "net": {
+          "delta": 86.13689999999998,
+          "ci95": [
+            64.9725944780908,
+            107.30120552190917
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0.56,
+          "vsOracle": 0.3,
+          "expectedVsOracle": 0.27,
+          "last7VsOracle": 0.33,
+          "last7ExpectedVsOracle": 0.3
+        },
+        "v202": {
+          "vsPayPolicy": 0.97,
+          "vsOracle": 0.81,
+          "expectedVsOracle": 0.86,
+          "last7VsOracle": 0.86,
+          "last7ExpectedVsOracle": 0.89
+        }
+      }
+    },
+    "aligned": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.21,
+            "low": 40,
+            "high": 70
+          },
+          {
+            "rate": 0.12,
+            "low": 40,
+            "high": 70
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 50
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 6,
+          "channelCents": 8,
+          "couponCents": 1400,
+          "giftCents": 450
+        },
+        {
+          "action": "email",
+          "channelCents": 4,
+          "couponCents": 350
+        },
+        {
+          "action": "push",
+          "channelCents": 2,
+          "giftCents": 25,
+          "giftOn": "contact"
+        }
+      ],
+      "payOnly": {
+        "pay": 0.20247642857142872,
+        "totalNet": 102339.40229999997,
+        "perThousand": 7309.957307142855,
+        "gross": 154949.3,
+        "cost": 52609.89769999999,
+        "expectedPay": 0.20175605714288397,
+        "expectedNet": 102011.65194999998,
+        "maxPay": 0.2100000000000289,
+        "payOptimal": 0.925457857142857,
+        "netOptimal": 0.925457857142857,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.20919142857142847,
+        "last7Expected": 0.2082092428571629,
+        "last7Max": 0.2100000000000208,
+        "last7PerThousand": 7508.940499999997,
+        "sms": 0.925457857142857,
+        "email": 0.024914285714285708,
+        "push": 0.02705642857142858,
+        "no_action": 0.022571428571428572
+      },
+      "v201": {
+        "pay": 0.19680214285714304,
+        "totalNet": 100962.16649999995,
+        "perThousand": 7211.583321428575,
+        "gross": 150448.5,
+        "cost": 49486.333500000015,
+        "expectedPay": 0.19610529285716694,
+        "expectedNet": 100635.47369999996,
+        "maxPay": 0.2100000000000289,
+        "payOptimal": 0.863502857142857,
+        "netOptimal": 0.863502857142857,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.20714571428571416,
+        "last7Expected": 0.2061688142857333,
+        "last7Max": 0.2100000000000208,
+        "last7PerThousand": 7476.394314285713,
+        "sms": 0.863502857142857,
+        "email": 0.08071571428571428,
+        "push": 0.031694999999999994,
+        "no_action": 0.024086428571428568
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.2083592307692308,
+        "threshold": 0.20109983935666131,
+        "pass": 0.93
+      },
+      "v202": {
+        "pay": 0.20196857142857144,
+        "totalNet": 102184.95600000003,
+        "perThousand": 7298.92542857143,
+        "gross": 154574.7,
+        "cost": 52389.74399999998,
+        "expectedPay": 0.2012288857143119,
+        "expectedNet": 101845.09289999999,
+        "maxPay": 0.2100000000000289,
+        "payOptimal": 0.9210471428571432,
+        "netOptimal": 0.9210471428571432,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.2083592307692308,
+        "guardFloor": 0.20109983935666131,
+        "planned": 0.9285714285714296,
+        "changed": 0.17426571428571427,
+        "mixed": 0.12810785714285722,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.20850142857142864,
+        "last7Expected": 0.20748167142859103,
+        "last7Max": 0.2100000000000208,
+        "last7PerThousand": 7498.321285714286,
+        "sms": 0.9210471428571432,
+        "email": 0.028710714285714267,
+        "push": 0.026155714285714293,
+        "no_action": 0.024086428571428568
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.005166428571428569,
+          "ci95": [
+            0.0044036937443382605,
+            0.005929163398518878
+          ]
+        },
+        "net": {
+          "delta": 1222.7895,
+          "ci95": [
+            1058.3263911217132,
+            1387.252608878287
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.0005078571428571438,
+          "ci95": [
+            -0.0006874511038345171,
+            -0.00032826318187977044
+          ]
+        },
+        "net": {
+          "delta": -154.44630000000004,
+          "ci95": [
+            -227.86675289774524,
+            -81.02584710225483
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0.88,
+          "vsOracle": 0.34,
+          "expectedVsOracle": 0.16,
+          "last7VsOracle": 0.92,
+          "last7ExpectedVsOracle": 0.96
+        },
+        "v202": {
+          "vsPayPolicy": 1,
+          "vsOracle": 0.72,
+          "expectedVsOracle": 0.94,
+          "last7VsOracle": 0.99,
+          "last7ExpectedVsOracle": 1
+        }
+      }
+    },
+    "contextual": {
+      "n": 20,
+      "groups": [
+        [
+          {
+            "rate": 0.16,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.12,
+            "low": 40,
+            "high": 70
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 50
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ],
+        [
+          {
+            "rate": 0.17,
+            "low": 60,
+            "high": 90
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 50
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 6,
+          "channelCents": 8,
+          "couponCents": 1400,
+          "giftCents": 450
+        },
+        {
+          "action": "email",
+          "channelCents": 4,
+          "couponCents": 350
+        },
+        {
+          "action": "push",
+          "channelCents": 2,
+          "giftCents": 25,
+          "giftOn": "contact"
+        }
+      ],
+      "payOnly": {
+        "pay": 0.15524285714285715,
+        "totalNet": 89698.65449999998,
+        "perThousand": 6407.0467499999995,
+        "gross": 125855,
+        "cost": 36156.345499999996,
+        "expectedPay": 0.15485564285717018,
+        "expectedNet": 89504.06475,
+        "maxPay": 0.16499185714288114,
+        "payOptimal": 0.7823357142857142,
+        "netOptimal": 0.43662142857142855,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.01996071428571429,
+        "last7Pay": 0.16212857142857146,
+        "last7Expected": 0.16079271428570902,
+        "last7Max": 0.16499471428571055,
+        "last7PerThousand": 6658.695,
+        "sms": 0.7823357142857142,
+        "email": 0.08721071428571428,
+        "push": 0.10631071428571429,
+        "no_action": 0.024142857142857143
+      },
+      "v201": {
+        "pay": 0.14229285714285717,
+        "totalNet": 99998.6535,
+        "perThousand": 7142.760964285715,
+        "gross": 124664,
+        "cost": 24665.346499999996,
+        "expectedPay": 0.14196832142856902,
+        "expectedNet": 99655.02900000001,
+        "maxPay": 0.16499185714288114,
+        "payOptimal": 0.48094642857142855,
+        "netOptimal": 0.7549750000000001,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.01996071428571429,
+        "last7Pay": 0.14607857142857145,
+        "last7Expected": 0.14490899999999235,
+        "last7Max": 0.16499471428571055,
+        "last7PerThousand": 7579.723785714285,
+        "sms": 0.48094642857142855,
+        "email": 0.3470392857142858,
+        "push": 0.13281071428571428,
+        "no_action": 0.039203571428571435
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714285,
+        "paid": 0.15751153846153845,
+        "threshold": 0.15320372028596177,
+        "pass": 0.85
+      },
+      "v202": {
+        "pay": 0.1540607142857143,
+        "totalNet": 91963.5995,
+        "perThousand": 6568.828535714284,
+        "gross": 126540.5,
+        "cost": 34576.9005,
+        "expectedPay": 0.15385032142859706,
+        "expectedNet": 91908.81649999999,
+        "maxPay": 0.16499185714288114,
+        "payOptimal": 0.7454999999999999,
+        "netOptimal": 0.4722214285714286,
+        "guardCoverage": 0.9285714285714285,
+        "guardPaid": 0.15751153846153845,
+        "guardFloor": 0.15320372028596177,
+        "planned": 0.9285714285714285,
+        "changed": 0.48685714285714293,
+        "mixed": 0.445,
+        "infeasible": 0,
+        "probe": 0.01996071428571429,
+        "last7Pay": 0.15925714285714282,
+        "last7Expected": 0.15800521428570777,
+        "last7Max": 0.16499471428571055,
+        "last7PerThousand": 6893.390571428572,
+        "sms": 0.7454999999999999,
+        "email": 0.08204285714285715,
+        "push": 0.14799642857142858,
+        "no_action": 0.024460714285714287
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.011767857142857142,
+          "ci95": [
+            0.009365873403518748,
+            0.014169840882195537
+          ]
+        },
+        "net": {
+          "delta": -8035.053999999999,
+          "ci95": [
+            -9929.483049319742,
+            -6140.624950680255
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.001182142857142858,
+          "ci95": [
+            -0.003567111801957499,
+            0.001202826087671783
+          ]
+        },
+        "net": {
+          "delta": 2264.945000000002,
+          "ci95": [
+            277.3069507848775,
+            4252.583049215126
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0.1,
+          "vsOracle": 0,
+          "expectedVsOracle": 0,
+          "last7VsOracle": 0,
+          "last7ExpectedVsOracle": 0
+        },
+        "v202": {
+          "vsPayPolicy": 0.9,
+          "vsOracle": 0.5,
+          "expectedVsOracle": 0.6,
+          "last7VsOracle": 0.75,
+          "last7ExpectedVsOracle": 0.8
+        }
+      }
+    },
+    "avoid": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.05,
+            "low": 20,
+            "high": 40
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.05,
+            "low": 20,
+            "high": 50
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 7,
+          "channelCents": 4,
+          "giftCents": 180,
+          "giftOn": "contact"
+        },
+        {
+          "action": "email",
+          "channelCents": 4,
+          "couponCents": 2000
+        },
+        {
+          "action": "push",
+          "channelCents": 1,
+          "giftCents": 90,
+          "giftOn": "contact"
+        }
+      ],
+      "payOnly": {
+        "pay": 0.04824,
+        "totalNet": 6406.509900000001,
+        "perThousand": 457.60785000000016,
+        "gross": 23141.6,
+        "cost": 16735.090099999998,
+        "expectedPay": 0.04803513571428124,
+        "expectedNet": 6283.7379,
+        "maxPay": 0.04999999999999361,
+        "payOptimal": 0.8035135714285718,
+        "netOptimal": 0.09906285714285716,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.04921142857142856,
+        "last7Expected": 0.048809928571434506,
+        "last7Max": 0.05000000000000639,
+        "last7PerThousand": 373.38587142857136,
+        "sms": 0.38251214285714286,
+        "email": 0.09742357142857144,
+        "push": 0.4210014285714286,
+        "no_action": 0.09906285714285716
+      },
+      "v201": {
+        "pay": 0.04117785714285715,
+        "totalNet": 20582.2562,
+        "perThousand": 1470.1611571428573,
+        "gross": 22794,
+        "cost": 2211.7437999999993,
+        "expectedPay": 0.0409495000000041,
+        "expectedNet": 20462.741700000006,
+        "maxPay": 0.04999999999999361,
+        "payOptimal": 0.09494999999999999,
+        "netOptimal": 0.8498878571428571,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.04064857142857142,
+        "last7Expected": 0.04029814285714253,
+        "last7Max": 0.05000000000000639,
+        "last7PerThousand": 1573.6530571428573,
+        "sms": 0.024727857142857145,
+        "email": 0.05516214285714287,
+        "push": 0.07022214285714286,
+        "no_action": 0.8498878571428571
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.04542769230769231,
+        "threshold": 0.04286595939393958,
+        "pass": 0.88
+      },
+      "v202": {
+        "pay": 0.04544428571428573,
+        "totalNet": 13434.760300000002,
+        "perThousand": 959.6257357142857,
+        "gross": 23492.6,
+        "cost": 10057.839700000002,
+        "expectedPay": 0.04516176428571345,
+        "expectedNet": 13311.193300000008,
+        "maxPay": 0.04999999999999361,
+        "payOptimal": 0.5161764285714286,
+        "netOptimal": 0.36003428571428564,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.04542769230769231,
+        "guardFloor": 0.04286595939393958,
+        "planned": 0.9285714285714296,
+        "changed": 0.5034621428571427,
+        "mixed": 0.6627678571428571,
+        "infeasible": 0,
+        "probe": 0.019983571428571437,
+        "last7Pay": 0.04506428571428574,
+        "last7Expected": 0.04459738571428895,
+        "last7Max": 0.05000000000000639,
+        "last7PerThousand": 1129.4253857142858,
+        "sms": 0.14214499999999997,
+        "email": 0.1237892857142857,
+        "push": 0.3740314285714286,
+        "no_action": 0.36003428571428564
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.004266428571428573,
+          "ci95": [
+            0.003817665061930417,
+            0.004715192080926729
+          ]
+        },
+        "net": {
+          "delta": -7147.4959,
+          "ci95": [
+            -7837.867539189273,
+            -6457.124260810727
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.002795714285714285,
+          "ci95": [
+            -0.003204838041109313,
+            -0.0023865905303192573
+          ]
+        },
+        "net": {
+          "delta": 7028.250399999998,
+          "ci95": [
+            6221.331276567601,
+            7835.169523432395
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 1,
+          "vsOracle": 0.77,
+          "expectedVsOracle": 1,
+          "last7VsOracle": 0.65,
+          "last7ExpectedVsOracle": 1
+        },
+        "v202": {
+          "vsPayPolicy": 1,
+          "vsOracle": 0.99,
+          "expectedVsOracle": 1,
+          "last7VsOracle": 0.94,
+          "last7ExpectedVsOracle": 1
+        }
+      }
+    }
+  },
+  "holdoutSeed": 20381001,
+  "holdout": {
+    "fees": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.16,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.12,
+            "low": 40,
+            "high": 70
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 50
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 8,
+          "channelCents": 135
+        },
+        {
+          "action": "email",
+          "channelCents": 3
+        },
+        {
+          "action": "push",
+          "channelCents": 1
+        }
+      ],
+      "payOnly": {
+        "pay": 0.15366857142857135,
+        "totalNet": 79855.57449999999,
+        "perThousand": 5703.969607142859,
+        "gross": 97083.5,
+        "cost": 17227.9255,
+        "expectedPay": 0.1532497571428827,
+        "expectedNet": 79502.16450000004,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.8589900000000001,
+        "netOptimal": 0.05117214285714288,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.15881142857142863,
+        "last7Expected": 0.15814917142856802,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 5790.338714285716,
+        "sms": 0.8589900000000001,
+        "email": 0.05117214285714288,
+        "push": 0.06752428571428572,
+        "no_action": 0.022313571428571422
+      },
+      "v201": {
+        "pay": 0.12520928571428563,
+        "totalNet": 88043.73399999997,
+        "perThousand": 6288.838142857143,
+        "gross": 91366.1,
+        "cost": 3322.366,
+        "expectedPay": 0.12474910714282096,
+        "expectedNet": 87645.35600000001,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.14937428571428568,
+        "netOptimal": 0.7712392857142853,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.12384714285714286,
+        "last7Expected": 0.12319272857143171,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 6490.41845714286,
+        "sms": 0.14937428571428568,
+        "email": 0.7712392857142853,
+        "push": 0.05694499999999999,
+        "no_action": 0.022441428571428567
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.15408307692307693,
+        "threshold": 0.15006883948557806,
+        "pass": 0.81
+      },
+      "v202": {
+        "pay": 0.15115857142857142,
+        "totalNet": 80345.20550000001,
+        "perThousand": 5738.94325,
+        "gross": 96310.6,
+        "cost": 15965.3945,
+        "expectedPay": 0.15076458571430634,
+        "expectedNet": 80028.95950000003,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.7947142857142857,
+        "netOptimal": 0.10576928571428573,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.15408307692307693,
+        "guardFloor": 0.15006883948557806,
+        "planned": 0.9285714285714296,
+        "changed": 0.6086907142857142,
+        "mixed": 0.5830585714285713,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.15448571428571428,
+        "last7Expected": 0.15393805714285222,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 5842.428157142861,
+        "sms": 0.7947142857142857,
+        "email": 0.10576928571428573,
+        "push": 0.07708142857142858,
+        "no_action": 0.022434999999999997
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.025949285714285706,
+          "ci95": [
+            0.02483055709986914,
+            0.02706801432870227
+          ]
+        },
+        "net": {
+          "delta": -7698.5284999999985,
+          "ci95": [
+            -8110.0193184249465,
+            -7287.037681575051
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.002510000000000001,
+          "ci95": [
+            -0.003299132062711052,
+            -0.00172086793728895
+          ]
+        },
+        "net": {
+          "delta": 489.6310000000002,
+          "ci95": [
+            250.35223798235643,
+            728.909762017644
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0.01,
+          "vsOracle": 0,
+          "expectedVsOracle": 0,
+          "last7VsOracle": 0,
+          "last7ExpectedVsOracle": 0
+        },
+        "v202": {
+          "vsPayPolicy": 0.96,
+          "vsOracle": 0.64,
+          "expectedVsOracle": 0.74,
+          "last7VsOracle": 0.83,
+          "last7ExpectedVsOracle": 0.94
+        }
+      }
+    },
+    "subsidies": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.16,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.12,
+            "low": 40,
+            "high": 70
+          },
+          {
+            "rate": 0.13,
+            "low": 30,
+            "high": 50
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 6,
+          "channelCents": 8,
+          "couponCents": 1400,
+          "giftCents": 450
+        },
+        {
+          "action": "email",
+          "channelCents": 4,
+          "couponCents": 350
+        },
+        {
+          "action": "push",
+          "channelCents": 2,
+          "giftCents": 25,
+          "giftOn": "contact"
+        }
+      ],
+      "payOnly": {
+        "pay": 0.15366857142857135,
+        "totalNet": 59120.24639999999,
+        "perThousand": 4222.874742857144,
+        "gross": 97083.5,
+        "cost": 37963.2536,
+        "expectedPay": 0.1532497571428827,
+        "expectedNet": 58865.13360000002,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.8589900000000001,
+        "netOptimal": 0.05117214285714288,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.15881142857142863,
+        "last7Expected": 0.15814917142856802,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 4166.710000000001,
+        "sms": 0.8589900000000001,
+        "email": 0.05117214285714288,
+        "push": 0.06752428571428572,
+        "no_action": 0.022313571428571422
+      },
+      "v201": {
+        "pay": 0.12054214285714282,
+        "totalNet": 82711.86050000001,
+        "perThousand": 5907.990035714285,
+        "gross": 90038.8,
+        "cost": 7326.9395,
+        "expectedPay": 0.12007850714281884,
+        "expectedNet": 82344.61969999997,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.032127857142857146,
+        "netOptimal": 0.8741657142857148,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.12082571428571429,
+        "last7Expected": 0.12017124285714663,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 6112.284785714286,
+        "sms": 0.032127857142857146,
+        "email": 0.8741657142857148,
+        "push": 0.06988785714285713,
+        "no_action": 0.02381857142857142
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.15301384615384617,
+        "threshold": 0.14974749412537214,
+        "pass": 0.78
+      },
+      "v202": {
+        "pay": 0.14994214285714283,
+        "totalNet": 61294.422200000015,
+        "perThousand": 4378.173014285716,
+        "gross": 95582.1,
+        "cost": 34287.67779999999,
+        "expectedPay": 0.1495465000000214,
+        "expectedNet": 61053.566400000025,
+        "maxPay": 0.16000000000002004,
+        "payOptimal": 0.7623435714285715,
+        "netOptimal": 0.11816142857142863,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.15301384615384617,
+        "guardFloor": 0.14974749412537214,
+        "planned": 0.9285714285714296,
+        "changed": 0.77183,
+        "mixed": 0.729122857142857,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.15313857142857143,
+        "last7Expected": 0.15261088571428083,
+        "last7Max": 0.15999999999999792,
+        "last7PerThousand": 4409.994771428572,
+        "sms": 0.7623435714285715,
+        "email": 0.11816142857142863,
+        "push": 0.09569285714285714,
+        "no_action": 0.023802142857142855
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.02940000000000001,
+          "ci95": [
+            0.028342935047712806,
+            0.030457064952287213
+          ]
+        },
+        "net": {
+          "delta": -21417.43830000001,
+          "ci95": [
+            -22061.47354748559,
+            -20773.403052514426
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.0037264285714285715,
+          "ci95": [
+            -0.004662668627849378,
+            -0.0027901885150077646
+          ]
+        },
+        "net": {
+          "delta": 2174.1758000000004,
+          "ci95": [
+            1600.5729217778367,
+            2747.778678222164
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0,
+          "vsOracle": 0,
+          "expectedVsOracle": 0,
+          "last7VsOracle": 0,
+          "last7ExpectedVsOracle": 0
+        },
+        "v202": {
+          "vsPayPolicy": 0.95,
+          "vsOracle": 0.6,
+          "expectedVsOracle": 0.62,
+          "last7VsOracle": 0.8,
+          "last7ExpectedVsOracle": 0.93
+        }
+      }
+    },
+    "middle": {
+      "n": 100,
+      "groups": [
+        [
+          {
+            "rate": 0.22,
+            "low": 10,
+            "high": 30
+          },
+          {
+            "rate": 0.09,
+            "low": 110,
+            "high": 150
+          },
+          {
+            "rate": 0.205,
+            "low": 30,
+            "high": 60
+          },
+          {
+            "rate": 0.04,
+            "low": 30,
+            "high": 50
+          }
+        ]
+      ],
+      "costs": [
+        {
+          "action": "sms",
+          "smsCents": 5,
+          "couponCents": 200
+        },
+        {
+          "action": "email",
+          "channelCents": 3
+        },
+        {
+          "action": "push",
+          "channelCents": 1
+        }
+      ],
+      "payOnly": {
+        "pay": 0.2106128571428572,
+        "totalNet": 70830.41370000003,
+        "perThousand": 5059.315264285714,
+        "gross": 76126.8,
+        "cost": 5296.3863,
+        "expectedPay": 0.21017976071424171,
+        "expectedNet": 70561.04524999998,
+        "maxPay": 0.21999999999994901,
+        "payOptimal": 0.765509285714286,
+        "netOptimal": 0.022800714285714282,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.21696428571428567,
+        "last7Expected": 0.21634927857144645,
+        "last7Max": 0.2200000000000227,
+        "last7PerThousand": 4699.724814285713,
+        "sms": 0.765509285714286,
+        "email": 0.022800714285714282,
+        "push": 0.18938214285714278,
+        "no_action": 0.022307857142857136
+      },
+      "v201": {
+        "pay": 0.09862000000000004,
+        "totalNet": 156440.54439999993,
+        "perThousand": 11174.324599999998,
+        "gross": 156980.8,
+        "cost": 540.2555999999997,
+        "expectedPay": 0.09831893571427198,
+        "expectedNet": 155843.92720000003,
+        "maxPay": 0.21999999999994901,
+        "payOptimal": 0.02218785714285714,
+        "netOptimal": 0.8983364285714288,
+        "guardCoverage": 0,
+        "guardPaid": 0,
+        "guardFloor": 0,
+        "planned": 0,
+        "changed": 0,
+        "mixed": 0,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.0922442857142857,
+        "last7Expected": 0.0917624785714264,
+        "last7Max": 0.2200000000000227,
+        "last7PerThousand": 11624.350814285712,
+        "sms": 0.02218785714285714,
+        "email": 0.8983364285714288,
+        "push": 0.05701999999999998,
+        "no_action": 0.022455714285714294
+      },
+      "guard": {
+        "maxDropBps": 100
+      },
+      "observedGuard": {
+        "coverage": 0.9285714285714296,
+        "paid": 0.21350923076923078,
+        "threshold": 0.21026015305157705,
+        "pass": 0.73
+      },
+      "v202": {
+        "pay": 0.208195,
+        "totalNet": 79820.50700000001,
+        "perThousand": 5701.4647857142845,
+        "gross": 84312.9,
+        "cost": 4492.393000000001,
+        "expectedPay": 0.20787305357138947,
+        "expectedNet": 79497.34915,
+        "maxPay": 0.21999999999994901,
+        "payOptimal": 0.6470064285714286,
+        "netOptimal": 0.02719,
+        "guardCoverage": 0.9285714285714296,
+        "guardPaid": 0.21350923076923078,
+        "guardFloor": 0.21026015305157705,
+        "planned": 0.9285714285714296,
+        "changed": 0.8481035714285716,
+        "mixed": 0.6540885714285717,
+        "infeasible": 0,
+        "probe": 0.020007857142857143,
+        "last7Pay": 0.2128499999999999,
+        "last7Expected": 0.2123830714285813,
+        "last7Max": 0.2200000000000227,
+        "last7PerThousand": 5860.500928571426,
+        "sms": 0.6470064285714286,
+        "email": 0.02719,
+        "push": 0.30334785714285717,
+        "no_action": 0.022455714285714294
+      },
+      "vs201": {
+        "pay": {
+          "delta": 0.10957499999999998,
+          "ci95": [
+            0.10828237565990688,
+            0.11086762434009308
+          ]
+        },
+        "net": {
+          "delta": -76620.03739999999,
+          "ci95": [
+            -80668.06499597336,
+            -72572.00980402662
+          ]
+        }
+      },
+      "vsPayPolicy": {
+        "pay": {
+          "delta": -0.0024178571428571417,
+          "ci95": [
+            -0.0032158019285188754,
+            -0.001619912357195408
+          ]
+        },
+        "net": {
+          "delta": 8990.093299999999,
+          "ci95": [
+            5512.202617937022,
+            12467.983982062975
+          ]
+        }
+      },
+      "compliance": {
+        "v201": {
+          "vsPayPolicy": 0,
+          "vsOracle": 0,
+          "expectedVsOracle": 0,
+          "last7VsOracle": 0,
+          "last7ExpectedVsOracle": 0
+        },
+        "v202": {
+          "vsPayPolicy": 0.93,
+          "vsOracle": 0.4,
+          "expectedVsOracle": 0.43,
+          "last7VsOracle": 0.72,
+          "last7ExpectedVsOracle": 0.81
+        }
+      }
+    }
+  }
+}

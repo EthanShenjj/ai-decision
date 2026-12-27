@@ -111,6 +111,7 @@ test('0682 distinguishes explicit receiver rejection from uncertain receipt', as
   for (const [response, expected] of [
     [Response.json({ code: -1 }), 'rejected'],
     [Response.json({ code: 0 }, { status: 403 }), 'rejected'],
+    [Response.json({ code: 0 }, { status: 408 }), 'unknown'],
     [Response.json({ code: 0 }, { status: 503 }), 'unknown'],
     [Response.json({ code: '0' }), 'unknown'],
     [new Response('bad'), 'unknown'],

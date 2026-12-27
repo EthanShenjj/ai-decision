@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoffeeBar · 因果增量决策复测</title>
+<style>
+:root{--ink:#221e21;--soft:#6f666c;--line:#e8e3e6;--plum:#803363;--wash:#f7f3f6;--gain:#087257;--loss:#b14228}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1160px;padding:0 34px 36px;font:14px/1.55 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+header,nav,.row,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row{justify-content:space-between}
+header{height:66px;border-bottom:1px solid var(--line)}
+.brand{font-size:18px;font-weight:600;letter-spacing:-.03em}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;line-height:1.25;margin:30px 0 8px;font-weight:570}
+h2{font-size:19px;letter-spacing:-.02em;font-weight:550}
+p,header small,dt,details,thead th,.muted{color:var(--soft);font-size:13px}
+p{margin-top:6px}
+.lead{font-size:15px}
+button,select{cursor:pointer;color:inherit;font:inherit;padding:8px 14px;background:white;border-radius:22px;border:1px solid #ddd6db}
+button:hover,select:hover{background:var(--wash)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--plum);outline-offset:3px}
+nav{margin:24px 0 10px;gap:7px}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hero{margin-top:20px;padding:20px 24px;border-radius:12px;background:var(--wash)}
+.hero h2{font-size:17px;color:var(--plum)}
+select{padding:7px 12px}
+dl{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;margin:15px 0}
+dd{font-size:clamp(23px,3vw,34px);font-weight:500;letter-spacing:-.03em}
+.hero p{padding-top:12px;border-top:1px solid #e5dbe1;color:#5e4956}
+.gain{color:var(--gain)}.loss{color:var(--loss)}
+section{margin:32px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:8px}
+td,th{padding:10px 7px;text-align:right;font-weight:400;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+tbody tr:last-child>*{border:none}
+tr.active>*{color:var(--plum);font-weight:600}
+#strategies tbody td:nth-child(2){position:relative;isolation:isolate}
+td i{position:absolute;right:0;top:24%;height:52%;background:#f0edef;z-index:-1;border-radius:2px}
+tr.active i{background:#f3e1ed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.grid section{margin-top:0;min-width:0}
+#rounds{position:relative;display:grid;grid-template-columns:repeat(20,1fr);margin:16px 0 6px;isolation:isolate}
+#rounds:before{content:"";position:absolute;top:79px;height:1px;left:0;right:0;background:#cfc4cb}
+#rounds button{height:184px;position:relative;display:flex;align-items:flex-end;justify-content:center;background:none;border:none;border-radius:3px;font-size:11px;color:var(--soft);padding:0}
+#rounds button:hover,#rounds [aria-pressed=true]{background:#8839640d;color:var(--plum);font-weight:700}
+#rounds i{position:absolute;width:64%;border-radius:2px;background:currentColor}
+#detail{border-top:1px solid var(--line);padding:10px 0;color:var(--ink)}
+#detail strong{font-weight:600}
+details{border-top:1px solid var(--line);padding-top:16px}
+summary{color:var(--ink);cursor:pointer;font-size:14px}
+li{margin:6px 0}
+@media(max-width:980px){
+  body{padding:0 20px 28px}.grid{display:block}.hero{padding:18px}
+}
+@media(max-width:650px){
+  body{padding:0 15px 24px}header{height:56px}.lead{font-size:14px}
+  nav{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px}
+  nav button{font-size:12px;padding:8px 5px}.hero{padding:16px}
+  dl{grid-template-columns:1fr 1fr;gap:10px 6px}dl div:nth-child(2){grid-area:2/1/3/3}
+  dd{font-size:23px}dt,thead th{font-size:12px}
+  table{font-size:12px}th,td{padding:10px 3px}
+  #strategies tr>*:nth-child(4),#segments tr>*:nth-child(2){display:none}
+  #strategies th:first-child{max-width:74px;white-space:normal}
+}
+@media(max-width:370px){
+  #strategies tr>*:nth-child(3){display:none}
+  nav{grid-template-columns:1fr 1fr}nav button:first-child{grid-column:1/-1}
+}
+@media print{section,.grid{break-inside:avoid}body{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="28" height="28" aria-hidden="true" viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" d="M20 20 15 30a7 7 0 1 1-6-10h22a7 7 0 1 0-6-10Z" transform="rotate(-16 20 20)"/></svg>Looptavi</div>
+  <small>CoffeeBar · 纯模拟数据</small>
+</header>
+<main>
+  <h1>因果增量决策能否超过分群最优？</h1>
+  <p class="lead">每轮用 8 万人随机探索，再用独立的 2 万人评估 72 小时净收益。各场景均复用同一组 20 个随机种子。</p>
+  <nav aria-label="模拟场景">
+    <button>原始模拟</button>
+    <button>授权者更易购买</button>
+    <button>授权者更少购买</button>
+  </nav>
+  <p id="hypothesis"></p>
+  <div class="hero">
+    <div class="row">
+      <h2>相比分群最优 · 每 2 万人平均表现</h2>
+      <select id="policy" aria-label="评估时的因果策略">
+        <option value="uplift">因果策略 · 冻结选路</option>
+        <option value="explore10">因果策略 · 保留 10% 探索</option>
+      </select>
+    </div>
+    <dl id="metrics" aria-live="polite"></dl>
+    <p id="reading"></p>
+  </div>
+  <section>
+    <h2>每轮平均收益</h2>
+    <p>金额单位为元。净收益已扣除触达与赠品成本，增量净收益以同一批会员全部不触达为基准。</p>
+    <table id="strategies">
+      <thead><tr><th>策略</th><th>净收益</th><th>付费率</th><th>营销成本</th><th>增量净收益</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="tradeoff"></p>
+  </section>
+  <div class="grid">
+    <section>
+      <h2>哪些会员影响了结果？</h2>
+      <p>20 轮累计，差值均为所选因果策略减去分群最优。</p>
+      <table id="segments">
+        <thead><tr><th>会员阶段</th><th>样本量</th><th>触达人数差</th><th>付费人数差</th><th>净收益差（元）</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section>
+      <div class="row"><h2>20 轮净收益差</h2><span id="wins"></span></div>
+      <p>中线为零。上方表示因果策略领先，下方表示分群最优领先。点选查看单轮。</p>
+      <div id="rounds" role="group" aria-label="查看每轮净收益"></div>
+      <p id="detail" aria-live="polite"></p>
+    </section>
+  </div>
+  <details>
+    <summary>查看实验方法与适用范围</summary>
+    <ul>
+      <li>主试验保留原 CoffeeBar 的五类会员、授权率、客单价与购买概率。没有使用真实会员数据。基准复现用的原始单轮不计入 20 轮汇总。</li>
+      <li>每轮各策略共用同一训练样本，只看到随机分配的动作与实际模拟反馈。没有可用渠道的会员不参与训练，仍计入评估。各策略按同一会员的购买随机数、客单价与核销随机数结算。</li>
+      <li>分群最优按会员阶段选训练期人均净收益最高的可用动作，包括不触达。因果策略以有同等渠道资格的随机不触达人群为对照，按分配概率倒数加权，只有处理组和对照组各有至少 100 个有效样本且预计增量为正时才选择触达。</li>
+      <li>两种因果策略共用同一冻结模型。保留探索时，有资格的会员以 10% 概率随机选择可用动作，包括不触达。评估未计入训练期支出、未来学习价值、商品成本、退款和税费。</li>
+      <li>两项压力测试仅改变短信授权者与未授权者的购买倾向。所有可选动作和不触达同步平移，沉默会员的平移幅度减半。各阶段的总体购买概率在期望上保持不变。</li>
+      <li>95% 置信区间按 20 轮配对净收益差使用 t 分布计算，仅反映当前模拟假设下的随机波动。场景间共享样本，不合并推断真实业务效果。</li>
+    </ul>
+  </details>
+</main>
+<script>
+const data = [{"totals":{"uplift":{"paid":92054,"net":306775710,"cost":11149490,"increment":77045610},"explore10":{"paid":90658,"net":302108328,"cost":11187172,"increment":72378228},"stage":{"paid":92128,"net":307069775,"cost":11140025,"increment":77339675},"personal":{"paid":92033,"net":306427637,"cost":11429563,"increment":76697537},"none":{"paid":65049,"net":229730100,"cost":0,"increment":0}},"intervals":{"uplift":[-36750.001922754374,7343.501922754374],"explore10":[-275119.9184942611,-221024.7815057389]},"runs":[{"seed":20271233,"stage":15023106,"uplift":15023106,"explore10":14735880},{"seed":20281240,"stage":15320330,"uplift":15320330,"explore10":15040189},{"seed":20291247,"stage":15518506,"uplift":15518506,"explore10":15342257},{"seed":20301254,"stage":15403604,"uplift":15391948,"explore10":15146176},{"seed":20311261,"stage":15142651,"uplift":15142651,"explore10":14929276},{"seed":20321268,"stage":15185499,"uplift":15191377,"explore10":14964112},{"seed":20331275,"stage":15648628,"uplift":15512682,"explore10":15281225},{"seed":20341282,"stage":15222538,"uplift":15222538,"explore10":15012754},{"seed":20351289,"stage":15890630,"uplift":15898798,"explore10":15712329},{"seed":20361296,"stage":15216105,"uplift":15216105,"explore10":15006175},{"seed":20371303,"stage":15034486,"uplift":15034486,"explore10":14805637},{"seed":20381310,"stage":15694455,"uplift":15694455,"explore10":15457543},{"seed":20391317,"stage":15227008,"uplift":15078338,"explore10":14871881},{"seed":20401324,"stage":15255578,"uplift":15255578,"explore10":15054034},{"seed":20411331,"stage":15575253,"uplift":15513565,"explore10":15260982},{"seed":20421338,"stage":15353579,"uplift":15395037,"explore10":15158858},{"seed":20431345,"stage":15900053,"uplift":15896988,"explore10":15590594},{"seed":20441352,"stage":15137397,"uplift":15148853,"explore10":14962189},{"seed":20451359,"stage":15079771,"uplift":15079771,"explore10":14799664},{"seed":20461366,"stage":15240598,"uplift":15240598,"explore10":14976573}],"groups":[{"name":"首单新客","n":100226,"uplift":{"payers":0,"contacts":0,"net":0},"explore10":{"payers":-349,"contacts":-3520,"net":-935035}},{"name":"临近升级","n":71774,"uplift":{"payers":2,"contacts":532,"net":7968},"explore10":{"payers":-300,"contacts":-1683,"net":-1142127}},{"name":"加购未付","n":67978,"uplift":{"payers":-7,"contacts":15,"net":-20230},"explore10":{"payers":-518,"contacts":-1853,"net":-1911367}},{"name":"沉默会员","n":88215,"uplift":{"payers":1,"contacts":0,"net":2813},"explore10":{"payers":-236,"contacts":-3083,"net":-388157}},{"name":"高频熟客","n":71807,"uplift":{"payers":-70,"contacts":4458,"net":-284616},"explore10":{"payers":-67,"contacts":7978,"net":-584761}}]},{"totals":{"uplift":{"paid":92087,"net":304954088,"cost":13287212,"increment":74848388},"explore10":{"paid":90732,"net":300495423,"cost":13298177,"increment":70389723},"stage":{"paid":94247,"net":293045635,"cost":31861865,"increment":62939935},"personal":{"paid":94049,"net":292946116,"cost":31271584,"increment":62840416},"none":{"paid":65111,"net":230105700,"cost":0,"increment":0}},"intervals":{"uplift":[477439.6528905124,713405.6471094877],"explore10":[255327.9397723063,489650.86022769375]},"runs":[{"seed":20271233,"stage":14535174,"uplift":14952306,"explore10":14744280},{"seed":20281240,"stage":14323045,"uplift":15015630,"explore10":14759789},{"seed":20291247,"stage":15017943,"uplift":15436906,"explore10":15227257},{"seed":20301254,"stage":14514603,"uplift":15139666,"explore10":14923554},{"seed":20311261,"stage":14308214,"uplift":15005451,"explore10":14806576},{"seed":20321268,"stage":14083818,"uplift":15053499,"explore10":14835958},{"seed":20331275,"stage":14494686,"uplift":15617992,"explore10":15346726},{"seed":20341282,"stage":14184452,"uplift":15163638,"explore10":14962554},{"seed":20351289,"stage":15112077,"uplift":15914399,"explore10":15694937},{"seed":20361296,"stage":14937290,"uplift":15250705,"explore10":15007875},{"seed":20371303,"stage":14529691,"uplift":14951686,"explore10":14794737},{"seed":20381310,"stage":15170098,"uplift":15580536,"explore10":15342321},{"seed":20391317,"stage":14659220,"uplift":14989308,"explore10":14779655},{"seed":20401324,"stage":14572707,"uplift":15180878,"explore10":14990734},{"seed":20411331,"stage":15174208,"uplift":15368053,"explore10":15141028},{"seed":20421338,"stage":14584199,"uplift":15258279,"explore10":15004848},{"seed":20431345,"stage":15109726,"uplift":15867453,"explore10":15639041},{"seed":20441352,"stage":14352597,"uplift":15064953,"explore10":14850089},{"seed":20451359,"stage":14600890,"uplift":15000571,"explore10":14752364},{"seed":20461366,"stage":14780997,"uplift":15142179,"explore10":14891100}],"groups":[{"name":"首单新客","n":100226,"uplift":{"payers":-1187,"contacts":0,"net":3520755},"explore10":{"payers":-1533,"contacts":-3520,"net":2595820}},{"name":"临近升级","n":71774,"uplift":{"payers":-347,"contacts":0,"net":3369824},"explore10":{"payers":-639,"contacts":-2210,"net":2309724}},{"name":"加购未付","n":67978,"uplift":{"payers":-49,"contacts":330,"net":1468640},"explore10":{"payers":-518,"contacts":-1541,"net":-241591}},{"name":"沉默会员","n":88215,"uplift":{"payers":8,"contacts":0,"net":23620},"explore10":{"payers":-225,"contacts":-3083,"net":-304140}},{"name":"高频熟客","n":71807,"uplift":{"payers":-585,"contacts":-12421,"net":3525614},"explore10":{"payers":-600,"contacts":-8654,"net":3089975}}]},{"totals":{"uplift":{"paid":92120,"net":308670095,"cost":9340305,"increment":79115895},"explore10":{"paid":90642,"net":303763181,"cost":9339119,"increment":74208981},"stage":{"paid":90451,"net":305830479,"cost":6765221,"increment":76276279},"personal":{"paid":90195,"net":305050448,"cost":6647452,"increment":75496248},"none":{"paid":64951,"net":229554200,"cost":0,"increment":0}},"intervals":{"uplift":[98745.4183595,185216.18164049997],"explore10":[-140932.90086105824,-65796.89913894175]},"runs":[{"seed":20271233,"stage":15009586,"uplift":15061206,"explore10":14810580},{"seed":20281240,"stage":15325147,"uplift":15383930,"explore10":15123089},{"seed":20291247,"stage":15630250,"uplift":15687106,"explore10":15469057},{"seed":20301254,"stage":15353752,"uplift":15501304,"explore10":15245884},{"seed":20311261,"stage":15018595,"uplift":15197651,"explore10":14959576},{"seed":20321268,"stage":15301441,"uplift":15482275,"explore10":15159588},{"seed":20331275,"stage":15620912,"uplift":15673028,"explore10":15383513},{"seed":20341282,"stage":15293465,"uplift":15406165,"explore10":15191017},{"seed":20351289,"stage":15865842,"uplift":16078298,"explore10":15859529},{"seed":20361296,"stage":14954136,"uplift":15073350,"explore10":14876105},{"seed":20371303,"stage":15000663,"uplift":15160886,"explore10":14910937},{"seed":20381310,"stage":15540171,"uplift":15631655,"explore10":15420343},{"seed":20391317,"stage":15292745,"uplift":15290938,"explore10":15107881},{"seed":20401324,"stage":15322458,"uplift":15468866,"explore10":15263109},{"seed":20411331,"stage":15322433,"uplift":15719765,"explore10":15421682},{"seed":20421338,"stage":15477277,"uplift":15522537,"explore10":15287958},{"seed":20431345,"stage":15642192,"uplift":15817088,"explore10":15552094},{"seed":20441352,"stage":14936377,"uplift":15099197,"explore10":14907375},{"seed":20451359,"stage":14783694,"uplift":15054371,"explore10":14748564},{"seed":20461366,"stage":15139343,"uplift":15360479,"explore10":15065300}],"groups":[{"name":"首单新客","n":100226,"uplift":{"payers":795,"contacts":0,"net":827614},"explore10":{"payers":437,"contacts":-3520,"net":-94371}},{"name":"临近升级","n":71774,"uplift":{"payers":758,"contacts":1690,"net":1586475},"explore10":{"payers":443,"contacts":-512,"net":402167}},{"name":"加购未付","n":67978,"uplift":{"payers":-28,"contacts":-614,"net":-115072},"explore10":{"payers":-556,"contacts":-2444,"net":-2069985}},{"name":"沉默会员","n":88215,"uplift":{"payers":7,"contacts":0,"net":25460},"explore10":{"payers":-252,"contacts":-3083,"net":-479225}},{"name":"高频熟客","n":71807,"uplift":{"payers":137,"contacts":-7315,"net":515139},"explore10":{"payers":119,"contacts":-3156,"net":174116}}]}]
+const $ = s => document.querySelector(s)
+const scenarios = [
+  '主试验 · 同一会员阶段内，短信授权与自然购买倾向无关。',
+  '压力测试假设 · 短信授权者的购买概率提高 5.4 个百分点，未授权者降低 4.6 个百分点。沉默会员的变动减半。',
+  '压力测试假设 · 短信授权者的购买概率降低 5.4 个百分点，未授权者提高 4.6 个百分点。沉默会员的变动减半。',
+]
+const names = {stage:'分群最优', uplift:'因果 · 冻结', explore10:'因果 · 10% 探索', personal:'原个性化 AI', none:'全部不触达'}
+const tabs = [...document.querySelectorAll('nav button')]
+const amount = new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const money = cents => amount.format(cents/100)
+const count = n => n.toLocaleString('zh-CN')
+const sign = n => n > 0 ? '+' : n < 0 ? '−' : ''
+const tone = n => n > 0 ? 'gain' : n < 0 ? 'loss' : 'muted'
+const diff = (n,fmt=money) => sign(n)+fmt(Math.abs(n))
+const metric = (title,value,style='') => '<div><dt>'+title+'</dt><dd class="'+style+'">'+value+'</dd></div>'
+let scenario = 0, index = 0
+function render(){
+  const k = $('#policy').value
+  const {totals:t,groups,runs,intervals} = data[scenario]
+  const n = runs.length
+  const delta = r => r[k]-r.stage
+  const ds = runs.map(delta)
+  const gap = t[k].net-t.stage.net
+  const [lo,hi] = intervals[k]
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===scenario))
+  $('#hypothesis').textContent = scenarios[scenario]
+  $('#metrics').innerHTML =
+    metric('净收益差（元）',diff(gap/n),tone(gap))+
+    metric('配对差的 95% 置信区间（元）',diff(lo)+' 至 '+diff(hi))+
+    metric('净收益相对变化',sign(gap)+amount.format(Math.abs(gap/t.stage.net)*100)+'%',tone(gap))
+  $('#reading').textContent = (lo>0 ? '本场景下，因果策略的平均净收益更高。' : hi<0 ? '本场景下，分群最优的平均净收益更高。' : '区间包含零，尚未证明哪种策略的平均净收益更高。')+
+    (scenario ? '这是人为设定的压力测试，不能据此预测实际收益。' : '原始模拟中，同一阶段的用户偏好稳定，分群均值本身已能捕捉主要差异。')
+  const max = Math.max(...Object.values(t).map(x=>x.net))
+  $('#strategies tbody').innerHTML = Object.keys(names).map(id=>{
+    const m=t[id]
+    return '<tr class="'+(id===k?'active':'')+'"><th>'+names[id]+'</th><td><i style="width:'+m.net/max*100+'%"></i>'+money(m.net/n)+'</td><td>'+amount.format(m.paid/(20000*n)*100)+'%</td><td>'+money(m.cost/n)+'</td><td>'+money(m.increment/n)+'</td></tr>'
+  }).join('')
+  const tradeoff = (t.explore10.net-t.uplift.net)/n
+  $('#tradeoff').textContent = '同一个模型保留 10% 随机探索后，每 2 万人平均净收益'+(tradeoff<0?'减少':'增加')+' '+money(Math.abs(tradeoff))+' 元。此处仅计当轮收益，未计算后续学习价值。'
+  $('#segments tbody').innerHTML = groups.map(g=>{
+    const v=g[k]
+    return '<tr><th>'+g.name+'</th><td>'+count(g.n)+'</td><td>'+diff(v.contacts,count)+'</td><td>'+diff(v.payers,count)+'</td><td class="'+tone(v.net)+'">'+diff(v.net)+'</td></tr>'
+  }).join('')
+  $('#wins').textContent = ds.filter(v=>v>0).length+' 胜 · '+ds.filter(v=>v===0).length+' 平 · '+ds.filter(v=>v<0).length+' 负'
+  const peak = Math.max(1,...ds.map(Math.abs))
+  $('#rounds').replaceChildren(...ds.map((d,i)=>{
+    const b=document.createElement('button')
+    b.setAttribute('aria-label','第 '+(i+1)+' 轮，净收益差 '+diff(d)+' 元')
+    b.onclick=()=>selectRound(i)
+    const height = d===0 ? 2 : Math.max(3,Math.abs(d)*74/peak)
+    b.innerHTML='<i class="'+tone(d)+'" style="top:'+(d>0?79-height:d<0?80:78)+'px;height:'+height+'px"></i>'+(i+1)
+    return b
+  }))
+  function selectRound(i){
+    index=i
+    const r=runs[i]
+    Array.from($('#rounds').children).forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+    $('#detail').innerHTML='第 '+(i+1)+' 轮 · 净收益差 <strong class="'+tone(ds[i])+'">'+diff(ds[i])+' 元</strong><br>因果 '+money(r[k])+' 元 · 分群最优 '+money(r.stage)+' 元'
+  }
+  selectRound(index)
+}
+tabs.forEach((b,i)=>b.onclick=()=>{scenario=i;render()})
+$('#policy').onchange=render
+render()
+</script>
+</body>
+</html>

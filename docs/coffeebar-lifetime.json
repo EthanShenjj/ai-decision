@@ -1,0 +1,4916 @@
+{
+  "meta": {
+    "id": "CoffeeBar90",
+    "revision": 1,
+    "source": "simulation",
+    "seed": 278901,
+    "n": 100000,
+    "asOf": "2026-04-08T00:00:00.000Z",
+    "graceDays": 7,
+    "minGain": 20,
+    "minLate": -0.005,
+    "maxOptout": 0.002,
+    "version": "CB90 · 每周更新的个性化净收益 / 固定规则 / 本场景不触达",
+    "scope": "人民币分 · 全店实付减退款、渠道费及核销赠品，不含商品成本、税费及固定费用",
+    "safe": true,
+    "ledger": {
+      "3": {
+        "gross": 76071800,
+        "refund": 1442900,
+        "channel": 114254,
+        "subsidy": 1083600,
+        "orders": 21319,
+        "organic": 20115
+      },
+      "7": {
+        "gross": 83387700,
+        "refund": 1722000,
+        "channel": 0,
+        "subsidy": 0,
+        "orders": 23041,
+        "organic": 23041
+      },
+      "30": {
+        "gross": 499938900,
+        "refund": 9215500,
+        "channel": 498018,
+        "subsidy": 4691700,
+        "orders": 139170,
+        "organic": 133957
+      },
+      "60": {
+        "gross": 644754200,
+        "refund": 11516700,
+        "channel": 501484,
+        "subsidy": 5675400,
+        "orders": 179340,
+        "organic": 173034
+      },
+      "90": {
+        "gross": 638889400,
+        "refund": 11123500,
+        "channel": 491190,
+        "subsidy": 5128200,
+        "orders": 177808,
+        "organic": 172110
+      }
+    }
+  },
+  "overall": {
+    "stage": "全部会员",
+    "points": [
+      {
+        "day": 3,
+        "groups": {
+          "ai": {
+            "gross": 28077200,
+            "refund": 485100,
+            "channel": 67298,
+            "subsidy": 820800,
+            "orders": 7937,
+            "organic": 7025,
+            "enrolled": 33334,
+            "due": 33334,
+            "n": 33334,
+            "prior": 33334,
+            "payers": 7418,
+            "repeat": 7418,
+            "organicRepeat": 6528,
+            "late": 0,
+            "reached": 27896,
+            "sent": {
+              "push": 14640,
+              "email": 7933,
+              "sms": 6132
+            },
+            "delivered": {
+              "push": 14217,
+              "email": 7801,
+              "sms": 5878
+            },
+            "allowed": {
+              "push": 24311,
+              "email": 20689,
+              "sms": 15257
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 21,
+              "email": 7,
+              "sms": 35
+            },
+            "p90": 1,
+            "net": 26704002,
+            "sumSquares": 116704224324
+          },
+          "rules": {
+            "gross": 26712700,
+            "refund": 523500,
+            "channel": 46956,
+            "subsidy": 262800,
+            "orders": 7501,
+            "organic": 7209,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 6988,
+            "repeat": 6988,
+            "organicRepeat": 6696,
+            "late": 0,
+            "reached": 25389,
+            "sent": {
+              "push": 19092,
+              "email": 3720,
+              "sms": 3404
+            },
+            "delivered": {
+              "push": 18448,
+              "email": 3664,
+              "sms": 3277
+            },
+            "allowed": {
+              "push": 24254,
+              "email": 20409,
+              "sms": 15473
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 44,
+              "email": 5,
+              "sms": 30
+            },
+            "p90": 1,
+            "net": 25879444,
+            "sumSquares": 114686821916
+          },
+          "none": {
+            "gross": 21281900,
+            "refund": 434300,
+            "channel": 0,
+            "subsidy": 0,
+            "orders": 5881,
+            "organic": 5881,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 5338,
+            "repeat": 5338,
+            "organicRepeat": 5338,
+            "late": 0,
+            "reached": 0,
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "allowed": {
+              "push": 24276,
+              "email": 20362,
+              "sms": 15315
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "p90": 0,
+            "net": 20847600,
+            "sumSquares": 96613160000
+          }
+        },
+        "status": "完整",
+        "vs": {
+          "rules": {
+            "delta": 24.71295400840245,
+            "low": -0.9112660739853489,
+            "high": 50.33717409079024
+          },
+          "none": {
+            "delta": 175.66978357669814,
+            "low": 150.80015882756334,
+            "high": 200.53940832583294
+          }
+        }
+      },
+      {
+        "day": 7,
+        "groups": {
+          "ai": {
+            "gross": 56297800,
+            "refund": 1042600,
+            "channel": 67298,
+            "subsidy": 820800,
+            "orders": 15706,
+            "organic": 14794,
+            "enrolled": 33334,
+            "due": 33334,
+            "n": 33334,
+            "prior": 33334,
+            "payers": 12323,
+            "repeat": 12323,
+            "organicRepeat": 11539,
+            "late": 0,
+            "reached": 27896,
+            "sent": {
+              "push": 14640,
+              "email": 7933,
+              "sms": 6132
+            },
+            "delivered": {
+              "push": 14217,
+              "email": 7801,
+              "sms": 5878
+            },
+            "allowed": {
+              "push": 24311,
+              "email": 20689,
+              "sms": 15257
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 21,
+              "email": 7,
+              "sms": 35
+            },
+            "p90": 1,
+            "net": 54367102,
+            "sumSquares": 321124763324
+          },
+          "rules": {
+            "gross": 54362000,
+            "refund": 1150500,
+            "channel": 46956,
+            "subsidy": 262800,
+            "orders": 15112,
+            "organic": 14820,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 11845,
+            "repeat": 11845,
+            "organicRepeat": 11556,
+            "late": 0,
+            "reached": 25389,
+            "sent": {
+              "push": 19092,
+              "email": 3720,
+              "sms": 3404
+            },
+            "delivered": {
+              "push": 18448,
+              "email": 3664,
+              "sms": 3277
+            },
+            "allowed": {
+              "push": 24254,
+              "email": 20409,
+              "sms": 15473
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 44,
+              "email": 5,
+              "sms": 30
+            },
+            "p90": 1,
+            "net": 52901744,
+            "sumSquares": 312622665716
+          },
+          "none": {
+            "gross": 48799700,
+            "refund": 971800,
+            "channel": 0,
+            "subsidy": 0,
+            "orders": 13542,
+            "organic": 13542,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 10313,
+            "repeat": 10313,
+            "organicRepeat": 10313,
+            "late": 0,
+            "reached": 0,
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "allowed": {
+              "push": 24276,
+              "email": 20362,
+              "sms": 15315
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "p90": 0,
+            "net": 47827900,
+            "sumSquares": 290236170000
+          }
+        },
+        "status": "完整",
+        "vs": {
+          "rules": {
+            "delta": 43.912249709285334,
+            "low": 3.9833702453229094,
+            "high": 83.84112917324777
+          },
+          "none": {
+            "delta": 196.12909187770697,
+            "low": 156.50679605036115,
+            "high": 235.7513877050528
+          }
+        }
+      },
+      {
+        "day": 30,
+        "groups": {
+          "ai": {
+            "gross": 226888600,
+            "refund": 4230100,
+            "channel": 361595,
+            "subsidy": 3966300,
+            "orders": 63386,
+            "organic": 58979,
+            "enrolled": 33334,
+            "due": 33334,
+            "n": 33334,
+            "prior": 33334,
+            "payers": 24917,
+            "repeat": 24917,
+            "organicRepeat": 23191,
+            "late": 0,
+            "reached": 31324,
+            "sent": {
+              "push": 58323,
+              "email": 46288,
+              "sms": 35116
+            },
+            "delivered": {
+              "push": 56576,
+              "email": 45599,
+              "sms": 33700
+            },
+            "allowed": {
+              "push": 24311,
+              "email": 20689,
+              "sms": 15257
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 203,
+              "email": 116,
+              "sms": 300
+            },
+            "p90": 5,
+            "net": 218330605,
+            "sumSquares": 3118080158423
+          },
+          "rules": {
+            "gross": 223153400,
+            "refund": 4320700,
+            "channel": 250677,
+            "subsidy": 1809000,
+            "orders": 62089,
+            "organic": 60079,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 24639,
+            "repeat": 24639,
+            "organicRepeat": 23208,
+            "late": 0,
+            "reached": 28091,
+            "sent": {
+              "push": 96591,
+              "email": 11523,
+              "sms": 21840
+            },
+            "delivered": {
+              "push": 93566,
+              "email": 11363,
+              "sms": 20943
+            },
+            "allowed": {
+              "push": 24254,
+              "email": 20409,
+              "sms": 15473
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 340,
+              "email": 23,
+              "sms": 241
+            },
+            "p90": 5,
+            "net": 216773023,
+            "sumSquares": 3104402070229
+          },
+          "none": {
+            "gross": 209356400,
+            "refund": 3829600,
+            "channel": 0,
+            "subsidy": 0,
+            "orders": 58055,
+            "organic": 58055,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 22715,
+            "repeat": 22715,
+            "organicRepeat": 22715,
+            "late": 0,
+            "reached": 0,
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "allowed": {
+              "push": 24276,
+              "email": 20362,
+              "sms": 15315
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "p90": 0,
+            "net": 205526800,
+            "sumSquares": 3004523240000
+          }
+        },
+        "status": "完整",
+        "vs": {
+          "rules": {
+            "delta": 46.531431699689165,
+            "low": -61.61580725616007,
+            "high": 154.67867065553838
+          },
+          "none": {
+            "delta": 383.92149560032794,
+            "low": 275.0953826724656,
+            "high": 492.7476085281903
+          }
+        }
+      },
+      {
+        "day": 60,
+        "groups": {
+          "ai": {
+            "gross": 442959700,
+            "refund": 7983900,
+            "channel": 642819,
+            "subsidy": 7209900,
+            "orders": 123767,
+            "organic": 115756,
+            "enrolled": 33334,
+            "due": 33334,
+            "n": 33334,
+            "prior": 33334,
+            "payers": 29238,
+            "repeat": 29238,
+            "organicRepeat": 27735,
+            "late": 0,
+            "reached": 31470,
+            "sent": {
+              "push": 105817,
+              "email": 83875,
+              "sms": 61542
+            },
+            "delivered": {
+              "push": 102652,
+              "email": 82671,
+              "sms": 59103
+            },
+            "allowed": {
+              "push": 24311,
+              "email": 20689,
+              "sms": 15257
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 448,
+              "email": 237,
+              "sms": 646
+            },
+            "p90": 9,
+            "net": 427123081,
+            "sumSquares": 10727199327011
+          },
+          "rules": {
+            "gross": 440639800,
+            "refund": 8209900,
+            "channel": 470937,
+            "subsidy": 4240800,
+            "orders": 122599,
+            "organic": 117887,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 29032,
+            "repeat": 29032,
+            "organicRepeat": 27594,
+            "late": 0,
+            "reached": 29047,
+            "sent": {
+              "push": 171247,
+              "email": 17191,
+              "sms": 44218
+            },
+            "delivered": {
+              "push": 165976,
+              "email": 16934,
+              "sms": 42484
+            },
+            "allowed": {
+              "push": 24254,
+              "email": 20409,
+              "sms": 15473
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 774,
+              "email": 40,
+              "sms": 526
+            },
+            "p90": 9,
+            "net": 427718163,
+            "sumSquares": 10889121488833
+          },
+          "none": {
+            "gross": 420553100,
+            "refund": 7703300,
+            "channel": 0,
+            "subsidy": 0,
+            "orders": 116504,
+            "organic": 116504,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 27669,
+            "repeat": 27669,
+            "organicRepeat": 27669,
+            "late": 0,
+            "reached": 0,
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "allowed": {
+              "push": 24276,
+              "email": 20362,
+              "sms": 15315
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "p90": 0,
+            "net": 412849800,
+            "sumSquares": 10675876160000
+          }
+        },
+        "status": "完整",
+        "vs": {
+          "rules": {
+            "delta": -18.2370454552929,
+            "low": -210.1745098808054,
+            "high": 173.7004189702196
+          },
+          "none": {
+            "delta": 427.8183050982134,
+            "low": 234.42991901571932,
+            "high": 621.2066911807075
+          }
+        }
+      },
+      {
+        "day": 90,
+        "groups": {
+          "ai": {
+            "gross": 656719100,
+            "refund": 11523700,
+            "channel": 916163,
+            "subsidy": 10167300,
+            "orders": 183478,
+            "organic": 172181,
+            "enrolled": 33334,
+            "due": 33334,
+            "n": 33334,
+            "prior": 33334,
+            "payers": 30852,
+            "repeat": 30852,
+            "organicRepeat": 29699,
+            "late": 23760,
+            "reached": 31481,
+            "sent": {
+              "push": 156077,
+              "email": 117495,
+              "sms": 87516
+            },
+            "delivered": {
+              "push": 151417,
+              "email": 115800,
+              "sms": 84019
+            },
+            "allowed": {
+              "push": 24311,
+              "email": 20689,
+              "sms": 15257
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 722,
+              "email": 330,
+              "sms": 985
+            },
+            "p90": 13,
+            "net": 634111937,
+            "sumSquares": 22839963987935
+          },
+          "rules": {
+            "gross": 655405500,
+            "refund": 11966000,
+            "channel": 688783,
+            "subsidy": 6411600,
+            "orders": 182377,
+            "organic": 175253,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 30784,
+            "repeat": 30784,
+            "organicRepeat": 29585,
+            "late": 23772,
+            "reached": 29552,
+            "sent": {
+              "push": 244111,
+              "email": 24126,
+              "sms": 66070
+            },
+            "delivered": {
+              "push": 236638,
+              "email": 23764,
+              "sms": 63439
+            },
+            "allowed": {
+              "push": 24254,
+              "email": 20409,
+              "sms": 15473
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 1194,
+              "email": 56,
+              "sms": 771
+            },
+            "p90": 13,
+            "net": 636339117,
+            "sumSquares": 23134574198185
+          },
+          "none": {
+            "gross": 630917400,
+            "refund": 11530900,
+            "channel": 0,
+            "subsidy": 0,
+            "orders": 174823,
+            "organic": 174823,
+            "enrolled": 33333,
+            "due": 33333,
+            "n": 33333,
+            "prior": 33333,
+            "payers": 29759,
+            "repeat": 29759,
+            "organicRepeat": 29759,
+            "late": 22810,
+            "reached": 0,
+            "sent": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "delivered": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "allowed": {
+              "push": 24276,
+              "email": 20362,
+              "sms": 15315
+            },
+            "authMissing": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "out": {
+              "push": 0,
+              "email": 0,
+              "sms": 0
+            },
+            "p90": 0,
+            "net": 619386500,
+            "sumSquares": 22894688270000
+          }
+        },
+        "status": "完整",
+        "vs": {
+          "rules": {
+            "delta": -67.38676319714432,
+            "low": -341.70201309909834,
+            "high": 206.9284867048097
+          },
+          "none": {
+            "delta": 441.19683263881234,
+            "low": 164.37992600669003,
+            "high": 718.0137392709346
+          }
+        }
+      }
+    ],
+    "guards": [
+      {
+        "id": "late",
+        "interval": {
+          "delta": -0.0003813873862024142,
+          "low": -0.009132987241364965,
+          "high": 0.008370293563457254
+        },
+        "state": "证据不足"
+      },
+      {
+        "id": "push",
+        "interval": {
+          "delta": -0.019530502760473807,
+          "low": -0.023961398387443156,
+          "high": -0.01513313229260603
+        },
+        "state": "通过"
+      },
+      {
+        "id": "email",
+        "interval": {
+          "delta": 0.013206617598715671,
+          "low": 0.010904014066041946,
+          "high": 0.015658352647452363
+        },
+        "state": "越界"
+      },
+      {
+        "id": "sms",
+        "interval": {
+          "delta": 0.014731795669364847,
+          "low": 0.008120308885707892,
+          "high": 0.021370932546306953
+        },
+        "state": "越界"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "stage": "临近升级",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "ai": {
+              "gross": 6998500,
+              "refund": 108300,
+              "channel": 14234,
+              "subsidy": 225000,
+              "orders": 1765,
+              "organic": 1515,
+              "enrolled": 5953,
+              "due": 5953,
+              "n": 5953,
+              "prior": 5953,
+              "payers": 1660,
+              "repeat": 1660,
+              "organicRepeat": 1427,
+              "late": 0,
+              "reached": 5345,
+              "sent": {
+                "push": 790,
+                "email": 3656,
+                "sms": 1022
+              },
+              "delivered": {
+                "push": 772,
+                "email": 3589,
+                "sms": 984
+              },
+              "allowed": {
+                "push": 4337,
+                "email": 3684,
+                "sms": 2701
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 4,
+                "email": 4,
+                "sms": 4
+              },
+              "p90": 1,
+              "net": 6650966,
+              "sumSquares": 30194883606
+            },
+            "rules": {
+              "gross": 6625000,
+              "refund": 124200,
+              "channel": 9125,
+              "subsidy": 0,
+              "orders": 1669,
+              "organic": 1669,
+              "enrolled": 6050,
+              "due": 6050,
+              "n": 6050,
+              "prior": 6050,
+              "payers": 1565,
+              "repeat": 1565,
+              "organicRepeat": 1565,
+              "late": 0,
+              "reached": 5294,
+              "sent": {
+                "push": 1685,
+                "email": 3720,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 1630,
+                "email": 3664,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4324,
+                "email": 3720,
+                "sms": 2755
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 5,
+                "email": 5,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 6491675,
+              "sumSquares": 30194450765
+            },
+            "none": {
+              "gross": 5150900,
+              "refund": 98300,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 1308,
+              "organic": 1308,
+              "enrolled": 6011,
+              "due": 6011,
+              "n": 6011,
+              "prior": 6011,
+              "payers": 1224,
+              "repeat": 1224,
+              "organicRepeat": 1224,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4380,
+                "email": 3631,
+                "sms": 2794
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 5052600,
+              "sumSquares": 23227580000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 44.241962174776745,
+              "low": -25.810130045272302,
+              "high": 114.29405439482579
+            },
+            "none": {
+              "delta": 276.68711919407065,
+              "low": 209.70033964523353,
+              "high": 343.6738987429078
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "ai": {
+              "gross": 13786800,
+              "refund": 226900,
+              "channel": 14234,
+              "subsidy": 225000,
+              "orders": 3482,
+              "organic": 3232,
+              "enrolled": 5953,
+              "due": 5953,
+              "n": 5953,
+              "prior": 5953,
+              "payers": 2820,
+              "repeat": 2820,
+              "organicRepeat": 2638,
+              "late": 0,
+              "reached": 5345,
+              "sent": {
+                "push": 790,
+                "email": 3656,
+                "sms": 1022
+              },
+              "delivered": {
+                "push": 772,
+                "email": 3589,
+                "sms": 984
+              },
+              "allowed": {
+                "push": 4337,
+                "email": 3684,
+                "sms": 2701
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 4,
+                "email": 4,
+                "sms": 4
+              },
+              "p90": 1,
+              "net": 13320666,
+              "sumSquares": 77008379006
+            },
+            "rules": {
+              "gross": 13157100,
+              "refund": 294500,
+              "channel": 9125,
+              "subsidy": 0,
+              "orders": 3324,
+              "organic": 3324,
+              "enrolled": 6050,
+              "due": 6050,
+              "n": 6050,
+              "prior": 6050,
+              "payers": 2695,
+              "repeat": 2695,
+              "organicRepeat": 2695,
+              "late": 0,
+              "reached": 5294,
+              "sent": {
+                "push": 1685,
+                "email": 3720,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 1630,
+                "email": 3664,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4324,
+                "email": 3720,
+                "sms": 2755
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 5,
+                "email": 5,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 12853475,
+              "sumSquares": 74504988165
+            },
+            "none": {
+              "gross": 11787200,
+              "refund": 223800,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 2996,
+              "organic": 2996,
+              "enrolled": 6011,
+              "due": 6011,
+              "n": 6011,
+              "prior": 6011,
+              "payers": 2394,
+              "repeat": 2394,
+              "organicRepeat": 2394,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4380,
+                "email": 3631,
+                "sms": 2794
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 11563400,
+              "sumSquares": 67662460000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 113.09785121190362,
+              "low": 12.730097057660473,
+              "high": 213.46560536614675
+            },
+            "none": {
+              "delta": 313.93263551231144,
+              "low": 214.18816338074367,
+              "high": 413.6771076438792
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "ai": {
+              "gross": 54884900,
+              "refund": 890000,
+              "channel": 65330,
+              "subsidy": 956700,
+              "orders": 13900,
+              "organic": 12837,
+              "enrolled": 5953,
+              "due": 5953,
+              "n": 5953,
+              "prior": 5953,
+              "payers": 5429,
+              "repeat": 5429,
+              "organicRepeat": 5206,
+              "late": 0,
+              "reached": 5607,
+              "sent": {
+                "push": 8390,
+                "email": 12150,
+                "sms": 5440
+              },
+              "delivered": {
+                "push": 8146,
+                "email": 11968,
+                "sms": 5217
+              },
+              "allowed": {
+                "push": 4337,
+                "email": 3684,
+                "sms": 2701
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 37,
+                "email": 31,
+                "sms": 53
+              },
+              "p90": 5,
+              "net": 52972870,
+              "sumSquares": 678787594870
+            },
+            "rules": {
+              "gross": 53276900,
+              "refund": 1027600,
+              "channel": 40566,
+              "subsidy": 233100,
+              "orders": 13484,
+              "organic": 13225,
+              "enrolled": 6050,
+              "due": 6050,
+              "n": 6050,
+              "prior": 6050,
+              "payers": 5445,
+              "repeat": 5445,
+              "organicRepeat": 5325,
+              "late": 0,
+              "reached": 5503,
+              "sent": {
+                "push": 15082,
+                "email": 7312,
+                "sms": 1810
+              },
+              "delivered": {
+                "push": 14628,
+                "email": 7215,
+                "sms": 1729
+              },
+              "allowed": {
+                "push": 4324,
+                "email": 3720,
+                "sms": 2755
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 51,
+                "email": 14,
+                "sms": 16
+              },
+              "p90": 5,
+              "net": 51975634,
+              "sumSquares": 654184860446
+            },
+            "none": {
+              "gross": 50430300,
+              "refund": 927300,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 12793,
+              "organic": 12793,
+              "enrolled": 6011,
+              "due": 6011,
+              "n": 6011,
+              "prior": 6011,
+              "payers": 5245,
+              "repeat": 5245,
+              "organicRepeat": 5245,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4380,
+                "email": 3631,
+                "sms": 2794
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 49503000,
+              "sumSquares": 616461120000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 307.5028299641963,
+              "low": 97.0431544621444,
+              "high": 517.9625054662481
+            },
+            "none": {
+              "delta": 663.1149508280123,
+              "low": 451.69938062009896,
+              "high": 874.5305210359256
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "ai": {
+              "gross": 106185400,
+              "refund": 1826500,
+              "channel": 109795,
+              "subsidy": 1574100,
+              "orders": 26902,
+              "organic": 25153,
+              "enrolled": 5953,
+              "due": 5953,
+              "n": 5953,
+              "prior": 5953,
+              "payers": 5878,
+              "repeat": 5878,
+              "organicRepeat": 5812,
+              "late": 0,
+              "reached": 5608,
+              "sent": {
+                "push": 17699,
+                "email": 19579,
+                "sms": 8823
+              },
+              "delivered": {
+                "push": 17182,
+                "email": 19288,
+                "sms": 8454
+              },
+              "allowed": {
+                "push": 4337,
+                "email": 3684,
+                "sms": 2701
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 79,
+                "email": 49,
+                "sms": 102
+              },
+              "p90": 9,
+              "net": 102675005,
+              "sumSquares": 2213107352877
+            },
+            "rules": {
+              "gross": 106386600,
+              "refund": 1969900,
+              "channel": 71406,
+              "subsidy": 682200,
+              "orders": 26891,
+              "organic": 26133,
+              "enrolled": 6050,
+              "due": 6050,
+              "n": 6050,
+              "prior": 6050,
+              "payers": 5963,
+              "repeat": 5963,
+              "organicRepeat": 5909,
+              "late": 0,
+              "reached": 5579,
+              "sent": {
+                "push": 29800,
+                "email": 8071,
+                "sms": 4244
+              },
+              "delivered": {
+                "push": 28881,
+                "email": 7961,
+                "sms": 4056
+              },
+              "allowed": {
+                "push": 4324,
+                "email": 3720,
+                "sms": 2755
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 124,
+                "email": 18,
+                "sms": 46
+              },
+              "p90": 9,
+              "net": 103663094,
+              "sumSquares": 2247165389336
+            },
+            "none": {
+              "gross": 101563400,
+              "refund": 1826700,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 25785,
+              "organic": 25785,
+              "enrolled": 6011,
+              "due": 6011,
+              "n": 6011,
+              "prior": 6011,
+              "payers": 5895,
+              "repeat": 5895,
+              "organicRepeat": 5895,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4380,
+                "email": 3631,
+                "sms": 2794
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 99736700,
+              "sumSquares": 2106901730000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 113.21138638342018,
+              "low": -198.8759425269128,
+              "high": 425.29871529375316
+            },
+            "none": {
+              "delta": 655.243089528205,
+              "low": 345.35708695644365,
+              "high": 965.1290920999663
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "ai": {
+              "gross": 156975200,
+              "refund": 2678100,
+              "channel": 152942,
+              "subsidy": 2151000,
+              "orders": 39859,
+              "organic": 37469,
+              "enrolled": 5953,
+              "due": 5953,
+              "n": 5953,
+              "prior": 5953,
+              "payers": 5941,
+              "repeat": 5941,
+              "organicRepeat": 5924,
+              "late": 5311,
+              "reached": 5608,
+              "sent": {
+                "push": 26576,
+                "email": 26808,
+                "sms": 12125
+              },
+              "delivered": {
+                "push": 25817,
+                "email": 26407,
+                "sms": 11624
+              },
+              "allowed": {
+                "push": 4337,
+                "email": 3684,
+                "sms": 2701
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 123,
+                "email": 67,
+                "sms": 149
+              },
+              "p90": 13,
+              "net": 151993158,
+              "sumSquares": 4592322596118
+            },
+            "rules": {
+              "gross": 157814300,
+              "refund": 2863200,
+              "channel": 102748,
+              "subsidy": 1061100,
+              "orders": 39933,
+              "organic": 38754,
+              "enrolled": 6050,
+              "due": 6050,
+              "n": 6050,
+              "prior": 6050,
+              "payers": 6034,
+              "repeat": 6034,
+              "organicRepeat": 6016,
+              "late": 5375,
+              "reached": 5632,
+              "sent": {
+                "push": 43826,
+                "email": 9520,
+                "sms": 6647
+              },
+              "delivered": {
+                "push": 42500,
+                "email": 9386,
+                "sms": 6371
+              },
+              "allowed": {
+                "push": 4324,
+                "email": 3720,
+                "sms": 2755
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 208,
+                "email": 19,
+                "sms": 66
+              },
+              "p90": 13,
+              "net": 153787252,
+              "sumSquares": 4657928066974
+            },
+            "none": {
+              "gross": 153113400,
+              "refund": 2867700,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 38858,
+              "organic": 38858,
+              "enrolled": 6011,
+              "due": 6011,
+              "n": 6011,
+              "prior": 6011,
+              "payers": 5985,
+              "repeat": 5985,
+              "organicRepeat": 5985,
+              "late": 5317,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4380,
+                "email": 3631,
+                "sms": 2794
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 150245700,
+              "sumSquares": 4505425890000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 112.81469983188072,
+              "low": -281.8704133655223,
+              "high": 507.49981302928376
+            },
+            "none": {
+              "delta": 537.0695926385961,
+              "low": 140.92014682236987,
+              "high": 933.2190384548223
+            }
+          }
+        }
+      ],
+      "guards": [
+        {
+          "id": "late",
+          "interval": {
+            "delta": 0.003725463791435124,
+            "low": -0.010544835677800887,
+            "high": 0.017984922495421236
+          },
+          "state": "证据不足"
+        },
+        {
+          "id": "push",
+          "interval": {
+            "delta": -0.01974298983191551,
+            "low": -0.030200125541820326,
+            "high": -0.009482413380135063
+          },
+          "state": "通过"
+        },
+        {
+          "id": "email",
+          "interval": {
+            "delta": 0.013079226647052643,
+            "low": 0.006966108765761427,
+            "high": 0.0198184718726349
+          },
+          "state": "越界"
+        },
+        {
+          "id": "sms",
+          "interval": {
+            "delta": 0.03120831096367481,
+            "low": 0.01814726858198892,
+            "high": 0.04477716504861926
+          },
+          "state": "越界"
+        }
+      ]
+    },
+    {
+      "stage": "加购未付",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "ai": {
+              "gross": 6648900,
+              "refund": 132000,
+              "channel": 9424,
+              "subsidy": 167400,
+              "orders": 1758,
+              "organic": 1572,
+              "enrolled": 5721,
+              "due": 5721,
+              "n": 5721,
+              "prior": 5721,
+              "payers": 1709,
+              "repeat": 1709,
+              "organicRepeat": 1526,
+              "late": 0,
+              "reached": 5268,
+              "sent": {
+                "push": 4216,
+                "email": 504,
+                "sms": 700
+              },
+              "delivered": {
+                "push": 4096,
+                "email": 497,
+                "sms": 675
+              },
+              "allowed": {
+                "push": 4221,
+                "email": 3566,
+                "sms": 2628
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 6,
+                "email": 0,
+                "sms": 4
+              },
+              "p90": 1,
+              "net": 6340076,
+              "sumSquares": 27963356232
+            },
+            "rules": {
+              "gross": 5816100,
+              "refund": 75800,
+              "channel": 4120,
+              "subsidy": 0,
+              "orders": 1548,
+              "organic": 1548,
+              "enrolled": 5648,
+              "due": 5648,
+              "n": 5648,
+              "prior": 5648,
+              "payers": 1493,
+              "repeat": 1493,
+              "organicRepeat": 1493,
+              "late": 0,
+              "reached": 3989,
+              "sent": {
+                "push": 4120,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 3989,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4120,
+                "email": 3462,
+                "sms": 2619
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 11,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 5736180,
+              "sumSquares": 26026354520
+            },
+            "none": {
+              "gross": 3760700,
+              "refund": 95100,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 995,
+              "organic": 995,
+              "enrolled": 5762,
+              "due": 5762,
+              "n": 5762,
+              "prior": 5762,
+              "payers": 934,
+              "repeat": 934,
+              "organicRepeat": 934,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4203,
+                "email": 3582,
+                "sms": 2637
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 3665600,
+              "sumSquares": 17328860000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 92.598545664227,
+              "low": 22.65657108588725,
+              "high": 162.54052024256674
+            },
+            "none": {
+              "delta": 472.04315467333527,
+              "low": 407.2803179011785,
+              "high": 536.805991445492
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "ai": {
+              "gross": 11172900,
+              "refund": 200600,
+              "channel": 9424,
+              "subsidy": 167400,
+              "orders": 2965,
+              "organic": 2779,
+              "enrolled": 5721,
+              "due": 5721,
+              "n": 5721,
+              "prior": 5721,
+              "payers": 2565,
+              "repeat": 2565,
+              "organicRepeat": 2408,
+              "late": 0,
+              "reached": 5268,
+              "sent": {
+                "push": 4216,
+                "email": 504,
+                "sms": 700
+              },
+              "delivered": {
+                "push": 4096,
+                "email": 497,
+                "sms": 675
+              },
+              "allowed": {
+                "push": 4221,
+                "email": 3566,
+                "sms": 2628
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 6,
+                "email": 0,
+                "sms": 4
+              },
+              "p90": 1,
+              "net": 10795476,
+              "sumSquares": 57070022232
+            },
+            "rules": {
+              "gross": 10221100,
+              "refund": 205000,
+              "channel": 4120,
+              "subsidy": 0,
+              "orders": 2719,
+              "organic": 2719,
+              "enrolled": 5648,
+              "due": 5648,
+              "n": 5648,
+              "prior": 5648,
+              "payers": 2366,
+              "repeat": 2366,
+              "organicRepeat": 2366,
+              "late": 0,
+              "reached": 3989,
+              "sent": {
+                "push": 4120,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 3989,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4120,
+                "email": 3462,
+                "sms": 2619
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 11,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 10011980,
+              "sumSquares": 53145229120
+            },
+            "none": {
+              "gross": 8367600,
+              "refund": 155200,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 2249,
+              "organic": 2249,
+              "enrolled": 5762,
+              "due": 5762,
+              "n": 5762,
+              "prior": 5762,
+              "payers": 1888,
+              "repeat": 1888,
+              "organicRepeat": 1888,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4203,
+                "email": 3582,
+                "sms": 2637
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 8212400,
+              "sumSquares": 45589120000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 114.33173703264106,
+              "low": 21.73968007011456,
+              "high": 206.92379399516756
+            },
+            "none": {
+              "delta": 461.7220816564486,
+              "low": 370.9969601646597,
+              "high": 552.4472031482375
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "ai": {
+              "gross": 40730300,
+              "refund": 826800,
+              "channel": 58418,
+              "subsidy": 793800,
+              "orders": 10830,
+              "organic": 9948,
+              "enrolled": 5721,
+              "due": 5721,
+              "n": 5721,
+              "prior": 5721,
+              "payers": 4960,
+              "repeat": 4960,
+              "organicRepeat": 4739,
+              "late": 0,
+              "reached": 5419,
+              "sent": {
+                "push": 11580,
+                "email": 7972,
+                "sms": 5149
+              },
+              "delivered": {
+                "push": 11256,
+                "email": 7866,
+                "sms": 4934
+              },
+              "allowed": {
+                "push": 4221,
+                "email": 3566,
+                "sms": 2628
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 33,
+                "email": 26,
+                "sms": 46
+              },
+              "p90": 5,
+              "net": 39051282,
+              "sumSquares": 416398128052
+            },
+            "rules": {
+              "gross": 38602200,
+              "refund": 807700,
+              "channel": 30437,
+              "subsidy": 179100,
+              "orders": 10318,
+              "organic": 10119,
+              "enrolled": 5648,
+              "due": 5648,
+              "n": 5648,
+              "prior": 5648,
+              "payers": 4813,
+              "repeat": 4813,
+              "organicRepeat": 4699,
+              "late": 0,
+              "reached": 4647,
+              "sent": {
+                "push": 18379,
+                "email": 1484,
+                "sms": 1515
+              },
+              "delivered": {
+                "push": 17804,
+                "email": 1463,
+                "sms": 1468
+              },
+              "allowed": {
+                "push": 4120,
+                "email": 3462,
+                "sms": 2619
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 69,
+                "email": 3,
+                "sms": 12
+              },
+              "p90": 5,
+              "net": 37584963,
+              "sumSquares": 396718177429
+            },
+            "none": {
+              "gross": 35486300,
+              "refund": 650700,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 9492,
+              "organic": 9492,
+              "enrolled": 5762,
+              "due": 5762,
+              "n": 5762,
+              "prior": 5762,
+              "payers": 4624,
+              "repeat": 4624,
+              "organicRepeat": 4624,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4203,
+                "email": 3582,
+                "sms": 2637
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 34835600,
+              "sumSquares": 362544480000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 171.39241654423677,
+              "low": -16.369310581983854,
+              "high": 359.1541436704574
+            },
+            "none": {
+              "delta": 780.2058500560697,
+              "low": 592.6441747327293,
+              "high": 967.7675253794101
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "ai": {
+              "gross": 77699600,
+              "refund": 1409600,
+              "channel": 105968,
+              "subsidy": 1375200,
+              "orders": 20711,
+              "organic": 19183,
+              "enrolled": 5721,
+              "due": 5721,
+              "n": 5721,
+              "prior": 5721,
+              "payers": 5581,
+              "repeat": 5581,
+              "organicRepeat": 5472,
+              "late": 0,
+              "reached": 5420,
+              "sent": {
+                "push": 20158,
+                "email": 15485,
+                "sms": 9140
+              },
+              "delivered": {
+                "push": 19606,
+                "email": 15287,
+                "sms": 8748
+              },
+              "allowed": {
+                "push": 4221,
+                "email": 3566,
+                "sms": 2628
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 86,
+                "email": 46,
+                "sms": 102
+              },
+              "p90": 9,
+              "net": 74808832,
+              "sumSquares": 1298104010380
+            },
+            "rules": {
+              "gross": 74204400,
+              "refund": 1406300,
+              "channel": 65443,
+              "subsidy": 649800,
+              "orders": 19903,
+              "organic": 19181,
+              "enrolled": 5648,
+              "due": 5648,
+              "n": 5648,
+              "prior": 5648,
+              "payers": 5483,
+              "repeat": 5483,
+              "organicRepeat": 5393,
+              "late": 0,
+              "reached": 4945,
+              "sent": {
+                "push": 30907,
+                "email": 3339,
+                "sms": 4643
+              },
+              "delivered": {
+                "push": 29962,
+                "email": 3287,
+                "sms": 4474
+              },
+              "allowed": {
+                "push": 4120,
+                "email": 3462,
+                "sms": 2619
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 149,
+                "email": 9,
+                "sms": 58
+              },
+              "p90": 9,
+              "net": 72082857,
+              "sumSquares": 1231926023919
+            },
+            "none": {
+              "gross": 71510500,
+              "refund": 1330100,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 19105,
+              "organic": 19105,
+              "enrolled": 5762,
+              "due": 5762,
+              "n": 5762,
+              "prior": 5762,
+              "payers": 5507,
+              "repeat": 5507,
+              "organicRepeat": 5507,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4203,
+                "email": 3582,
+                "sms": 2637
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 70180400,
+              "sumSquares": 1187317440000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 313.63558438965265,
+              "low": 39.51539335725994,
+              "high": 587.7557754220454
+            },
+            "none": {
+              "delta": 896.3129858688171,
+              "low": 620.5423008126211,
+              "high": 1172.0836709250132
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "ai": {
+              "gross": 114102400,
+              "refund": 2010100,
+              "channel": 151825,
+              "subsidy": 1926000,
+              "orders": 30397,
+              "organic": 28257,
+              "enrolled": 5721,
+              "due": 5721,
+              "n": 5721,
+              "prior": 5721,
+              "payers": 5688,
+              "repeat": 5688,
+              "organicRepeat": 5644,
+              "late": 4715,
+              "reached": 5420,
+              "sent": {
+                "push": 28795,
+                "email": 22362,
+                "sms": 13051
+              },
+              "delivered": {
+                "push": 27973,
+                "email": 22070,
+                "sms": 12489
+              },
+              "allowed": {
+                "push": 4221,
+                "email": 3566,
+                "sms": 2628
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 139,
+                "email": 65,
+                "sms": 159
+              },
+              "p90": 13,
+              "net": 110014475,
+              "sumSquares": 2621773652267
+            },
+            "rules": {
+              "gross": 110068400,
+              "refund": 1899100,
+              "channel": 100217,
+              "subsidy": 1067400,
+              "orders": 29467,
+              "organic": 28281,
+              "enrolled": 5648,
+              "due": 5648,
+              "n": 5648,
+              "prior": 5648,
+              "payers": 5610,
+              "repeat": 5610,
+              "organicRepeat": 5579,
+              "late": 4642,
+              "reached": 5102,
+              "sent": {
+                "push": 43329,
+                "email": 5005,
+                "sms": 7813
+              },
+              "delivered": {
+                "push": 41970,
+                "email": 4923,
+                "sms": 7505
+              },
+              "allowed": {
+                "push": 4120,
+                "email": 3462,
+                "sms": 2619
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 227,
+                "email": 12,
+                "sms": 95
+              },
+              "p90": 13,
+              "net": 107001683,
+              "sumSquares": 2523099128555
+            },
+            "none": {
+              "gross": 107067900,
+              "refund": 1954100,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 28582,
+              "organic": 28582,
+              "enrolled": 5762,
+              "due": 5762,
+              "n": 5762,
+              "prior": 5762,
+              "payers": 5702,
+              "repeat": 5702,
+              "organicRepeat": 5702,
+              "late": 4654,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4203,
+                "email": 3582,
+                "sms": 2637
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 105113800,
+              "sumSquares": 2438009960000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 284.880759525935,
+              "low": -60.34610275285854,
+              "high": 630.1076218047285
+            },
+            "none": {
+              "delta": 987.3485692232462,
+              "low": 641.403371004595,
+              "high": 1333.2937674418972
+            }
+          }
+        }
+      ],
+      "guards": [
+        {
+          "id": "late",
+          "interval": {
+            "delta": 0.0022727632850098045,
+            "low": -0.015608119727578584,
+            "high": 0.020162277496613795
+          },
+          "state": "证据不足"
+        },
+        {
+          "id": "push",
+          "interval": {
+            "delta": -0.022166502209249636,
+            "low": -0.03356989328876139,
+            "high": -0.010981919305725164
+          },
+          "state": "通过"
+        },
+        {
+          "id": "email",
+          "interval": {
+            "delta": 0.014761501607226347,
+            "low": 0.008787080984055149,
+            "high": 0.021489074438472294
+          },
+          "state": "越界"
+        },
+        {
+          "id": "sms",
+          "interval": {
+            "delta": 0.024228896316172123,
+            "low": 0.00945500897125694,
+            "high": 0.03927211282699426
+          },
+          "state": "越界"
+        }
+      ]
+    },
+    {
+      "stage": "沉默会员",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "ai": {
+              "gross": 1375500,
+              "refund": 19900,
+              "channel": 24890,
+              "subsidy": 262800,
+              "orders": 503,
+              "organic": 211,
+              "enrolled": 7237,
+              "due": 7237,
+              "n": 7237,
+              "prior": 7237,
+              "payers": 501,
+              "repeat": 501,
+              "organicRepeat": 209,
+              "late": 0,
+              "reached": 6593,
+              "sent": {
+                "push": 1878,
+                "email": 1660,
+                "sms": 3282
+              },
+              "delivered": {
+                "push": 1825,
+                "email": 1629,
+                "sms": 3139
+              },
+              "allowed": {
+                "push": 5227,
+                "email": 4451,
+                "sms": 3282
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 1,
+                "email": 0,
+                "sms": 15
+              },
+              "p90": 1,
+              "net": 1067910,
+              "sumSquares": 2666611070
+            },
+            "rules": {
+              "gross": 1505200,
+              "refund": 28400,
+              "channel": 23269,
+              "subsidy": 262800,
+              "orders": 542,
+              "organic": 250,
+              "enrolled": 7296,
+              "due": 7296,
+              "n": 7296,
+              "prior": 7296,
+              "payers": 539,
+              "repeat": 539,
+              "organicRepeat": 247,
+              "late": 0,
+              "reached": 6029,
+              "sent": {
+                "push": 2845,
+                "email": 0,
+                "sms": 3404
+              },
+              "delivered": {
+                "push": 2752,
+                "email": 0,
+                "sms": 3277
+              },
+              "allowed": {
+                "push": 5368,
+                "email": 4432,
+                "sms": 3404
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 4,
+                "email": 0,
+                "sms": 30
+              },
+              "p90": 1,
+              "net": 1190731,
+              "sumSquares": 3044520389
+            },
+            "none": {
+              "gross": 659800,
+              "refund": 2900,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 239,
+              "organic": 239,
+              "enrolled": 7365,
+              "due": 7365,
+              "n": 7365,
+              "prior": 7365,
+              "payers": 234,
+              "repeat": 234,
+              "organicRepeat": 234,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 5294,
+                "email": 4518,
+                "sms": 3447
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 656900,
+              "sumSquares": 1964550000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": -15.640736152877878,
+              "low": -35.38487053156231,
+              "high": 4.103398225806558
+            },
+            "none": {
+              "delta": 58.370400993386454,
+              "low": 40.50689794988562,
+              "high": 76.23390403688728
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "ai": {
+              "gross": 2208100,
+              "refund": 37800,
+              "channel": 24890,
+              "subsidy": 262800,
+              "orders": 808,
+              "organic": 516,
+              "enrolled": 7237,
+              "due": 7237,
+              "n": 7237,
+              "prior": 7237,
+              "payers": 778,
+              "repeat": 778,
+              "organicRepeat": 497,
+              "late": 0,
+              "reached": 6593,
+              "sent": {
+                "push": 1878,
+                "email": 1660,
+                "sms": 3282
+              },
+              "delivered": {
+                "push": 1825,
+                "email": 1629,
+                "sms": 3139
+              },
+              "allowed": {
+                "push": 5227,
+                "email": 4451,
+                "sms": 3282
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 1,
+                "email": 0,
+                "sms": 15
+              },
+              "p90": 1,
+              "net": 1882610,
+              "sumSquares": 5301095870
+            },
+            "rules": {
+              "gross": 2252300,
+              "refund": 54000,
+              "channel": 23269,
+              "subsidy": 262800,
+              "orders": 807,
+              "organic": 515,
+              "enrolled": 7296,
+              "due": 7296,
+              "n": 7296,
+              "prior": 7296,
+              "payers": 787,
+              "repeat": 787,
+              "organicRepeat": 498,
+              "late": 0,
+              "reached": 6029,
+              "sent": {
+                "push": 2845,
+                "email": 0,
+                "sms": 3404
+              },
+              "delivered": {
+                "push": 2752,
+                "email": 0,
+                "sms": 3277
+              },
+              "allowed": {
+                "push": 5368,
+                "email": 4432,
+                "sms": 3404
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 4,
+                "email": 0,
+                "sms": 30
+              },
+              "p90": 1,
+              "net": 1912231,
+              "sumSquares": 5332198789
+            },
+            "none": {
+              "gross": 1431200,
+              "refund": 17400,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 521,
+              "organic": 521,
+              "enrolled": 7365,
+              "due": 7365,
+              "n": 7365,
+              "prior": 7365,
+              "payers": 504,
+              "repeat": 504,
+              "organicRepeat": 504,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 5294,
+                "email": 4518,
+                "sms": 3447
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 1413800,
+              "sumSquares": 4265760000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": -1.9562676776446324,
+              "low": -28.446639511153062,
+              "high": 24.534104155863798
+            },
+            "none": {
+              "delta": 68.17481466639012,
+              "low": 42.956415134693984,
+              "high": 93.39321419808626
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "ai": {
+              "gross": 9233000,
+              "refund": 148200,
+              "channel": 113082,
+              "subsidy": 932400,
+              "orders": 3342,
+              "organic": 2306,
+              "enrolled": 7237,
+              "due": 7237,
+              "n": 7237,
+              "prior": 7237,
+              "payers": 2652,
+              "repeat": 2652,
+              "organicRepeat": 1891,
+              "late": 0,
+              "reached": 6820,
+              "sent": {
+                "push": 10024,
+                "email": 9544,
+                "sms": 13995
+              },
+              "delivered": {
+                "push": 9727,
+                "email": 9403,
+                "sms": 13432
+              },
+              "allowed": {
+                "push": 5227,
+                "email": 4451,
+                "sms": 3282
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 36,
+                "email": 25,
+                "sms": 115
+              },
+              "p90": 5,
+              "net": 8039318,
+              "sumSquares": 31289557612
+            },
+            "rules": {
+              "gross": 9159900,
+              "refund": 202900,
+              "channel": 97547,
+              "subsidy": 857700,
+              "orders": 3288,
+              "organic": 2335,
+              "enrolled": 7296,
+              "due": 7296,
+              "n": 7296,
+              "prior": 7296,
+              "payers": 2720,
+              "repeat": 2720,
+              "organicRepeat": 1945,
+              "late": 0,
+              "reached": 6284,
+              "sent": {
+                "push": 16505,
+                "email": 579,
+                "sms": 13314
+              },
+              "delivered": {
+                "push": 16009,
+                "email": 571,
+                "sms": 12775
+              },
+              "allowed": {
+                "push": 5368,
+                "email": 4432,
+                "sms": 3404
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 49,
+                "email": 0,
+                "sms": 154
+              },
+              "p90": 5,
+              "net": 8001753,
+              "sumSquares": 29608542873
+            },
+            "none": {
+              "gross": 6043500,
+              "refund": 99000,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 2203,
+              "organic": 2203,
+              "enrolled": 7365,
+              "due": 7365,
+              "n": 7365,
+              "prior": 7365,
+              "payers": 1914,
+              "repeat": 1914,
+              "organicRepeat": 1914,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 5294,
+                "email": 4518,
+                "sms": 3447
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 5944500,
+              "sumSquares": 21620310000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 14.131844452939276,
+              "low": -41.94226062829116,
+              "high": 70.20594953416972
+            },
+            "none": {
+              "delta": 303.7350315911641,
+              "low": 250.51693618860543,
+              "high": 356.9531269937228
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "ai": {
+              "gross": 17686600,
+              "refund": 286700,
+              "channel": 194102,
+              "subsidy": 1580400,
+              "orders": 6393,
+              "organic": 4637,
+              "enrolled": 7237,
+              "due": 7237,
+              "n": 7237,
+              "prior": 7237,
+              "payers": 4245,
+              "repeat": 4245,
+              "organicRepeat": 3309,
+              "late": 0,
+              "reached": 6820,
+              "sent": {
+                "push": 19736,
+                "email": 17142,
+                "sms": 23347
+              },
+              "delivered": {
+                "push": 19141,
+                "email": 16882,
+                "sms": 22441
+              },
+              "allowed": {
+                "push": 5227,
+                "email": 4451,
+                "sms": 3282
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 96,
+                "email": 46,
+                "sms": 247
+              },
+              "p90": 9,
+              "net": 15625398,
+              "sumSquares": 76864968066
+            },
+            "rules": {
+              "gross": 17361400,
+              "refund": 353900,
+              "channel": 168632,
+              "subsidy": 1449900,
+              "orders": 6242,
+              "organic": 4631,
+              "enrolled": 7296,
+              "due": 7296,
+              "n": 7296,
+              "prior": 7296,
+              "payers": 4172,
+              "repeat": 4172,
+              "organicRepeat": 3252,
+              "late": 0,
+              "reached": 6309,
+              "sent": {
+                "push": 30074,
+                "email": 1533,
+                "sms": 22582
+              },
+              "delivered": {
+                "push": 29185,
+                "email": 1506,
+                "sms": 21699
+              },
+              "allowed": {
+                "push": 5368,
+                "email": 4432,
+                "sms": 3404
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 133,
+                "email": 1,
+                "sms": 274
+              },
+              "p90": 9,
+              "net": 15388968,
+              "sumSquares": 75557181850
+            },
+            "none": {
+              "gross": 12165900,
+              "refund": 184900,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 4413,
+              "organic": 4413,
+              "enrolled": 7365,
+              "due": 7365,
+              "n": 7365,
+              "prior": 7365,
+              "payers": 3315,
+              "repeat": 3315,
+              "organicRepeat": 3315,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 5294,
+                "email": 4518,
+                "sms": 3447
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 11981000,
+              "sumSquares": 54017440000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 49.865245212831724,
+              "low": -29.352133809712726,
+              "high": 129.08262423537616
+            },
+            "none": {
+              "delta": 532.3506647826318,
+              "low": 457.4492974868544,
+              "high": 607.2520320784092
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "ai": {
+              "gross": 25442000,
+              "refund": 394900,
+              "channel": 271028,
+              "subsidy": 2122200,
+              "orders": 9213,
+              "organic": 6855,
+              "enrolled": 7237,
+              "due": 7237,
+              "n": 7237,
+              "prior": 7237,
+              "payers": 5143,
+              "repeat": 5143,
+              "organicRepeat": 4277,
+              "late": 2359,
+              "reached": 6820,
+              "sent": {
+                "push": 31628,
+                "email": 22620,
+                "sms": 32360
+              },
+              "delivered": {
+                "push": 30677,
+                "email": 22273,
+                "sms": 31108
+              },
+              "allowed": {
+                "push": 5227,
+                "email": 4451,
+                "sms": 3282
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 167,
+                "email": 67,
+                "sms": 358
+              },
+              "p90": 13,
+              "net": 22653872,
+              "sumSquares": 134858730186
+            },
+            "rules": {
+              "gross": 25156000,
+              "refund": 504800,
+              "channel": 237661,
+              "subsidy": 1986300,
+              "orders": 9035,
+              "organic": 6828,
+              "enrolled": 7296,
+              "due": 7296,
+              "n": 7296,
+              "prior": 7296,
+              "payers": 5161,
+              "repeat": 5161,
+              "organicRepeat": 4259,
+              "late": 2374,
+              "reached": 6332,
+              "sent": {
+                "push": 43515,
+                "email": 2765,
+                "sms": 31436
+              },
+              "delivered": {
+                "push": 42192,
+                "email": 2719,
+                "sms": 30203
+              },
+              "allowed": {
+                "push": 5368,
+                "email": 4432,
+                "sms": 3404
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 201,
+                "email": 5,
+                "sms": 388
+              },
+              "p90": 13,
+              "net": 22427239,
+              "sumSquares": 131818566981
+            },
+            "none": {
+              "gross": 18268500,
+              "refund": 309200,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 6606,
+              "organic": 6606,
+              "enrolled": 7365,
+              "due": 7365,
+              "n": 7365,
+              "prior": 7365,
+              "payers": 4358,
+              "repeat": 4358,
+              "organicRepeat": 4358,
+              "late": 1899,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 5294,
+                "email": 4518,
+                "sms": 3447
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 17959300,
+              "sumSquares": 95501190000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 56.37607052588555,
+              "low": -39.700341676228945,
+              "high": 152.45248272800006
+            },
+            "none": {
+              "delta": 691.8192084671618,
+              "low": 600.4153737514218,
+              "high": 783.2230431829018
+            }
+          }
+        }
+      ],
+      "guards": [
+        {
+          "id": "late",
+          "interval": {
+            "delta": 0.0005800252236921044,
+            "low": -0.01883183232828398,
+            "high": 0.019993849826104564
+          },
+          "state": "证据不足"
+        },
+        {
+          "id": "push",
+          "interval": {
+            "delta": -0.005494620246758425,
+            "low": -0.014442988581517623,
+            "high": 0.0034352258457004126
+          },
+          "state": "证据不足"
+        },
+        {
+          "id": "email",
+          "interval": {
+            "delta": 0.0139246382794764,
+            "low": 0.0094515421766551,
+            "high": 0.019260538989063762
+          },
+          "state": "越界"
+        },
+        {
+          "id": "sms",
+          "interval": {
+            "delta": -0.004903719393823516,
+            "low": -0.02414618652393152,
+            "high": 0.014387996168662404
+          },
+          "state": "证据不足"
+        }
+      ]
+    },
+    {
+      "stage": "首单新客",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "ai": {
+              "gross": 3703700,
+              "refund": 63700,
+              "channel": 14426,
+              "subsidy": 165600,
+              "orders": 1422,
+              "organic": 1238,
+              "enrolled": 8449,
+              "due": 8449,
+              "n": 8449,
+              "prior": 8449,
+              "payers": 1396,
+              "repeat": 1396,
+              "organicRepeat": 1214,
+              "late": 0,
+              "reached": 7760,
+              "sent": {
+                "push": 6076,
+                "email": 791,
+                "sms": 1128
+              },
+              "delivered": {
+                "push": 5902,
+                "email": 778,
+                "sms": 1080
+              },
+              "allowed": {
+                "push": 6125,
+                "email": 5286,
+                "sms": 3934
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 7,
+                "email": 1,
+                "sms": 12
+              },
+              "p90": 1,
+              "net": 3459974,
+              "sumSquares": 9396941848
+            },
+            "rules": {
+              "gross": 3314300,
+              "refund": 57500,
+              "channel": 5975,
+              "subsidy": 0,
+              "orders": 1259,
+              "organic": 1259,
+              "enrolled": 8203,
+              "due": 8203,
+              "n": 8203,
+              "prior": 8203,
+              "payers": 1231,
+              "repeat": 1231,
+              "organicRepeat": 1231,
+              "late": 0,
+              "reached": 5777,
+              "sent": {
+                "push": 5975,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 5777,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 5975,
+                "email": 5061,
+                "sms": 3809
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 14,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 3250825,
+              "sumSquares": 9250496175
+            },
+            "none": {
+              "gross": 2003900,
+              "refund": 51500,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 761,
+              "organic": 761,
+              "enrolled": 8301,
+              "due": 8301,
+              "n": 8301,
+              "prior": 8301,
+              "payers": 744,
+              "repeat": 744,
+              "organicRepeat": 744,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 6054,
+                "email": 5058,
+                "sms": 3796
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 1952400,
+              "sumSquares": 5515700000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 13.21575532462765,
+              "low": -16.520009311833864,
+              "high": 42.95151996108916
+            },
+            "none": {
+              "delta": 174.31226351283576,
+              "low": 147.63805806373685,
+              "high": 200.98646896193466
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "ai": {
+              "gross": 6360400,
+              "refund": 120000,
+              "channel": 14426,
+              "subsidy": 165600,
+              "orders": 2446,
+              "organic": 2262,
+              "enrolled": 8449,
+              "due": 8449,
+              "n": 8449,
+              "prior": 8449,
+              "payers": 2230,
+              "repeat": 2230,
+              "organicRepeat": 2066,
+              "late": 0,
+              "reached": 7760,
+              "sent": {
+                "push": 6076,
+                "email": 791,
+                "sms": 1128
+              },
+              "delivered": {
+                "push": 5902,
+                "email": 778,
+                "sms": 1080
+              },
+              "allowed": {
+                "push": 6125,
+                "email": 5286,
+                "sms": 3934
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 7,
+                "email": 1,
+                "sms": 12
+              },
+              "p90": 1,
+              "net": 6060374,
+              "sumSquares": 18863551248
+            },
+            "rules": {
+              "gross": 5944700,
+              "refund": 111400,
+              "channel": 5975,
+              "subsidy": 0,
+              "orders": 2251,
+              "organic": 2251,
+              "enrolled": 8203,
+              "due": 8203,
+              "n": 8203,
+              "prior": 8203,
+              "payers": 2037,
+              "repeat": 2037,
+              "organicRepeat": 2037,
+              "late": 0,
+              "reached": 5777,
+              "sent": {
+                "push": 5975,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 5777,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 5975,
+                "email": 5061,
+                "sms": 3809
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 14,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 5827325,
+              "sumSquares": 18908972975
+            },
+            "none": {
+              "gross": 4801800,
+              "refund": 103000,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 1821,
+              "organic": 1821,
+              "enrolled": 8301,
+              "due": 8301,
+              "n": 8301,
+              "prior": 8301,
+              "payers": 1651,
+              "repeat": 1651,
+              "organicRepeat": 1651,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 6054,
+                "email": 5058,
+                "sms": 3796
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 4698800,
+              "sumSquares": 15240940000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 6.899418280772693,
+              "low": -33.40898925445022,
+              "high": 47.207825815995605
+            },
+            "none": {
+              "delta": 151.23662707268215,
+              "low": 112.72752539558577,
+              "high": 189.74572874977855
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "ai": {
+              "gross": 25775800,
+              "refund": 473200,
+              "channel": 94739,
+              "subsidy": 963000,
+              "orders": 9809,
+              "organic": 8739,
+              "enrolled": 8449,
+              "due": 8449,
+              "n": 8449,
+              "prior": 8449,
+              "payers": 5994,
+              "repeat": 5994,
+              "organicRepeat": 5503,
+              "late": 0,
+              "reached": 7995,
+              "sent": {
+                "push": 20139,
+                "email": 9529,
+                "sms": 9257
+              },
+              "delivered": {
+                "push": 19519,
+                "email": 9374,
+                "sms": 8888
+              },
+              "allowed": {
+                "push": 6125,
+                "email": 5286,
+                "sms": 3934
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 75,
+                "email": 19,
+                "sms": 81
+              },
+              "p90": 5,
+              "net": 24244861,
+              "sumSquares": 129864636801
+            },
+            "rules": {
+              "gross": 23361000,
+              "refund": 394200,
+              "channel": 55381,
+              "subsidy": 452700,
+              "orders": 8923,
+              "organic": 8420,
+              "enrolled": 8203,
+              "due": 8203,
+              "n": 8203,
+              "prior": 8203,
+              "payers": 5612,
+              "repeat": 5612,
+              "organicRepeat": 5227,
+              "late": 0,
+              "reached": 6658,
+              "sent": {
+                "push": 26139,
+                "email": 8,
+                "sms": 4871
+              },
+              "delivered": {
+                "push": 25304,
+                "email": 8,
+                "sms": 4654
+              },
+              "allowed": {
+                "push": 5975,
+                "email": 5061,
+                "sms": 3809
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 97,
+                "email": 0,
+                "sms": 57
+              },
+              "p90": 5,
+              "net": 22458719,
+              "sumSquares": 118388227817
+            },
+            "none": {
+              "gross": 21011100,
+              "refund": 369000,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 7987,
+              "organic": 7987,
+              "enrolled": 8301,
+              "due": 8301,
+              "n": 8301,
+              "prior": 8301,
+              "payers": 5120,
+              "repeat": 5120,
+              "organicRepeat": 5120,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 6054,
+                "email": 5058,
+                "sms": 3796
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 20642100,
+              "sumSquares": 106785710000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 131.6873994539119,
+              "low": 51.09861427001614,
+              "high": 212.27618463780766
+            },
+            "none": {
+              "delta": 382.85351416306275,
+              "low": 303.2435923393774,
+              "high": 462.4634359867481
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "ai": {
+              "gross": 49495200,
+              "refund": 911900,
+              "channel": 177153,
+              "subsidy": 1863000,
+              "orders": 18851,
+              "organic": 16781,
+              "enrolled": 8449,
+              "due": 8449,
+              "n": 8449,
+              "prior": 8449,
+              "payers": 7560,
+              "repeat": 7560,
+              "organicRepeat": 7171,
+              "late": 0,
+              "reached": 7995,
+              "sent": {
+                "push": 32731,
+                "email": 20170,
+                "sms": 17347
+              },
+              "delivered": {
+                "push": 31714,
+                "email": 19869,
+                "sms": 16681
+              },
+              "allowed": {
+                "push": 6125,
+                "email": 5286,
+                "sms": 3934
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 148,
+                "email": 62,
+                "sms": 177
+              },
+              "p90": 9,
+              "net": 46543147,
+              "sumSquares": 381834328201
+            },
+            "rules": {
+              "gross": 45650400,
+              "refund": 880600,
+              "channel": 115427,
+              "subsidy": 1216800,
+              "orders": 17405,
+              "organic": 16053,
+              "enrolled": 8203,
+              "due": 8203,
+              "n": 8203,
+              "prior": 8203,
+              "payers": 7278,
+              "repeat": 7278,
+              "organicRepeat": 6906,
+              "late": 0,
+              "reached": 6909,
+              "sent": {
+                "push": 44303,
+                "email": 153,
+                "sms": 11803
+              },
+              "delivered": {
+                "push": 42936,
+                "email": 148,
+                "sms": 11353
+              },
+              "allowed": {
+                "push": 5975,
+                "email": 5061,
+                "sms": 3809
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 192,
+                "email": 0,
+                "sms": 140
+              },
+              "p90": 9,
+              "net": 43437573,
+              "sumSquares": 346441386097
+            },
+            "none": {
+              "gross": 42171900,
+              "refund": 777300,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 16006,
+              "organic": 16006,
+              "enrolled": 8301,
+              "due": 8301,
+              "n": 8301,
+              "prior": 8301,
+              "payers": 7060,
+              "repeat": 7060,
+              "organicRepeat": 7060,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 6054,
+                "email": 5058,
+                "sms": 3796
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 41394600,
+              "sumSquares": 321417160000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 213.3889678650312,
+              "low": 97.62853133526302,
+              "high": 329.1494043947994
+            },
+            "none": {
+              "delta": 522.0162553158616,
+              "low": 407.279005633688,
+              "high": 636.7535049980352
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "ai": {
+              "gross": 72611800,
+              "refund": 1336600,
+              "channel": 257896,
+              "subsidy": 2656800,
+              "orders": 27617,
+              "organic": 24665,
+              "enrolled": 8449,
+              "due": 8449,
+              "n": 8449,
+              "prior": 8449,
+              "payers": 8106,
+              "repeat": 8106,
+              "organicRepeat": 7880,
+              "late": 5494,
+              "reached": 7995,
+              "sent": {
+                "push": 46164,
+                "email": 29813,
+                "sms": 25351
+              },
+              "delivered": {
+                "push": 44735,
+                "email": 29362,
+                "sms": 24343
+              },
+              "allowed": {
+                "push": 6125,
+                "email": 5286,
+                "sms": 3934
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 225,
+                "email": 89,
+                "sms": 283
+              },
+              "p90": 13,
+              "net": 68360504,
+              "sumSquares": 747272051084
+            },
+            "rules": {
+              "gross": 67692800,
+              "refund": 1249700,
+              "channel": 175307,
+              "subsidy": 1899000,
+              "orders": 25825,
+              "organic": 23715,
+              "enrolled": 8203,
+              "due": 8203,
+              "n": 8203,
+              "prior": 8203,
+              "payers": 7843,
+              "repeat": 7843,
+              "organicRepeat": 7595,
+              "late": 5345,
+              "reached": 7028,
+              "sent": {
+                "push": 61923,
+                "email": 898,
+                "sms": 18598
+              },
+              "delivered": {
+                "push": 60084,
+                "email": 885,
+                "sms": 17854
+              },
+              "allowed": {
+                "push": 5975,
+                "email": 5061,
+                "sms": 3809
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 287,
+                "email": 2,
+                "sms": 205
+              },
+              "p90": 13,
+              "net": 64368793,
+              "sumSquares": 687502424383
+            },
+            "none": {
+              "gross": 63336400,
+              "refund": 1218300,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 24054,
+              "organic": 24054,
+              "enrolled": 8301,
+              "due": 8301,
+              "n": 8301,
+              "prior": 8301,
+              "payers": 7820,
+              "repeat": 7820,
+              "organicRepeat": 7820,
+              "late": 5134,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 6054,
+                "email": 5058,
+                "sms": 3796
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 62118100,
+              "sumSquares": 643332070000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 243.97602537296734,
+              "low": 99.52027230600831,
+              "high": 388.43177843992635
+            },
+            "none": {
+              "delta": 607.7511406441863,
+              "low": 464.9058002254352,
+              "high": 750.5964810629374
+            }
+          }
+        }
+      ],
+      "guards": [
+        {
+          "id": "late",
+          "interval": {
+            "delta": -0.0013364134004824058,
+            "low": -0.019781438001329442,
+            "high": 0.017116963387640224
+          },
+          "state": "证据不足"
+        },
+        {
+          "id": "push",
+          "interval": {
+            "delta": -0.011298778925796255,
+            "low": -0.02054207963381163,
+            "high": -0.002148120630036464
+          },
+          "state": "通过"
+        },
+        {
+          "id": "email",
+          "interval": {
+            "delta": 0.016441748915220687,
+            "low": 0.012261381306463842,
+            "high": 0.02147511467472547
+          },
+          "state": "越界"
+        },
+        {
+          "id": "sms",
+          "interval": {
+            "delta": 0.01811705960103322,
+            "low": 0.004320476460464283,
+            "high": 0.0319577094449358
+          },
+          "state": "越界"
+        }
+      ]
+    },
+    {
+      "stage": "高频熟客",
+      "points": [
+        {
+          "day": 3,
+          "groups": {
+            "ai": {
+              "gross": 9350600,
+              "refund": 161200,
+              "channel": 4324,
+              "subsidy": 0,
+              "orders": 2489,
+              "organic": 2489,
+              "enrolled": 5974,
+              "due": 5974,
+              "n": 5974,
+              "prior": 5974,
+              "payers": 2152,
+              "repeat": 2152,
+              "organicRepeat": 2152,
+              "late": 0,
+              "reached": 2930,
+              "sent": {
+                "push": 1680,
+                "email": 1322,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 1622,
+                "email": 1308,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4401,
+                "email": 3702,
+                "sms": 2712
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 3,
+                "email": 2,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 9185076,
+              "sumSquares": 46482431568
+            },
+            "rules": {
+              "gross": 9452100,
+              "refund": 237600,
+              "channel": 4467,
+              "subsidy": 0,
+              "orders": 2483,
+              "organic": 2483,
+              "enrolled": 6136,
+              "due": 6136,
+              "n": 6136,
+              "prior": 6136,
+              "payers": 2160,
+              "repeat": 2160,
+              "organicRepeat": 2160,
+              "late": 0,
+              "reached": 4300,
+              "sent": {
+                "push": 4467,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 4300,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4467,
+                "email": 3734,
+                "sms": 2886
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 10,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 9210033,
+              "sumSquares": 46171000067
+            },
+            "none": {
+              "gross": 9706600,
+              "refund": 186500,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 2578,
+              "organic": 2578,
+              "enrolled": 5894,
+              "due": 5894,
+              "n": 5894,
+              "prior": 5894,
+              "payers": 2202,
+              "repeat": 2202,
+              "organicRepeat": 2202,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4345,
+                "email": 3573,
+                "sms": 2641
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 9520100,
+              "sumSquares": 48576470000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 36.52532317356099,
+              "low": -45.85194454781032,
+              "high": 118.9025908949323
+            },
+            "none": {
+              "delta": -77.71032965040558,
+              "low": -162.30969929336584,
+              "high": 6.889039992554672
+            }
+          }
+        },
+        {
+          "day": 7,
+          "groups": {
+            "ai": {
+              "gross": 22769600,
+              "refund": 457300,
+              "channel": 4324,
+              "subsidy": 0,
+              "orders": 6005,
+              "organic": 6005,
+              "enrolled": 5974,
+              "due": 5974,
+              "n": 5974,
+              "prior": 5974,
+              "payers": 3930,
+              "repeat": 3930,
+              "organicRepeat": 3930,
+              "late": 0,
+              "reached": 2930,
+              "sent": {
+                "push": 1680,
+                "email": 1322,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 1622,
+                "email": 1308,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4401,
+                "email": 3702,
+                "sms": 2712
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 3,
+                "email": 2,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 22307976,
+              "sumSquares": 162881714968
+            },
+            "rules": {
+              "gross": 22786800,
+              "refund": 485600,
+              "channel": 4467,
+              "subsidy": 0,
+              "orders": 6011,
+              "organic": 6011,
+              "enrolled": 6136,
+              "due": 6136,
+              "n": 6136,
+              "prior": 6136,
+              "payers": 3960,
+              "repeat": 3960,
+              "organicRepeat": 3960,
+              "late": 0,
+              "reached": 4300,
+              "sent": {
+                "push": 4467,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 4300,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4467,
+                "email": 3734,
+                "sms": 2886
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 10,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 1,
+              "net": 22296733,
+              "sumSquares": 160731276667
+            },
+            "none": {
+              "gross": 22411900,
+              "refund": 472400,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 5955,
+              "organic": 5955,
+              "enrolled": 5894,
+              "due": 5894,
+              "n": 5894,
+              "prior": 5894,
+              "payers": 3876,
+              "repeat": 3876,
+              "organicRepeat": 3876,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4345,
+                "email": 3573,
+                "sms": 2641
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 21939500,
+              "sumSquares": 157477890000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": 100.42042773138155,
+              "low": -28.82630670560775,
+              "high": 229.66716216837085
+            },
+            "none": {
+              "delta": 11.832678173680506,
+              "low": -118.38002993621961,
+              "high": 142.04538628358063
+            }
+          }
+        },
+        {
+          "day": 30,
+          "groups": {
+            "ai": {
+              "gross": 96264600,
+              "refund": 1891900,
+              "channel": 30026,
+              "subsidy": 320400,
+              "orders": 25505,
+              "organic": 25149,
+              "enrolled": 5974,
+              "due": 5974,
+              "n": 5974,
+              "prior": 5974,
+              "payers": 5882,
+              "repeat": 5882,
+              "organicRepeat": 5852,
+              "late": 0,
+              "reached": 5483,
+              "sent": {
+                "push": 8190,
+                "email": 7093,
+                "sms": 1275
+              },
+              "delivered": {
+                "push": 7928,
+                "email": 6988,
+                "sms": 1229
+              },
+              "allowed": {
+                "push": 4401,
+                "email": 3702,
+                "sms": 2712
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 22,
+                "email": 15,
+                "sms": 5
+              },
+              "p90": 4,
+              "net": 94022274,
+              "sumSquares": 1861740241088
+            },
+            "rules": {
+              "gross": 98753400,
+              "refund": 1888300,
+              "channel": 26746,
+              "subsidy": 86400,
+              "orders": 26076,
+              "organic": 25980,
+              "enrolled": 6136,
+              "due": 6136,
+              "n": 6136,
+              "prior": 6136,
+              "payers": 6049,
+              "repeat": 6049,
+              "organicRepeat": 6012,
+              "late": 0,
+              "reached": 4999,
+              "sent": {
+                "push": 20486,
+                "email": 2140,
+                "sms": 330
+              },
+              "delivered": {
+                "push": 19821,
+                "email": 2106,
+                "sms": 317
+              },
+              "allowed": {
+                "push": 4467,
+                "email": 3734,
+                "sms": 2886
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 74,
+                "email": 6,
+                "sms": 2
+              },
+              "p90": 5,
+              "net": 96751954,
+              "sumSquares": 1905502261664
+            },
+            "none": {
+              "gross": 96385200,
+              "refund": 1783600,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 25580,
+              "organic": 25580,
+              "enrolled": 5894,
+              "due": 5894,
+              "n": 5894,
+              "prior": 5894,
+              "payers": 5812,
+              "repeat": 5812,
+              "organicRepeat": 5812,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4345,
+                "email": 3573,
+                "sms": 2641
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 94601600,
+              "sumSquares": 1897111620000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": -29.339980310156534,
+              "low": -312.0174124779255,
+              "high": 253.33745185761245
+            },
+            "none": {
+              "delta": -311.9125145736707,
+              "low": -600.048451182136,
+              "high": -23.77657796520549
+            }
+          }
+        },
+        {
+          "day": 60,
+          "groups": {
+            "ai": {
+              "gross": 191892900,
+              "refund": 3549200,
+              "channel": 55801,
+              "subsidy": 817200,
+              "orders": 50910,
+              "organic": 50002,
+              "enrolled": 5974,
+              "due": 5974,
+              "n": 5974,
+              "prior": 5974,
+              "payers": 5974,
+              "repeat": 5974,
+              "organicRepeat": 5971,
+              "late": 0,
+              "reached": 5627,
+              "sent": {
+                "push": 15493,
+                "email": 11499,
+                "sms": 2885
+              },
+              "delivered": {
+                "push": 15009,
+                "email": 11345,
+                "sms": 2779
+              },
+              "allowed": {
+                "push": 4401,
+                "email": 3702,
+                "sms": 2712
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 39,
+                "email": 34,
+                "sms": 18
+              },
+              "p90": 7,
+              "net": 187470699,
+              "sumSquares": 6757288667487
+            },
+            "rules": {
+              "gross": 197037000,
+              "refund": 3599200,
+              "channel": 50029,
+              "subsidy": 242100,
+              "orders": 52158,
+              "organic": 51889,
+              "enrolled": 6136,
+              "due": 6136,
+              "n": 6136,
+              "prior": 6136,
+              "payers": 6136,
+              "repeat": 6136,
+              "organicRepeat": 6134,
+              "late": 0,
+              "reached": 5305,
+              "sent": {
+                "push": 36163,
+                "email": 4095,
+                "sms": 946
+              },
+              "delivered": {
+                "push": 35012,
+                "email": 4032,
+                "sms": 902
+              },
+              "allowed": {
+                "push": 4467,
+                "email": 3734,
+                "sms": 2886
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 176,
+                "email": 12,
+                "sms": 8
+              },
+              "p90": 9,
+              "net": 193145671,
+              "sumSquares": 6988031507631
+            },
+            "none": {
+              "gross": 193141400,
+              "refund": 3584300,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 51195,
+              "organic": 51195,
+              "enrolled": 5894,
+              "due": 5894,
+              "n": 5894,
+              "prior": 5894,
+              "payers": 5892,
+              "repeat": 5892,
+              "organicRepeat": 5892,
+              "late": 0,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4345,
+                "email": 3573,
+                "sms": 2641
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 189557100,
+              "sumSquares": 7006222390000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": -96.35488818561498,
+              "low": -528.6094437049792,
+              "high": 335.89966733374916
+            },
+            "none": {
+              "delta": -779.9268920553732,
+              "low": -1221.2756833470285,
+              "high": -338.57810076371777
+            }
+          }
+        },
+        {
+          "day": 90,
+          "groups": {
+            "ai": {
+              "gross": 287587700,
+              "refund": 5104000,
+              "channel": 82472,
+              "subsidy": 1311300,
+              "orders": 76392,
+              "organic": 74935,
+              "enrolled": 5974,
+              "due": 5974,
+              "n": 5974,
+              "prior": 5974,
+              "payers": 5974,
+              "repeat": 5974,
+              "organicRepeat": 5974,
+              "late": 5881,
+              "reached": 5638,
+              "sent": {
+                "push": 22914,
+                "email": 15892,
+                "sms": 4629
+              },
+              "delivered": {
+                "push": 22215,
+                "email": 15688,
+                "sms": 4455
+              },
+              "allowed": {
+                "push": 4401,
+                "email": 3702,
+                "sms": 2712
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 68,
+                "email": 42,
+                "sms": 36
+              },
+              "p90": 10,
+              "net": 281089928,
+              "sumSquares": 14743736958280
+            },
+            "rules": {
+              "gross": 294674000,
+              "refund": 5449200,
+              "channel": 72850,
+              "subsidy": 397800,
+              "orders": 78117,
+              "organic": 77675,
+              "enrolled": 6136,
+              "due": 6136,
+              "n": 6136,
+              "prior": 6136,
+              "payers": 6136,
+              "repeat": 6136,
+              "organicRepeat": 6136,
+              "late": 6036,
+              "reached": 5458,
+              "sent": {
+                "push": 51518,
+                "email": 5938,
+                "sms": 1576
+              },
+              "delivered": {
+                "push": 49892,
+                "email": 5851,
+                "sms": 1506
+              },
+              "allowed": {
+                "push": 4467,
+                "email": 3734,
+                "sms": 2886
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 271,
+                "email": 18,
+                "sms": 17
+              },
+              "p90": 13,
+              "net": 288754150,
+              "sumSquares": 15134226011292
+            },
+            "none": {
+              "gross": 289131200,
+              "refund": 5181600,
+              "channel": 0,
+              "subsidy": 0,
+              "orders": 76723,
+              "organic": 76723,
+              "enrolled": 5894,
+              "due": 5894,
+              "n": 5894,
+              "prior": 5894,
+              "payers": 5894,
+              "repeat": 5894,
+              "organicRepeat": 5894,
+              "late": 5806,
+              "reached": 0,
+              "sent": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "delivered": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "allowed": {
+                "push": 4345,
+                "email": 3573,
+                "sms": 2641
+              },
+              "authMissing": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "out": {
+                "push": 0,
+                "email": 0,
+                "sms": 0
+              },
+              "p90": 0,
+              "net": 283949600,
+              "sumSquares": 15212419160000
+            }
+          },
+          "status": "完整",
+          "vs": {
+            "rules": {
+              "delta": -6.806272749061463,
+              "low": -573.5555715852929,
+              "high": 559.94302608717
+            },
+            "none": {
+              "delta": -1123.829172199541,
+              "low": -1700.8933669310031,
+              "high": -546.7649774680789
+            }
+          }
+        }
+      ],
+      "guards": [
+        {
+          "id": "late",
+          "interval": {
+            "delta": 0.0007298030710217729,
+            "low": -0.00504451064508128,
+            "high": 0.0064903869041771835
+          },
+          "state": "证据不足"
+        },
+        {
+          "id": "push",
+          "interval": {
+            "delta": -0.04521608053850634,
+            "low": -0.055570597111553335,
+            "high": -0.03530724505543813
+          },
+          "state": "通过"
+        },
+        {
+          "id": "email",
+          "interval": {
+            "delta": 0.006524651044890398,
+            "low": 0.0013105816170858441,
+            "high": 0.012180524616354382
+          },
+          "state": "证据不足"
+        },
+        {
+          "id": "sms",
+          "interval": {
+            "delta": 0.00738383039267995,
+            "low": 0.0008365055229815812,
+            "high": 0.014598500755137061
+          },
+          "state": "证据不足"
+        }
+      ]
+    }
+  ],
+  "readyAt": "2026-04-08T00:00:00.000Z",
+  "verified": true,
+  "issues": [],
+  "reasons": [
+    "至少一项护栏的整个区间越过预设界限。"
+  ],
+  "verdict": "建议回退"
+}

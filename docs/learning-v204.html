@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>付费率与纠偏成本 · Looptavi V2.0.4</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f8;color:#172d3c;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{max-width:1350px;margin:auto;padding:36px clamp(14px,3vw,44px)}header{display:flex;justify-content:space-between;align-items:center;gap:26px;padding:24px 30px;background:#102f40;color:white;border-radius:16px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:.01em;line-height:1.25;margin:7px 0 11px}header p{max-width:780px;color:#d1e5ed;line-height:1.75}header span{font-size:13px;color:#84e7d1;letter-spacing:.12em;font-weight:650}header strong{text-align:center;min-width:145px;display:block;font-size:54px;font-weight:650;color:#90eed9;line-height:1.1}header small{display:block;font-size:14px;color:#d3e4ea;line-height:1.8;margin-bottom:4px}
+nav{margin:24px 0 10px;font-size:13px;color:#426174;letter-spacing:.05em}input{position:absolute;opacity:0;width:1px;height:1px}label{display:inline-block;cursor:pointer;color:#29475b;background:#fff;border:1px solid #cfdae0;border-radius:8px;padding:7px 13px;margin:0 5px 8px 0;font-size:14px}label:hover{background:#e3f4f2}
+input:focus-visible+label{outline:3px solid #3bb6ad;outline-offset:2px}input:checked+label{color:white;background:#10675c;border-color:#10675c}
+section{display:none;padding:24px;border:1px solid #e1e7ea;background:white;border-radius:14px;margin-top:8px}
+#s0:checked ~ #p0,#s1:checked ~ #p1,#s2:checked ~ #p2,#s3:checked ~ #p3,#s4:checked ~ #p4,#s5:checked ~ #p5,#s6:checked ~ #p6,#s7:checked ~ #p7,#s8:checked ~ #p8{display:block}
+h2{font-size:21px;line-height:1.4}.context,.small,footer{color:#526a7a;font-size:13px}.context{margin-top:5px}.small{margin-top:14px}
+.note{padding:12px 16px;background:#eef8f6;color:#145a52;border-radius:8px;margin:18px 0 14px}
+.scroll{overflow:auto}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:10px 11px;border-bottom:1px solid #e4ecef}thead{color:#4b6374;font-size:13px;background:#f6f8fa}
+tr>*:first-child{position:sticky;left:0;text-align:left;background:#fff;box-shadow:1px 0 #e8edef}thead th:first-child{background:#f6f8fa}
+.bar div{display:flex;align-items:center;justify-content:space-between;gap:10px}.bar i{background:#e3eeed;border-radius:3px;width:68px;display:block;overflow:hidden;height:7px}.bar b{display:block;background:#569e94;height:100%}.pick,.pick th:first-child{color:#075950;background:#dbf3ee;font-weight:660}.pick b{background:#08776a}.base,.base th:first-child{background:#edf3f8;color:#244c68}.base b{background:#587fa0}tbody tr:hover td{background:#f5f8fa}footer{max-width:1120px;line-height:1.85;margin:18px 5px 0}footer p{margin:5px 0}a{color:#126758}
+@media(max-width:660px){main{padding-top:14px}header{display:block;padding:20px}header strong{margin:14px 0 0;text-align:left;font-size:38px}section{padding:16px}th,td{padding:9px}label{font-size:13px;padding:7px 10px}.bar i{width:36px}}
+</style></head><body><main>
+<header><div><span>LOOPTAVI · V2.0.4 · 模拟验证</span><h1>付费率与纠偏成本</h1><p>短信付费率突然从 20% 降至 16% 时，如果要求 95% 以上的实验组在 14 天内累计达标，且 90% 的组在 4 天内恢复，20% 是三轮模拟中都达到要求的最低受测上限。</p></div><strong><small>突降场景建议上限</small>20%</strong></header>
+<nav>选择场景 · 金额为单组平均净收益，单位为元</nav>
+<input type="radio" id="s0" name="scenario" aria-controls="p0" checked><label for="s0">复核 100 组</label>
+<input type="radio" id="s1" name="scenario" aria-controls="p1" ><label for="s1">十档主实验</label>
+<input type="radio" id="s2" name="scenario" aria-controls="p2" ><label for="s2">独立复测</label>
+<input type="radio" id="s3" name="scenario" aria-controls="p3" ><label for="s3">稳定大流量</label>
+<input type="radio" id="s4" name="scenario" aria-controls="p4" ><label for="s4">三渠道冲突</label>
+<input type="radio" id="s5" name="scenario" aria-controls="p5" ><label for="s5">高渠道费</label>
+<input type="radio" id="s6" name="scenario" aria-controls="p6" ><label for="s6">高补贴</label>
+<input type="radio" id="s7" name="scenario" aria-controls="p7" ><label for="s7">个性化</label>
+<input type="radio" id="s8" name="scenario" aria-controls="p8" ><label for="s8">目标不可达</label>
+<section id="p0" aria-label="复核 100 组">
+<h2>短信付费率突降 · 候选档位复核</h2><div class="context">100 组 · 每组 21 天 · 每天 5,000 次决策 · 固定下限 15%</div>
+<p class="note">20% 档有 96 组累计达标，整体净收益比 V2.0.3 多 487 元。18% 档再多 962 元，累计达标率降至 94%。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>中位恢复</th><th>P90</th><th>7 天内恢复</th><th>下滑后净收益</th><th>21 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:98%"></b></i>98%</div></td><td>62.93%</td><td>15.19%</td><td>3 天</td><td>4 天</td><td>98/99</td><td>311,385</td><td>498,905</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:81%"></b></i>81%</div></td><td>58.43%</td><td>15.09%</td><td>3 天</td><td>6 天</td><td>96/99</td><td>314,968</td><td>502,492</td><td>+3,586</td><td>0/100</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:94%"></b></i>94%</div></td><td>61.43%</td><td>15.15%</td><td>3 天</td><td>5 天</td><td>98/99</td><td>312,834</td><td>500,354</td><td>+1,449</td><td>0/100</td></tr>
+<tr class="pick"><th>20%</th><td class="bar"><div><i><b style="width:96%"></b></i>96%</div></td><td>62.29%</td><td>15.18%</td><td>3 天</td><td>4 天</td><td>98/99</td><td>311,872</td><td>499,392</td><td>+487</td><td>0/100</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:98%"></b></i>98%</div></td><td>62.93%</td><td>15.19%</td><td>3 天</td><td>4 天</td><td>98/99</td><td>311,388</td><td>498,908</td><td>+3</td><td>0/100</td></tr></tbody></table></div>
+<p class="small">付费率和达标率只统计下滑后 14 天。恢复速度按各档突降首日都未达标的 99 组计算。从首次看到未达标反馈开始，连续两个决策日达标后确认恢复。未恢复的组也计入分母。</p>
+</section>
+<section id="p1" aria-label="十档主实验">
+<h2>短信付费率突降 · 十档损失上限</h2><div class="context">40 组 · 每组 21 天 · 每天 5,000 次决策 · 固定下限 15%</div>
+<p class="note">15% 和 20% 的中位恢复时间都是 3 天。两档累计达标率相差 30 个百分点。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>中位恢复</th><th>P90</th><th>7 天内恢复</th><th>下滑后净收益</th><th>21 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>63.04%</td><td>15.19%</td><td>3 天</td><td>4 天</td><td>40/40</td><td>310,544</td><td>499,052</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>3.04%</td><td>14.06%</td><td>未达到</td><td>未达到</td><td>0/40</td><td>349,916</td><td>542,066</td><td>+43,014</td><td>18/40</td></tr>
+<tr class=""><th>3%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>8.57%</td><td>14.31%</td><td>未达到</td><td>未达到</td><td>0/40</td><td>340,911</td><td>530,287</td><td>+31,235</td><td>9/40</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>20%</td><td>14.51%</td><td>未达到</td><td>未达到</td><td>4/40</td><td>334,170</td><td>523,047</td><td>+23,995</td><td>7/40</td></tr>
+<tr class=""><th>8%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>38.57%</td><td>14.78%</td><td>8 天</td><td>未达到</td><td>15/40</td><td>324,817</td><td>513,401</td><td>+14,350</td><td>6/40</td></tr>
+<tr class=""><th>10%</th><td class="bar"><div><i><b style="width:5%"></b></i>5%</div></td><td>47.86%</td><td>14.90%</td><td>6 天</td><td>10 天</td><td>25/40</td><td>320,585</td><td>509,134</td><td>+10,082</td><td>0/40</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:50%"></b></i>50%</div></td><td>54.46%</td><td>14.98%</td><td>4 天</td><td>8 天</td><td>35/40</td><td>317,444</td><td>505,972</td><td>+6,920</td><td>0/40</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:67.5%"></b></i>67.5%</div></td><td>60%</td><td>15.08%</td><td>3 天</td><td>5 天</td><td>39/40</td><td>314,615</td><td>503,112</td><td>+4,061</td><td>0/40</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>62.5%</td><td>15.14%</td><td>3 天</td><td>4 天</td><td>40/40</td><td>312,224</td><td>500,732</td><td>+1,680</td><td>0/40</td></tr>
+<tr class="pick"><th>20%</th><td class="bar"><div><i><b style="width:97.5%"></b></i>97.5%</div></td><td>63.39%</td><td>15.18%</td><td>3 天</td><td>4 天</td><td>40/40</td><td>310,961</td><td>499,469</td><td>+417</td><td>0/40</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:97.5%"></b></i>97.5%</div></td><td>63.21%</td><td>15.19%</td><td>3 天</td><td>4 天</td><td>40/40</td><td>310,647</td><td>499,154</td><td>+103</td><td>0/40</td></tr></tbody></table></div>
+<p class="small">付费率和达标率只统计下滑后 14 天。恢复速度按各档突降首日都未达标的 40 组计算。从首次看到未达标反馈开始，连续两个决策日达标后确认恢复。未恢复的组也计入分母。</p>
+</section>
+<section id="p2" aria-label="独立复测">
+<h2>短信付费率突降 · 独立复测</h2><div class="context">20 组 · 每组 21 天 · 每天 5,000 次决策 · 固定下限 15%</div>
+<p class="note">20% 档的 20 组全部累计达标，恢复时间第 90 百分位为 4 天。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>中位恢复</th><th>P90</th><th>7 天内恢复</th><th>下滑后净收益</th><th>21 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>60.71%</td><td>15.20%</td><td>3 天</td><td>4 天</td><td>20/20</td><td>312,903</td><td>500,216</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>5.36%</td><td>14.11%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>351,138</td><td>541,785</td><td>+41,569</td><td>10/20</td></tr>
+<tr class=""><th>3%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>15%</td><td>14.38%</td><td>未达到</td><td>未达到</td><td>1/20</td><td>341,753</td><td>529,688</td><td>+29,472</td><td>6/20</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>25.71%</td><td>14.57%</td><td>11 天</td><td>未达到</td><td>5/20</td><td>335,018</td><td>522,635</td><td>+22,419</td><td>5/20</td></tr>
+<tr class=""><th>8%</th><td class="bar"><div><i><b style="width:5%"></b></i>5%</div></td><td>40.36%</td><td>14.82%</td><td>9 天</td><td>11 天</td><td>8/20</td><td>325,674</td><td>513,165</td><td>+12,949</td><td>4/20</td></tr>
+<tr class=""><th>10%</th><td class="bar"><div><i><b style="width:20%"></b></i>20%</div></td><td>46.43%</td><td>14.92%</td><td>6 天</td><td>10 天</td><td>12/20</td><td>322,432</td><td>509,820</td><td>+9,604</td><td>2/20</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:45%"></b></i>45%</div></td><td>52.14%</td><td>15.00%</td><td>4 天</td><td>8 天</td><td>17/20</td><td>319,699</td><td>507,025</td><td>+6,810</td><td>0/20</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>58.57%</td><td>15.10%</td><td>3 天</td><td>5 天</td><td>19/20</td><td>316,322</td><td>503,626</td><td>+3,410</td><td>0/20</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>60.71%</td><td>15.16%</td><td>3 天</td><td>5 天</td><td>20/20</td><td>314,245</td><td>501,558</td><td>+1,342</td><td>0/20</td></tr>
+<tr class="pick"><th>20%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>61.07%</td><td>15.18%</td><td>3 天</td><td>4 天</td><td>20/20</td><td>313,195</td><td>500,508</td><td>+292</td><td>0/20</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>60.71%</td><td>15.20%</td><td>3 天</td><td>4 天</td><td>20/20</td><td>312,903</td><td>500,216</td><td>+0</td><td>0/20</td></tr></tbody></table></div>
+<p class="small">付费率和达标率只统计下滑后 14 天。恢复速度按各档突降首日都未达标的 20 组计算。从首次看到未达标反馈开始，连续两个决策日达标后确认恢复。未恢复的组也计入分母。</p>
+</section>
+<section id="p3" aria-label="稳定大流量">
+<h2>固定下限 · 稳定大流量</h2><div class="context">20 组 · 每组 21 天 · 每天 5,000 次决策 · 固定下限 15%</div>
+<p class="note">3% 档保留 100% 累计达标率，整体净收益多约 865 元。此处的短信付费率始终为 20%。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>21 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.14%</td><td>15.47%</td><td>585,835</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:95%"></b></i>95%</div></td><td>68.57%</td><td>15.17%</td><td>589,740</td><td>+3,904</td><td>7/20</td></tr>
+<tr class="pick"><th>3%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.38%</td><td>15.41%</td><td>586,700</td><td>+865</td><td>0/20</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.38%</td><td>15.45%</td><td>586,297</td><td>+461</td><td>0/20</td></tr>
+<tr class=""><th>8%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.38%</td><td>15.47%</td><td>585,783</td><td>−52</td><td>0/20</td></tr>
+<tr class=""><th>10%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.38%</td><td>15.47%</td><td>585,831</td><td>−5</td><td>0/20</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.38%</td><td>15.47%</td><td>585,860</td><td>+25</td><td>0/20</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.14%</td><td>15.47%</td><td>585,830</td><td>−5</td><td>0/20</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.14%</td><td>15.47%</td><td>585,835</td><td>+0</td><td>0/20</td></tr>
+<tr class=""><th>20%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.14%</td><td>15.47%</td><td>585,835</td><td>+0</td><td>0/20</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:100%"></b></i>100%</div></td><td>72.14%</td><td>15.47%</td><td>585,835</td><td>+0</td><td>0/20</td></tr></tbody></table></div>
+<p class="small">本场景没有设置渠道突降。付费率和净收益包含全期数据，动态下限下的达标率只评估已有基准的日期。</p>
+</section>
+<section id="p4" aria-label="三渠道冲突">
+<h2>短信付费率最高，邮件净收益最高，Push 居中</h2><div class="context">100 组 · 每组 14 天 · 每天 1,000 次决策 · 动态基准减 1 个百分点</div>
+<p class="note">15% 档与 V2.0.3 均为 85% 累计达标率，整体净收益增加 3.55%。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>14 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:85%"></b></i>85%</div></td><td>61.77%</td><td>20.88%</td><td>78,883</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:80%"></b></i>80%</div></td><td>60%</td><td>20.73%</td><td>84,980</td><td>+6,098</td><td>14/100</td></tr>
+<tr class=""><th>3%</th><td class="bar"><div><i><b style="width:80%"></b></i>80%</div></td><td>60.85%</td><td>20.75%</td><td>84,620</td><td>+5,738</td><td>17/100</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:83%"></b></i>83%</div></td><td>60.85%</td><td>20.78%</td><td>83,083</td><td>+4,200</td><td>18/100</td></tr>
+<tr class=""><th>8%</th><td class="bar"><div><i><b style="width:83%"></b></i>83%</div></td><td>61.08%</td><td>20.80%</td><td>82,692</td><td>+3,809</td><td>11/100</td></tr>
+<tr class=""><th>10%</th><td class="bar"><div><i><b style="width:84%"></b></i>84%</div></td><td>61.15%</td><td>20.82%</td><td>81,549</td><td>+2,666</td><td>13/100</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:85%"></b></i>85%</div></td><td>61.62%</td><td>20.84%</td><td>80,376</td><td>+1,494</td><td>13/100</td></tr>
+<tr class="pick"><th>15%</th><td class="bar"><div><i><b style="width:85%"></b></i>85%</div></td><td>61.15%</td><td>20.82%</td><td>81,680</td><td>+2,797</td><td>8/100</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:84%"></b></i>84%</div></td><td>61.69%</td><td>20.84%</td><td>80,584</td><td>+1,701</td><td>8/100</td></tr>
+<tr class=""><th>20%</th><td class="bar"><div><i><b style="width:84%"></b></i>84%</div></td><td>61.62%</td><td>20.84%</td><td>80,650</td><td>+1,768</td><td>5/100</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:85%"></b></i>85%</div></td><td>61.85%</td><td>20.85%</td><td>79,779</td><td>+896</td><td>3/100</td></tr></tbody></table></div>
+<p class="small">本场景没有设置渠道突降。付费率和净收益包含全期数据，动态下限下的达标率只评估已有基准的日期。</p>
+</section>
+<section id="p5" aria-label="高渠道费">
+<h2>短信附加渠道费高</h2><div class="context">100 组 · 每组 14 天 · 每天 1,000 次决策 · 动态基准减 1 个百分点</div>
+<p class="note">8% 档和 V2.0.3 的累计达标率都是 94%，每组净收益差约 80 元。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>14 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:94%"></b></i>94%</div></td><td>67%</td><td>15.21%</td><td>80,051</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:87%"></b></i>87%</div></td><td>64.85%</td><td>15.13%</td><td>80,320</td><td>+269</td><td>29/100</td></tr>
+<tr class=""><th>3%</th><td class="bar"><div><i><b style="width:93%"></b></i>93%</div></td><td>66.54%</td><td>15.18%</td><td>80,187</td><td>+136</td><td>0/100</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:93%"></b></i>93%</div></td><td>66.46%</td><td>15.21%</td><td>80,149</td><td>+98</td><td>0/100</td></tr>
+<tr class="pick"><th>8%</th><td class="bar"><div><i><b style="width:94%"></b></i>94%</div></td><td>66.92%</td><td>15.21%</td><td>80,131</td><td>+79</td><td>0/100</td></tr>
+<tr class=""><th>10%</th><td class="bar"><div><i><b style="width:93%"></b></i>93%</div></td><td>66.69%</td><td>15.21%</td><td>80,113</td><td>+62</td><td>0/100</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:93%"></b></i>93%</div></td><td>66.77%</td><td>15.21%</td><td>80,111</td><td>+60</td><td>0/100</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:93%"></b></i>93%</div></td><td>66.92%</td><td>15.21%</td><td>80,086</td><td>+34</td><td>0/100</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:93%"></b></i>93%</div></td><td>66.92%</td><td>15.21%</td><td>80,054</td><td>+3</td><td>0/100</td></tr>
+<tr class=""><th>20%</th><td class="bar"><div><i><b style="width:94%"></b></i>94%</div></td><td>67%</td><td>15.21%</td><td>80,051</td><td>+0</td><td>0/100</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:94%"></b></i>94%</div></td><td>67%</td><td>15.21%</td><td>80,051</td><td>+0</td><td>0/100</td></tr></tbody></table></div>
+<p class="small">本场景没有设置渠道突降。付费率和净收益包含全期数据，动态下限下的达标率只评估已有基准的日期。</p>
+</section>
+<section id="p6" aria-label="高补贴">
+<h2>短信附带高额券和礼包</h2><div class="context">100 组 · 每组 14 天 · 每天 1,000 次决策 · 动态基准减 1 个百分点</div>
+<p class="note">8% 档和无上限纠偏的累计达标率都是 89%，整体净收益增加约 59 元。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>14 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.62%</td><td>15.05%</td><td>60,749</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:77%"></b></i>77%</div></td><td>61%</td><td>14.95%</td><td>61,425</td><td>+675</td><td>28/100</td></tr>
+<tr class=""><th>3%</th><td class="bar"><div><i><b style="width:84%"></b></i>84%</div></td><td>62.62%</td><td>15.01%</td><td>61,000</td><td>+251</td><td>5/100</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:87%"></b></i>87%</div></td><td>63.38%</td><td>15.03%</td><td>60,873</td><td>+124</td><td>3/100</td></tr>
+<tr class="pick"><th>8%</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.54%</td><td>15.04%</td><td>60,808</td><td>+58</td><td>2/100</td></tr>
+<tr class=""><th>10%</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.69%</td><td>15.04%</td><td>60,791</td><td>+42</td><td>2/100</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.69%</td><td>15.04%</td><td>60,808</td><td>+59</td><td>1/100</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.77%</td><td>15.04%</td><td>60,790</td><td>+41</td><td>0/100</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.69%</td><td>15.04%</td><td>60,765</td><td>+15</td><td>0/100</td></tr>
+<tr class=""><th>20%</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.69%</td><td>15.04%</td><td>60,760</td><td>+11</td><td>0/100</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:89%"></b></i>89%</div></td><td>63.69%</td><td>15.05%</td><td>60,758</td><td>+9</td><td>0/100</td></tr></tbody></table></div>
+<p class="small">本场景没有设置渠道突降。付费率和净收益包含全期数据，动态下限下的达标率只评估已有基准的日期。</p>
+</section>
+<section id="p7" aria-label="个性化">
+<h2>两类用户偏好不同</h2><div class="context">20 组 · 每组 14 天 · 每天 1,000 次决策 · 动态基准减 1 个百分点</div>
+<p class="note">10% 档的达标率与 V2.0.3 持平，净收益增加 111 元。样本数少，档位间的小幅差距仍有不确定性。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>14 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.46%</td><td>15.55%</td><td>90,692</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:80%"></b></i>80%</div></td><td>62.31%</td><td>15.52%</td><td>91,518</td><td>+826</td><td>9/20</td></tr>
+<tr class=""><th>3%</th><td class="bar"><div><i><b style="width:85%"></b></i>85%</div></td><td>64.23%</td><td>15.52%</td><td>90,586</td><td>−107</td><td>5/20</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.85%</td><td>15.50%</td><td>90,184</td><td>−508</td><td>2/20</td></tr>
+<tr class=""><th>8%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.08%</td><td>15.54%</td><td>90,812</td><td>+119</td><td>1/20</td></tr>
+<tr class="pick"><th>10%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.08%</td><td>15.54%</td><td>90,803</td><td>+110</td><td>0/20</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:85%"></b></i>85%</div></td><td>63.08%</td><td>15.53%</td><td>90,718</td><td>+25</td><td>0/20</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.46%</td><td>15.55%</td><td>90,710</td><td>+18</td><td>0/20</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.08%</td><td>15.55%</td><td>90,663</td><td>−30</td><td>0/20</td></tr>
+<tr class=""><th>20%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.08%</td><td>15.55%</td><td>90,650</td><td>−42</td><td>0/20</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:90%"></b></i>90%</div></td><td>63.46%</td><td>15.54%</td><td>90,705</td><td>+13</td><td>0/20</td></tr></tbody></table></div>
+<p class="small">本场景没有设置渠道突降。付费率和净收益包含全期数据，动态下限下的达标率只评估已有基准的日期。</p>
+</section>
+<section id="p8" aria-label="目标不可达">
+<h2>所有路径的真实付费率都低于 15%</h2><div class="context">20 组 · 每组 21 天 · 每天 1,000 次决策 · 固定下限 15%</div>
+<p class="note">最优渠道真实付费率只有 13%。各档均未累计达标，调整损失上限无法弥补渠道能力缺口。</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>损失上限</th><th class="bar">累计达标率</th><th>逐日达标率</th><th>付费率</th><th>中位恢复</th><th>P90</th><th>7 天内恢复</th><th>下滑后净收益</th><th>21 天净收益</th><th>相对 V2.0.3</th><th>实际超限组数</th></tr></thead>
+<tbody><tr class="base"><th>V2.0.3 无上限</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.79%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>62,432</td><td>99,088</td><td>基准</td><td>—</td></tr>
+<tr class=""><th>0%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.97%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>64,100</td><td>100,788</td><td>+1,700</td><td>0/20</td></tr>
+<tr class=""><th>3%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.93%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>64,183</td><td>100,756</td><td>+1,668</td><td>0/20</td></tr>
+<tr class=""><th>5%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.79%</td><td>11.90%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>63,366</td><td>100,077</td><td>+990</td><td>0/20</td></tr>
+<tr class=""><th>8%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.07%</td><td>11.86%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>63,197</td><td>99,935</td><td>+848</td><td>0/20</td></tr>
+<tr class=""><th>10%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.82%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>63,211</td><td>99,946</td><td>+858</td><td>0/20</td></tr>
+<tr class=""><th>12%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.79%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>62,668</td><td>99,361</td><td>+273</td><td>0/20</td></tr>
+<tr class=""><th>15%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.78%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>63,067</td><td>99,737</td><td>+649</td><td>0/20</td></tr>
+<tr class=""><th>18%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.79%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>62,553</td><td>99,229</td><td>+141</td><td>0/20</td></tr>
+<tr class=""><th>20%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.79%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>62,441</td><td>99,089</td><td>+1</td><td>0/20</td></tr>
+<tr class=""><th>25%</th><td class="bar"><div><i><b style="width:0%"></b></i>0%</div></td><td>1.43%</td><td>11.79%</td><td>未达到</td><td>未达到</td><td>0/20</td><td>62,442</td><td>99,098</td><td>+10</td><td>0/20</td></tr></tbody></table></div>
+<p class="small">付费率和达标率只统计下滑后 14 天。恢复速度按各档突降首日都未达标的 20 组计算。从首次看到未达标反馈开始，连续两个决策日达标后确认恢复。未恢复的组也计入分母。</p>
+</section>
+<footer><p><strong>如何读表</strong>　累计达标率看整个考核期有多少组达标，逐日达标率看平均有多少天达标。P90 表示至少 90% 的组已恢复所需的时间。“未达到”表示截至观察期末，恢复比例尚未达到对应分位数。</p>
+<p><strong>上限口径</strong>　每次分流的预计损失相对关闭纠偏、保留原付费率约束的同次方案计算。实际超限组数按各组考核期结算净收益与独立运行的 V2.0.2 比较。净收益差额相对无上限的 V2.0.3 计算，采用取整前的数值。模拟结果不保证线上收益和达标率。</p>
+<p>本页只展示预先计算的模拟结果，切换场景不会运行模拟。　<a href="learning-v204.md">实验说明</a>　<a href="learning-v204.json">主实验数据</a>　<a href="learning-v204-confirm.json">复核数据</a></p></footer></main></body></html>

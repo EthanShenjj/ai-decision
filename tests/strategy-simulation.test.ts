@@ -137,3 +137,58 @@ test('offline conversation keeps simulation data separate from live input and ha
       next.simulation?.compare === 'initial',
   )
 })
+
+test('offline comparisons apply every requested edit without changing unrelated settings', async () => {
+  const s = new Store('simulation', ':memory:')
+  const population = { kind: 'sample', size: 1000, active: true }
+  const initial = await planStrategy(s, {
+    message: '召回7天未登录的玩家，Push或短信，观察72小时，每人每周最多2次，短信日预算5元，每条5分',
+    population,
+  })
+  assert.ok('plan' in initial)
+  const previous = initial.plan
+  const edit = async (message: string) => {
+    const reply = await planStrategy(s, { previous, population, message })
+    assert.ok('plan' in reply, JSON.stringify(reply))
+    return reply
+  }
+  const combined = await edit('短信预算减半，窗口改为48小时，和上版比较')
+  assert.equal(combined.plan.hours, 48)
+  assert.equal(combined.plan.rules?.budgets[0].dailyCents, 250)
+  assert.equal(combined.simulation?.compare, 'previous')
+  const cap = await edit('取消频控，预算翻倍')
+  assert.equal(cap.plan.rules?.frequency, null)
+  assert.equal(cap.plan.rules?.budgets[0].dailyCents, 1000)
+  const removed = await edit('不要短信，比较覆盖')
+  assert.deepEqual(removed.plan.channels, ['push'])
+  assert.deepEqual(removed.plan.rules?.budgets, [])
+  const budget = await edit('把短信预算改为 10 元，和上版比较')
+  assert.equal(budget.plan.rules?.budgets[0].dailyCents, 1000)
+  assert.equal(budget.plan.rules?.budgets[0].unitCents, 5)
+  const cancelled = await edit('取消短信预算，与初版对比')
+  assert.deepEqual(cancelled.plan.channels, previous.channels)
+  assert.deepEqual(cancelled.plan.rules?.budgets, [])
+  const weekly = await planStrategy(s, { previous, population, message: '改成短信每周预算100元' })
+  assert.ok('question' in weekly && weekly.question.includes('日预算'))
+  const clarified = await planStrategy(s, {
+    previous,
+    population,
+    pending: [{ message: '改成短信每周预算100元', reply: weekly.question }],
+    message: '改成每天预算10元',
+  })
+  assert.ok('plan' in clarified && clarified.plan.rules?.budgets[0].dailyCents === 1000)
+  const freq = await edit('每人近 2 天触达不超过 2 次')
+  assert.equal(freq.plan.hours, 72)
+  assert.deepEqual(freq.plan.rules?.frequency, { hours: 48, max: 2 })
+  const rerun = await edit('改成CSV批量，用500名模拟用户试算')
+  assert.equal(rerun.plan.input, 'csv')
+  assert.equal(rerun.simulation?.source, 'sample')
+  assert.equal(rerun.simulation?.size, 500)
+  const uploaded = await edit('改为48小时，用上传的 CSV 做对比')
+  assert.equal(uploaded.plan.input, 'hermes')
+  assert.equal(uploaded.simulation?.source, 'csv')
+  assert.equal(uploaded.plan.hours, 48)
+  assert.equal((await edit('用 CSV 批量试算')).simulation?.source, 'csv')
+  assert.deepEqual(previous.rules?.frequency, { hours: 168, max: 2 })
+  assert.equal(previous.rules?.budgets[0].dailyCents, 500)
+})

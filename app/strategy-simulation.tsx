@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowDownToLine, Users, FileSpreadsheet } from 'lucide-react'
-import { DomainError } from '@/lib/domain'
+import { DomainError, anchorNames } from '@/lib/domain'
 import { conditionLabel } from '@/lib/constraints'
 import {
   fileLimit,
@@ -260,9 +260,23 @@ function description(p: Plan) {
         '，单次 ' +
         money(b.unitCents),
     ) ?? []),
-    p.channels.map((id) => names[id]).join(' / '),
+    p.channels
+      .map(
+        (id) =>
+          names[id] +
+          (p.attributionFrom?.[id] ? '（' + anchorNames[p.attributionFrom[id]] + '起算）' : ''),
+      )
+      .join(' / '),
     p.algorithm === 'thompson' ? '全局流量分配' : '个性化选路（' + p.features.join('、') + '）',
-    p.hours + ' 小时内 ' + p.event,
+    p.attributionHours
+      ? p.event +
+        ' · 默认 ' +
+        p.hours +
+        ' 小时，' +
+        Object.entries(p.attributionHours)
+          .map(([id, h]) => (names[id as keyof typeof names] ?? '不触达') + ' ' + h + ' 小时')
+          .join('、')
+      : p.hours + ' 小时内 ' + p.event,
   ].join(' · ')
 }
 export function SimulationPanel({

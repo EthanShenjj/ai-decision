@@ -1,6 +1,12 @@
+import { GuardEditor, GuardDecision } from './pay-guard'
+import { UpliftEditor, UpliftDecision } from './uplift'
+import { jointVersion } from './v250'
+import { CostEditor, breakdown } from './profit'
 import { RuleEditor, RuleSummary } from './constraints'
+import { MonitorEditor } from './monitoring'
+import { statusNames } from '@/lib/drift'
 import { useState, useEffect } from 'react'
-import { DecisionPicker } from './path-modes'
+import { DecisionPicker, objectiveLabel } from './path-modes'
 import { audiencePolicy, isLearningMode, journeyPolicy, modeNames, routeValue } from '@/lib/paths'
 import { Settings } from './models'
 import { Copy, ChevronRight } from 'lucide-react'
@@ -10,13 +16,24 @@ import {
   providers,
   example,
   format,
+  halfLifeDays,
   hour,
+  windowHours,
+  windowSummary,
+  upliftRequirement,
+  anchorNames,
+  type Anchor,
   percent,
+  defaultCapCents,
+  defaultDropBps,
+  money,
   template,
   type Policy,
   type Row,
   type Evaluation,
   type Draft,
+  type LearningPreview,
+  type WarmPreview,
   type Binding,
 } from '@/lib/domain'
 import { Modal, Select, Table, Tag, type Props } from './ui'
@@ -58,6 +75,9 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
     return (
       <div className="stack">
         <Tag>选中 {name(result.action)} · 无可执行触达路径</Tag>
+        {p.revenue?.uplift && (
+          <p>本次为强制跳过，不纳入增量决策的对照样本{p.revenue.payGuard && '和付费率约束评估'}。</p>
+        )}
         <RuleSummary p={p} usage={result.usage} />
         {Object.entries(result.excluded).map(([id, reason]) => (
           <p key={id}>
@@ -71,7 +91,9 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
     return (
       <div className="stack">
         <div className="row">
-          <Tag>选中 {name(result.action)}</Tag>
+          <Tag>
+            选中 {name(result.action)} · 归因 {windowHours(p, result.action)} 小时
+          </Tag>
           {providers[v.provider].name} · {result.model} · {v.ms} ms
         </div>
         <RuleSummary p={p} usage={result.usage} />
@@ -94,11 +116,47 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
   return (
     <div className="stack">
       <div className="row">
-        <Tag>选中 {name(result.action)}</Tag>
+        <Tag>
+          选中 {name(result.action)} · 归因 {windowHours(p, result.action)} 小时
+        </Tag>
         {modeNames[p.algorithm]} · {result.model} ·{' '}
-        {p.algorithm === 'random' ? '合格路径均匀抽取' : '合格路径中抽样分数最高'}
+        {result.uplift
+          ? result.uplift.exploring
+            ? '因果增量 · 随机探索'
+            : '因果增量 · 常规分配'
+          : result.probe
+            ? (result.probe.baseline === false ? '加速期新增探索' : '监测随机分配') +
+              ' · 入组 ' +
+              percent(result.probe.probability) +
+              ' · 组内 ' +
+              percent(result.probe.conditional) +
+              ' · 模型分数仅供参考'
+            : result.windowBalance
+              ? '仍有路径在等待反馈，未学习路径各保留等分份额，其他流量按已学习路径的分数分配'
+              : result.payPlan
+                ? '按净收益与付费率分流'
+                : result.scores.length === 1
+                  ? '唯一合格路径'
+                  : p.algorithm === 'random'
+                    ? '合格路径均匀抽取'
+                    : '合格路径中抽样分数最高'}
       </div>
       <RuleSummary p={p} usage={result.usage} />
+      <GuardDecision p={p} result={result} />
+      {result.touch && (
+        <div>
+          <strong>多触点快照 · 截至 {format(result.touch.asOf)}</strong>
+          <p>
+            近 {p.multiTouch?.lookbackHours} 小时共 {result.touch.count} 次，最近 24 小时内{' '}
+            {result.touch.recent24} 次。
+          </p>
+          {Object.entries(result.touch.channels).map(([channel, c]) => (
+            <p key={channel}>
+              {channel} · {c.count} 次 · 最近 {format(c.lastAt)} · 已确认响应 {c.responses} 次
+            </p>
+          ))}
+        </div>
+      )}
       {p.audienceSync ? (
         <p>
           分群预期　{result.action === 'no_action' ? '跳过，不加入分群' : name(result.action) + ' 分群'}
@@ -111,15 +169,56 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
           </code>
         </p>
       )}
-      <Table heads={['候选路径', '估计转化率', '本次抽样分数']}>
-        {result.scores.map((v) => (
-          <tr key={v.id}>
-            <td>{name(v.id)}</td>
-            <td>{v.mean === null ? '—' : percent(v.mean)}</td>
-            <td>{v.draw.toFixed(4)}</td>
-          </tr>
-        ))}
-      </Table>
+      {result.uplift ? (
+        <UpliftDecision p={p} result={result} />
+      ) : (
+        <>
+          {p.revenue && (
+            <p>
+              金额按每次决策上限 {money(p.revenue.capCents)}{' '}
+              估计。没有付费样本时使用上限的一半作为初始付费人均，仅用于探索。
+            </p>
+          )}
+          <Table
+            heads={[
+              '候选路径',
+              p.revenue ? '预计人均收入（封顶）' : '估计转化率',
+              ...(p.revenue?.costs ? ['预计成本', '预计净收益'] : []),
+              '本次抽样分数',
+            ]}
+          >
+            {result.scores.map((v) => (
+              <tr key={v.id}>
+                <td>{name(v.id)}</td>
+                <td>
+                  {p.revenue ? money(v.expectedCents) : v.mean === null ? '—' : percent(v.mean)}
+                  {v.payRate !== undefined && (
+                    <small>
+                      付费率 {percent(v.payRate)} · 付费人均 {money(v.payerCents)}
+                    </small>
+                  )}
+                  {v.reliability !== undefined && (
+                    <small>已计入执行成功率 {percent(v.reliability)}</small>
+                  )}
+                </td>
+                {p.revenue?.costs && (
+                  <>
+                    <td>
+                      {money(v.expectedCosts?.totalCents)}
+                      {v.expectedCosts && <small>{breakdown(v.expectedCosts)}</small>}
+                      {v.billRate !== undefined && v.billRate < 1 && (
+                        <small>预计触达计费率 {percent(v.billRate)}</small>
+                      )}
+                    </td>
+                    <td>{money(v.netCents)}</td>
+                  </>
+                )}
+                <td>{p.revenue ? money(v.draw * p.revenue.capCents) : v.draw.toFixed(4)}</td>
+              </tr>
+            ))}
+          </Table>
+        </>
+      )}
       {Object.entries(result.excluded).map(([a, r]) => (
         <p key={a}>
           {name(a)} 已过滤 · {r}
@@ -141,7 +240,35 @@ export default function Strategies(
     [sample, set] = useState<Row>({}),
     [result, show] = useState<Evaluation>()
   const p = draft?.config ?? template
+  const upliftIssue = p.revenue?.uplift && upliftRequirement(p)
+  const unifiedWindow = !!p.revenue?.uplift && !p.revenue.uplift.v250?.integrated
+  const [impact, setImpact] = useState<LearningPreview>()
+  const [warm, setWarm] = useState<WarmPreview>()
+  async function previewWarm() {
+    busy(true)
+    setWarm(await post<WarmPreview>('policies/' + p.id + '/warm-preview', { config: p }, '', false))
+    busy(false)
+  }
+  const [stale, setStale] = useState(false)
+  const [action, setAction] = useState<'reset' | 'restore'>('reset')
+  const [reason, setReason] = useState('')
+  const [confirmed, confirm] = useState(false)
   const [trying, busy] = useState(false)
+  const preview = async () => {
+    busy(true)
+    const result = await post<LearningPreview>(
+      'policies/' + p.id + '/learning-preview',
+      { config: p },
+      '',
+      false,
+    )
+    setImpact(result)
+    setStale(false)
+    setAction('reset')
+    setReason('')
+    confirm(false)
+    busy(false)
+  }
   const attempt = async () => {
     busy(true)
     show(undefined)
@@ -150,6 +277,8 @@ export default function Strategies(
     busy(false)
   }
   function open(d: Draft) {
+    setImpact(undefined)
+    setWarm(undefined)
     edit(d)
     set(example(d.config))
     show(undefined)
@@ -193,7 +322,38 @@ export default function Strategies(
   }, [create, props.initial])
   const previous = s.bindings.findLast((b) => b.config.id === p.id)
   function change(patch: Partial<Policy>) {
+    setWarm(undefined)
     const config = { ...p, ...patch }
+    if (patch.actions && config.revenue?.costs) {
+      const actions = patch.actions
+      const costs = config.revenue.costs.flatMap((c) => {
+        const index = p.actions.findIndex((a) => a.id === c.action)
+        const action =
+          actions.find((a) => a.id === c.action)?.id ??
+          (actions.length === p.actions.length ? actions[index]?.id : undefined)
+        return action && action !== 'no_action' ? [{ ...c, action }] : []
+      })
+      config.revenue = { ...config.revenue, costs }
+    }
+    if (
+      !isLearningMode(config.algorithm) ||
+      config.audienceSync !== p.audienceSync ||
+      (patch.actions &&
+        patch.actions.map((a) => a.id).join('|') !== p.actions.map((a) => a.id).join('|'))
+    )
+      delete config.monitor
+    if (config.monitor?.autoAdapt && (config.learning !== 'recent' || config.algorithm !== 'thompson'))
+      config.monitor = { ...config.monitor, autoAdapt: false }
+    if (!isLearningMode(config.algorithm)) {
+      delete config.learning
+      delete config.warmStart
+      delete config.multiTouch
+      delete config.revenue
+      setImpact(undefined)
+    } else if (impact) {
+      setStale(true)
+      confirm(false)
+    }
     if (config.algorithm !== 'llm') delete config.llm
     else if (
       !patch.llm &&
@@ -233,7 +393,11 @@ export default function Strategies(
     if (publish) {
       const next = await post<Binding>(
         'policies/' + p.id + '/publish',
-        { revision: saved.revision, sample },
+        {
+          revision: saved.revision,
+          sample,
+          learningChange: impact ? { token: impact.token, action, reason } : undefined,
+        },
         '已发布新版本',
       )
       if (next) {
@@ -251,6 +415,7 @@ export default function Strategies(
         {s.drafts.map((d) => {
           const q = d.config,
             b = s.bindings.findLast((v) => v.config.id === q.id),
+            status = b && s.monitorStatus?.[b.id],
             active = b && b.end > s.now
           return (
             <tr key={q.id}>
@@ -261,13 +426,28 @@ export default function Strategies(
               <td>{q.audienceSync ? 'TA 分群' : q.mode === 'batch' ? '批量' : '实时'}</td>
               <td>
                 <b>{modeNames[q.algorithm]}</b>
-                {isLearningMode(q.algorithm) && <small>{algos[q.algorithm]}</small>}
+                {isLearningMode(q.algorithm) && (
+                  <small>
+                    {q.revenue?.uplift?.v250
+                      ? jointVersion(q.revenue.uplift.v250) + ' 联合决策'
+                      : q.revenue?.uplift
+                        ? '因果增量决策'
+                        : algos[q.algorithm]}
+                  </small>
+                )}
                 {q.algorithm === 'llm' && (
                   <small>{s.connections.find((c) => c.id === q.llm?.connection)?.model}</small>
                 )}
               </td>
               <td>
-                {q.event} · {q.hours} h
+                {q.event} · {windowSummary(q)}
+                {q.revenue?.payGuard
+                  ? q.revenue.uplift
+                    ? ' · 增量净收益与付费率'
+                    : ' · 组合指标'
+                  : q.revenue?.costs
+                    ? ' · 优化净收益'
+                    : q.revenue && ' · 优化付费金额'}
               </td>
               <td>{b ? 'V' + b.version + ' / ' + b.config.run : '—'}</td>
               <td>
@@ -291,6 +471,17 @@ export default function Strategies(
                             : '待绑定'}
                 </Tag>
                 {b && d.revision > b.revision && <small>有未发布修改</small>}
+                {b && status && ['warning', 'confirmed', 'quality', 'decline'].includes(status) && (
+                  <button
+                    className="text danger"
+                    onClick={() => {
+                      select(b.id)
+                      go(0)
+                    }}
+                  >
+                    {statusNames[status]}
+                  </button>
+                )}
               </td>
               <td>{b ? format(b.sync?.at ?? s.lastCalls[b.id]) : '—'}</td>
               <td>
@@ -356,6 +547,7 @@ export default function Strategies(
                 </div>
               )}
               {step !== 1 && <RuleSummary p={p} />}
+              {upliftIssue && <p role="alert">{upliftIssue}。可在「转化目标」调整因果增量设置。</p>}
               {step !== 0 && <h3>{steps[step]}</h3>}
               {step === 0 ? (
                 <>
@@ -420,13 +612,103 @@ export default function Strategies(
                       </label>
                     ))}
                   {input('event', '目标事件')}
+                  {isLearningMode(p.algorithm) && (
+                    <>
+                      <label>
+                        优化目标
+                        <Select
+                          label="优化目标"
+                          value={
+                            p.revenue?.payGuard
+                              ? 'combined'
+                              : p.revenue?.costs
+                                ? 'net'
+                                : p.revenue
+                                  ? 'amount'
+                                  : 'conversion'
+                          }
+                          options={{
+                            conversion: '转化率',
+                            amount: '付费金额（连续奖励）',
+                            net: '净收益（收入减成本）',
+                            combined: '组合指标（净收益与付费率）',
+                          }}
+                          onChange={(v) =>
+                            change({
+                              revenue:
+                                v === 'conversion'
+                                  ? undefined
+                                  : {
+                                      capCents: p.revenue?.capCents ?? defaultCapCents,
+                                      ...((v === 'net' || v === 'combined') && {
+                                        costs: p.revenue?.costs ?? [],
+                                        uplift: p.revenue?.uplift,
+                                      }),
+                                      ...(v === 'combined' && {
+                                        payGuard: p.revenue?.payGuard ?? { maxDropBps: defaultDropBps },
+                                      }),
+                                    },
+                            })
+                          }
+                        />
+                      </label>
+                      {p.revenue && (
+                        <>
+                          <label>
+                            每次决策的训练金额上限（分）
+                            <input
+                              type="number"
+                              min={1}
+                              step={1}
+                              max={1000000000}
+                              value={p.revenue.capCents}
+                              onChange={(e) =>
+                                change({ revenue: { ...p.revenue!, capCents: Number(e.target.value) } })
+                              }
+                            />
+                          </label>
+                          <p>
+                            请将目标事件设为实际支付事件，在事件反馈里提供
+                            amount_cents（整数分）。同一决策窗口内的多笔付款合计后按{' '}
+                            {money(p.revenue.capCents)}{' '}
+                            封顶训练，收入报表保留全额。仅调整付费率约束可沿用相同成本和口径的历史样本。
+                          </p>
+                          {p.revenue.payGuard && (
+                            <GuardEditor
+                              guard={p.revenue.payGuard}
+                              incremental={!!p.revenue.uplift}
+                              set={(payGuard) => change({ revenue: { ...p.revenue!, payGuard } })}
+                            />
+                          )}
+                          {p.revenue.costs && (
+                            <UpliftEditor
+                              p={p}
+                              sources={s.bindings
+                                .filter((b) => b.config.revenue?.uplift)
+                                .map((b) => b.config)}
+                              set={(uplift) => change({ revenue: { ...p.revenue!, uplift } })}
+                            />
+                          )}
+                          {p.monitor && <p>路径预警和自动适应仍以付费率变化为依据。</p>}
+                        </>
+                      )}
+                    </>
+                  )}
                   {input('hours', '观察窗口（小时）', true)}
                   <RuleEditor p={p} set={(rules) => change({ rules })} />
+                  <CostEditor p={p} set={(costs) => change({ revenue: { ...p.revenue!, costs } })} />
                   {input('source', '数据源')}
                   {input('population', '覆盖人群')}
                   <p>
-                    首次生效后至少发生一次即记 1。示例窗口从 {format(s.now)} 到{' '}
-                    {format(s.now + Math.min(8760, Math.max(0, p.hours)) * hour)}，不含终点。
+                    {unifiedWindow
+                      ? '当前版本要求统一归因时长。V2.6.2 及以上版本支持分路径设置。'
+                      : '可在「候选路径」单独设置归因时长。'}
+                    {p.revenue?.uplift?.v250?.adaptive &&
+                      '当关联订单与不触达对照充分时，可在配置时长内缩短未关联订单的渠道归因窗口。原结算窗口保持不变。'}
+                    {!p.revenue && '窗口内至少发生一次即记 1。'}
+                    默认窗口从 {format(s.now)} 到{' '}
+                    {format(s.now + Math.min(8760, Math.max(0, p.hours)) * hour)}
+                    ，不含终点。
                   </p>
                 </>
               ) : step === 2 ? (
@@ -479,7 +761,12 @@ export default function Strategies(
                       change({
                         actions: [
                           ...p.actions,
-                          { id: 'action_' + p.actions.length, name: '新路径', condition: '' },
+                          {
+                            id: 'action_' + p.actions.length,
+                            name: '新路径',
+                            condition: '',
+                            ...(p.multiTouch ? { attributionFrom: 'delivered' as const } : {}),
+                          },
                         ],
                       })
                     }
@@ -491,6 +778,138 @@ export default function Strategies(
                       ? '只有两条渠道均不具备资格时才记为 no_action，不创建对应分群。'
                       : '条件字段须为真。no_action 表示模型主动选择不触达。'}
                   </p>
+                  <strong>分路径归因窗口</strong>
+                  {unifiedWindow ? (
+                    <p>
+                      所有路径统一从决策生效时起算。请在「转化目标」调整观察窗口，清空下方已有的路径时长即可跟随默认值。
+                    </p>
+                  ) : (
+                    isLearningMode(p.algorithm) && (
+                      <>
+                        <label className="row">
+                          <input
+                            type="checkbox"
+                            checked={!!p.multiTouch}
+                            onChange={(e) =>
+                              change(
+                                e.target.checked
+                                  ? {
+                                      multiTouch: { lookbackHours: 168 },
+                                      actions: p.actions.map((a) =>
+                                        a.id !== 'no_action' &&
+                                        (a.attributionFrom ?? 'decision') === 'decision'
+                                          ? { ...a, attributionFrom: 'delivered' as const }
+                                          : a,
+                                      ),
+                                    }
+                                  : { multiTouch: undefined },
+                              )
+                            }
+                          />
+                          启用多触点上下文
+                        </label>
+                        {p.multiTouch && (
+                          <>
+                            <label>
+                              触达回看时长（小时）
+                              <input
+                                type="number"
+                                min={1}
+                                max={720}
+                                step={1}
+                                value={p.multiTouch.lookbackHours}
+                                onChange={(e) =>
+                                  change({ multiTouch: { lookbackHours: Number(e.target.value) } })
+                                }
+                              />
+                            </label>
+                            <p>
+                              同一数据源和身份下跨画布读取渠道回执。原先按决策起算的触达路径已切换为实际送达，也可选择实际发送。关闭后保留归因起点。
+                            </p>
+                            <p>
+                              同一人群内的重叠转化优先按决策编号归因，否则归给最后一次触达。其余辅助触达不参与训练。更改回看时长或渠道标识会开启新的学习周期。
+                            </p>
+                          </>
+                        )}
+                      </>
+                    )
+                  )}
+                  {!unifiedWindow && (
+                    <p>
+                      {!p.multiTouch && '默认从决策生效起算。'}
+                      选择实际发送或送达后，需在「事件反馈」导入对应的渠道回执。未收到回执的用户暂不结算。
+                    </p>
+                  )}
+                  <p>
+                    留空沿用默认的 {p.hours}{' '}
+                    小时。各路径独立结算，修改实际时长后会重新学习。窗口越短，越容易漏掉延迟转化。
+                  </p>
+                  <div className="fields">
+                    {p.actions.map((a, i) =>
+                      p.audienceSync && a.id === 'no_action' ? null : (
+                        <div key={i} className="stack">
+                          <label>
+                            {a.name} 归因窗口（小时）
+                            <input
+                              type="number"
+                              min={1}
+                              max={8760}
+                              step={1}
+                              placeholder={String(p.hours)}
+                              value={a.attributionHours ?? ''}
+                              onChange={(e) => {
+                                const v = e.target.value
+                                change({
+                                  actions: p.actions.map((q, j) =>
+                                    i === j
+                                      ? { ...q, attributionHours: v === '' ? undefined : Number(v) }
+                                      : q,
+                                  ),
+                                })
+                              }}
+                            />
+                          </label>
+                          {a.id !== 'no_action' && !unifiedWindow && (
+                            <label>
+                              {a.name} 归因起点
+                              <Select
+                                label={a.name + ' 归因起点'}
+                                options={
+                                  p.multiTouch
+                                    ? { sent: anchorNames.sent, delivered: anchorNames.delivered }
+                                    : anchorNames
+                                }
+                                value={a.attributionFrom ?? 'decision'}
+                                onChange={(value) =>
+                                  change({
+                                    actions: p.actions.map((q, j) =>
+                                      i === j ? { ...q, attributionFrom: value as Anchor } : q,
+                                    ),
+                                  })
+                                }
+                              />
+                            </label>
+                          )}
+                          {p.multiTouch && a.id !== 'no_action' && (
+                            <label>
+                              {a.name} 渠道标识
+                              <input
+                                placeholder={a.id}
+                                value={a.channel ?? ''}
+                                onChange={(e) =>
+                                  change({
+                                    actions: p.actions.map((q, j) =>
+                                      i === j ? { ...q, channel: e.target.value || undefined } : q,
+                                    ),
+                                  })
+                                }
+                              />
+                            </label>
+                          )}
+                        </div>
+                      ),
+                    )}
+                  </div>
                 </>
               ) : step === 3 ? (
                 <>
@@ -505,6 +924,94 @@ export default function Strategies(
                     onChange={(algorithm) => change({ algorithm: algorithm as Policy['algorithm'] })}
                   />
                   {p.algorithm === 'llm' && <Settings p={p} s={s} post={post} change={change} />}
+                  {p.revenue?.uplift ? (
+                    <p>
+                      因果增量决策使用累计学习。
+                      {p.revenue.uplift.v250
+                        ? '可用枚举或布尔特征分群，并添加最多 6 个决策前已知的数值特征估计个体差异。'
+                        : p.revenue.uplift.individual
+                          ? '每个分群内，使用 1 至 6 个决策前已知的数值特征估计个体差异。'
+                          : '如需在分群内估计个体差异，请添加 1 至 6 个决策前已知的数值特征，再到「转化目标」开启「分群内个体增量」。'}
+                    </p>
+                  ) : (
+                    isLearningMode(p.algorithm) && (
+                      <>
+                        <label>
+                          历史学习方式
+                          <Select
+                            label="历史学习方式"
+                            value={p.learning ?? 'cumulative'}
+                            options={{ cumulative: '累计学习', recent: '近期优先' }}
+                            onChange={(v) => change({ learning: v as Policy['learning'] })}
+                          />
+                        </label>
+                        <p>
+                          {p.learning === 'recent'
+                            ? '按原决策时间计算，历史样本权重每 ' +
+                              halfLifeDays +
+                              ' 天减半。适合效果持续变化的策略，稳定期可能增加探索。'
+                            : '同一学习周期的兼容轮次等权训练。切换方式不会清空历史。'}
+                          {s.env === 'test' && '1772 专用共享模型仅支持累计学习，不能开启监测。'}
+                        </p>
+                        <label className="row">
+                          <input
+                            type="checkbox"
+                            checked={!!p.warmStart}
+                            onChange={(e) => change({ warmStart: e.target.checked ? {} : undefined })}
+                          />
+                          智能冷启动（借用其他画布的历史）
+                        </label>
+                        {p.warmStart && (
+                          <>
+                            <label>
+                              预热来源
+                              <Select
+                                label="预热来源"
+                                value={p.warmStart.from ?? ''}
+                                options={{
+                                  '': '自动匹配相似策略',
+                                  ...Object.fromEntries(
+                                    s.bindings
+                                      .filter(
+                                        (b) =>
+                                          b.config.id !== p.id && isLearningMode(b.config.algorithm),
+                                      )
+                                      .map((b) => [b.config.id, b.config.name + ' · ' + b.config.id]),
+                                  ),
+                                }}
+                                onChange={(from) => change({ warmStart: from ? { from } : {} })}
+                              />
+                            </label>
+                            <p>
+                              仅在新学习周期启动时借用兼容历史。每条路径至少需要 20 名有效用户。最多借用
+                              28 个成熟日，积累 400
+                              条有效反馈后仅用本策略数据。受众或优惠变化时，旧偏好可能降低转化。
+                            </p>
+                            <button disabled={trying} onClick={previewWarm}>
+                              检查预热来源
+                            </button>
+                            {warm && (
+                              <p role="status">
+                                {warm.message}
+                                {warm.source &&
+                                  ' 来源为 ' +
+                                    warm.source.name +
+                                    '（' +
+                                    warm.source.policy +
+                                    '），初始有效样本 ' +
+                                    warm.source.count +
+                                    ' 条。'}
+                                {warm.weight !== undefined &&
+                                  ' 预热等效样本 ' + warm.weight.toFixed(1) + ' 条。'}
+                                最终匹配以发布时为准。
+                              </p>
+                            )}
+                          </>
+                        )}
+                        <MonitorEditor p={p} change={change} post={post} />
+                      </>
+                    )
+                  )}
                   {p.algorithm === 'thompson' && (
                     <p>仅使用候选路径引用的资格条件。其他字段保留在配置中，调用时可省略。</p>
                   )}
@@ -589,6 +1096,13 @@ export default function Strategies(
               ) : (
                 <>
                   {input('run', '轮次 ID')}
+                  <p>归因窗口 · {windowSummary(p)}</p>
+                  {p.revenue && (
+                    <p>
+                      {objectiveLabel(p.revenue)} · 目标事件 {p.event} · 每次决策训练上限{' '}
+                      {money(p.revenue.capCents)} · 反馈需含 amount_cents
+                    </p>
+                  )}
                   {input('validHours', '有效时长（小时）', true)}
                   {input('identity', '玩家标识字段')}
                   <Select
@@ -630,6 +1144,103 @@ export default function Strategies(
                         .join('、') || '0 个字段'}
                     </p>
                   )}
+                  {isLearningMode(p.algorithm) && (
+                    <div className="stack">
+                      <strong>
+                        {p.learning === 'recent'
+                          ? '近期优先 · 半衰期 ' + halfLifeDays + ' 天'
+                          : '累计学习'}
+                      </strong>
+                      {p.multiTouch && (
+                        <p>多触点上下文 · 回看 {p.multiTouch.lookbackHours} 小时 · 需要执行回执</p>
+                      )}
+                      {p.warmStart && (
+                        <p>
+                          {impact
+                            ? '调整学习起点将跳过跨画布预热。'
+                            : '已开启智能冷启动。' +
+                              (warm?.message ?? '发布时将检查兼容历史。') +
+                              (warm?.source ? ' 来源 ' + warm.source.policy + '。' : '')}
+                        </p>
+                      )}
+                      {p.monitor && (
+                        <p>
+                          发布后为 {p.monitor.pair.join(' / ')} 启用预警。固定候选集内 2%
+                          的新决策随机分配，每日最多 {p.monitor.dailyLimit} 人次。
+                          {p.monitor.autoAdapt &&
+                            '确认反转后最多 7 天提高至 8%，同期半衰期缩短至 3.5 天。'}
+                        </p>
+                      )}
+                      {previous && !impact && (
+                        <>
+                          <p>默认沿用兼容历史。更换优惠或素材后，可在本轮从空模型开始。</p>
+                          <button disabled={trying} onClick={preview}>
+                            本轮重新学习或恢复历史
+                          </button>
+                        </>
+                      )}
+                      {impact && (
+                        <>
+                          <Select
+                            label="学习起点"
+                            value={action}
+                            options={
+                              impact.restore
+                                ? { reset: '本轮重新学习', restore: '恢复上一周期历史' }
+                                : { reset: '本轮重新学习' }
+                            }
+                            onChange={(v) => {
+                              setAction(v as typeof action)
+                              confirm(false)
+                            }}
+                          />
+                          <p>
+                            {action === 'reset'
+                              ? '不再继承 V' +
+                                impact.epoch +
+                                ' 起的 ' +
+                                impact.samples +
+                                ' 条训练样本和 ' +
+                                impact.observing +
+                                ' 条观察中决策。历史仍可查，旧反馈继续结算。'
+                              : '学习起点回到 V' +
+                                impact.restore?.epoch +
+                                '，额外纳入 ' +
+                                impact.restore?.samples +
+                                ' 条训练样本和 ' +
+                                impact.restore?.observing +
+                                ' 条观察中决策。'}
+                            数量截至 {format(impact.at)}，以发布时为准。本次设置不保存到草稿。
+                          </p>
+                          <label>
+                            调整原因
+                            <input
+                              value={reason}
+                              maxLength={160}
+                              onChange={(e) => {
+                                setReason(e.target.value)
+                                confirm(false)
+                              }}
+                            />
+                          </label>
+                          {stale && <p role="alert">配置已变化，请刷新预览后再确认。</p>}
+                          <label className="row">
+                            <input
+                              type="checkbox"
+                              disabled={stale}
+                              checked={confirmed}
+                              onChange={(e) => confirm(e.target.checked)}
+                            />
+                            确认从 {p.run} 起{action === 'reset' ? '重新学习' : '恢复历史'}
+                          </label>
+                          <div className="row">
+                            <button onClick={preview}>刷新预览</button>
+                            <button onClick={() => setImpact(undefined)}>取消调整</button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
                   <p>
                     发布后旧轮次停止新激活。
                     {p.audienceSync
@@ -650,7 +1261,7 @@ export default function Strategies(
                 }}
               />
               <button
-                disabled={trying || (p.algorithm === 'llm' && !p.llm?.confirmed)}
+                disabled={trying || !!upliftIssue || (p.algorithm === 'llm' && !p.llm?.confirmed)}
                 onClick={attempt}
               >
                 {trying ? '试算中…' : '单人试算'}
@@ -659,21 +1270,29 @@ export default function Strategies(
                 <Ranking result={result} p={p} />
               ) : (
                 <p>
-                  {p.algorithm === 'llm' ? '试算会实际调用所选模型。' : '试算使用冷启动模型。'}
+                  {p.algorithm === 'llm'
+                    ? '试算会实际调用所选模型。'
+                    : '草稿试算使用空模型，发布时再加载历史。'}
                   不写入路由，不参与训练。
                 </p>
               )}
             </div>
           </fieldset>
           <div className="between">
-            <button onClick={() => save()}>保存草稿</button>
+            <button disabled={!!upliftIssue} onClick={() => save()}>
+              保存草稿
+            </button>
             {step < 4 ? (
               <button className="primary" onClick={() => stepTo(step + 1)}>
                 下一步
                 <ChevronRight />
               </button>
             ) : (
-              <button className="primary" disabled={!result} onClick={() => save(true)}>
+              <button
+                className="primary"
+                disabled={!result || trying || (!!impact && (stale || !confirmed || !reason.trim()))}
+                onClick={() => save(true)}
+              >
                 发布策略
               </button>
             )}

@@ -1,0 +1,163 @@
+{
+  "budget": 0.1,
+  "usage": {
+    "cpuMs": 45594.17,
+    "elapsedMs": 455943.31645800004,
+    "cpuCores": 0.09999964546952621
+  },
+  "runs": 12,
+  "uniformN": 20000,
+  "probeRate": 0.02,
+  "ceiling": 2000,
+  "results": {
+    "stable": {
+      "v209": {
+        "net": 601012.7808333333,
+        "incremental": 431896.1141666666,
+        "pay": 0.15338888888888888,
+        "pass": 1,
+        "dailyPass": 0.7142857142857143,
+        "impossible": 0,
+        "correction": 0.08730158730158728,
+        "explored": 0.01987857142857143,
+        "noAction": 0.005018253968253968
+      },
+      "segment": {
+        "net": 646753.375,
+        "incremental": 477636.7083333333,
+        "pay": 0.12037857142857145,
+        "pass": 0,
+        "dailyPass": 0,
+        "impossible": 0,
+        "correction": 0,
+        "explored": 0,
+        "noAction": 0
+      },
+      "v210": {
+        "net": 595613.6616666665,
+        "incremental": 426496.99499999994,
+        "pay": 0.15449444444444446,
+        "pass": 1,
+        "dailyPass": 0.753968253968254,
+        "impossible": 0,
+        "correction": 0.21031746031746032,
+        "explored": 0.020012698412698413,
+        "noAction": 0.005028571428571428
+      },
+      "firstSeed": 2103000,
+      "seedStep": 10
+    },
+    "drop": {
+      "v209": {
+        "net": 510821.6683333333,
+        "incremental": 342787.50166666665,
+        "pay": 0.1528253968253968,
+        "pass": 1,
+        "dailyPass": 0.6944444444444445,
+        "impossible": 0.04365,
+        "correction": 0.5158730158730158,
+        "explored": 0.020005555555555558,
+        "noAction": 0.004929365079365079
+      },
+      "segment": {
+        "net": 643867.5833333334,
+        "incremental": 475833.4166666667,
+        "pay": 0.11982063492063492,
+        "pass": 0,
+        "dailyPass": 0,
+        "impossible": 0,
+        "correction": 0,
+        "explored": 0,
+        "noAction": 0
+      },
+      "v210": {
+        "net": 506760.67583333334,
+        "incremental": 338726.5091666667,
+        "pay": 0.1527047619047619,
+        "pass": 1,
+        "dailyPass": 0.6746031746031745,
+        "impossible": 0.023809523809523808,
+        "correction": 0.6507936507936508,
+        "explored": 0.0200531746031746,
+        "noAction": 0.005021428571428571
+      },
+      "firstSeed": 2104000,
+      "seedStep": 10
+    },
+    "base": {
+      "v209": {
+        "net": 211126.05833333332,
+        "incremental": 50299.05833333334,
+        "pay": 0.23609957667718817,
+        "pass": 1,
+        "dailyPass": 0.9404761904761906,
+        "impossible": 0.4812635496710782,
+        "correction": 0,
+        "explored": 0.020058118981301346,
+        "noAction": 0.13250395656835964
+      },
+      "segment": {
+        "net": 214474.12333333332,
+        "incremental": 53647.12333333333,
+        "pay": 0.2343145923378669,
+        "pass": 1,
+        "dailyPass": 0.9166666666666666,
+        "impossible": 0,
+        "correction": 0,
+        "explored": 0,
+        "noAction": 0.1655303328369912
+      },
+      "v210": {
+        "net": 181716.60333333336,
+        "incremental": 20889.60333333333,
+        "pay": 0.1933054503744439,
+        "pass": 0,
+        "dailyPass": 0.2380952380952381,
+        "impossible": 0.30995163747386983,
+        "correction": 0.13879976880247555,
+        "explored": 0.0201240994947921,
+        "noAction": 0.5630168117698855
+      },
+      "firstSeed": 2105000,
+      "seedStep": 10
+    },
+    "higher": {
+      "v209": {
+        "net": 204578.6425,
+        "incremental": 43672.97583333332,
+        "pay": 0.24164856860090747,
+        "pass": 1,
+        "dailyPass": 0.9464285714285716,
+        "impossible": 0.3922565319744539,
+        "correction": 0,
+        "explored": 0.019731789062626303,
+        "noAction": 0.1389857723000414
+      },
+      "segment": {
+        "net": 204755.07583333334,
+        "incremental": 43849.40916666666,
+        "pay": 0.24297034429523137,
+        "pass": 1,
+        "dailyPass": 0.9642857142857144,
+        "impossible": 0,
+        "correction": 0,
+        "explored": 0,
+        "noAction": 0.15294248238053001
+      },
+      "v210": {
+        "net": 184871.40666666665,
+        "incremental": 23965.74,
+        "pay": 0.19961770554193825,
+        "pass": 0,
+        "dailyPass": 0.2619047619047619,
+        "impossible": 0.290367827147142,
+        "correction": 0.13345862684305487,
+        "explored": 0.020164415458831794,
+        "noAction": 0.5582860186579338
+      },
+      "firstSeed": 2106000,
+      "seedStep": 10
+    }
+  },
+  "weighting": "raw inverse propensity before common overlap adjustment"
+}

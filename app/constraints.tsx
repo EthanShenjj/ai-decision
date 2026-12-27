@@ -5,6 +5,7 @@ import {
   conditionLabel,
   emptyRules,
   rulesActive,
+  sharedLimit,
   yuan,
   type Condition,
   type Rules,
@@ -13,8 +14,9 @@ import {
 import { Select } from './ui'
 
 export function RuleSummary({ p, usage }: { p: Policy; usage?: Usage }) {
-  const r = p.rules
-  if (!r || !rulesActive(r)) return null
+  const daily = sharedLimit(p)
+  if (daily == null && !rulesActive(p.rules)) return null
+  const r = p.rules ?? emptyRules()
   return (
     <div className="agent-brief">
       <strong>{usage ? '本次决策前的约束' : '决策约束'}</strong>
@@ -23,6 +25,17 @@ export function RuleSummary({ p, usage }: { p: Policy; usage?: Usage }) {
         <p>
           跨策略频控 · 每人近 {r.frequency.hours} 小时最多 {r.frequency.max} 次
           {usage && '，已有 ' + usage.contacts + ' 次'}
+        </p>
+      )}
+      {daily != null && (
+        <p>
+          跨渠道共享日预算 · {yuan(daily)}
+          {usage?.shared && (
+            <>
+              ，已预留 {yuan(usage.shared.spentCents)}，剩余{' '}
+              {yuan(Math.max(0, daily - usage.shared.spentCents))}
+            </>
+          )}
         </p>
       )}
       {r.budgets.map((b) => (

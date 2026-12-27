@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { metrics } from '../lib/metrics'
+import { filteredRecords, metrics } from '../lib/metrics'
 import { state } from '../lib/workspace'
 import { Store } from '../lib/store'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -154,6 +154,48 @@ test('mixed receipts preserve original ordinals, no fallback for missing, expire
     bad.rows.filter((r) => r.error).map((r) => r.line),
     [3, 4, 5],
   )
+})
+test('preflight catches expired and invalid timestamps before a batch becomes immutable', () => {
+  const { s, b } = setup(batch)
+  const input = [
+    { ...row('expired'), expires_at: iso(0) },
+    { ...row('invalid'), expires_at: false },
+    { ...row('ok'), expires_at: iso(1) },
+  ]
+  const preview = precompute(s, b, input, 'test', true)
+  assert.match(preview.rows[0].error!, /PRECOMPUTE_EXPIRED/)
+  assert.match(preview.rows[1].error!, /INVALID_TIME/)
+  assert.ok(preview.rows[2].eval)
+  assert.equal(s.all('batch').length, 0)
+  const stale = precompute(s, b, [input[2]], 'stale')
+  s.put('clock', 'time', at + hour)
+  assert.throws(() => bindBatch(s, b, stale.id, 1), /PRECOMPUTE_EXPIRED/)
+  assert.equal(binding(s, b.id).batch, undefined)
+  assert.equal(s.prediction(b.id, stale.id, 'ok'), undefined)
+})
+
+test('request filters use retry time while predictions and decisions retain their original date', async () => {
+  const { s, b } = setup(batch)
+  const data = precompute(s, b, [row('id')], 'start')
+  bindBatch(s, b, data.id, 1)
+  const action = data.rows[0].eval!.action
+  await webhook(s, b.id, [item('id')])
+  s.put('clock', 'time', at + 24 * hour)
+  await webhook(s, b.id, [item('id'), item('missing')])
+  const current = state(s, b.id)
+  const original = filteredRecords(current, '2026-01-01', '2026-01-01', action)
+  assert.equal(original.rows.length, 1)
+  assert.equal(original.predictions.length, 1)
+  assert.equal(original.requests.length, 1)
+  const retry = filteredRecords(current, '2026-01-02', '2026-01-02', action)
+  assert.equal(retry.rows.length, 0)
+  assert.equal(retry.predictions.length, 0)
+  assert.deepEqual(
+    retry.requests.map((i) => i.player),
+    ['id'],
+  )
+  assert.equal(metrics(current, '2026-01-02', '', action).requested, 1)
+  assert.equal(metrics(current, '2026-01-02').requested, 2)
 })
 test('write reservation, timeout, replay, retry limit and transaction rollback', () => {
   const { s, b } = setup()

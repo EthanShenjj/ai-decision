@@ -1,0 +1,4 @@
+event_id,player_key,event_name,occurred_at,amount_cents
+order_7001,P007,purchase,2026-12-25T11:00:00+08:00,1990
+order_7002,P007,purchase,2026-12-25T16:30:00+08:00,3010
+order_8001,P008,purchase,2026-12-25T15:00:00+08:00,75000

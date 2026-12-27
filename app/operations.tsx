@@ -1,11 +1,22 @@
+import { financials } from '@/lib/profit'
+import { breakdown } from './profit'
 import { modeNames } from '@/lib/paths'
 import { useState } from 'react'
 import {
   format,
   hour,
+  modelWindow,
+  windowSummary,
+  anchorNames,
+  attributionStart,
+  deliveryNames,
+  windowHours,
   isEffective,
   predictionStatus,
   reward,
+  converted,
+  money,
+  settledCents,
   status,
   type Decision,
   type Interval,
@@ -25,7 +36,7 @@ import {
   type Filter,
   type Props,
 } from './ui'
-import { metrics } from '@/lib/metrics'
+import { filteredRecords } from '@/lib/metrics'
 import { Ranking } from './strategies'
 const writes = { pending: '待回写', accepted: '已接收', unknown: '待核对', rejected: '已拒绝' }
 const hints: Record<string, string> = {
@@ -47,44 +58,77 @@ const hints: Record<string, string> = {
   FEATURE_MISSING: '补充必填特征',
 }
 const range = ([a, b]: Interval) => format(a) + ' 至 ' + format(b)
+
+export function CreditAudit({ audit }: { audit: NonNullable<Decision['creditAudit']> }) {
+  return (
+    <div>
+      <strong>无关联标识的订单 · 渠道归因窗口 {audit.windowHours} 小时</strong>
+      <small>
+        历史关联订单 {audit.linked} 笔 · 不触达对照 {audit.controls} 条。有效的订单关联标识优先。
+      </small>
+      {!!audit.withheld.length && (
+        <details>
+          <summary>{audit.withheld.length} 笔实际支付保留在财务记录中，未计入渠道响应</summary>
+          {!!audit.ambiguousTiming && (
+            <small>
+              其中 {audit.ambiguousTiming} 笔同价订单的成交时延与自然付费或早前触达重叠，无法确定来源。
+            </small>
+          )}
+          {audit.withheld.map(({ event, reason }) => (
+            <small key={event}>
+              {event} ·{' '}
+              {reason === 'late'
+                ? '超过动态归因窗口'
+                : audit.ambiguousTiming
+                  ? '疑似自然付费或同价订单来源不明'
+                  : '疑似自然付费'}
+            </small>
+          ))}
+        </details>
+      )}
+    </div>
+  )
+}
 export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) {
   const p = b.config
   const [tab, switchTo] = useState(filter.status === '异常' ? 2 : 0),
     [q, search] = useState(''),
     [action, choose] = useState(filter.action ?? ''),
-    [kind, select] = useState(
-      filter.status === '异常' ? '' : (filter.status ?? (filter.settled ? '已结算' : '')),
-    ),
+    [kind, select] = useState(filter.status === '异常' ? '' : (filter.status ?? '')),
     [code, setCode] = useState(''),
     [page, paginate] = useState(0),
     [id, open] = useState('')
   const [from, left] = useState(filter.from ?? ''),
     [to, right] = useState(filter.to ?? '')
   const match = (...v: string[]) => v.join(' ').toLowerCase().includes(q.trim().toLowerCase())
-  const rows = metrics(s, from, to, action)
-    .rows.filter(
+  const records = filteredRecords(s, from, to, action)
+  const rows = records.rows
+    .filter(
       (d) =>
         match(d.id, d.player, p.run) &&
         (!kind ||
           (kind === '已转化'
-            ? reward(d) === 1
+            ? converted(d)
             : kind === '已结算'
               ? reward(d) != null
               : status(d, s.now) === kind)),
     )
     .reverse()
-  const items = s.requests
+  const items = records.requests
     .filter((r) => match(r.run, r.player, r.request) && (!code || r.error === code))
     .reverse()
   const issues = items.filter((r) => r.error)
-  const errors = Array.from(new Set(s.requests.map((r) => r.error).filter(Boolean)))
-  const preds = s.batches
-    .flatMap((v) => v.rows)
-    .filter((r) => match(r.player, r.id))
-    .reverse()
+  const errors = Array.from(new Set(records.requests.map((r) => r.error).filter(Boolean)))
+  const preds = records.predictions.filter((r) => match(r.player, r.id)).reverse()
   const n = [rows, preds, issues, items][tab].length
   const slice = <T,>(v: T[]) => v.slice(page * 20, (page + 1) * 20)
   const d = s.decisions.find((r) => r.id === id)
+  const predictionId = d?.prediction
+  const prediction = predictionId
+    ? s.batches
+        .find((batch) => predictionId.startsWith(batch.id + '-'))
+        ?.rows.find((row) => row.id === predictionId)
+    : undefined
   return (
     <section className="panel inner stack">
       <Tabs
@@ -98,51 +142,102 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
       />
       <div className="row" onChange={() => paginate(0)}>
         <input placeholder="搜索玩家、轮次或编号" value={q} onChange={(e) => search(e.target.value)} />
+        <Select
+          label="路径"
+          value={action}
+          onChange={(value) => {
+            choose(value)
+            setCode('')
+          }}
+          options={{ '': '全部路径', ...Object.fromEntries(p.actions.map((a) => [a.id, a.name])) }}
+        />
         {tab === 0 ? (
-          <>
-            <Select
-              value={action}
-              onChange={choose}
-              options={{ '': '全部路径', ...Object.fromEntries(p.actions.map((a) => [a.id, a.name])) }}
-            />
-            <Select
-              value={kind}
-              onChange={select}
-              options={{
-                '': '全部状态',
-                ...Object.fromEntries(
-                  ['已结算', '已转化', '观察中', '已命中', '待补数据', '待核对', '待更正'].map((v) => [
-                    v,
-                    v,
-                  ]),
-                ),
-              }}
-            />
-            <input type="date" value={from} onChange={(e) => left(e.target.value)} />至
-            <input type="date" value={to} onChange={(e) => right(e.target.value)} />
-          </>
+          <Select
+            label="决策状态"
+            value={kind}
+            onChange={select}
+            options={{
+              '': '全部状态',
+              ...Object.fromEntries(
+                [
+                  '已结算',
+                  '已转化',
+                  '观察中',
+                  '已命中',
+                  '待执行回执',
+                  '辅助触达',
+                  '发送失败',
+                  '被拦截',
+                  '待补数据',
+                  ...(p.revenue ? ['待补金额'] : []),
+                  '待核对',
+                  '待更正',
+                ].map((v) => [v, v]),
+              ),
+            }}
+          />
         ) : tab >= 2 ? (
           <Select
+            label="异常原因"
             value={code}
             onChange={setCode}
             options={{
               '': '全部原因',
               ...Object.fromEntries(
-                errors.map((e) => [e, e + ' (' + s.requests.filter((r) => r.error === e).length + ')']),
+                errors.map((e) => [
+                  e,
+                  e + ' (' + records.requests.filter((r) => r.error === e).length + ')',
+                ]),
               ),
             }}
           />
         ) : null}
+        <input
+          aria-label="开始日期"
+          type="date"
+          value={from}
+          max={to}
+          onChange={(e) => {
+            left(e.target.value)
+            setCode('')
+          }}
+        />
+        至
+        <input
+          aria-label="结束日期"
+          type="date"
+          value={to}
+          min={from}
+          onChange={(e) => {
+            right(e.target.value)
+            setCode('')
+          }}
+        />
       </div>
       {!n ? (
         <Empty />
       ) : tab === 0 ? (
-        <Table heads={['玩家', '决策编号', '路径', '生效时间', '回写', '状态', '奖励', '操作']}>
+        <Table
+          heads={[
+            '玩家',
+            '决策编号',
+            '路径',
+            '生效时间',
+            '回写',
+            '状态',
+            p.revenue ? '收入' : '奖励',
+            ...(p.revenue?.costs ? ['净收益'] : []),
+            '操作',
+          ]}
+        >
           {slice(rows).map((v) => (
             <tr key={v.id}>
               <td>{v.player}</td>
               <td>{v.id}</td>
-              <td>{v.eval.action}</td>
+              <td>
+                {v.eval.action}
+                {v.eval.uplift?.exploring && <small>随机探索</small>}
+              </td>
               <td>{format(v.at)}</td>
               <td>
                 {p.audienceSync
@@ -152,9 +247,10 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
                   : writes[v.write]}
               </td>
               <td>
-                <Tag tone={v.rewards.length ? 'green' : 'orange'}>{status(v, s.now)}</Tag>
+                <Tag tone={status(v, s.now) === '已结算' ? 'green' : 'orange'}>{status(v, s.now)}</Tag>
               </td>
-              <td>{reward(v) ?? '—'}</td>
+              <td>{p.revenue ? money(settledCents(v)) : (reward(v) ?? '—')}</td>
+              {p.revenue?.costs && <td>{isEffective(v) ? money(financials(p, v).netCents) : '—'}</td>}
               <td>
                 <button className="text" onClick={() => open(v.id)}>
                   详情
@@ -225,9 +321,19 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
             {modeNames[p.algorithm]} · {d.id} · V{b.version} · {p.run} · {d.eval.model}
           </h3>
           <p>
-            {isEffective(d) ? '生效' : '生成'} {format(d.at)}　截止 {format(d.end)}
+            {isEffective(d) ? '生效' : '生成'} {format(d.at)}　
+            {anchorNames[d.attributionFrom ?? 'decision']}起算 {windowHours(p, d.eval.action)} 小时
             <br />
-            预计算编号 {d.prediction ?? '无'}　重试{' '}
+            {attributionStart(d) === undefined
+              ? status(d, s.now)
+              : (d.creditAudit ? '结算 ' : '归因 ') +
+                format(attributionStart(d)) +
+                ' 至 ' +
+                format(d.end) +
+                '（不含）'}
+            <br />
+            预计算编号 {d.prediction ?? '无'}
+            {d.prediction && ' · 计算时间 ' + (prediction ? format(prediction.at) : '未记录')}　重试{' '}
             {p.audienceSync ? d.attempts - 1 : s.requests.filter((r) => r.decision === id).length - 1} 次
           </p>
           <p>
@@ -236,14 +342,63 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
               : p.property + ' = ' + d.route}
             <br />
             回写 {writes[d.write]}　接收 {format(d.accepted)}　分群可见 {format(d.visible)}　渠道执行{' '}
-            {d.delivery ?? '未知'}
+            {d.delivery
+              ? deliveryNames[d.delivery as keyof typeof deliveryNames]
+              : d.eval.action === 'no_action'
+                ? '无需触达'
+                : '未知'}
           </p>
+          {d.executions?.map((e) => (
+            <p key={e.delivery}>
+              {deliveryNames[e.delivery]} · 发生 {format(e.at)} · 收到 {format(e.received)}　{e.id}
+            </p>
+          ))}
           <Ranking p={p} result={d.eval} />
+          <small>等待对照数据。这里只记录本策略的决策，未执行路径的结算不可观测。</small>
+          {p.revenue?.costs && isEffective(d) && (
+            <p>
+              净收益 {money(financials(p, d).netCents)} · {breakdown(financials(p, d).costs)}
+              {financials(p, d).pending && ' · 待确认，仅计已发生费用'}
+              {p.revenue.uplift?.v250?.balanced && (
+                <small>
+                  此处保留原结算金额。后续对账的退款、履约及其他费用在训练时扣减，可在模型版本中查看汇总。
+                </small>
+              )}
+            </p>
+          )}
           <h3>
             {status(d, s.now)} · 奖励 {reward(d) ?? '—'}
           </h3>
+          {p.revenue && d.revenue && (
+            <p>
+              {d.creditAudit ? '实际支付' : '归属事件'} {d.revenue.eventIds.length} 条 · 当前汇总{' '}
+              {d.revenue.missing ? '缺少金额' : money(d.revenue.amountCents)} · 训练上限{' '}
+              {money(p.revenue.capCents)}
+              <br />
+              {d.revenue.eventIds.join('、')}
+            </p>
+          )}
+          {d.creditAudit && <CreditAudit audit={d.creditAudit} />}
+          {d.attribution && (
+            <p>
+              {
+                {
+                  direct: '事件指定决策',
+                  last: '最后一次触达',
+                  unique: '唯一窗口',
+                  assisted: '其他决策获得归因，本次不训练',
+                  unresolved:
+                    d.creditAudit?.withheld.length && !d.ambiguous
+                      ? '未计入渠道响应'
+                      : '无法确定归属，暂不训练',
+                }[d.attribution.method]
+              }
+              {' · 事件 ' + d.attribution.event}
+              {d.attribution.owner && ' · 归属 ' + d.attribution.owner}
+            </p>
+          )}
           <p>
-            匹配事件 {d.event ?? '无'}　目标 {p.event}
+            {d.creditAudit ? '渠道响应事件' : '匹配事件'} {d.event ?? '无'}　目标 {p.event}
             {d.event && (
               <>
                 <br />
@@ -256,7 +411,10 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
           ))}
           {d.rewards.map((r, i) => (
             <p key={i}>
-              修订 {i + 1}　奖励 {r.value}　{r.model}　{format(r.at)}
+              修订 {i + 1}　奖励 {r.value}　{r.model}　{format(r.at)}{' '}
+              {r.amountCents !== undefined && ' · 收入 ' + money(r.amountCents)}
+              {r.costs && ' · 成本 ' + money(r.costs.totalCents) + ' · 净收益 ' + money(r.netCents)}
+              {i === d.rewards.length - 1 && reward(d) === undefined && ' · 已停用'}
             </p>
           ))}
           <details>
@@ -283,7 +441,6 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
 }
 const iso = (n: number) => new Date(n).toISOString()
 const local = (n: number) => format(n).replace(' ', 'T')
-const eventHeader = 'event_id,player_key,event_name,occurred_at'
 function LoginFeedback({ report: r, b, now }: { report: LoginMonitor; b: Props['b']; now: number }) {
   const stale = !r.checked || now - r.checked > hour / 2
   const action = (id: string) =>
@@ -354,39 +511,149 @@ function LoginFeedback({ report: r, b, now }: { report: LoginMonitor; b: Props['
     </section>
   )
 }
+function ExecutionImport({ s, b, post, notify }: Pick<Props, 's' | 'b' | 'post' | 'notify'>) {
+  const header = 'receipt_id,player_key,action_id,delivery,occurred_at'
+  const [text, set] = useState(header)
+  const [busy, working] = useState(false)
+  const [summary, show] = useState('')
+  const waiting = s.decisions.filter((d) => status(d, s.now) === '待执行回执')
+  function update(value: string) {
+    set(value)
+    show('')
+  }
+  async function send() {
+    working(true)
+    try {
+      const receipts = parseCSV(text)
+      if (!receipts.length) throw Error('请填写至少一条渠道回执')
+      const r = await post<{ accepted: number; duplicate: number; settled: number }>(
+        'executions/import',
+        { binding_id: b.id, receipts },
+        '已核对渠道回执',
+      )
+      if (r)
+        show('新增 ' + r.accepted + ' 条，重复 ' + r.duplicate + ' 条，本次结算 ' + r.settled + ' 条')
+    } catch (e) {
+      notify(String(e))
+    } finally {
+      working(false)
+    }
+  }
+  return (
+    <details className="panel inner">
+      <summary>导入渠道执行回执 · 待回执 {waiting.length} 人</summary>
+      <fieldset disabled={busy} className="stack">
+        <p>
+          只导入当前版本的实际渠道结果。sent 已发送，delivered 已送达，failed 发送失败，blocked
+          被拦截。每条回执需有唯一编号，时间填写带时区的实际发生时间。
+        </p>
+        <code>{header}</code>
+        <FileBox label="渠道执行回执" value={text} set={update} notify={notify} reading={working} />
+        <div className="row">
+          {s.env === 'simulation' && waiting.length > 0 && (
+            <button
+              onClick={() =>
+                update(
+                  csv([
+                    header.split(','),
+                    ...waiting
+                      .slice(0, 500)
+                      .map((d) => [
+                        'demo_' + d.id,
+                        d.player,
+                        d.eval.action,
+                        d.attributionFrom!,
+                        iso(s.now),
+                      ]),
+                  ]),
+                )
+              }
+            >
+              模拟当前时刻执行成功
+            </button>
+          )}
+          <button className="primary" onClick={send}>
+            导入执行回执
+          </button>
+          {summary && <span role="status">{summary}</span>}
+        </div>
+      </fieldset>
+    </details>
+  )
+}
 export function Feedback({ s, b, post, notify, go }: Props) {
   const p = b.config,
+    eventHeader = 'event_id,player_key,event_name,occurred_at' + (p.revenue ? ',amount_cents' : ''),
     first = s.coverage.at(-1)?.[1] ?? s.decisions[0]?.at ?? s.now - hour
   const [start, left] = useState(local(first)),
     [end, right] = useState(local(s.now)),
     [text, set] = useState(eventHeader),
     [full, confirm] = useState(false),
-    [hours, setHours] = useState(p.hours)
+    [hours, setHours] = useState(modelWindow(p))
   const [receipt, show] = useState<Receipt & { settled: number; current: number }>()
   const [batch, rename] = useState('import_' + Date.now())
+  const [busy, working] = useState(false)
+  const from = Date.parse(start + '+08:00')
+  const to = Date.parse(end + '+08:00')
+  const validRange = from < to && to <= s.now
+  function changed() {
+    confirm(false)
+    show(undefined)
+  }
+  function updateCSV(value: string) {
+    set(value)
+    changed()
+  }
   const pending = s.decisions.filter((d) => status(d, s.now) === '待补数据')
   const corrections = s.decisions.filter((d) => d.conflict)
-  const latest = s.decisions.findLast((d) => !d.rewards.length && d.write === 'accepted')
+  const latest = s.decisions.findLast(
+    (d) => !d.rewards.length && d.write === 'accepted' && attributionStart(d) !== undefined,
+  )
   function sample(d: Decision) {
-    if (s.now <= d.at) return notify('请先推进模拟时间')
-    const t = Math.min(d.at + hour, d.end - 1, s.now - 1)
-    set(csv([eventHeader.split(','), ['demo_' + d.id, d.player, p.event, iso(t)]]))
-    left(local(d.at))
+    const anchor = attributionStart(d)!
+    if (s.now <= anchor) return notify('请先推进模拟时间')
+    const t = Math.min(anchor + hour, d.end - 1, s.now - 1)
+    updateCSV(
+      csv([
+        eventHeader.split(','),
+        [
+          'demo_' + d.id,
+          d.player,
+          p.event,
+          iso(t),
+          ...(p.revenue ? [Math.min(1000, p.revenue.capCents)] : []),
+        ],
+      ]),
+    )
+    left(local(anchor))
     right(local(s.now))
-    confirm(false)
   }
   async function send() {
+    if (busy || !validRange) return
+    working(true)
     try {
       const events = parseCSV(text)
-      if (!events.length && text.trim() !== eventHeader) throw Error('零事件批次请保留标准表头')
+      const header = text.trim().split(',')
+      const optional = [
+        'decision_id',
+        ...(p.revenue?.costs ? ['coupon_cost_cents', 'gift_cost_cents'] : []),
+      ]
+      const base = eventHeader.split(',').length
+      if (
+        !events.length &&
+        (header.slice(0, base).join(',') !== eventHeader ||
+          new Set(header).size !== header.length ||
+          header.slice(base).some((k) => !optional.includes(k)))
+      )
+        throw Error('零事件批次请保留标准表头')
       const res = await post<Receipt & { settled: number; current: number }>('feedback/import', {
         binding_id: b.id,
         batch_id: batch,
         source_id: p.source,
         population_id: p.population,
         event_name: p.event,
-        coverage_start: iso(Date.parse(start + '+08:00')),
-        coverage_end: iso(Date.parse(end + '+08:00')),
+        coverage_start: iso(from),
+        coverage_end: iso(to),
         is_complete: full,
         events,
       })
@@ -397,6 +664,8 @@ export function Feedback({ s, b, post, notify, go }: Props) {
       }
     } catch (e) {
       notify(String(e))
+    } finally {
+      working(false)
     }
   }
   return (
@@ -414,21 +683,32 @@ export function Feedback({ s, b, post, notify, go }: Props) {
           />
           小时
           <button
+            disabled={busy || !Number.isInteger(hours) || hours < 1 || hours > 8760}
             onClick={async () => {
-              const data = await post<{ now: number }>('advance', { hours }, '已推进模拟时间')
-              if (data) right(local(data.now))
+              working(true)
+              try {
+                const data = await post<{ now: number }>('advance', { hours }, '已推进模拟时间')
+                if (data) {
+                  right(local(data.now))
+                  changed()
+                }
+              } finally {
+                working(false)
+              }
             }}
           >
             推进时间
           </button>
         </div>
       )}
+      <ExecutionImport key={b.id} s={s} b={b} notify={notify} post={post} />
       <div className="editor">
-        <section className="panel inner stack">
+        <fieldset disabled={busy} className="panel inner stack">
           <h2>导入原始事件</h2>
           <p>
             {p.source} / {p.population}　目标 {p.event}
           </p>
+          <p>归因窗口 · {windowSummary(p)}。到期且数据覆盖完整的路径可先结算。</p>
           <label>
             数据批次
             <input value={batch} onChange={(e) => rename(e.target.value)} />
@@ -440,7 +720,10 @@ export function Feedback({ s, b, post, notify, go }: Props) {
                 type="datetime-local"
                 step="1"
                 value={start}
-                onChange={(e) => left(e.target.value)}
+                onChange={(e) => {
+                  left(e.target.value)
+                  changed()
+                }}
               />
             </label>
             <label>
@@ -449,23 +732,54 @@ export function Feedback({ s, b, post, notify, go }: Props) {
                 type="datetime-local"
                 step="1"
                 value={end}
-                onChange={(e) => right(e.target.value)}
+                onChange={(e) => {
+                  right(e.target.value)
+                  changed()
+                }}
               />
             </label>
           </div>
+          {!validRange && <small>覆盖起点须早于截止时间，截止时间不能晚于当前环境时间。</small>}
           {s.env === 'simulation' && latest && (
             <div className="row">
               <button onClick={() => sample(latest)}>填入 {latest.player} 的模拟事件</button>
-              <button onClick={() => set(eventHeader)}>仅保留表头</button>
+              <button onClick={() => updateCSV(eventHeader)}>仅保留表头</button>
             </div>
           )}
-          <FileBox value={text} set={set} notify={notify} />
+          <FileBox value={text} set={updateCSV} notify={notify} reading={working} />
+          {p.revenue && (
+            <p>
+              每笔支付一行，用唯一 event_id 去重。amount_cents 填人民币整数分，例如 1990 表示
+              ¥19.90。同一窗口多笔合计后按 {money(p.revenue.capCents)}{' '}
+              封顶训练。无支付时请提交完整覆盖的空批次。
+              {p.revenue.costs &&
+                '可追加 coupon_cost_cents 和 gift_cost_cents 两列，填每笔支付实际承担的补贴分值，未核销填 0。同一决策某项全空时按配置计一次，有明细时只合计明细。按触达计费的礼包以配置为准。'}
+            </p>
+          )}
+          {p.revenue?.uplift?.v250?.adaptive ? (
+            <p>
+              可追加 decision_id
+              列标明来源，优先使用可核验的关联标识。历史证据充足时，系统会在配置的窗口内对未关联订单调整归因范围。
+              {p.revenue.uplift.v250.balanced
+                ? '同价订单会结合历史成交时延、同渠道重复触达及相近时段的自然支付判断来源。'
+                : p.revenue.uplift.v250.intelligent &&
+                  '同价订单还会参考历史成交时延和同渠道触达记录，来源不明时只保留实际支付。'}
+              疑似自然付费和超过动态窗口的订单仍保留在实际支付与净收益中，未计入渠道响应。
+            </p>
+          ) : (
+            p.multiTouch && (
+              <p>
+                可在表头末尾添加 decision_id
+                列指定实际转化来源。留空时按窗口内最后一次触达归因，无法匹配的编号将待核对。
+              </p>
+            )
+          )}
           <p>零事件批次只保留表头。未确认完整时仅接收事件，不推进覆盖。</p>
           <label className="row">
             <input type="checkbox" checked={full} onChange={(e) => confirm(e.target.checked)} />
             确认此人群在该时间段的数据完整
           </label>
-          <button className="primary" onClick={send}>
+          <button className="primary" disabled={!validRange} onClick={send}>
             提交反馈
           </button>
           {receipt && (
@@ -477,7 +791,7 @@ export function Feedback({ s, b, post, notify, go }: Props) {
               ))}
             </div>
           )}
-        </section>
+        </fieldset>
         <section className="panel inner stack">
           <h2>覆盖与结算</h2>
           <p>已覆盖区间</p>

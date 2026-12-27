@@ -195,7 +195,7 @@ async function chat(
   settings: Settings,
   token: string,
   data: {
-    actions: { id: string; name: string }[]
+    actions: { id: string; name: string; attributionHours?: number }[]
     goal: string
     hours: number
     features: Row
@@ -268,7 +268,7 @@ export async function decideLLM(
     hours: p.hours,
     instructions: p.llm.instructions,
     features: Object.fromEntries(fields.map((f) => [f, features[f]])),
-    actions: actions.map(({ id, name }) => ({ id, name })),
+    actions: actions.map(({ id, name, attributionHours }) => ({ id, name, attributionHours })),
   })
   return {
     action: outcome.action,
