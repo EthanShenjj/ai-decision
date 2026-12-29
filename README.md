@@ -4,6 +4,8 @@ Looptavi 是独立的 Next.js 单机 AI 决策工作台，负责配置和运行�
 
 ## 项目文档
 
+- [V3.3 Hermes 执行对账与增量验证](docs/experiments-v330.md) 对接带时间的渠道回执，支持 1772 邮件节点只读核验。异常自动暂停新入组，缺回执或样本不足时保留三组统计并说明原因。[本地联调工作台](http://127.0.0.1:3230/#experiments) 默认不发送。
+
 - [V3.2 自适应冷启动与 1772 两批回放](docs/experiments-v320.md) 按画像完整度调整探索，按本轮路径证据决定模型接管比例。提供 V3.1 固定模式对照、两批匿名回放和逐批模拟测试。
 
 - [V3.1 TA 特征、冷启动保护与 1772 三组联调](docs/experiments-v310.md) 提供授权账号特征预取、72 小时登录回流和两种只读回放。查看 [1772 联调草稿](https://web-ta-demo.thinkingdata.cn/#/hermes/flow/edit?flowUuid=0696_797311184&currentProjectId=1772)。
@@ -152,6 +154,9 @@ Hermes 在画布中配置可执行的分支，调用当前服务的 Webhook。�
 | GET /state | 可选 binding_id，读取配置和选中版本的工作台状态 |
 | GET /experiments/{binding_id}/report | 按首次入组计算三组表现、两两增量、95% 同时置信区间和阶段比较 |
 | POST /experiments/demo | 仅模拟环境，传空对象。首次生成独立示例，之后返回同一个 binding |
+| POST /experiments/{id}/hermes | 启用执行验证后通过反馈凭证接收带消息 ID 的回执和全量执行覆盖时间。见[对账协议](docs/experiments-v330.md) |
+| POST /experiments/{id}/sync | 1772 管理员同步特征、已绑定的邮件节点和 72 小时登录结果 |
+| POST /experiments/1772/history | 管理员只读核对 0692、0693 两次独立联调，不导入本轮 |
 | POST /agent/plan | 根据营销需求返回追问或试算方案，见 [Agent 接口](docs/marketing-agent.md) |
 | POST /policies | config 和 revision，新建为 0，配置类型见 [domain.ts](lib/domain.ts) |
 | POST /policies/{id}/warm-preview | 工作台传 config，含可选来源的 warmStart。只读检查兼容历史和等效样本数 |

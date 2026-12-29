@@ -31,6 +31,7 @@ export function compatible(a: Policy, b: Policy) {
       !!p.audienceSync,
       p.algorithm,
       p.event,
+      !!p.experiment?.verification,
       p.multiTouch,
       revenueTask(p),
       p.features,
@@ -51,6 +52,9 @@ export function learningArm(e: Evaluation) {
 export function skipTraining(d: Decision) {
   return (
     !learningArm(d.eval) ||
+    d.executionInvalid ||
+    d.awaitingSilenceCheck ||
+    (d.requiresExecution && (!d.hermes || (d.delivery !== 'sent' && d.delivery !== 'delivered'))) ||
     d.eval.blocked ||
     (d.eval.uplift && !validAssignment(d.eval.uplift, d.eval.action)) ||
     (d.eval.action === 'no_action' && !d.eval.scores.some((s) => s.id !== 'no_action')) ||

@@ -33,6 +33,18 @@ export function adaptiveCoffeebarExperiment(run = 'CB0682_V32_R01'): Policy {
   })
 }
 
+export function verifiedCoffeebarExperiment(run = 'CB0682_V33_R01'): Policy {
+  const p = adaptiveCoffeebarExperiment(run)
+  return schema.parse({
+    ...p,
+    name: 'Coffeebar 1772 · 三组增量验证',
+    experiment: {
+      ...p.experiment,
+      verification: { baselinePercent: 0.5, targetPercent: 0.6, graceMinutes: 30 },
+    },
+  })
+}
+
 export function isCoffeebarExperiment(p: Policy): boolean {
   return !!(
     p.experiment?.coldStart &&

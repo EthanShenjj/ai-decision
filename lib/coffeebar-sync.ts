@@ -4,6 +4,8 @@ import { cli, type Command } from './ta'
 import { profileAccounts, profileReceiverReady } from './ta-profile'
 import { cachedTaFeatures, refreshTaFeatures } from './ta-features'
 import { syncExperimentLogins } from './login-feedback'
+import { syncHermes } from './hermes-sync'
+import { flowStatus } from './hermes-reconciliation'
 import { loginReader } from './login-query'
 import { uid, type Store } from './store'
 
@@ -22,10 +24,11 @@ export function projectStatus(s: Store, b: Binding) {
     failure: s.get('meta', 'error', scope) || undefined,
     configured: process.env.TA_PROFILE_RUN === b.config.run && accounts.size > 0,
     receiver: profileReceiverReady(b.config) && accounts.size > 0,
+    ...(b.config.experiment?.verification && { execution: flowStatus(s, b) }),
   }
 }
 
-// Keep the two reads independent. A bad profile must not block a valid
+// Keep the reads independent. A bad profile must not block a valid
 // outcome, and a failed outcome query must never masquerade as a zero.
 export async function syncCoffeebar(s: Store, call: Command = (args) => cli(args, 145_000)) {
   check(s.env === 'test', 'LOGIN_TEST_ONLY')
@@ -42,6 +45,15 @@ export async function syncCoffeebar(s: Store, call: Command = (args) => cli(args
   try {
     let fresh = 0
     let error = ''
+    const receipts = []
+    for (const b of bindings) {
+      if (!b.config.experiment?.verification) continue
+      const result = await syncHermes(s, b, call)
+      if (!result) continue
+      receipts.push({ binding: b.id, ...result })
+      if ('error' in result) error = result.error
+    }
+    const hermes = receipts.length ? { hermes: receipts } : {}
     if (bindings.some((b) => b.end > now && !b.paused)) {
       try {
         const allow = profileAccounts()
@@ -54,10 +66,10 @@ export async function syncCoffeebar(s: Store, call: Command = (args) => cli(args
     try {
       const report = await syncExperimentLogins(s, loginReader(call))
       s.put('clock', 'lastLogin', report.checked, scope)
-      return { fresh, ...report, ...(error && { error }) }
+      return { fresh, ...hermes, ...report, ...(error && { error }) }
     } catch (e) {
       error = e instanceof DomainError ? e.code : 'LOGIN_QUERY_FAILED'
-      return { fresh, error }
+      return { fresh, ...hermes, error }
     } finally {
       s.put('meta', 'error', error, scope)
     }

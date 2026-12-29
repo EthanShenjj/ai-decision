@@ -6,17 +6,26 @@ import {
   adaptiveCoffeebarExperiment,
   coffeebarExperiment,
   isCoffeebarExperiment,
+  verifiedCoffeebarExperiment,
 } from '../lib/coffeebar-v310'
 import { profileAccounts } from '../lib/ta-profile'
 import { publish, save } from '../lib/service'
 
 // Only create an isolated workbench binding, never retire an existing campaign.
-const adaptive = process.argv.includes('--adaptive')
+const verified = process.argv.includes('--verified')
+const adaptive = verified || process.argv.includes('--adaptive')
 async function setup() {
   process.umask(0o077)
   process.loadEnvFile('.env.local')
-  const p = adaptive ? adaptiveCoffeebarExperiment() : coffeebarExperiment()
-  process.env.DECISION_DIR = resolve('.data', adaptive ? 'v320-1772' : 'v310-1772')
+  const p = verified
+    ? verifiedCoffeebarExperiment()
+    : adaptive
+      ? adaptiveCoffeebarExperiment()
+      : coffeebarExperiment()
+  process.env.DECISION_DIR = resolve(
+    '.data',
+    verified ? 'v330-1772' : adaptive ? 'v320-1772' : 'v310-1772',
+  )
   process.env.TA_PROFILE_ENABLED = 'no'
   process.env.TA_PROFILE_RUN = p.run
   const accounts = profileAccounts()
@@ -32,8 +41,13 @@ async function setup() {
             isCoffeebarExperiment(found.config) &&
             found.end > s.now() &&
             !found.paused &&
+            !!found.config.experiment?.verification === verified &&
             !!found.config.experiment?.coldStart?.adaptive === adaptive,
-          adaptive ? 'V320_BINDING_CONFLICT' : 'V310_BINDING_CONFLICT',
+          verified
+            ? 'V330_BINDING_CONFLICT'
+            : adaptive
+              ? 'V320_BINDING_CONFLICT'
+              : 'V310_BINDING_CONFLICT',
         )
         return found
       }
@@ -55,6 +69,14 @@ async function setup() {
   }
 }
 setup().catch((e) => {
-  console.error(e instanceof DomainError ? e.code : adaptive ? 'V320_SETUP_FAILED' : 'V310_SETUP_FAILED')
+  console.error(
+    e instanceof DomainError
+      ? e.code
+      : verified
+        ? 'V330_SETUP_FAILED'
+        : adaptive
+          ? 'V320_SETUP_FAILED'
+          : 'V310_SETUP_FAILED',
+  )
   process.exitCode = 1
 })

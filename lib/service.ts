@@ -41,6 +41,7 @@ import { profileAccounts, profileReceiverReady, usesProfileReceiver, writeProfil
 import { experimentPopulationPrefix, isCoffeebarExperiment } from './coffeebar-v310'
 import { cachedTaFeatures } from './ta-features'
 import { taFeatureNames } from './ta-feature-schema'
+import { flowMap } from './hermes-reconciliation'
 
 export function binding(s: Store, id: string) {
   const b = s.get('binding', id)
@@ -482,6 +483,13 @@ export function prepare(
         player: item.player,
         at,
         ...initialWindow(p, evaluation.action, at),
+        ...(p.experiment?.verification &&
+          evaluation.arm &&
+          !evaluation.blocked &&
+          evaluation.action !== 'no_action' && { requiresExecution: true }),
+        ...(p.experiment?.verification &&
+          evaluation.arm === 'ai' &&
+          evaluation.action === 'no_action' && { awaitingSilenceCheck: true }),
         eval: evaluation,
         prediction,
         write: 'pending',
@@ -565,6 +573,7 @@ export async function webhook(s: Store, id: string, data: unknown, preview = fal
   check(!p.audienceSync, 'TA_BATCH_ONLY')
   if (!preview && s.env === 'test' && isCoffeebarExperiment(p))
     check(profileReceiverReady(p), 'TA_PROFILE_INACTIVE')
+  if (!preview && s.env === 'test' && p.experiment?.verification) s.tx(() => flowMap(s, binding(s, id)))
   const rows = payload.parse(data),
     request = uid('Q'),
     fail_list: { index: number; message: string }[] = []

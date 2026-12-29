@@ -41,6 +41,13 @@ import {
 import { filteredRecords } from '@/lib/metrics'
 import { Ranking } from './strategies'
 const writes = { pending: '待回写', accepted: '已接收', unknown: '待核对', rejected: '已拒绝' }
+function deliveryLabel(d: Decision) {
+  if (d.delivery) return deliveryNames[d.delivery as keyof typeof deliveryNames] ?? '未知'
+  if (d.eval.action === 'no_action' || d.eval.blocked) return '无需触达'
+  if (!isEffective(d)) return '回写未确认'
+  if (d.hermesAttempt) return '已尝试，未确认成功'
+  return d.requiresExecution ? '待执行回执' : '未知'
+}
 const hints: Record<string, string> = {
   PRECOMPUTE_MISSING: '检查批次绑定与玩家标识',
   PRECOMPUTE_EXPIRED: '预计算已过期，请新开轮次',
@@ -245,6 +252,7 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
             '路径',
             p.experiment ? '决策时间' : '生效时间',
             '回写',
+            ...(p.experiment?.verification ? ['Hermes 执行'] : []),
             '状态',
             p.revenue ? '收入' : '奖励',
             ...(p.revenue?.costs ? ['净收益'] : []),
@@ -268,6 +276,9 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
                     : '已核对'
                   : writes[v.write]}
               </td>
+              {p.experiment?.verification && (
+                <td>{v.executionInvalid ? '执行异常' : deliveryLabel(v)}</td>
+              )}
               <td>
                 <Tag tone={status(v, s.now) === '已结算' ? 'green' : 'orange'}>{status(v, s.now)}</Tag>
               </td>
@@ -364,12 +375,22 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
               : p.property + ' = ' + d.route}
             <br />
             回写 {writes[d.write]}　接收 {format(d.accepted)}　分群可见 {format(d.visible)}　渠道执行{' '}
-            {d.delivery
-              ? deliveryNames[d.delivery as keyof typeof deliveryNames]
-              : d.eval.action === 'no_action'
-                ? '无需触达'
-                : '未知'}
+            {deliveryLabel(d)}
           </p>
+          {d.executionInvalid && <p role="alert">Hermes 执行异常，请在增量报告中核对该决策编号。</p>}
+          {d.hermesAttempt && !d.hermes && (
+            <p>
+              Hermes 流程 {d.hermesAttempt.flow}　节点 {d.hermesAttempt.node}　推送日期{' '}
+              {d.hermesAttempt.day}，尚无明确结果。
+            </p>
+          )}
+          {d.hermes && (
+            <p>
+              Hermes 流程 {d.hermes.flow}　节点 {d.hermes.node}　消息 {d.hermes.message ?? '—'}
+              <br />
+              核对时间 {format(d.hermes.observed)}
+            </p>
+          )}
           {d.executions?.map((e) => (
             <p key={e.delivery}>
               {deliveryNames[e.delivery]} · 发生 {format(e.at)} · 收到 {format(e.received)}　{e.id}
@@ -535,6 +556,51 @@ function LoginFeedback({ report: r, b, now }: { report: LoginMonitor; b: Props['
     </section>
   )
 }
+function HermesReceipts({ s, b }: Pick<Props, 's' | 'b'>) {
+  return (
+    <details className="panel inner">
+      <summary>Hermes 执行回执接入 · 本轮已关闭手工导入</summary>
+      <p>
+        {s.env === 'test'
+          ? '服务端需配置 HERMES_EXECUTION_MAP，并通过 Authorization 请求头携带 Bearer FEEDBACK_TOKEN。'
+          : '仅限当前模拟工作区，回执不会触发实际发送。'}
+        回执编号用于去重。请按实际记录填写流程、节点和消息标识，发生时间须采用带时区的 ISO 格式。
+        可用状态为 sent、delivered、failed、blocked。
+      </p>
+      <p>
+        仅在确认已包含所有执行记录（包括错发、重复发送及不触达误发）时，才可在请求体顶层附上
+        complete_through，填写带时区的 ISO 覆盖截止时间。零发送区间可提交空 receipts 数组和覆盖截止时间。
+      </p>
+      <pre>
+        POST /api/v1/experiments/{b.id}/hermes?env={s.env}
+      </pre>
+      <pre>
+        {JSON.stringify(
+          {
+            receipts: [
+              {
+                receipt_id: '<回执编号>',
+                decision_id: '<决策编号>',
+                run_id: b.config.run,
+                player_key: '<玩家标识>',
+                action_id: '<决策路径>',
+                route: '<路由值>',
+                flow_uuid: '<流程 UUID>',
+                node_id: '<节点 ID>',
+                message_id: '<消息 ID>',
+                delivery: '<执行状态>',
+                occurred_at: '<实际发生时间>',
+              },
+            ],
+          },
+          null,
+          2,
+        )}
+      </pre>
+    </details>
+  )
+}
+
 function ExecutionImport({ s, b, post, notify }: Pick<Props, 's' | 'b' | 'post' | 'notify'>) {
   const header = 'receipt_id,player_key,action_id,delivery,occurred_at'
   const [text, set] = useState(header)
@@ -692,6 +758,11 @@ export function Feedback({ s, b, post, notify, go }: Props) {
       working(false)
     }
   }
+  const execution = p.experiment?.verification ? (
+    <HermesReceipts s={s} b={b} />
+  ) : (
+    <ExecutionImport key={b.id} s={s} b={b} notify={notify} post={post} />
+  )
   if (s.env === 'test' && isCoffeebarExperiment(p))
     return (
       <div className="stack">
@@ -706,7 +777,7 @@ export function Feedback({ s, b, post, notify, go }: Props) {
             <button onClick={() => go(3)}>查看决策记录</button>
           </div>
         </div>
-        <ExecutionImport key={b.id} s={s} b={b} notify={notify} post={post} />
+        {execution}
       </div>
     )
   return (
@@ -750,7 +821,7 @@ export function Feedback({ s, b, post, notify, go }: Props) {
           </button>
         </div>
       )}
-      <ExecutionImport key={b.id} s={s} b={b} notify={notify} post={post} />
+      {execution}
       <div className="editor">
         <fieldset disabled={busy} className="panel inner stack">
           <h2>导入原始事件</h2>

@@ -2,6 +2,26 @@ import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { experimentArms, type Experiment, type Policy } from '@/lib/domain'
 import { isLearningMode } from '@/lib/paths'
 import { adaptiveDefaults, coldDefaults } from '@/lib/coffeebar-v310'
+import { conversionPlan } from '@/lib/increment-validation'
+import { count } from './ui'
+
+export function planFor(e: Experiment) {
+  const v = e.verification
+  return v && conversionPlan(e, v.baselinePercent / 100, v.targetPercent / 100)
+}
+
+export function ExperimentPlan({ config }: { config: Experiment }) {
+  const v = config.verification
+  const plan = planFor(config)
+  if (!v || !plan) return null
+  return (
+    <p>
+      人工基线 {v.baselinePercent}% → AI 目标 {v.targetPercent}%，预计三组共需 {count(plan.total)} 人。
+      AI 组至少 {count(plan.ai)} 人，人工策略组至少 {count(plan.comparison)} 人。 回执宽限期{' '}
+      {v.graceMinutes} 分钟。
+    </p>
+  )
+}
 
 export function defaultExperiment(p: Policy): Experiment {
   return {
@@ -22,6 +42,13 @@ export function experimentIssue(p: Policy) {
   if (e.ai + e.manual + e.holdout !== 100)
     return '当前流量合计 ' + (e.ai + e.manual + e.holdout) + '%，请调整至 100%。'
   if (!e.priority.length) return '请至少选择一条人工策略路径。'
+  if (e.verification) {
+    if (p.revenue) return '增量验证仅适用于转化率目标，请先关闭验证。'
+    const { graceMinutes } = e.verification
+    if (!Number.isInteger(graceMinutes) || graceMinutes < 1 || graceMinutes > 10080)
+      return '回执宽限期须为 1 至 10080 分钟的整数。'
+    if (!planFor(e)) return '请填写 0% 到 100% 之间的转化率，并确保 AI 目标高于人工基线且样本量可估算。'
+  }
   if (e.coldStart) {
     const { minSamples, explorePercent } = e.coldStart
     if (p.revenue) return '冷启动保护仅适用于转化率目标，请先关闭保护。'
@@ -84,6 +111,62 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
               <i key={arm} style={{ flexGrow: Math.max(0, e[arm]) }} />
             ))}
           </div>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={!!e.verification}
+              disabled={!!p.revenue && !e.verification}
+              onChange={(event) =>
+                set({
+                  ...e,
+                  verification: event.target.checked
+                    ? { baselinePercent: 0.5, targetPercent: 0.6, graceMinutes: 30 }
+                    : undefined,
+                })
+              }
+            />
+            Hermes 执行对账与增量验证
+          </label>
+          {e.verification && (
+            <>
+              <small>
+                请接入 Hermes 执行回执。下列默认转化率为示例，请按预期填写。发布后锁定主比较与样本计划。
+              </small>
+              <div className="arm-inputs">
+                {(
+                  [
+                    ['baselinePercent', '人工基线（%）'],
+                    ['targetPercent', 'AI 目标（%）'],
+                    ['graceMinutes', '回执宽限期（分钟）'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <label key={key}>
+                    {label}
+                    <input
+                      type="number"
+                      min={key === 'graceMinutes' ? 1 : 0}
+                      max={key === 'graceMinutes' ? 10080 : 100}
+                      step={key === 'graceMinutes' ? 1 : 'any'}
+                      value={Number.isNaN(e.verification![key]) ? '' : e.verification![key]}
+                      onChange={(event) =>
+                        set({
+                          ...e,
+                          verification: { ...e.verification!, [key]: event.target.valueAsNumber },
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="preview" aria-live="polite">
+                <ExperimentPlan config={e} />
+                <small>
+                  按当前分流比例估算 AI 与人工策略的转化率差异，双侧显著性水平 5%，检验功效 80%，
+                  对三次比较做校正。不触达组计入预计总人数。
+                </small>
+              </div>
+            </>
+          )}
           <strong>人工策略执行顺序</strong>
           <small>
             从上到下选第一条符合授权、频控和预算的路径。都不可用时不发，仍计入人工组。

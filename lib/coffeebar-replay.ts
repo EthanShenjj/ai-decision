@@ -1,5 +1,9 @@
 import { check, example, hour, type Row } from './domain'
-import { adaptiveCoffeebarExperiment, coffeebarExperiment } from './coffeebar-v310'
+import {
+  adaptiveCoffeebarExperiment,
+  coffeebarExperiment,
+  verifiedCoffeebarExperiment,
+} from './coffeebar-v310'
 import { buildExperimentReport } from './experiment-report'
 import { ingest, settle } from './feedback'
 import { loginReader } from './login-query'
@@ -57,10 +61,14 @@ function scoreFollowup(b: Binding, model: Model, rows: Row[]) {
   }
 }
 
-export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[]) {
+export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[], verified = false) {
   const s = new Store('simulation', ':memory:')
   try {
-    const p = adaptive ? adaptiveCoffeebarExperiment() : coffeebarExperiment()
+    const p = verified
+      ? verifiedCoffeebarExperiment()
+      : adaptive
+        ? adaptiveCoffeebarExperiment()
+        : coffeebarExperiment()
     p.validHours = followup ? 73 : 1
     s.put('clock', 'time', replayStart)
     const draft = save(s, p, 0)
@@ -140,7 +148,7 @@ export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[]
     check(
       r.ready === rows.length &&
         r.assigned === rows.length &&
-        r.arms[0].assigned === s.model(b.id).n &&
+        (verified ? 0 : r.arms[0].assigned) === s.model(b.id).n &&
         r.arms.reduce((n, g) => n + g.converted, 0) === events.length,
       'REPLAY_INCOMPLETE',
     )
@@ -166,6 +174,12 @@ export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[]
         actions,
       })),
       training: s.model(b.id).n,
+      ...(r.reconciliation && {
+        expected: r.reconciliation.expected,
+        missingExecution: r.reconciliation.missing,
+        noAction: r.reconciliation.noAction,
+        validation: r.validation,
+      }),
       followup: followup ? scoreFollowup(b, s.model(b.id), followup) : undefined,
     }
   } finally {
@@ -212,6 +226,7 @@ export async function referenceReplay1772(
   call: Command = (args) => cli(args, 145000),
   adaptive = true,
   includeFollowup = false,
+  verified = false,
 ) {
   const target = taTarget()
   check(
@@ -221,11 +236,12 @@ export async function referenceReplay1772(
   check(Date.now() >= checked, 'TA_FEATURE_TIME')
   const cells = await read1772Reference(call)
   check(cells.reduce((total, cell) => total + cell.n, 0) <= 10000, 'TA_REFERENCE_LIMIT')
-  const replay = pairedReplay1772(
-    cells.flatMap(({ n, hit, ...features }) => Array.from({ length: n }, () => ({ features, hit }))),
-    adaptive,
-    includeFollowup ? await read1772Followup(call) : undefined,
+  const rows = cells.flatMap(({ n, hit, ...features }) =>
+    Array.from({ length: n }, () => ({ features, hit })),
   )
+  const replay = verified
+    ? { ...replay1772(rows, true, undefined, true), previous: undefined }
+    : pairedReplay1772(rows, adaptive, includeFollowup ? await read1772Followup(call) : undefined)
   // The warehouse provides cell counts, never historical arm assignments.
   // A synthetic allocation of outcomes must not be reported as group conversions.
   return {
@@ -234,7 +250,11 @@ export async function referenceReplay1772(
   }
 }
 
-export async function demoReplay1772(call: Command = (args) => cli(args, 145000), adaptive = true) {
+export async function demoReplay1772(
+  call: Command = (args) => cli(args, 145000),
+  adaptive = true,
+  verified = false,
+) {
   const target = taTarget()
   check(
     target?.project === '1772' &&
@@ -250,12 +270,10 @@ export async function demoReplay1772(call: Command = (args) => cli(args, 145000)
     players.map((player, i) => ({ id: 'D' + i, player, at: replayStart, end })),
     checked,
   )
-  return pairedReplay1772(
-    players.map((id, i) => {
-      const hit = outcomes.get('D' + i)
-      check(hit && hit.latest != null && hit.latest >= end, 'LOGIN_QUERY_INCOMPLETE')
-      return { features: features.get(id)!.values, hit: hit.first !== null }
-    }),
-    adaptive,
-  )
+  const rows = players.map((id, i) => {
+    const hit = outcomes.get('D' + i)
+    check(hit && hit.latest != null && hit.latest >= end, 'LOGIN_QUERY_INCOMPLETE')
+    return { features: features.get(id)!.values, hit: hit.first !== null }
+  })
+  return verified ? replay1772(rows, true, undefined, true) : pairedReplay1772(rows, adaptive)
 }

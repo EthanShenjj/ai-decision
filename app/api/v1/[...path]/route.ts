@@ -10,6 +10,7 @@ import { buildExperimentReport } from '@/lib/experiment-report'
 import { demoExperiment } from '@/lib/experiment-demo'
 import { ingest, settle } from '@/lib/feedback'
 import { importExecutions } from '@/lib/execution'
+import { importHermes } from '@/lib/hermes-reconciliation'
 import { importReconciliations } from '@/lib/reconciliation-v295'
 import { stopAdaptation } from '@/lib/monitoring'
 import { previewWarmStart } from '@/lib/warm-start'
@@ -48,6 +49,7 @@ async function handle(req: Request, ctx: Context) {
     check(!hosted || env === 'simulation', 'SIMULATION_ONLY', '', 403)
     const post = req.method === 'POST'
     const isHook = op === 'webhooks' && id === 'hermes' && !!sub && path.length === 3
+    const isReceipt = post && op === 'experiments' && !!id && sub === 'hermes' && path.length === 3
     const reconcile = post && op === 'reconciliations' && path.length === 1
     check(!reconcile || !hosted, 'LOCAL_ONLY', '', 403)
     const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get('host') ?? '')
@@ -61,7 +63,9 @@ async function handle(req: Request, ctx: Context) {
     if (env === 'test') {
       const secret = isHook
         ? process.env.HERMES_TOKEN
-        : reconcile || (post && (op === 'feedback' || op === 'executions') && path.length === 1)
+        : isReceipt ||
+            reconcile ||
+            (post && (op === 'feedback' || op === 'executions') && path.length === 1)
           ? process.env.FEEDBACK_TOKEN
           : process.env.ADMIN_TOKEN
       check(secret && req.headers.get('authorization') === 'Bearer ' + secret, 'AUTH_REQUIRED', '', 401)
@@ -98,14 +102,21 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'preflight' && path.length === 1)
         return Response.json(await webhook(s, player.parse(x.binding_id), x.rows, true))
       const selected = () => binding(s, player.parse(x.binding_id))
+      if (isReceipt) return Response.json(s.tx(() => importHermes(s, binding(s, id), x)))
+      if (post && op === 'experiments' && id === '1772' && sub === 'history' && path.length === 3) {
+        check(env === 'test', 'LOGIN_TEST_ONLY')
+        const { checkHermesHistory } = await import('@/lib/hermes-history')
+        return Response.json(await checkHermesHistory())
+      }
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
+        const verified = z.boolean().default(false).parse(x.verified)
         const { demoReplay1772, referenceReplay1772 } = await import('@/lib/coffeebar-replay')
         return Response.json(
           source === 'reference'
-            ? await referenceReplay1772(undefined, true, true)
-            : await demoReplay1772(),
+            ? await referenceReplay1772(undefined, true, true, verified)
+            : await demoReplay1772(undefined, true, verified),
         )
       }
       if (post && op === 'experiments' && id && sub === 'sync' && path.length === 3) {

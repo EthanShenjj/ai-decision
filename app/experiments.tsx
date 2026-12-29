@@ -2,7 +2,9 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { ArrowUpRight, Download, FlaskConical, Plus } from 'lucide-react'
 import { algos, experimentArms as labels, format, money, percent, type Binding } from '@/lib/domain'
 import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
+import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
+import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
 import './experiments.css'
 
 type ExperimentProps = Props & {
@@ -73,6 +75,7 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       b.demoExperiment ? '合成示例' : b.config.source,
       report.final ? '已结算' : '阶段性数据',
     ],
+    ...validationRows(b.config.experiment!, report),
     [],
     [
       '统计范围',
@@ -147,7 +150,7 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
   download('增量效果报告-' + b.config.run, csv(rows))
 }
 
-function Comparisons({ report }: { report: ExperimentReport }) {
+function Comparisons({ report, ready }: { report: ExperimentReport; ready: boolean }) {
   const net = report.primary === 'netCents'
   const { mature } = report
   const { comparisons, allocationWarning } = mature ?? report
@@ -213,16 +216,14 @@ function Comparisons({ report }: { report: ExperimentReport }) {
               <div>
                 {ci ? (
                   <>
-                    <b>{conclusion(ci, report.final, warning)}</b>
+                    <b>{conclusion(ci, ready, warning)}</b>
                     <small>
                       {signed(ci.low, net)} 至 {signed(ci.high, net)}
                     </small>
                   </>
                 ) : (
                   <small>
-                    {c.delta == null
-                      ? '需两组均有入组且完成结算'
-                      : conclusion(ci, report.final, warning)}
+                    {c.delta == null ? '需两组均有入组且完成结算' : conclusion(ci, ready, warning)}
                   </small>
                 )}
               </div>
@@ -369,6 +370,9 @@ function Report({
 }: Pick<Props, 'b' | 's' | 'go' | 'post'> & { report: ExperimentReport }) {
   const p = b.config
   const cfg = p.experiment!
+  const ready =
+    report.final &&
+    (!cfg.verification || (!!report.validation && report.validation.status !== 'blocked'))
   const net = report.primary === 'netCents'
   const closed = b.end <= s.now
   const main = report.comparisons[0]
@@ -408,14 +412,16 @@ function Report({
         </div>
         <p>
           目标事件 {p.event} · 入组后 {p.hours} 小时 · 主指标为{metric(net)}
-          {!report.final && ' · 阶段性数据，仅供监测'}
+          {!ready && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
         {project && (
           <div className="exp-guard stack">
             <div className="between">
               <div className="row">
-                <strong>TA 1772 · 特征与登录反馈</strong>
+                <strong>
+                  TA 1772 · {cfg.verification ? '特征、执行回执与登录反馈' : '特征与登录反馈'}
+                </strong>
                 <Tag>{project.receiver ? '本服务已配置回写' : '本服务未开启回写'}</Tag>
               </div>
               <button
@@ -429,7 +435,7 @@ function Report({
                   }
                 }}
               >
-                {syncing ? '正在同步…' : '同步特征与反馈'}
+                {syncing ? '正在同步…' : cfg.verification ? '同步特征、回执与登录' : '同步特征与反馈'}
               </button>
             </div>
             <p>
@@ -444,16 +450,30 @@ function Report({
                 请核对 1772 专用入口白名单与轮次 {p.run}，并确保 Hermes 直接进入决策节点。
               </p>
             )}
+            {project.execution && (
+              <small>
+                {project.execution.error
+                  ? '本轮尚未绑定可用的 Hermes 邮件节点，请在服务端核对 HERMES_EXECUTION_MAP。'
+                  : '本轮 Hermes 流程 ' +
+                    project.execution.version +
+                    '，配置了 ' +
+                    project.execution.nodes +
+                    ' 个发送节点。'}
+              </small>
+            )}
             {project.failure && (
               <p role="alert">
                 最近同步未完成 · {project.failure}。请检查白名单及 ae-cli。未完成的窗口不会按零转化结算。
               </p>
             )}
             <small>
-              特征快照有效期 1 小时。同步只查询 TA 并更新本地数据，不发送消息。三组全部入组用户均回查 72
-              小时登录。
+              特征快照有效期 1 小时。同步仅查询{cfg.verification ? ' TA 和 Hermes' : ' TA'}{' '}
+              并更新本地数据，不发送消息。三组全部入组用户均回查 72 小时登录。
             </small>
           </div>
+        )}
+        {cfg.verification && (
+          <HermesValidation config={cfg} report={report} simulation={s.env === 'simulation'} go={go} />
         )}
         {guard && (
           <div className="exp-guard stack">
@@ -586,14 +606,14 @@ function Report({
                     ' · ' +
                     conclusion(
                       main.interval,
-                      report.final,
+                      ready,
                       report.allocationWarning || !!report.mature?.allocationWarning,
                     )}
               </small>
             </div>
           </div>
           <Outcomes b={b} go={go} report={report} />
-          <Comparisons report={report} />
+          <Comparisons report={report} ready={ready} />
         </>
       )}
     </>
@@ -616,21 +636,33 @@ export default function Experiments({
   const [snapshot, setSnapshot] = useState<{ state: Props['s']; report?: ExperimentReport }>()
   const [running, setRunning] = useState(false)
   type Source = 'demo' | 'reference'
-  const [checking, check] = useState<Source>()
+  const [checking, check] = useState<Source | 'history'>()
   type ReplayResult = Awaited<ReturnType<typeof import('@/lib/coffeebar-replay').referenceReplay1772>>
-  type Replay = ReplayResult & { source: Source }
-  const [replay, show] = useState<Replay>()
-  async function verify(source: Source) {
+  type Replay = ReplayResult & { source: Source; binding?: string }
+  const [result, show] = useState<Replay | (HistoryResult & { source: 'history' })>()
+  async function verify(source: Source | 'history') {
     check(source)
     show(undefined)
     try {
-      const result = await post<Replay>('experiments/1772/replay', { source }, '', false)
-      if (result) show({ ...result, source })
+      if (source === 'history') {
+        const history = await post<HistoryResult>('experiments/1772/history', {}, '', false)
+        if (history) show({ ...history, source })
+      } else {
+        const verified = experiments.find((v) => v.id === id)?.config.experiment?.verification
+        const replay = await post<ReplayResult>(
+          'experiments/1772/replay',
+          verified ? { source, verified: true } : { source },
+          '',
+          false,
+        )
+        if (replay) show({ ...replay, source, binding: id })
+      }
     } finally {
       check(undefined)
     }
   }
-  const summary = replay && (
+  const replay = result?.source === 'history' || result?.binding !== id ? undefined : result
+  const replaySummary = replay && (
     <section className="exp-guard stack">
       <div className="between">
         <strong>1772 · {replay.source === 'demo' ? '演示白名单' : '匿名沉默用户'}回放（未触达）</strong>
@@ -641,6 +673,19 @@ export default function Experiments({
         {count(replay.hits)} 人登录（{percent(replay.hits / replay.ready)}）。
       </p>
       <p>{replay.arms.map((g) => labels[g.arm] + ' ' + count(g.assigned) + ' 人').join('　')}</p>
+      {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
+        <div className="exp-interim">
+          <strong>V3.3 回放 · {replay.validation?.label ?? '暂无法验证增量'}</strong>
+          <p>
+            计划不触达 {count(replay.noAction)} 人，预计应收回执 {count(replay.expected)} 条， 缺回执{' '}
+            {count(replay.missingExecution)} 条。
+          </p>
+          <small>
+            回放没有实际发送。缺少执行回执的触达决策不参与训练，本次用于训练的 AI 样本为{' '}
+            {count(replay.training)} 条。登录仅反映历史表现。
+          </small>
+        </div>
+      )}
       {replay.previous ? (
         <Table heads={['AI 组策略', '沿用人工', '探索其他路径', '缺少画像']}>
           {[
@@ -679,7 +724,7 @@ export default function Experiments({
         </div>
       )}
       <small>
-        仅 {count(replay.training)} 条 AI 样本用于回放训练。
+        {replay.expected == null && '仅 ' + count(replay.training) + ' 条 AI 样本用于回放训练。'}
         {replay.previous && '缺少画像人数包含在前两项中。'}
         {replay.source === 'demo'
           ? '仅读取演示账号的历史登录。'
@@ -689,6 +734,12 @@ export default function Experiments({
       </small>
     </section>
   )
+  const summary =
+    result?.source === 'history' ? (
+      <HistoricalCheck result={result} close={() => show(undefined)} />
+    ) : (
+      replaySummary
+    )
   const attempted = useRef<Props['s'] | null>(null)
   const load = useEffectEvent((id: string) =>
     post<ExperimentReport>('experiments/' + id + '/report', undefined, undefined, false),
@@ -730,6 +781,9 @@ export default function Experiments({
       )}
       {s.env === 'test' && s.taProject === '1772' && (
         <>
+          <button disabled={!!checking} onClick={() => verify('history')}>
+            {checking === 'history' ? '正在核对历史回执…' : '核对 1772 历史回执'}
+          </button>
           <button disabled={!!checking} onClick={() => verify('demo')}>
             {checking === 'demo' ? '正在核对 TA…' : '回放 1772 白名单'}
           </button>

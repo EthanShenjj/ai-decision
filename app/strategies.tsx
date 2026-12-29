@@ -4,7 +4,12 @@ import { jointVersion } from './v250'
 import { CostEditor, breakdown } from './profit'
 import { RuleEditor, RuleSummary } from './constraints'
 import { MonitorEditor } from './monitoring'
-import { defaultExperiment, ExperimentEditor, experimentIssue } from './experiment-editor'
+import {
+  defaultExperiment,
+  ExperimentEditor,
+  experimentIssue,
+  ExperimentPlan,
+} from './experiment-editor'
 import { isCoffeebarExperiment, experimentPopulationPrefix } from '@/lib/coffeebar-v310'
 import { statusNames } from '@/lib/drift'
 import { useState, useEffect } from 'react'
@@ -1230,6 +1235,7 @@ export default function Strategies(
                   {p.experiment && (
                     <div className="preview stack">
                       <strong>三组自动实验 · 发布后开始接收入组</strong>
+                      <ExperimentPlan config={p.experiment} />
                       {p.experiment.coldStart && (
                         <p>
                           {p.experiment.coldStart.adaptive ? '自适应冷启动' : '固定冷启动保护'}　

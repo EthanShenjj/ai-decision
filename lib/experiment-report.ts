@@ -15,6 +15,8 @@ import { gaps, mergeCoverage, validReceipts } from './feedback'
 import { readEntries } from './ledger-v295'
 import { costFor, pricing, reportedCosts, settleCosts, wasSent } from './profit'
 import type { Store } from './store'
+import { reconciliationReport } from './hermes-reconciliation'
+import { conversionPlan, validateIncrement, type IncrementValidation } from './increment-validation'
 
 export type Arm = ExperimentArm
 export type ArmReport = {
@@ -54,6 +56,8 @@ type Cohort = {
   comparisons: Contrast[]
 }
 export type ExperimentReport = Cohort & {
+  reconciliation?: ReturnType<typeof reconciliationReport>
+  validation?: IncrementValidation
   project?: ReturnType<typeof import('./coffeebar-sync').projectStatus>
   binding: string
   primary: 'conversion' | 'netCents'
@@ -154,7 +158,8 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
 
   // The decision table is unique by binding and player. Retried requests,
   // precomputed rows and unassigned exclusions must not create observations.
-  for (const d of s.all('decision', b.id)) {
+  const decisions = s.all('decision', b.id)
+  for (const d of decisions) {
     const { arm } = d.eval
     if (!arm) continue
     if (d.at > through) {
@@ -209,13 +214,23 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
     group.observing++
   }
   const all = summarize(p, groups, squares)
-  return {
+  const report: ExperimentReport = {
     binding: b.id,
     primary: p.revenue ? 'netCents' : 'conversion',
     final: now >= b.end && all.assigned > 0 && all.ready === all.assigned,
     ...all,
     ...(mature && { mature }),
   }
+  const v = p.experiment.verification
+  if (v) {
+    report.reconciliation = reconciliationReport(s, b, decisions)
+    report.validation = validateIncrement(
+      report,
+      conversionPlan(p.experiment, v.baselinePercent / 100, v.targetPercent / 100),
+      report.reconciliation.passed,
+    )
+  }
+  return report
 }
 
 function summarize(p: Policy, groups: Record<Arm, ArmReport>, squares: Record<Arm, number>): Cohort {

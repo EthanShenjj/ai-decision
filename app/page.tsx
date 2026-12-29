@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { adaptiveCoffeebarExperiment } from '@/lib/coffeebar-v310'
+import { verifiedCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -148,6 +148,11 @@ export default function Home() {
         EXECUTION_CONFLICT: '回执与已记录的执行结果冲突，本批未导入',
         EXECUTION_ORDER: '发送时间不能晚于送达或失败时间',
         EXECUTION_NO_ACTION: '不触达路径无需执行回执',
+        HERMES_RECEIPT_REQUIRED: '本轮仅接收 Hermes 执行回执，请在事件反馈中查看接入说明',
+        HERMES_HISTORY_INVALID: '未找到可核对的 0692、0693 历史决策，或本地记录与原实验不一致',
+        HERMES_MAP_REQUIRED: '请在服务端为本轮配置 HERMES_EXECUTION_MAP',
+        HERMES_MAP_INVALID: '请核对 Hermes 流程与各发送节点的路径映射',
+        HERMES_FLOW_REUSED: '该 Hermes 流程已绑定其他实验轮次，请为本轮使用独立流程',
         NOT_ACCEPTED: '未找到已确认回写的决策，请检查版本与玩家标识',
         ACTION_MISMATCH: '回执渠道与决策路径不符',
         DECISION_MISMATCH: '回执的决策编号与玩家记录不符',
@@ -432,9 +437,9 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = adaptiveCoffeebarExperiment()
+                    config = verifiedCoffeebarExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = adaptiveCoffeebarExperiment('CB0682_V32_R' + String(++i).padStart(2, '0'))
+                    config = verifiedCoffeebarExperiment('CB0682_V33_R' + String(++i).padStart(2, '0'))
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}

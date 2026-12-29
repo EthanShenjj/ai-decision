@@ -189,6 +189,13 @@ const experimentSchema = z.strictObject({
   manual: share,
   holdout: share,
   priority: z.array(key).min(1).max(11),
+  verification: z
+    .strictObject({
+      baselinePercent: z.number().gt(0).lt(100),
+      targetPercent: z.number().gt(0).lt(100),
+      graceMinutes: z.number().int().min(1).max(10080),
+    })
+    .optional(),
   coldStart: z
     .strictObject({
       minSamples: z.number().int().min(1).max(100000),
@@ -275,6 +282,9 @@ export const schema = z
       const { ai, manual, holdout, priority } = p.experiment
       if (ai + manual + holdout !== 100) error('experiment', '三组流量比例之和必须为 100%')
       if (p.experiment.coldStart && p.revenue) error('experiment', '三组实验的冷启动保护仅支持转化目标')
+      const verification = p.experiment.verification
+      if (verification && (p.revenue || verification.targetPercent <= verification.baselinePercent))
+        error('experiment', '执行与增量验证仅支持转化目标，目标转化率须高于基线')
       if (p.audienceSync || p.monitor || !['contextual', 'thompson'].includes(p.algorithm))
         error('experiment', '自动实验仅支持本地学习算法和属性分流，请关闭独立路径预警')
       if (
@@ -1033,6 +1043,17 @@ export type Decision = {
   delivery?: string
   attributionFrom?: Anchor
   executions?: Execution[]
+  requiresExecution?: boolean
+  awaitingSilenceCheck?: boolean
+  executionInvalid?: boolean
+  hermesAttempt?: { node: string; flow: string; day: string }
+  hermes?: {
+    flow: string
+    node: string
+    message?: string
+    reportDay?: string
+    observed: number
+  }
   event?: string
   eventAt?: number
   eventReceived?: number
@@ -1177,6 +1198,8 @@ export function predictionStatus(r: Prediction, d: Decision | undefined, bound: 
   return bound ? '待生效' : '未绑定'
 }
 export function status(d: Decision, now: number) {
+  if (d.executionInvalid) return '待核对'
+  if (d.requiresExecution && isEffective(d) && !d.hermes) return '待执行回执'
   if (failedExecution(d)) return d.delivery === 'blocked' ? '被拦截' : '发送失败'
   if (isEffective(d) && attributionStart(d) === undefined) return '待执行回执'
   if (d.conflict) return '待更正'

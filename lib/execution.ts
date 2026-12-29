@@ -69,6 +69,7 @@ export function recordExecution(d: Decision, b: Binding, e: Execution) {
 // and replay settlement once, including any overlapping decisions in other runs.
 export function importExecutions(s: Store, b: Binding, input: unknown, single = false) {
   const rows = single ? [fields.parse(input)] : batch.parse(input)
+  check(!b.config.experiment?.verification || rows.every((r) => !r.delivery), 'HERMES_RECEIPT_REQUIRED')
   const now = s.now(),
     scope = 'execution:' + b.id
   let changed = 0,

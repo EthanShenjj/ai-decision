@@ -1,7 +1,8 @@
-"""Smoke test for a disposable simulation workspace only, including 1772 adaptive protection."""
+"""Disposable simulation only. Check 1772 adaptive protection, receipts and increment validation."""
 import json
 import os
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -84,12 +85,34 @@ with sync_playwright() as playwright:
         # Use only the simulation template. TA replay and synchronization must stay hidden.
         assert button('回放 1772 白名单').count() == 0
         assert button('回放匿名样本').count() == 0
+        assert button('核对 1772 历史回执').count() == 0
         button('1772 召回模板').click()
         wait('模拟环境使用输入的特征')
         assert dialog.get_by_label('策略 ID', exact=True).input_value() == 'coffeebar_0682'
         assert dialog.get_by_label('开启三组自动实验').is_checked()
         for arm, value in [('AI 组', '45'), ('人工策略组', '45'), ('不触达组', '10')]:
             assert dialog.get_by_label(arm + '（%）', exact=True).input_value() == value
+        assert dialog.get_by_label('Hermes 执行对账与增量验证').is_checked()
+        baseline_rate = dialog.get_by_label('人工基线（%）')
+        target_rate = dialog.get_by_label('AI 目标（%）')
+        grace = dialog.get_by_label('回执宽限期（分钟）')
+        assert (baseline_rate.input_value(), target_rate.input_value(), grace.input_value()) == ('0.5', '0.6', '30')
+        wait('预计三组共需 254,503 人')
+        ai.fill('50')
+        manual = dialog.get_by_label('人工策略组（%）', exact=True)
+        manual.fill('40')
+        wait('AI 组至少 129,460 人，人工策略组至少 103,568 人')
+        ai.fill('45')
+        manual.fill('45')
+        target_rate.fill('0.5')
+        assert button('单人试算').is_disabled()
+        target_rate.fill('0.6')
+        grace.fill('0')
+        assert button('保存草稿').is_disabled()
+        grace.fill('45')
+        wait('预计三组共需 254,503 人')
+        baseline_rate.scroll_into_view_if_needed()
+        page.screenshot(path=shots / '1772-plan.png')
         assert dialog.get_by_label('AI 组冷启动保护').is_checked()
         adaptive = dialog.get_by_label('自适应冷启动', exact=True)
         assert adaptive.is_checked()
@@ -110,6 +133,9 @@ with sync_playwright() as playwright:
         page.screenshot(path=shots / '1772-editor.png')
         page.get_by_role('button', name='联调与发布').click()
         wait('180 个有效样本，探索上限 15%')
+        wait('预计三组共需 254,503 人')
+        wait('回执宽限期 45 分钟')
+        assert dialog.get_by_label('轮次 ID', exact=True).input_value().startswith('CB0682_V33_')
         wait('统一观察 72 小时')
         button('单人试算').click()
         wait('路由预期')
@@ -117,9 +143,13 @@ with sync_playwright() as playwright:
         wait('暂无入组用户')
         wait('保护中')
         assert button('同步特征与反馈').count() == 0
+        assert button('同步特征、回执与登录').count() == 0
+        wait('暂无法验证增量')
+        wait('模拟环境仅使用本地数据')
+        wait('回执宽限期 45 分钟')
         page.locator('.exp-start').get_by_role('button', name='接入配置').click()
         first = json.loads(payload.input_value())[0]
-        assert first['params']['run_id'].startswith('CB0682_V32_')
+        assert first['params']['run_id'].startswith('CB0682_V33_')
         assert {'login_count_30d', 'active_days_30d', 'days_since_login'} <= first['custom_params'].keys()
         eligibility = {key: val for key, val in first['custom_params'].items() if key.endswith('_allowed')}
         payload.fill(json.dumps([{**first, 'custom_params': {
@@ -131,6 +161,21 @@ with sync_playwright() as playwright:
         button('查看增量报告').click()
         wait('保护期探索上限 15%')
         wait('待结算原因')
+        def receipts():
+            stats = page.locator('.exp-receipts')
+            return dict(zip(stats.locator('dt').all_inner_texts(), map(int, stats.locator('dd').all_inner_texts())))
+
+        before = receipts()
+        assert 0 < before['应收回执'] < 120, before
+        assert before['宽限期内待回执'] == before['应收回执'] and before['已有回执'] == before['逾期缺回执'] == 0, before
+        wait('对账未通过')
+        page.get_by_text('查看未通过原因', exact=False).first.click()
+        wait('执行回执或自动对账尚未通过')
+        wait('人工策略组样本不足')
+        with page.expect_download() as event:
+            button('导出报告').click()
+        data = Path(event.value.path()).read_text('utf-8-sig')
+        assert all(x in data for x in ['Hermes 执行对账', '暂无法验证增量', '不触达误发', '254503'])
         guard = page.locator('.exp-guard').filter(has_text='AI 组冷启动保护')
         assert guard.locator('progress').get_attribute('max') == '180'
         means = guard.locator('.exp-adaptive dd').all_inner_texts()
@@ -165,8 +210,65 @@ with sync_playwright() as playwright:
                 assert '画像完整度 100.00%' in audit
                 page.screenshot(path=shots / '1772-audit.png')
             dialog.get_by_role('button', name='关闭').click()
+        page.locator('nav').get_by_role('button', name='事件反馈').click()
+        page.get_by_text('Hermes 执行回执接入', exact=False).click()
+        wait('hermes?env=simulation')
+        assert button('导入执行回执').count() == 0
+        button('推进时间').click()
+        wait('已推进模拟时间')
+        button('查看增量报告').click()
+        wait('暂无法验证增量')
+        after = receipts()
+        assert after['逾期缺回执'] == before['应收回执'] and after['宽限期内待回执'] == 0, after
+        snapshot('1772-missing')
+
+        # Feed only the disposable simulator. Deliver first, replay the earlier send,
+        # then retry the delivery. One terminal outcome should remain for that user.
+        binding = page.get_by_label('实验版本', exact=True).input_value()
+        state = page.request.get(url + '/api/v1/state?binding_id=' + binding + '&env=simulation').json()
+        assert state['env'] == 'simulation' and state['id'] == binding
+        contacts = [d for d in state['decisions'] if d.get('requiresExecution') and d['write'] == 'accepted']
+        assert len(contacts) == before['应收回执']
+        endpoint = url + '/api/v1/experiments/' + binding + '/hermes?env=simulation'
+
+        def iso(ms):
+            return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec='milliseconds')
+
+        def receipt(d, delivery):
+            return {
+                'receipt_id': d['id'] + '_' + delivery, 'decision_id': d['id'],
+                'run_id': first['params']['run_id'], 'player_key': d['player'],
+                'action_id': d['eval']['action'], 'route': d['route'],
+                'flow_uuid': 'smoke', 'node_id': '10', 'message_id': 'm_' + d['id'],
+                'delivery': delivery, 'occurred_at': iso(d['at'] + (1000 if delivery == 'delivered' else 0))
+            }
+
+        delivered = receipt(contacts[0], 'delivered')
+        batch = [delivered] + [receipt(d, 'sent') for d in contacts] + [delivered]
+        response = page.request.post(endpoint, data={'receipts': batch, 'complete_through': iso(state['now'])})
+        assert response.ok and response.json()['duplicate'] == 1, response.text()
+        button('刷新数据').click()
+        wait('对账通过')
+        assert receipts()['已有回执'] == len(contacts)
+        wait('已送达 1')
+        wait('重复回执 1 条已去重')
+        wait('暂无法验证增量')
+        snapshot('1772-reconciled')
+
+        # A misdirected receipt in the holdout must block verification and pause intake.
+        holdout = next(d for d in state['decisions'] if d['eval']['arm'] == 'holdout')
+        misplaced = {**receipt(holdout, 'sent'), 'action_id': 'normal'}
+        response = page.request.post(endpoint, data={'receipts': [misplaced]})
+        assert response.ok and response.json()['paused'], response.text()
+        button('刷新数据').click()
+        wait('本轮已暂停入组')
+        assert receipts()['不触达误发'] == 1
+        wait('对账未通过')
+        page.get_by_text('查看对账异常明细', exact=False).first.click()
+        wait(holdout['id'])
+        snapshot('1772-paused')
         assert not errors, errors
-        print('Demo, export, drill-down, configuration, enrollment, settlement and 1772 adaptive protection passed.')
+        print('Experiment, export, drill-down, settlement, 1772 protection, sample planning and receipt checks passed.')
     except Exception:
         print(page.locator('body').inner_text()[:1400], errors)
         page.screenshot(path=shots / 'error.png')

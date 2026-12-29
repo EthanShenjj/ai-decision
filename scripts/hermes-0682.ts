@@ -7,18 +7,27 @@ import { z } from 'zod'
 import { payload } from '../lib/service'
 import { isCoffeebarExperiment } from '../lib/coffeebar-v310'
 import { syncCoffeebar } from '../lib/coffeebar-sync'
+import { flowMap } from '../lib/hermes-reconciliation'
 import { player } from '../lib/domain'
 
 process.loadEnvFile('.env.local')
 // Live verification is isolated from the normal workbench, its allowlist and its prior decisions.
 const live = process.argv[2] === '--verified-one'
-const adaptive = process.argv[2] === '--v32-demo-write'
+const verified = process.argv[2] === '--v33-demo-write'
+const adaptive = verified || process.argv[2] === '--v32-demo-write'
 const projectExperiment = process.argv[2] === '--v31-demo-write' || adaptive
 if (!live && !projectExperiment && process.argv[2] !== '--demo-write')
   throw Error('Pass --demo-write only for the verified demo accounts')
 if (projectExperiment) {
-  process.env.DECISION_DIR = resolve('.data', adaptive ? 'v320-1772' : 'v310-1772')
-  process.env.TA_PROFILE_RUN = adaptive ? 'CB0682_V32_R01' : 'CB0682_V31_R01'
+  process.env.DECISION_DIR = resolve(
+    '.data',
+    verified ? 'v330-1772' : adaptive ? 'v320-1772' : 'v310-1772',
+  )
+  process.env.TA_PROFILE_RUN = verified
+    ? 'CB0682_V33_R01'
+    : adaptive
+      ? 'CB0682_V32_R01'
+      : 'CB0682_V31_R01'
 }
 if (live) {
   const round = z
@@ -53,6 +62,7 @@ if (
   binding.config.identity !== 'player_key' ||
   (projectExperiment &&
     (!isCoffeebarExperiment(binding.config) ||
+      !!binding.config.experiment?.verification !== verified ||
       !!binding.config.experiment?.coldStart?.adaptive !== adaptive)) ||
   (live && binding.config.experiment) ||
   (live && (binding.config.validHours > 1 || binding.config.mode !== 'realtime')) ||
@@ -61,6 +71,7 @@ if (
 )
   throw Error('No active 0682 binding')
 if (isCoffeebarExperiment(binding.config)) {
+  if (verified) store.tx(() => flowMap(store, binding))
   const sync = async () => {
     try {
       const res = await syncCoffeebar(store)

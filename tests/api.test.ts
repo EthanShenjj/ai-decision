@@ -517,3 +517,18 @@ test('Hermes uses the adaptive limit only after mature payment feedback and free
     s.db.close()
   }
 })
+
+test('Hermes verification separates channel credentials, history and administrative reporting', async () => {
+  const endpoint = 'experiments/missing/hermes'
+  for (const token of ['', 'test-admin', 'test-hook'])
+    await call(endpoint, { receipts: [] }, token, 'test', 401)
+  assert.equal(
+    (await call(endpoint, { receipts: [] }, 'test-events', 'test', 404)).code,
+    'BINDING_NOT_FOUND',
+  )
+  for (const suffix of ['history', 'sync', 'replay']) {
+    await call('experiments/1772/' + suffix, {}, 'test-events', 'test', 401)
+  }
+  await call('experiments/1772/history', {}, '', 'simulation', 400)
+  await call('experiments/missing/report', undefined, 'test-events', 'test', 401)
+})
