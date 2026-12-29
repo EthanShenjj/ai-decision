@@ -181,6 +181,17 @@ export type Execution = {
   at: number
   received: number
 }
+export const experimentArms = { ai: 'AI 组', manual: '人工策略组', holdout: '不触达组' }
+export type ExperimentArm = keyof typeof experimentArms
+const share = z.number().int().min(1).max(98)
+const experimentSchema = z.strictObject({
+  ai: share,
+  manual: share,
+  holdout: share,
+  priority: z.array(key).min(1).max(11),
+})
+export type Experiment = z.infer<typeof experimentSchema>
+
 const feature = z.object({
   name: key,
   type: z.enum(['bool', 'number', 'enum']),
@@ -194,6 +205,7 @@ export const schema = z
     id: key,
     name: z.string().trim().min(1).max(60),
     mode: z.enum(['batch', 'realtime']),
+    experiment: experimentSchema.optional(),
     rules: rulesSchema.optional(),
     audienceSync: z.boolean().optional(),
     brief: z
@@ -252,6 +264,17 @@ export const schema = z
   .superRefine((p, ctx) => {
     const error = (field: string, message: string) =>
       ctx.addIssue({ code: 'custom', path: [field], message })
+    if (p.experiment) {
+      const { ai, manual, holdout, priority } = p.experiment
+      if (ai + manual + holdout !== 100) error('experiment', '三组流量比例之和必须为 100%')
+      if (p.audienceSync || p.monitor || !['contextual', 'thompson'].includes(p.algorithm))
+        error('experiment', '自动实验仅支持本地学习算法和属性分流，请关闭独立路径预警')
+      if (
+        new Set(priority).size !== priority.length ||
+        priority.some((id) => id === 'no_action' || !p.actions.some((a) => a.id === id))
+      )
+        error('experiment', '人工策略的优先级必须对应不重复的触达路径')
+    }
     if (p.learning && !['contextual', 'thompson'].includes(p.algorithm))
       error('learning', '仅支持本地学习算法')
     if (p.revenue && !['contextual', 'thompson'].includes(p.algorithm))
@@ -581,6 +604,7 @@ export type AudienceSync = {
   error?: string
 }
 export type Binding = {
+  demoExperiment?: true
   id: string
   config: Policy
   version: number
@@ -872,6 +896,7 @@ export type ActionGuardLog = {
   targetRate: number
 }
 export type Evaluation = {
+  arm?: ExperimentArm
   uplift?: {
     v250?: {
       integrated?: true

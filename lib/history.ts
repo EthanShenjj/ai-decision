@@ -6,6 +6,7 @@ import {
   reward,
   type Binding,
   type Decision,
+  type Evaluation,
   type Policy,
 } from './domain'
 import { digest } from './store'
@@ -39,10 +40,17 @@ export function compatible(a: Policy, b: Policy) {
   return task(a) === task(b)
 }
 
+// An outer control is an experiment observation, never a bandit observation.
+// AI's own randomized no_action remains eligible, as do pre-experiment rows.
+export function learningArm(e: Evaluation) {
+  return e.arm === undefined || e.arm === 'ai'
+}
+
 // Older records may have no blocked marker. Only count no_action if another
 // action actually competed in this decision, using the original eligibility.
 export function skipTraining(d: Decision) {
   return (
+    !learningArm(d.eval) ||
     d.eval.blocked ||
     (d.eval.uplift && !validAssignment(d.eval.uplift, d.eval.action)) ||
     (d.eval.action === 'no_action' && !d.eval.scores.some((s) => s.id !== 'no_action')) ||

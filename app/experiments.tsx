@@ -1,0 +1,581 @@
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { ArrowUpRight, Download, FlaskConical, Plus } from 'lucide-react'
+import { algos, experimentArms as labels, format, money, percent, type Binding } from '@/lib/domain'
+import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
+import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
+import './experiments.css'
+
+type ExperimentProps = Props & {
+  newExperiment: () => void
+  demoExperiment: () => Promise<void>
+  busy: boolean
+}
+const palette = { ai: colors[0], manual: colors[1], holdout: colors[2] }
+const descriptions = {
+  ai: '让模型为用户选择路径',
+  manual: '按预设优先级执行固定策略',
+  holdout: '不发送消息，观察自然表现',
+}
+const pair = (c: Contrast) => labels[c.left] + ' − ' + labels[c.right]
+const metric = (net: boolean) => (net ? '人均净收益' : '转化率')
+const signed = (value: number, net: boolean) => {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : ''
+  return sign + (net ? money(Math.abs(value)) : (Math.abs(value) * 100).toFixed(2) + ' 个百分点')
+}
+function priority(b: Binding) {
+  const { experiment, actions } = b.config
+  return experiment!.priority.map((id) => actions.find((a) => a.id === id)?.name ?? id).join(' → ')
+}
+
+function conclusion(ci: Contrast['interval'], final: boolean, warning: boolean) {
+  if (warning) return '分组比例异常，需复核'
+  if (!ci) return '样本或变异不足，暂无区间'
+  if (!final) return '阶段估计'
+  if (!ci.significant) return '差异未达显著'
+  return ci.low > 0 ? '显著增加' : '显著减少'
+}
+
+function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props['s']) {
+  const net = report.primary === 'netCents'
+  const unit = net ? '分/人' : '比例'
+  const cohorts: [string, NonNullable<ExperimentReport['mature']> | ExperimentReport][] = [
+    ['全部入组', report],
+  ]
+  if (report.mature)
+    cohorts.push(['观察期已满 · 入组截至 ' + format(report.mature.through), report.mature])
+  const rows = [
+    [
+      '策略',
+      '轮次',
+      '版本',
+      '绑定 ID',
+      '目标事件',
+      '统一窗口（小时）',
+      '主指标',
+      '人工策略顺序',
+      '数据时间（北京时间）',
+      '环境',
+      '数据来源',
+      '阶段',
+    ],
+    [
+      b.config.name,
+      b.config.run,
+      b.version,
+      b.id,
+      b.config.event,
+      b.config.hours,
+      metric(net),
+      priority(b),
+      format(now),
+      env === 'simulation' ? '模拟数据' : '联调环境',
+      b.demoExperiment ? '合成示例' : b.config.source,
+      report.final ? '已结算' : '阶段性数据',
+    ],
+    [],
+    [
+      '统计范围',
+      '实验组',
+      '计划占比',
+      '入组人数',
+      '已结算',
+      '观察中',
+      '待补覆盖',
+      '待补金额',
+      '待核成本',
+      '选择不触达',
+      '回写拒绝',
+      '回写待核对',
+      '发送失败或拦截',
+      '已结算转化人数',
+      '整组转化率',
+      ...(net
+        ? ['已结算实收（分）', '已结算成本（分）', '已结算净收益（分）', '整组人均净收益（分）']
+        : []),
+    ],
+    ...cohorts.flatMap(([label, cohort]) =>
+      cohort.arms.map((a) => [
+        label,
+        labels[a.arm],
+        b.config.experiment![a.arm] / 100,
+        a.assigned,
+        a.ready,
+        a.observing,
+        a.missingCoverage,
+        a.missingAmount,
+        a.pendingCost,
+        a.noAction,
+        a.rejected,
+        a.uncertain,
+        a.failed,
+        a.converted,
+        a.conversion,
+        ...(net ? [a.revenueCents, a.costCents, a.netCents, a.perUserCents] : []),
+      ]),
+    ),
+    [],
+    [
+      '统计范围',
+      '比较',
+      '差值单位',
+      '绝对增量',
+      '相对增幅',
+      net ? '按左组人数折算的净增收益（分）' : '按左组人数折算的净增转化人数',
+      '分组比例检验 p 值',
+      '分组比例告警',
+      '95% 同时区间下限',
+      '95% 同时区间上限',
+      '校正后 p 值',
+    ],
+    ...cohorts.flatMap(([label, cohort]) =>
+      cohort.comparisons.map((c) => [
+        label,
+        pair(c),
+        unit,
+        c.delta,
+        c.relative,
+        c.delta == null ? null : c.delta * cohort.arms.find((a) => a.arm === c.left)!.assigned,
+        cohort.allocationP,
+        cohort.allocationWarning ? '需复核' : cohort.allocationP == null ? '样本不足' : '未触发',
+        c.interval?.low,
+        c.interval?.high,
+        c.interval?.adjustedP,
+      ]),
+    ),
+  ]
+  download('增量效果报告-' + b.config.run, csv(rows))
+}
+
+function Comparisons({ report }: { report: ExperimentReport }) {
+  const net = report.primary === 'netCents'
+  const { mature } = report
+  const { comparisons, allocationWarning } = mature ?? report
+  const warning = allocationWarning || report.allocationWarning
+  const limit = Math.max(
+    ...comparisons.flatMap((c) => [
+      Math.abs(c.interval?.low ?? 0),
+      Math.abs(c.interval?.high ?? 0),
+      Math.abs(c.delta ?? 0),
+    ]),
+  )
+  const position = (v: number) => 50 + (limit ? 48 * (v / limit) : 0) + '%'
+  return (
+    <section className="stack">
+      <div className="between">
+        <h2>
+          {mature && '阶段比较 · '}
+          {metric(net)}增量
+        </h2>
+        <small>左组减右组 · 线段为 95% 同时置信区间</small>
+      </div>
+      {warning && (
+        <p role="alert">
+          {report.allocationWarning ? '全部用户' : '观察期已满用户'}
+          的三组人数明显偏离计划比例。请核对分组前的人群筛选、重复分流和回传缺失，复核前不建议据此放量。
+        </p>
+      )}
+      {mature && (
+        <div className="exp-interim">
+          <p>
+            仅比较截至 {format(mature.through)}（北京时间）入组、观察期已满的 {count(mature.assigned)}{' '}
+            人，已结算 {count(mature.ready)} 人。上方分组表现仍含观察中的用户。
+          </p>
+          <small>
+            {mature.arms.map((a) => labels[a.arm] + ' ' + count(a.assigned) + ' 人').join(' · ')}
+            。阶段结果仅供监测。
+          </small>
+        </div>
+      )}
+      <div>
+        {comparisons.map((c) => {
+          const ci = c.interval
+          const n = (mature ?? report).arms.find((a) => a.arm === c.left)!.assigned
+          return (
+            <div className="exp-contrast" key={pair(c)}>
+              <div>
+                <b>{pair(c)}</b>
+                <small>{c.left === 'ai' && c.right === 'manual' ? '主比较' : '相对自然表现'}</small>
+              </div>
+              <div>
+                <b>{c.delta == null ? '暂无数据' : signed(c.delta, net)}</b>
+                <small>
+                  {c.relative == null ? '相对增幅不可用' : '相对增幅 ' + percent(c.relative)}
+                </small>
+                {c.delta != null && (
+                  <small>折算净增 {net ? money(c.delta * n) : (c.delta * n).toFixed(1) + ' 人'}</small>
+                )}
+              </div>
+              <div className="exp-axis" aria-hidden="true">
+                {ci && <i style={{ left: position(ci.low), right: position(-ci.high) }} />}
+                {c.delta != null && <span style={{ left: position(c.delta) }} />}
+              </div>
+              <div>
+                {ci ? (
+                  <>
+                    <b>{conclusion(ci, report.final, warning)}</b>
+                    <small>
+                      {signed(ci.low, net)} 至 {signed(ci.high, net)}
+                    </small>
+                  </>
+                ) : (
+                  <small>
+                    {c.delta == null
+                      ? '需两组均有入组且完成结算'
+                      : conclusion(ci, report.final, warning)}
+                  </small>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <details>
+        <summary>如何解读增量与区间</summary>
+        <p>
+          各组期望人数均达到 5 人时，用卡方检验核对实际分组与计划比例。p 值小于 0.001
+          时提示复核。该检查不用于判断业务效果。
+        </p>
+        <p>
+          主比较衡量 AI
+          替代人工策略的增量。两组各自减去不触达组，可估计相对自然表现的增量。相对增幅为差值除以右组指标，右组指标非正时不计算。
+          折算净增为两组指标差值乘左组入组人数，是估计值。
+        </p>
+        <p>
+          三次比较使用 Welch 检验与 Bonferroni 校正。每组至少 30 人、至少 5 人
+          {net ? '付款' : '转化且至少 5 人未转化'}
+          且组内有变异，才估计区间。区间图中线表示零，右侧表示增加，左侧表示减少。实验结束前反复查看的结果仅供监测。
+        </p>
+      </details>
+    </section>
+  )
+}
+
+function Outcomes({ b, go, report }: Pick<Props, 'b' | 'go'> & { report: ExperimentReport }) {
+  const net = report.primary === 'netCents'
+  const complete = report.ready === report.assigned
+  const groups = report.arms
+  return (
+    <section className="stack">
+      <div className="between">
+        <h2>分组表现</h2>
+        <button className="text" onClick={() => go(4)}>
+          事件反馈
+          <ArrowUpRight />
+        </button>
+      </div>
+      <div className="exp-share" aria-hidden="true">
+        {groups.map((a) => (
+          <span
+            key={a.arm}
+            style={{ background: palette[a.arm], width: percent(a.assigned / report.assigned) }}
+          />
+        ))}
+      </div>
+      <Table
+        heads={[
+          '实验组',
+          '入组人数',
+          '实际 / 计划占比',
+          '已结算',
+          '转化人数',
+          '转化率',
+          ...(net ? ['实收', '成本', '净收益', '人均净收益'] : []),
+        ]}
+      >
+        {groups.map((a) => (
+          <tr key={a.arm}>
+            <td>
+              <button className="text" onClick={() => go(3, { arm: a.arm })}>
+                <i className="exp-dot" style={{ background: palette[a.arm] }} />
+                {labels[a.arm]}
+                <ArrowUpRight />
+              </button>
+            </td>
+            <td>{count(a.assigned)}</td>
+            <td>
+              {percent(a.assigned / report.assigned)} / {b.config.experiment![a.arm]}%
+            </td>
+            <td>{count(a.ready)}</td>
+            <td>{a.ready ? count(a.converted) : '—'}</td>
+            <td>{percent(a.conversion)}</td>
+            {net && (
+              <>
+                <td>{a.ready ? money(a.revenueCents) : '—'}</td>
+                <td>{a.ready ? money(a.costCents) : '—'}</td>
+                <td>{a.ready ? money(a.netCents) : '—'}</td>
+                <td>{money(a.perUserCents)}</td>
+              </>
+            )}
+          </tr>
+        ))}
+      </Table>
+      <small>
+        按首次入组统计，保留未发送、发送失败及未转化用户。
+        {!complete && '转化人数与金额合计仅含已结算用户，整组完成结算后才计算比率与人均值。'}
+        点击组名可查看决策记录。
+      </small>
+      {!complete && (
+        <>
+          <h3>待结算原因</h3>
+          <Table heads={['实验组', '观察中', '待补事件覆盖', '待补金额', '待核成本']}>
+            {groups.map((a) => (
+              <tr key={a.arm}>
+                <td>{labels[a.arm]}</td>
+                <td>{count(a.observing)}</td>
+                <td>{count(a.missingCoverage)}</td>
+                <td>{count(a.missingAmount)}</td>
+                <td>{count(a.pendingCost)}</td>
+              </tr>
+            ))}
+          </Table>
+        </>
+      )}
+      <details>
+        <summary>查看路径与执行情况</summary>
+        <Table
+          heads={[
+            '实验组',
+            ...b.config.actions.map((a) => a.name + ' · ' + a.id),
+            '回写拒绝',
+            '回写待核对',
+            '发送失败或拦截',
+          ]}
+        >
+          {groups.map((a) => (
+            <tr key={a.arm}>
+              <td>{labels[a.arm]}</td>
+              {b.config.actions.map((path) => (
+                <td key={path.id}>{count(a.actions[path.id] ?? 0)}</td>
+              ))}
+              <td>{count(a.rejected)}</td>
+              <td>{count(a.uncertain)}</td>
+              <td>{count(a.failed)}</td>
+            </tr>
+          ))}
+        </Table>
+        <p>路径列统计决策时的选择，回写和执行情况另计。AI 或人工策略选择不触达的用户仍属于原组。</p>
+      </details>
+    </section>
+  )
+}
+
+function Report({ b, s, go, report }: Pick<Props, 'b' | 's' | 'go'> & { report: ExperimentReport }) {
+  const p = b.config
+  const cfg = p.experiment!
+  const net = report.primary === 'netCents'
+  const closed = b.end <= s.now
+  const main = report.comparisons[0]
+  return (
+    <>
+      <section className="stack">
+        <div className="between">
+          <div className="row">
+            <h2>增量效果报告</h2>
+            <Tag tone={report.final ? 'green' : 'orange'}>
+              {report.final ? '已结算' : closed ? '入组已结束' : b.paused ? '已暂停入组' : '入组中'}
+            </Tag>
+            {b.demoExperiment && <Tag>合成示例</Tag>}
+          </div>
+          <button onClick={() => exportReport(b, report, s)}>
+            <Download />
+            导出报告
+          </button>
+        </div>
+        <p>
+          目标事件 {p.event} · 入组后 {p.hours} 小时 · 主指标为{metric(net)}
+          {!report.final && ' · 阶段性数据，仅供监测'}
+        </p>
+        {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
+        <details>
+          <summary>实验设置与统计口径</summary>
+          <p>
+            入组时间为 {format(b.start)} 至 {format(b.end)}（北京时间）。同一轮次内按用户固定随机分组。
+          </p>
+          <p>
+            AI 组 {cfg.ai}% 使用 {algos[p.algorithm]}。人工策略组 {cfg.manual}% 按 {priority(b)}{' '}
+            的顺序匹配可用路径。不触达组 {cfg.holdout}% 始终不发送。
+          </p>
+          <p>
+            三组均从入组时刻起观察，窗口结束时刻不计入。按用户和目标事件汇总窗口内的原始事件，不依赖触达归因。迟到数据会更新结果。
+          </p>
+          {net ? (
+            <p>
+              付款金额大于零计为转化。净收益按订单全额扣除渠道费、补贴及已对账的退款、履约和其他成本，人均值以全部入组用户为分母。
+            </p>
+          ) : (
+            <p>窗口内至少一次目标事件计为转化。每人只计一次，分母为本组全部入组用户。</p>
+          )}
+        </details>
+      </section>
+      {!report.assigned ? (
+        <section className="stack exp-start">
+          <h2>暂无入组用户</h2>
+          <p>
+            计划分配 {cfg.ai}% 到 AI 组、{cfg.manual}% 到人工策略组、{cfg.holdout}% 到不触达组。
+            {closed
+              ? '本轮入组已结束。'
+              : b.paused
+                ? '请先在决策策略中恢复入组。'
+                : '完成接入后，首次符合条件的决策将自动入组。'}
+          </p>
+          <div className="row">
+            {closed || b.paused ? (
+              <button onClick={() => go(1)}>决策策略</button>
+            ) : (
+              <>
+                <button onClick={() => go(5)}>接入配置</button>
+                <button onClick={() => go(2)}>决策调试</button>
+              </>
+            )}
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="exp-summary">
+            <div>
+              <span>入组用户</span>
+              <strong>{count(report.assigned)}</strong>
+              <small>三组总计</small>
+            </div>
+            <div>
+              <span>已结算</span>
+              <strong>{count(report.ready)}</strong>
+              <small>占入组用户 {percent(report.ready / report.assigned)}</small>
+            </div>
+            <div>
+              <span>AI 相对人工策略的{metric(net)}增量</span>
+              <strong>{main.delta == null ? '暂无数据' : signed(main.delta, net)}</strong>
+              <small>
+                {main.delta == null
+                  ? report.mature
+                    ? '已满观察期的用户见下方阶段比较'
+                    : '等待两组入组并完成结算'
+                  : (main.relative == null ? '相对增幅不可用' : '相对增幅 ' + percent(main.relative)) +
+                    ' · ' +
+                    conclusion(
+                      main.interval,
+                      report.final,
+                      report.allocationWarning || !!report.mature?.allocationWarning,
+                    )}
+              </small>
+            </div>
+          </div>
+          <Outcomes b={b} go={go} report={report} />
+          <Comparisons report={report} />
+        </>
+      )}
+    </>
+  )
+}
+
+export default function Experiments({
+  b,
+  s,
+  post,
+  select,
+  busy,
+  go,
+  newExperiment,
+  demoExperiment,
+}: ExperimentProps) {
+  const experiments = s.bindings.filter((v) => v.config.experiment).reverse()
+  const id = b?.config.experiment ? b.id : experiments[0]?.id
+  const [snapshot, setSnapshot] = useState<{ state: Props['s']; report?: ExperimentReport }>()
+  const [running, setRunning] = useState(false)
+  const attempted = useRef<Props['s'] | null>(null)
+  const load = useEffectEvent((id: string) =>
+    post<ExperimentReport>('experiments/' + id + '/report', undefined, undefined, false),
+  )
+  const choose = useEffectEvent((id: string) => select(id))
+  useEffect(() => {
+    // Never override a version or environment change that is already pending.
+    if (!id || id === s.id || busy || attempted.current === s) return
+    attempted.current = s
+    choose(id)
+  }, [busy, id, s])
+  useEffect(() => {
+    if (!id || id !== s.id) return
+    let active = true
+    void load(id).then((report) => {
+      if (active) setSnapshot({ state: s, report: report?.binding === id ? report : undefined })
+    })
+    return () => {
+      active = false
+    }
+  }, [id, s])
+  const actions = (
+    <div className="row">
+      {s.env === 'simulation' && !experiments.some((v) => v.demoExperiment) && (
+        <button
+          disabled={running}
+          onClick={async () => {
+            setRunning(true)
+            try {
+              await demoExperiment()
+            } finally {
+              setRunning(false)
+            }
+          }}
+        >
+          <FlaskConical />
+          {running ? '正在生成…' : '运行示例实验'}
+        </button>
+      )}
+      <button className="primary" onClick={newExperiment} disabled={running}>
+        <Plus />
+        新建实验
+      </button>
+    </div>
+  )
+  if (!id)
+    return (
+      <div className="experiments stack exp-start" inert={busy}>
+        <h2>AI 比现有策略多带来多少转化或净收益？</h2>
+        <p>
+          将同一批用户随机分为三组，比较 AI
+          与人工策略的表现，再用不触达组衡量自然转化。统一观察窗口后，自动生成增量效果报告。
+        </p>
+        <div className="exp-intro">
+          {(['ai', 'manual', 'holdout'] as Arm[]).map((arm) => (
+            <div key={arm}>
+              <h3>
+                <i className="exp-dot" style={{ background: palette[arm] }} />
+                {labels[arm]}
+              </h3>
+              <p>{descriptions[arm]}</p>
+            </div>
+          ))}
+        </div>
+        {actions}
+        {s.env === 'simulation' && <small>示例仅使用模拟数据，不会向用户发送消息。</small>}
+      </div>
+    )
+  return (
+    <div className="experiments stack" inert={busy}>
+      <div className="between">
+        <Select
+          label="实验版本"
+          value={id}
+          options={Object.fromEntries(
+            experiments.map((v) => [v.id, v.config.name + ' · V' + v.version + ' · ' + v.config.run]),
+          )}
+          onChange={select}
+        />
+        {actions}
+      </div>
+      {id !== s.id && !busy ? (
+        <button onClick={() => select(id)}>加载实验版本</button>
+      ) : snapshot?.state !== s ? (
+        <div role="status" className="empty">
+          正在读取实验…
+        </div>
+      ) : snapshot.report ? (
+        <Report s={s} b={b} go={go} report={snapshot.report} />
+      ) : (
+        <div className="row" role="alert">
+          报告读取失败，请重试。<button onClick={() => select(id)}>重新加载</button>
+        </div>
+      )}
+    </div>
+  )
+}

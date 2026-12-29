@@ -404,6 +404,7 @@ export function paySummary(guard: PayGuard, rows: Decision[]) {
   for (const d of rows) {
     const e = d.eval,
       plan = e.payPlan
+    if (e.arm && e.arm !== 'ai') continue
     if (e.blocked) {
       blocked++
       continue

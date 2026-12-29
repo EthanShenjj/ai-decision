@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   ChartNoAxesCombined,
   ChartColumnIncreasing,
+  Split,
   Layers3,
   FlaskConical,
   ScrollText,
@@ -40,6 +41,7 @@ import { Records, Feedback } from './operations'
 
 const inEvaluation = () => /^#evaluation(?:-lifetime|-differences|-objective)?$/.test(location.hash)
 const EvaluationCenter = dynamic(() => import('./evaluation'))
+const Experiments = dynamic(() => import('./experiments'))
 
 const pages = [
   '模型分析',
@@ -51,6 +53,7 @@ const pages = [
   '大模型配置',
   '营销决策 Agent',
   '效果评估中心',
+  '自动实验',
 ]
 const pageIcons = [
   ChartNoAxesCombined,
@@ -62,6 +65,7 @@ const pageIcons = [
   BrainCircuit,
   Sparkles,
   ChartColumnIncreasing,
+  Split,
 ]
 const groups: Record<number, string> = { 7: '决策工作台', 3: '数据管理', 5: '系统设置' }
 
@@ -106,7 +110,7 @@ export default function Home() {
     [busy, loading] = useState(false)
   const [error, setError] = useState(''),
     [token, auth] = useState(''),
-    [newDraft, create] = useState(0)
+    [newDraft, create] = useState<'experiment' | 'policy' | null>(null)
   const [agentDraft, setAgentDraft] = useState<Draft>()
   const [reports, setReports] = useState<EvaluationRun[]>([])
   const timer = useRef<number>(0),
@@ -160,6 +164,8 @@ export default function Home() {
         LEARNING_PREVIEW_STALE: '配置或版本已变化，请刷新学习预览后重新确认',
         NO_COMPATIBLE_HISTORY: '没有可调整的兼容历史，发布后将自动从空模型开始',
         SHARED_LEARNING: '1772 专用共享模型沿用累计学习，暂不支持衰减、重置或监测',
+        EXPERIMENT_PROFILE: '请为实验使用新的策略 ID 和路由属性，1772 专用登录任务保留原分组',
+        EXPERIMENT_NOT_ENABLED: '此版本未开启自动实验',
         LEARNING_UNAVAILABLE: '当前模型不支持调整学习起点',
         PROPERTY_CONFLICT: '该路由属性已被其他生效策略使用，请更换属性',
         REVISION_CONFLICT: '草稿已发生变化，请刷新数据后重新编辑',
@@ -200,7 +206,7 @@ export default function Home() {
         }
         if (next.env !== s?.env) {
           setAgentDraft(undefined)
-          setPage(inEvaluation() ? 8 : next.id ? 0 : 1)
+          setPage(inEvaluation() ? 8 : location.hash === '#experiments' ? 9 : next.id ? 0 : 1)
         }
       }
     } catch (e) {
@@ -214,7 +220,8 @@ export default function Home() {
   useEffect(() => {
     const followHash = () => {
       if (inEvaluation()) setPage(8)
-      else setPage((current) => (current === 8 ? 0 : current))
+      else if (location.hash === '#experiments') setPage(9)
+      else setPage((current) => (current === 8 || current === 9 ? 0 : current))
     }
     followHash()
     window.addEventListener('hashchange', followHash)
@@ -236,11 +243,19 @@ export default function Home() {
     }
   }
   function go(n: number, f?: Filter) {
-    if (n === 8 || inEvaluation()) {
+    if (n === 8 || n === 9 || inEvaluation() || location.hash === '#experiments') {
       history.replaceState(
         history.state,
         '',
-        location.pathname + location.search + (n === 8 ? f?.from != null ? '#evaluation-differences' : '#evaluation' : ''),
+        location.pathname +
+          location.search +
+          (n === 9
+            ? '#experiments'
+            : n === 8
+              ? f?.from != null
+                ? '#evaluation-differences'
+                : '#evaluation'
+              : ''),
       )
     }
     setPage(n)
@@ -278,7 +293,7 @@ export default function Home() {
   )
   const navigation = (
     <nav aria-label="决策工作台">
-      {[7, 0, 8, 1, 2, 3, 4, 5, 6].map((i) => {
+      {[7, 0, 9, 8, 1, 2, 3, 4, 5, 6].map((i) => {
         const name = pages[i]
         const Icon = pageIcons[i]
         return (
@@ -353,7 +368,7 @@ export default function Home() {
             <div className="between heading">
               <div className="row">
                 <h1>{pages[page]}</h1>
-                {page !== 0 && page !== 6 && page !== 7 && b && (
+                {page !== 0 && page !== 6 && page !== 7 && page !== 9 && b && (
                   <select
                     aria-label="策略版本"
                     className="compact"
@@ -394,7 +409,7 @@ export default function Home() {
                     <button className="route-link" onClick={() => go(7)}>
                       <Sparkles />用 Agent 创建
                     </button>
-                    <button className="primary" onClick={() => create(newDraft + 1)}>
+                    <button className="primary" onClick={() => create('policy')}>
                       <Plus />
                       新建策略
                     </button>
@@ -404,6 +419,20 @@ export default function Home() {
             </div>
             {!s ? (
               <div className="empty">{error || '正在加载工作台…'}</div>
+            ) : page === 9 ? (
+              <Experiments
+                {...props}
+                key={s.env}
+                busy={busy}
+                newExperiment={() => {
+                  create('experiment')
+                  go(1)
+                }}
+                demoExperiment={async () => {
+                  const demo = await post<{ binding: string }>('experiments/demo', {}, '', false)
+                  if (demo) await load(demo.binding)
+                }}
+              />
             ) : !b && page !== 1 && page !== 6 && page !== 7 ? (
               <button onClick={() => go(1)}>先创建并发布策略</button>
             ) : (
@@ -416,7 +445,7 @@ export default function Home() {
                     initial={agentDraft}
                     create={newDraft}
                     reset={() => {
-                      create(0)
+                      create(null)
                       setAgentDraft(undefined)
                     }}
                   />
@@ -507,7 +536,11 @@ export default function Home() {
                   <ChevronRight />
                 </button>
               ))}
-              <p>三组随机实验在 Hermes 核对，人工策略为唯一主对照。工作台仅分析 AI 组已分配的路径。</p>
+              <button className="guide" onClick={() => go(9)}>
+                配置三组自动实验，比较 AI 和人工策略的增量效果。
+                <ChevronRight />
+              </button>
+              <p>开启自动实验时，Hermes 将全量目标人群送入同一决策节点。未开启时仍由 Hermes 分组。</p>
             </>
           )}
         </Modal>

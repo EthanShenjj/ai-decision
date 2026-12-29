@@ -4,6 +4,7 @@ import { modeNames } from '@/lib/paths'
 import { useState } from 'react'
 import {
   format,
+  experimentArms,
   hour,
   modelWindow,
   windowSummary,
@@ -92,6 +93,7 @@ export function CreditAudit({ audit }: { audit: NonNullable<Decision['creditAudi
 export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) {
   const p = b.config
   const [tab, switchTo] = useState(filter.status === '异常' ? 2 : 0),
+    [arm, pickArm] = useState<string>(filter.arm ?? ''),
     [q, search] = useState(''),
     [action, choose] = useState(filter.action ?? ''),
     [kind, select] = useState(filter.status === '异常' ? '' : (filter.status ?? '')),
@@ -102,10 +104,11 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
     [to, right] = useState(filter.to ?? '')
   const match = (...v: string[]) => v.join(' ').toLowerCase().includes(q.trim().toLowerCase())
   const records = filteredRecords(s, from, to, action)
-  const rows = records.rows
+  const rows = (p.experiment ? records.generated : records.rows)
     .filter(
       (d) =>
         match(d.id, d.player, p.run) &&
+        (!arm || d.eval.arm === arm) &&
         (!kind ||
           (kind === '已转化'
             ? converted(d)
@@ -132,7 +135,7 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
   return (
     <section className="panel inner stack">
       <Tabs
-        names={['生效决策', '预计算', '异常请求', '全部请求']}
+        names={[p.experiment ? '全部决策' : '生效决策', '预计算', '异常请求', '全部请求']}
         index={tab}
         set={(v) => {
           switchTo(v)
@@ -140,8 +143,24 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
           setCode('')
         }}
       />
+      {p.experiment && tab === 0 && (
+        <div className="between">
+          <small>实验包括回写失败的入组用户。下表为路径归因，增量报告按统一窗口统计原始事件。</small>
+          <button className="text" onClick={() => go(9)}>
+            返回增量报告
+          </button>
+        </div>
+      )}
       <div className="row" onChange={() => paginate(0)}>
         <input placeholder="搜索玩家、轮次或编号" value={q} onChange={(e) => search(e.target.value)} />
+        {p.experiment && tab === 0 && (
+          <Select
+            label="实验组"
+            value={arm}
+            onChange={pickArm}
+            options={{ '': '全部实验组', ...experimentArms }}
+          />
+        )}
         <Select
           label="路径"
           value={action}
@@ -220,9 +239,10 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
         <Table
           heads={[
             '玩家',
+            ...(p.experiment ? ['实验组'] : []),
             '决策编号',
             '路径',
-            '生效时间',
+            p.experiment ? '决策时间' : '生效时间',
             '回写',
             '状态',
             p.revenue ? '收入' : '奖励',
@@ -233,6 +253,7 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
           {slice(rows).map((v) => (
             <tr key={v.id}>
               <td>{v.player}</td>
+              {p.experiment && <td>{v.eval.arm ? experimentArms[v.eval.arm] : '未入组'}</td>}
               <td>{v.id}</td>
               <td>
                 {v.eval.action}
@@ -354,7 +375,9 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
             </p>
           ))}
           <Ranking p={p} result={d.eval} />
-          <small>等待对照数据。这里只记录本策略的决策，未执行路径的结算不可观测。</small>
+          {!p.experiment && (
+            <small>等待对照数据。这里只记录本策略的决策，未执行路径的结算不可观测。</small>
+          )}
           {p.revenue?.costs && isEffective(d) && (
             <p>
               净收益 {money(financials(p, d).netCents)} · {breakdown(financials(p, d).costs)}
@@ -589,7 +612,7 @@ export function Feedback({ s, b, post, notify, go }: Props) {
     [end, right] = useState(local(s.now)),
     [text, set] = useState(eventHeader),
     [full, confirm] = useState(false),
-    [hours, setHours] = useState(modelWindow(p))
+    [hours, setHours] = useState(p.experiment ? Math.max(p.hours, modelWindow(p)) : modelWindow(p))
   const [receipt, show] = useState<Receipt & { settled: number; current: number }>()
   const [batch, rename] = useState('import_' + Date.now())
   const [busy, working] = useState(false)
@@ -671,6 +694,14 @@ export function Feedback({ s, b, post, notify, go }: Props) {
   return (
     <div className="stack">
       {s.login1772 && <LoginFeedback report={s.login1772} b={b} now={s.now} />}
+      {p.experiment && (
+        <div className="panel inner between">
+          <p>
+            三组实验统一观察 {p.hours} 小时。请覆盖所有入组玩家，包含未触达或回写失败玩家的自然转化。
+          </p>
+          <button onClick={() => go(9)}>查看增量报告</button>
+        </div>
+      )}
       {s.env === 'simulation' && (
         <div className="panel inner row">
           <Tag>虚拟时间</Tag>

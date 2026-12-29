@@ -4,6 +4,7 @@ import { ModeInfo, ExampleSwitch } from './path-modes'
 import { modeNames } from '@/lib/paths'
 import {
   example,
+  experimentArms,
   format,
   percent,
   predictionStatus,
@@ -225,10 +226,19 @@ export function Debug({ s, b, post, notify, go, select: pick }: Props) {
                           download(
                             batch.id,
                             csv([
-                              ['line', 'player', 'action', 'model', 'state', 'error'],
+                              [
+                                'line',
+                                'player',
+                                ...(p.experiment ? ['experiment_arm'] : []),
+                                'action',
+                                'model',
+                                'state',
+                                'error',
+                              ],
                               ...batch.rows.map((r) => [
                                 r.line,
                                 r.player,
+                                ...(p.experiment ? [r.eval?.arm] : []),
                                 r.eval?.action,
                                 r.eval?.model,
                                 r.error ? '失败' : rowStatus(r),
@@ -277,11 +287,22 @@ export function Debug({ s, b, post, notify, go, select: pick }: Props) {
                     <small>这里统计预计算名单。单节点邮件试发不计入画布触达或模型反馈。</small>
                   </div>
                 )}
-                <Table heads={['行号', '玩家', '路径', '模型', '有效期至', '状态']}>
+                <Table
+                  heads={[
+                    '行号',
+                    '玩家',
+                    ...(p.experiment ? ['预分组'] : []),
+                    '路径',
+                    '模型',
+                    '有效期至',
+                    '状态',
+                  ]}
+                >
                   {batch.rows.map((r) => (
                     <tr key={r.id}>
                       <td>{r.line}</td>
                       <td>{r.player}</td>
+                      {p.experiment && <td>{r.eval?.arm ? experimentArms[r.eval.arm] : '未入组'}</td>}
                       <td>{r.eval?.action ?? '—'}</td>
                       <td>{r.eval?.model}</td>
                       <td>{format(r.expires)}</td>

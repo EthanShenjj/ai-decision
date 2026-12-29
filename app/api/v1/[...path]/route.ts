@@ -5,7 +5,9 @@ import { check, DomainError, hour, player, schema } from '@/lib/domain'
 import { Store, uid } from '@/lib/store'
 import { configure, updateKey, testConnection, decideLLM } from '@/lib/llm'
 import { decisionModel } from '@/lib/login-model'
-import { choose } from '@/lib/engine'
+import { routeExperiment } from '@/lib/experiment'
+import { buildExperimentReport } from '@/lib/experiment-report'
+import { demoExperiment } from '@/lib/experiment-demo'
 import { ingest, settle } from '@/lib/feedback'
 import { importExecutions } from '@/lib/execution'
 import { importReconciliations } from '@/lib/reconciliation-v295'
@@ -136,7 +138,9 @@ async function handle(req: Request, ctx: Context) {
         const decision =
           p.algorithm === 'llm'
             ? await decideLLM(s, p, input, usage)
-            : choose(
+            : routeExperiment(
+                b?.id ?? 'draft:' + p.id,
+                subject,
                 p,
                 input,
                 b ? decisionModel(s, b) : { id: 'M000', params: {} },
@@ -153,6 +157,8 @@ async function handle(req: Request, ctx: Context) {
       const result = s.tx(() => {
         if (!post) {
           const bid = q.get('binding_id') || undefined
+          if (op === 'experiments' && id && sub === 'report' && path.length === 3)
+            return buildExperimentReport(s, binding(s, id))
           if (op === 'state' && path.length === 1) {
             if (env === 'test') settle(s)
             return state(s, bid)
@@ -195,6 +201,8 @@ async function handle(req: Request, ctx: Context) {
             }
           }
         } else {
+          if (op === 'experiments' && id === 'demo' && path.length === 2)
+            return { binding: demoExperiment(s) }
           if (op === 'policies' && (path.length === 1 || path.length === 3)) {
             if (!id)
               return save(

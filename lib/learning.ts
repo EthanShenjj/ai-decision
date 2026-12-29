@@ -221,7 +221,9 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
     }
     let history = histories.get(p.id) ?? []
     if (history.length && !compatible(history.at(-1)!.b.config, p)) history = []
-    history.push({ b, rows })
+    // Reliability, pay correction and hourly protection also read failed or
+    // unsettled decisions, so trainable() alone cannot isolate those signals.
+    history.push({ b, rows: p.experiment ? rows.filter((d) => d.eval.arm === 'ai') : rows })
     histories.set(p.id, history)
     const epoch = b.learningEpoch ?? history[0].b.version
     const included = history.filter((r) => r.b.version >= epoch)

@@ -311,6 +311,7 @@ export default function Analytics({ s, b, select, go, post }: Props) {
         [
           'decision_id',
           'player_key',
+          ...(p.experiment ? ['experiment_arm'] : []),
           'action_id',
           'route',
           'algorithm',
@@ -420,6 +421,7 @@ export default function Analytics({ s, b, select, go, post }: Props) {
         ...m.rows.map((d) => [
           d.id,
           d.player,
+          ...(p.experiment ? [d.eval.arm] : []),
           d.eval.action,
           d.route,
           p.algorithm,
@@ -466,11 +468,15 @@ export default function Analytics({ s, b, select, go, post }: Props) {
           ...(p.revenue?.payGuard
             ? [
                 d.eval.payPlan?.referenceRate ??
-                  (p.revenue.payGuard.referenceBps && !d.eval.blocked
+                  (p.revenue.payGuard.referenceBps &&
+                  !d.eval.blocked &&
+                  (!p.experiment || d.eval.arm === 'ai')
                     ? p.revenue.payGuard.referenceBps / 10000
                     : undefined),
                 d.eval.payPlan?.floorRate ??
-                  (p.revenue.payGuard.referenceBps && !d.eval.blocked
+                  (p.revenue.payGuard.referenceBps &&
+                  !d.eval.blocked &&
+                  (!p.experiment || d.eval.arm === 'ai')
                     ? (p.revenue.payGuard.referenceBps - p.revenue.payGuard.maxDropBps) / 10000
                     : undefined),
                 d.eval.payPlan?.planRate,
@@ -538,6 +544,12 @@ export default function Analytics({ s, b, select, go, post }: Props) {
   const lines = m.actions.filter((a) => !action || a.id === action)
   return (
     <div className="stack dashboard">
+      {p.experiment && (
+        <div className="between">
+          <p>路径表现汇总三组已确认的决策。只有 AI 组的合格样本参与本轮训练。</p>
+          <button onClick={() => go(9)}>查看三组增量报告</button>
+        </div>
+      )}
       <div className="between filters">
         <div className="row">
           <Select
@@ -1101,7 +1113,8 @@ export default function Analytics({ s, b, select, go, post }: Props) {
         )}
         <p className="note">
           <Info size={14} />
-          有效决策和路径占比只统计回写已确认的玩家。平均奖励只统计已结算样本。实验增量请在 Hermes 查看。
+          有效决策和路径占比只统计回写已确认的玩家。平均奖励只统计已结算样本。
+          {p.experiment ? '实验增量见「自动实验」。' : '实验增量请在 Hermes 查看。'}
         </p>
       </section>
     </div>

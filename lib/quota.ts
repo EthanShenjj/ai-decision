@@ -120,6 +120,7 @@ export function refreshEligibility(
   const assigned = e.uplift?.candidates ?? [e.action]
   if (!assigned.some((id) => excluded[id])) return { ...e, usage }
   return {
+    ...(e.arm && { arm: e.arm }),
     action: 'no_action',
     probe: e.probe,
     model: e.model,

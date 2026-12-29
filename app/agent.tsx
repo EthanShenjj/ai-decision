@@ -564,8 +564,14 @@ export default function Agent({ s, b, post, go, onSaved }: Props & { onSaved: (d
                   ' 次。'}
               {m.waiting || m.unconfirmed
                 ? '建议先核对 ' + m.waiting + ' 条待补数据和 ' + m.unconfirmed + ' 条未确认回写。'
-                : '评估增量请对比 Hermes 中的人工策略组。'}
+                : !b.config.experiment && '评估增量请对比 Hermes 中的人工策略组。'}
             </p>
+            {b.config.experiment && (
+              <button className="text" onClick={() => go(9)}>
+                查看三组增量报告
+                <ArrowUpRight />
+              </button>
+            )}
             <button className="text" onClick={() => go(0)}>
               查看模型分析
               <ArrowUpRight />

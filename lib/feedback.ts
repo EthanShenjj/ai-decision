@@ -2,6 +2,7 @@ import { pricing, reportedCosts, settleCosts } from './profit'
 import { z } from 'zod'
 import {
   check,
+  hour,
   attributionEnd,
   attributionStart,
   type WindowDecision,
@@ -62,7 +63,7 @@ export function gaps(start: number, end: number, periods: Interval[]) {
   if (start < end) result.push([start, end])
   return result
 }
-function validReceipts(s: Store, b: Binding) {
+export function validReceipts(s: Store, b: Binding) {
   const p = b.config
   return s
     .all('receipt', p.source)
@@ -74,7 +75,7 @@ function validReceipts(s: Store, b: Binding) {
         !r.errors.length,
     )
 }
-function mergeCoverage(receipts: Receipt[]) {
+export function mergeCoverage(receipts: Receipt[]) {
   const periods: Interval[] = []
   for (const r of receipts.sort((a, b) => a.coverage_start - b.coverage_start)) {
     const last = periods.at(-1)
@@ -124,6 +125,13 @@ export function ingest(s: Store, body: unknown, decisionId?: string) {
       monetary.some((b) => {
         if (binding_id === b.id) return true
         const d = s.get('decision', e.player_key, b.id)
+        if (
+          b.config.experiment &&
+          d?.eval.arm &&
+          d.at <= e.occurred_at &&
+          e.occurred_at < d.at + b.config.hours * hour
+        )
+          return true
         return (
           d &&
           !failedExecution(d) &&
@@ -358,15 +366,17 @@ export function settle(s: Store, correct?: string, onlyBinding?: string) {
             settleCosts(p, d, d.revenue.amountCents, d.revenue.paidCosts)),
           ...(d.revenue && { amountCents: d.revenue.amountCents, eventIds: d.revenue.eventIds }),
           model:
-            p.algorithm === 'llm'
-              ? d.eval.model
-              : p.algorithm === 'random'
-                ? '基准'
-                : d.eval.uplift?.probability === 1 || d.eval.uplift?.actualExploreRate === 0
-                  ? '未开启随机探索，结果仅结算'
-                  : skipTraining(d)
-                    ? '无可选触达或执行失败，未训练'
-                    : model,
+            d.eval.arm === 'manual' || d.eval.arm === 'holdout'
+              ? '实验对照，仅结算'
+              : p.algorithm === 'llm'
+                ? d.eval.model
+                : p.algorithm === 'random'
+                  ? '基准'
+                  : d.eval.uplift?.probability === 1 || d.eval.uplift?.actualExploreRate === 0
+                    ? '未开启随机探索，结果仅结算'
+                    : skipTraining(d)
+                      ? '无可选触达或执行失败，未训练'
+                      : model,
         })
         settled++
       }

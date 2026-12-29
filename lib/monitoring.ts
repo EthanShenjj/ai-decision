@@ -35,6 +35,7 @@ import {
   type Adaptation,
 } from './adaptation'
 import { digest, type Store } from './store'
+import { learningArm } from './history'
 
 type Config = NonNullable<Policy['monitor']>
 type Round = { b: Binding; rows: Decision[] }
@@ -52,6 +53,7 @@ export function report(s: Store, id: string): Monitoring | undefined {
 }
 export function matches(e: Evaluation, config: Config) {
   return (
+    learningArm(e) &&
     !e.blocked &&
     e.scores.length === config.candidates.length &&
     e.scores.every((score) => config.candidates.includes(score.id))
@@ -92,7 +94,7 @@ export function assignProbe(
 ): Evaluation {
   const p = b.config,
     config = p.monitor
-  if (!config) return e
+  if (!config || !learningArm(e)) return e
   if (!matches(e, config)) {
     const state = config.autoAdapt && !e.blocked ? adaptation(s, b.id) : undefined
     if (state && !state.mixed) {

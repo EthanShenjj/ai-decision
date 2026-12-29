@@ -32,6 +32,7 @@ import { assignProbe } from './monitoring'
 import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
+import { routeExperiment, suppressRevoked } from './experiment'
 import { connection, decideLLM } from './llm'
 import { digest, Store, uid } from './store'
 import { touchReader } from './multitouch'
@@ -45,6 +46,7 @@ export function binding(s: Store, id: string) {
 export function save(s: Store, input: unknown, expected: number) {
   const config = schema.parse(input),
     prev = s.get('draft', config.id)
+  check(!config.experiment || s.env !== 'test' || !usesProfileReceiver(config), 'EXPERIMENT_PROFILE')
   check(!(config.warmStart || config.multiTouch) || !isLoginPolicy(config), 'SHARED_LEARNING')
   check(s.env !== 'test' || !usesProfileReceiver(config) || !config.revenue, 'SHARED_LEARNING')
   check(s.env !== 'test' || !usesProfileReceiver(config) || !usesReceipts(config), 'LOGIN_WINDOW_FIXED')
@@ -111,6 +113,20 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
   if (older.length || p.monitor || b.warmStart || joint?.donorId || joint?.intelligent)
     refreshLearning(s, b)
   s.log('发布 V' + b.version + ' · ' + p.run, b.id)
+  if (p.experiment) {
+    const { ai, manual, holdout, priority } = p.experiment
+    s.log(
+      '自动实验 · AI ' +
+        ai +
+        '% · 人工 ' +
+        manual +
+        '% · 不触达 ' +
+        holdout +
+        '% · 人工顺序 ' +
+        priority.join(' → '),
+      b.id,
+    )
+  }
   if (b.learningEpoch) {
     const change = b.learningChange
     const message = change
@@ -183,7 +199,9 @@ export function precompute(s: Store, b: Binding, rows: Row[], token: string, pre
           candidates(p, row)
           return base
         }
-        const selected = choose(
+        const selected = routeExperiment(
+          b.id,
+          base.player,
           p,
           row,
           model,
@@ -350,15 +368,29 @@ export function prepare(
         const activeWindow = s.db
           .prepare(
             `SELECT 1 FROM decision d JOIN binding b ON b.scope='' AND b.id=d.scope
-            WHERE d.id=? AND json_extract(d.data,'$.end')>?
-              AND json_extract(d.data,'$.write')!='rejected'
+            WHERE d.id=?
               AND json_extract(b.data,'$.config.id')=?
               AND json_extract(b.data,'$.config.identityType')=?
               AND json_extract(b.data,'$.config.event')=?
-              AND (? OR json_extract(b.data,'$.config.revenue.uplift') IS NOT NULL)
+              AND (
+                (json_extract(d.data,'$.eval.arm') IS NOT NULL
+                 AND json_extract(d.data,'$.at') + json_extract(b.data,'$.config.hours') * ? > ?)
+                OR (json_extract(d.data,'$.end')>?
+                 AND json_extract(d.data,'$.write')!='rejected'
+                 AND (? OR json_extract(b.data,'$.config.revenue.uplift') IS NOT NULL))
+              )
             LIMIT 1`,
           )
-          .get(item.player, at, p.id, p.identityType, p.event, Number(!!p.revenue?.uplift))
+          .get(
+            item.player,
+            p.id,
+            p.identityType,
+            p.event,
+            hour,
+            at,
+            at,
+            Number(!!(p.revenue?.uplift || p.experiment)),
+          )
         check(!activeWindow, 'UPLIFT_WINDOW_OPEN')
       }
       const usage = usageReader(s, p).read(item.player)
@@ -370,16 +402,17 @@ export function prepare(
         // Recheck the same permissions for controls and contacts. Checking
         // only the chosen contact would preferentially retain controls.
         const assigned = pred.eval.uplift
-        if (assigned)
+        if (assigned && !pred.eval.arm)
           check(
             p.actions.every(
               (a) => !assigned.candidates.includes(a.id) || eligible(a.condition, signals),
             ),
             'ACTION_INELIGIBLE',
           )
-        const a = p.actions.find((a) => a.id === pred.eval!.action)!
+        const current = suppressRevoked(p, pred.eval, signals)
+        const a = p.actions.find((a) => a.id === current.action)!
         check(eligible(a.condition, signals), 'ACTION_INELIGIBLE')
-        evaluation = refreshEligibility(p, pred.eval, input, usage)
+        evaluation = refreshEligibility(p, current, input, usage)
         prediction = pred.id
       } else if (p.algorithm === 'llm') {
         if (outcome instanceof DomainError) throw outcome
@@ -394,7 +427,9 @@ export function prepare(
         evaluation = refreshEligibility(p, outcome, input, usage)
       } else {
         const seed = s.env === 'simulation' ? simulationSeed : undefined
-        evaluation = choose(
+        evaluation = routeExperiment(
+          b.id,
+          item.player,
           p,
           signals,
           decisionModel(s, b),

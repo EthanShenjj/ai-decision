@@ -727,6 +727,43 @@ main {
 }
 
 /* Records and editors */
+.experiment-editor {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  gap: 12px;
+}
+.experiment-editor .arm-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.arm-inputs label {
+  font-size: 13px;
+}
+.experiment-editor .row > span {
+  margin-right: auto;
+}
+.experiment-editor .icon {
+  width: 30px;
+  height: 30px;
+}
+.experiment-editor .arm-strip {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.experiment-editor .arm-strip i {
+  background: #8a3a6f;
+}
+.experiment-editor .arm-strip i:nth-child(2) {
+  background: #ff9365;
+}
+.experiment-editor .arm-strip i:last-child {
+  background: #ffe15b;
+}
 .tabs,
 .steps {
   gap: 4px;

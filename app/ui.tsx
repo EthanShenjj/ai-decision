@@ -1,8 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X, ChevronDown, Upload } from 'lucide-react'
-import type { Binding, State } from '@/lib/domain'
+import type { Binding, State, ExperimentArm } from '@/lib/domain'
 
-export type Filter = { action?: string; from?: string; to?: string; status?: string }
+export type Filter = {
+  action?: string
+  from?: string
+  to?: string
+  status?: string
+  arm?: ExperimentArm
+}
 export type Props = {
   s: State
   b: Binding

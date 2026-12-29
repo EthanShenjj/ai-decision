@@ -4,6 +4,7 @@ import { jointVersion } from './v250'
 import { CostEditor, breakdown } from './profit'
 import { RuleEditor, RuleSummary } from './constraints'
 import { MonitorEditor } from './monitoring'
+import { defaultExperiment, ExperimentEditor, experimentIssue } from './experiment-editor'
 import { statusNames } from '@/lib/drift'
 import { useState, useEffect } from 'react'
 import { DecisionPicker, objectiveLabel } from './path-modes'
@@ -15,6 +16,7 @@ import {
   inputFeatures,
   providers,
   example,
+  experimentArms,
   format,
   halfLifeDays,
   hour,
@@ -74,6 +76,7 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
   if (result.blocked)
     return (
       <div className="stack">
+        {p.experiment && <strong>{result.arm ? experimentArms[result.arm] : '未入组'}</strong>}
         <Tag>选中 {name(result.action)} · 无可执行触达路径</Tag>
         {p.revenue?.uplift && (
           <p>本次为强制跳过，不纳入增量决策的对照样本{p.revenue.payGuard && '和付费率约束评估'}。</p>
@@ -86,6 +89,30 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
         ))}
       </div>
     )
+  if (result.arm && result.arm !== 'ai') {
+    return (
+      <div className="stack">
+        <div className="row">
+          <strong>{experimentArms[result.arm]}</strong>
+          <Tag>选中 {name(result.action)}</Tag>
+        </div>
+        <p>
+          {result.arm === 'holdout'
+            ? '独立随机留白，不执行任何触达。'
+            : result.action === 'no_action'
+              ? '人工策略优先列表中无可用路径，本次不发。'
+              : '选中人工策略中第一条可执行路径。'}
+        </p>
+        <p>路由预期　{routeValue(p, result.action)}</p>
+        <RuleSummary p={p} usage={result.usage} />
+        {Object.entries(result.excluded).map(([id, reason]) => (
+          <p key={id}>
+            {name(id)} 已过滤 · {reason}
+          </p>
+        ))}
+      </div>
+    )
+  }
   if (result.llm) {
     const v = result.llm
     return (
@@ -119,6 +146,7 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
         <Tag>
           选中 {name(result.action)} · 归因 {windowHours(p, result.action)} 小时
         </Tag>
+        {result.arm === 'ai' && <strong>AI 组</strong>}
         {modeNames[p.algorithm]} · {result.model} ·{' '}
         {result.uplift
           ? result.uplift.exploring
@@ -232,7 +260,7 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
   )
 }
 export default function Strategies(
-  props: Props & { initial?: Draft; create: number; reset: () => void },
+  props: Props & { initial?: Draft; create: 'experiment' | 'policy' | null; reset: () => void },
 ) {
   const { s, post, select, go, create, reset } = props
   const [draft, edit] = useState<Draft>(),
@@ -241,6 +269,7 @@ export default function Strategies(
     [result, show] = useState<Evaluation>()
   const p = draft?.config ?? template
   const upliftIssue = p.revenue?.uplift && upliftRequirement(p)
+  const issue = experimentIssue(p)
   const unifiedWindow = !!p.revenue?.uplift && !p.revenue.uplift.v250?.integrated
   const [impact, setImpact] = useState<LearningPreview>()
   const [warm, setWarm] = useState<WarmPreview>()
@@ -311,7 +340,8 @@ export default function Strategies(
         config: {
           ...q,
           id,
-          name: '多渠道召回 ' + (s.drafts.length + 1),
+          name: (create === 'experiment' ? '三组召回实验 ' : '多渠道召回 ') + (s.drafts.length + 1),
+          ...(create === 'experiment' && { experiment: defaultExperiment(q) }),
           source: 'demo_game',
           property: 'ai_' + id + '_route',
           population: id + '_R01',
@@ -324,6 +354,16 @@ export default function Strategies(
   function change(patch: Partial<Policy>) {
     setWarm(undefined)
     const config = { ...p, ...patch }
+    if (patch.actions && config.experiment) {
+      const actions = patch.actions
+      const priority = config.experiment.priority.flatMap((id) => {
+        const previous = p.actions.findIndex((a) => a.id === id)
+        const action =
+          actions.length === p.actions.length ? actions[previous] : actions.find((a) => a.id === id)
+        return action && action.id !== 'no_action' ? [action.id] : []
+      })
+      config.experiment = { ...config.experiment, priority }
+    }
     if (patch.actions && config.revenue?.costs) {
       const actions = patch.actions
       const costs = config.revenue.costs.flatMap((c) => {
@@ -403,6 +443,7 @@ export default function Strategies(
       if (next) {
         select(next.id)
         edit(undefined)
+        if (next.config.experiment) go(9)
       }
     } else edit(undefined)
   }
@@ -503,6 +544,17 @@ export default function Strategies(
                       >
                         调试
                       </button>
+                      {b.config.experiment && (
+                        <button
+                          className="text"
+                          onClick={() => {
+                            select(b.id)
+                            go(9)
+                          }}
+                        >
+                          增量报告
+                        </button>
+                      )}
                       {active && (
                         <button
                           className="text"
@@ -529,7 +581,11 @@ export default function Strategies(
         发布会冻结版本和目标。修改已发布策略时，请使用新的轮次编号。暂停后历史反馈继续结算。
       </p>
       {draft && (
-        <Modal title={draft.revision ? '编辑策略' : '新建策略'} close={() => edit(undefined)} wide>
+        <Modal
+          title={draft.revision ? '编辑策略' : p.experiment ? '新建实验策略' : '新建策略'}
+          close={() => edit(undefined)}
+          wide
+        >
           <div className="steps">
             {steps.map((name, i) => (
               <button key={name} onClick={() => stepTo(i)} className={step === i ? 'selected' : ''}>
@@ -547,6 +603,7 @@ export default function Strategies(
                 </div>
               )}
               {step !== 1 && <RuleSummary p={p} />}
+              {issue && <p role="alert">{issue} 请在「基本信息」核对实验配置。</p>}
               {upliftIssue && <p role="alert">{upliftIssue}。可在「转化目标」调整因果增量设置。</p>}
               {step !== 0 && <h3>{steps[step]}</h3>}
               {step === 0 ? (
@@ -597,6 +654,7 @@ export default function Strategies(
                       ? '批量决策后同步 TA 用户分群，Hermes 按分群匹配 Webhook 和 Email。'
                       : '每条路径对应 Hermes 中预先配置的一条分支，可包含发送、等待和后续步骤。当前服务只选路。'}
                   </p>
+                  <ExperimentEditor p={p} set={(experiment) => change({ experiment })} />
                 </>
               ) : step === 1 ? (
                 <>
@@ -1096,6 +1154,25 @@ export default function Strategies(
               ) : (
                 <>
                   {input('run', '轮次 ID')}
+                  {p.experiment && (
+                    <div className="preview stack">
+                      <strong>三组自动实验 · 发布后开始接收入组</strong>
+                      <p>
+                        AI {p.experiment.ai}%　人工策略 {p.experiment.manual}%　不触达{' '}
+                        {p.experiment.holdout}%
+                      </p>
+                      <p>
+                        人工顺序　
+                        {p.experiment.priority
+                          .map((id) => p.actions.find((a) => a.id === id)?.name)
+                          .join(' → ')}
+                      </p>
+                      <p>
+                        统一观察 {p.hours} 小时，主指标为{p.revenue ? '人均净收益' : p.event + ' 转化率'}
+                        。发布后配置冻结。请将完整人群送到同一 Webhook，勿在 Hermes 重复分组。
+                      </p>
+                    </div>
+                  )}
                   <p>归因窗口 · {windowSummary(p)}</p>
                   {p.revenue && (
                     <p>
@@ -1245,7 +1322,9 @@ export default function Strategies(
                     发布后旧轮次停止新激活。
                     {p.audienceSync
                       ? '在调试页执行批量决策后自动同步。'
-                      : '批量策略需在调试页绑定就绪批次。'}
+                      : p.mode === 'batch'
+                        ? '批量策略需在调试页绑定就绪批次。'
+                        : '实时策略在首次有效调用时决策。'}
                   </p>
                 </>
               )}
@@ -1261,7 +1340,9 @@ export default function Strategies(
                 }}
               />
               <button
-                disabled={trying || !!upliftIssue || (p.algorithm === 'llm' && !p.llm?.confirmed)}
+                disabled={
+                  trying || !!upliftIssue || !!issue || (p.algorithm === 'llm' && !p.llm?.confirmed)
+                }
                 onClick={attempt}
               >
                 {trying ? '试算中…' : '单人试算'}
@@ -1276,10 +1357,13 @@ export default function Strategies(
                   不写入路由，不参与训练。
                 </p>
               )}
+              {p.experiment && (
+                <small>草稿仅预览分组逻辑，正式分组由发布后的版本和玩家标识确定。试算不计入报告。</small>
+              )}
             </div>
           </fieldset>
           <div className="between">
-            <button disabled={!!upliftIssue} onClick={() => save()}>
+            <button disabled={!!upliftIssue || !!issue} onClick={() => save()}>
               保存草稿
             </button>
             {step < 4 ? (

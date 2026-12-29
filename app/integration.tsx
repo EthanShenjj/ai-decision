@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Copy, ArrowRight, CircleCheck, Route } from 'lucide-react'
-import { format, type Decision } from '@/lib/domain'
+import { experimentArms, format, type Decision } from '@/lib/domain'
 import { examplePayload, routeValue, simulatedBranch, split } from '@/lib/paths'
 import { ExampleSwitch, ModeInfo } from './path-modes'
 import { Select, Table, Tag, type Props } from './ui'
@@ -69,6 +69,14 @@ function WebhookPanel(props: Props) {
       <div className="panel inner between">
         <ModeInfo p={p} />
         <ExampleSwitch {...props} />
+        {p.experiment && (
+          <>
+            <p>
+              由工作台分组，请将目标人群全部送入本节点，勿在 Hermes 预先分组。no_action 分支直接结束。
+            </p>
+            <button onClick={() => go(9)}>查看增量报告</button>
+          </>
+        )}
       </div>
       <div className="editor">
         <section className="panel inner stack">
@@ -174,7 +182,8 @@ function WebhookPanel(props: Props) {
           </div>
           {!result && (
             <p>
-              预检不写入。模拟调用会保存决策并开启观察，重复请求复用原路径。仅在 Hermes 的 AI 组内调用。
+              预检不写入。模拟调用会保存决策并开启观察，重复请求复用原路径。
+              {!p.experiment && '仅在 Hermes 的 AI 组内调用。'}
             </p>
           )}
           {result && (
@@ -206,7 +215,17 @@ function WebhookPanel(props: Props) {
               onChange={(v) => view(v as typeof visibility)}
             />
           </div>
-          <Table heads={['序号', '玩家', 'Webhook 回执', '本轮写入值', '等待后可见值', '模拟出口']}>
+          <Table
+            heads={[
+              '序号',
+              '玩家',
+              ...(p.experiment ? ['实验组'] : []),
+              'Webhook 回执',
+              '本轮写入值',
+              '等待后可见值',
+              '模拟出口',
+            ]}
+          >
             {result.players.map((player, i) => {
               const error = result.receipt.data.fail_list.find((f) => f.index === i + 1)?.message
               const d = lookup.get(player)
@@ -215,6 +234,7 @@ function WebhookPanel(props: Props) {
                 <tr key={i}>
                   <td>{i + 1}</td>
                   <td>{player || '—'}</td>
+                  {p.experiment && <td>{d?.eval.arm ? experimentArms[d.eval.arm] : '未入组'}</td>}
                   <td>{error || '成功'}</td>
                   <td>{!error && d?.write === 'accepted' ? d.route : '—'}</td>
                   <td>{branch.visible || '—'}</td>
