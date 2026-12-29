@@ -5,6 +5,7 @@ import { CostEditor, breakdown } from './profit'
 import { RuleEditor, RuleSummary } from './constraints'
 import { MonitorEditor } from './monitoring'
 import { defaultExperiment, ExperimentEditor, experimentIssue } from './experiment-editor'
+import { isCoffeebarExperiment, experimentPopulationPrefix } from '@/lib/coffeebar-v310'
 import { statusNames } from '@/lib/drift'
 import { useState, useEffect } from 'react'
 import { DecisionPicker, objectiveLabel } from './path-modes'
@@ -71,6 +72,50 @@ export function Inputs({ p, row, set }: { p: Policy; row: Row; set: (r: Row) => 
     </div>
   )
 }
+function ColdStartAudit({ p, result }: { p: Policy; result: Evaluation }) {
+  const audit = result.coldStart
+  if (!audit) return null
+  const { adaptive, mode } = audit
+  const name = (id: string) => p.actions.find((a) => a.id === id)?.name ?? id
+  return (
+    <div>
+      {adaptive && (
+        <>
+          <strong>自适应冷启动</strong>
+          <p>
+            {p.algorithm === 'contextual' ? '画像完整度 ' + percent(adaptive.coverage) : '全局策略'}　
+            决策置信度 {percent(adaptive.confidence)}
+          </p>
+          <p>
+            模型接管概率 {percent(adaptive.releasePercent / 100)}　 保护期探索概率{' '}
+            {percent(adaptive.explorePercent / 100)}
+          </p>
+          <small>置信度反映当前决策证据的充分程度。探索概率仅适用于未交由模型选路的用户。</small>
+        </>
+      )}
+      <p>
+        本轮 AI 反馈 {audit.samples} 人，转化 {audit.converted} 人。
+        {
+          {
+            missing: '画像缺失，继续保护。',
+            samples: '有效样本不足。',
+            no_conversion: '尚未观察到转化。',
+            ready: mode === 'released' ? '已放开模型选路。' : '已达到门槛，本次仍受保护。',
+          }[audit.reason]
+        }
+        人工基准为{name(audit.baseline)}，
+        {adaptive?.candidate
+          ? '按估计均值推荐' +
+            name(adaptive.candidate) +
+            '，原始抽样结果为' +
+            name(audit.proposed) +
+            '。'
+          : '模型原建议为' + name(audit.proposed) + '。'}
+      </p>
+    </div>
+  )
+}
+
 export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
   const name = (id: string) => p.actions.find((a) => a.id === id)?.name
   if (result.blocked)
@@ -78,6 +123,7 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
       <div className="stack">
         {p.experiment && <strong>{result.arm ? experimentArms[result.arm] : '未入组'}</strong>}
         <Tag>选中 {name(result.action)} · 无可执行触达路径</Tag>
+        <ColdStartAudit p={p} result={result} />
         {p.revenue?.uplift && (
           <p>本次为强制跳过，不纳入增量决策的对照样本{p.revenue.payGuard && '和付费率约束评估'}。</p>
         )}
@@ -148,28 +194,35 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
         </Tag>
         {result.arm === 'ai' && <strong>AI 组</strong>}
         {modeNames[p.algorithm]} · {result.model} ·{' '}
-        {result.uplift
-          ? result.uplift.exploring
-            ? '因果增量 · 随机探索'
-            : '因果增量 · 常规分配'
-          : result.probe
-            ? (result.probe.baseline === false ? '加速期新增探索' : '监测随机分配') +
-              ' · 入组 ' +
-              percent(result.probe.probability) +
-              ' · 组内 ' +
-              percent(result.probe.conditional) +
-              ' · 模型分数仅供参考'
-            : result.windowBalance
-              ? '仍有路径在等待反馈，未学习路径各保留等分份额，其他流量按已学习路径的分数分配'
-              : result.payPlan
-                ? '按净收益与付费率分流'
-                : result.scores.length === 1
-                  ? '唯一合格路径'
-                  : p.algorithm === 'random'
-                    ? '合格路径均匀抽取'
-                    : '合格路径中抽样分数最高'}
+        {result.coldStart?.adaptive && result.coldStart.mode === 'released'
+          ? '模型接管 · 按估计均值选路'
+          : result.coldStart && result.coldStart.mode !== 'released'
+            ? result.coldStart.mode === 'baseline'
+              ? '冷启动保护 · 沿用人工策略'
+              : '冷启动保护 · 探索其他路径'
+            : result.uplift
+              ? result.uplift.exploring
+                ? '因果增量 · 随机探索'
+                : '因果增量 · 常规分配'
+              : result.probe
+                ? (result.probe.baseline === false ? '加速期新增探索' : '监测随机分配') +
+                  ' · 入组 ' +
+                  percent(result.probe.probability) +
+                  ' · 组内 ' +
+                  percent(result.probe.conditional) +
+                  ' · 模型分数仅供参考'
+                : result.windowBalance
+                  ? '仍有路径在等待反馈，未学习路径各保留等分份额，其他流量按已学习路径的分数分配'
+                  : result.payPlan
+                    ? '按净收益与付费率分流'
+                    : result.scores.length === 1
+                      ? '唯一合格路径'
+                      : p.algorithm === 'random'
+                        ? '合格路径均匀抽取'
+                        : '合格路径中抽样分数最高'}
       </div>
       <RuleSummary p={p} usage={result.usage} />
+      <ColdStartAudit p={p} result={result} />
       <GuardDecision p={p} result={result} />
       {result.touch && (
         <div>
@@ -269,7 +322,12 @@ export default function Strategies(
     [result, show] = useState<Evaluation>()
   const p = draft?.config ?? template
   const upliftIssue = p.revenue?.uplift && upliftRequirement(p)
-  const issue = experimentIssue(p)
+  const dedicated = p.id === 'coffeebar_0682' && !!p.experiment
+  const issue =
+    experimentIssue(p) ??
+    (s.env === 'test' && dedicated && !isCoffeebarExperiment(p)
+      ? '请使用 1772 模板并保留原有特征、路径、登录目标和冷启动保护。'
+      : undefined)
   const unifiedWindow = !!p.revenue?.uplift && !p.revenue.uplift.v250?.integrated
   const [impact, setImpact] = useState<LearningPreview>()
   const [warm, setWarm] = useState<WarmPreview>()
@@ -354,6 +412,7 @@ export default function Strategies(
   function change(patch: Partial<Policy>) {
     setWarm(undefined)
     const config = { ...p, ...patch }
+    if (dedicated && patch.run !== undefined) config.population = experimentPopulationPrefix + patch.run
     if (patch.actions && config.experiment) {
       const actions = patch.actions
       const priority = config.experiment.priority.flatMap((id) => {
@@ -654,6 +713,20 @@ export default function Strategies(
                       ? '批量决策后同步 TA 用户分群，Hermes 按分群匹配 Webhook 和 Email。'
                       : '每条路径对应 Hermes 中预先配置的一条分支，可包含发送、等待和后续步骤。当前服务只选路。'}
                   </p>
+                  {dedicated && (
+                    <div className="preview stack">
+                      <strong>1772 · Coffeebar 召回</strong>
+                      <p>
+                        {s.env === 'test'
+                          ? '白名单用户的订单数、会员进度、累计实付及近 30 天登录次数、活跃天数、距上次登录天数由 TA 自动读取。'
+                          : '模拟环境使用输入的特征，不会查询 TA。'}{' '}
+                        每轮独立训练，沿用 72 小时登录目标。
+                      </p>
+                      {previous && (
+                        <small>发布新版本会停止原 0682 策略入组，保留历史记录与在途反馈。</small>
+                      )}
+                    </div>
+                  )}
                   <ExperimentEditor p={p} set={(experiment) => change({ experiment })} />
                 </>
               ) : step === 1 ? (
@@ -756,7 +829,7 @@ export default function Strategies(
                   <RuleEditor p={p} set={(rules) => change({ rules })} />
                   <CostEditor p={p} set={(costs) => change({ revenue: { ...p.revenue!, costs } })} />
                   {input('source', '数据源')}
-                  {input('population', '覆盖人群')}
+                  {dedicated ? <p>自动覆盖人群　{p.population}</p> : input('population', '覆盖人群')}
                   <p>
                     {unifiedWindow
                       ? '当前版本要求统一归因时长。V2.6.2 及以上版本支持分路径设置。'
@@ -1157,6 +1230,14 @@ export default function Strategies(
                   {p.experiment && (
                     <div className="preview stack">
                       <strong>三组自动实验 · 发布后开始接收入组</strong>
+                      {p.experiment.coldStart && (
+                        <p>
+                          {p.experiment.coldStart.adaptive ? '自适应冷启动' : '固定冷启动保护'}　
+                          {p.experiment.coldStart.minSamples} 个有效样本，
+                          {p.experiment.coldStart.adaptive ? '探索上限' : '探索'}{' '}
+                          {p.experiment.coldStart.explorePercent}%
+                        </p>
+                      )}
                       <p>
                         AI {p.experiment.ai}%　人工策略 {p.experiment.manual}%　不触达{' '}
                         {p.experiment.holdout}%
@@ -1248,7 +1329,8 @@ export default function Strategies(
                             '确认反转后最多 7 天提高至 8%，同期半衰期缩短至 3.5 天。'}
                         </p>
                       )}
-                      {previous && !impact && (
+                      {dedicated && <p>本轮使用独立模型，只学习新入组的有效 AI 反馈。</p>}
+                      {previous && !impact && !dedicated && (
                         <>
                           <p>默认沿用兼容历史。更换优惠或素材后，可在本轮从空模型开始。</p>
                           <button disabled={trying} onClick={preview}>

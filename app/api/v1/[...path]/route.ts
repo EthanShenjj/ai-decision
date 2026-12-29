@@ -14,7 +14,18 @@ import { importReconciliations } from '@/lib/reconciliation-v295'
 import { stopAdaptation } from '@/lib/monitoring'
 import { previewWarmStart } from '@/lib/warm-start'
 import { previewLearning, previewMonitor, refreshLearning } from '@/lib/learning'
-import { binding, bindBatch, pause, computeBatch, publish, save, webhook } from '@/lib/service'
+import {
+  binding,
+  bindBatch,
+  pause,
+  computeBatch,
+  publish,
+  save,
+  webhook,
+  taSignals,
+} from '@/lib/service'
+import { projectStatus, syncCoffeebar } from '@/lib/coffeebar-sync'
+import { isCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { initialize, state } from '@/lib/workspace'
 import { syncBatch } from '@/lib/audiences'
 import { taTarget } from '@/lib/ta'
@@ -87,6 +98,20 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'preflight' && path.length === 1)
         return Response.json(await webhook(s, player.parse(x.binding_id), x.rows, true))
       const selected = () => binding(s, player.parse(x.binding_id))
+      if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
+        check(env === 'test', 'LOGIN_TEST_ONLY')
+        const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
+        const { demoReplay1772, referenceReplay1772 } = await import('@/lib/coffeebar-replay')
+        return Response.json(
+          source === 'reference'
+            ? await referenceReplay1772(undefined, true, true)
+            : await demoReplay1772(),
+        )
+      }
+      if (post && op === 'experiments' && id && sub === 'sync' && path.length === 3) {
+        check(env === 'test' && isCoffeebarExperiment(binding(s, id).config), 'EXPERIMENT_PROFILE')
+        return Response.json(await syncCoffeebar(s))
+      }
       if (post && op === 'llm') {
         if (id === 'test' && path.length === 2) return Response.json(await testConnection(s, x))
         if (!id) return Response.json(s.tx(() => configure(s, x)))
@@ -142,7 +167,7 @@ async function handle(req: Request, ctx: Context) {
                 b?.id ?? 'draft:' + p.id,
                 subject,
                 p,
-                input,
+                b ? taSignals(s, p, subject, input, s.now()) : input,
                 b ? decisionModel(s, b) : { id: 'M000', params: {} },
                 z
                   .number()
@@ -157,8 +182,10 @@ async function handle(req: Request, ctx: Context) {
       const result = s.tx(() => {
         if (!post) {
           const bid = q.get('binding_id') || undefined
-          if (op === 'experiments' && id && sub === 'report' && path.length === 3)
-            return buildExperimentReport(s, binding(s, id))
+          if (op === 'experiments' && id && sub === 'report' && path.length === 3) {
+            const b = binding(s, id)
+            return { ...buildExperimentReport(s, b), project: projectStatus(s, b) }
+          }
           if (op === 'state' && path.length === 1) {
             if (env === 'test') settle(s)
             return state(s, bid)

@@ -7,6 +7,7 @@ import './experiments.css'
 
 type ExperimentProps = Props & {
   newExperiment: () => void
+  newCoffeebar: () => void
   demoExperiment: () => Promise<void>
   busy: boolean
 }
@@ -359,12 +360,28 @@ function Outcomes({ b, go, report }: Pick<Props, 'b' | 'go'> & { report: Experim
   )
 }
 
-function Report({ b, s, go, report }: Pick<Props, 'b' | 's' | 'go'> & { report: ExperimentReport }) {
+function Report({
+  b,
+  s,
+  go,
+  post,
+  report,
+}: Pick<Props, 'b' | 's' | 'go' | 'post'> & { report: ExperimentReport }) {
   const p = b.config
   const cfg = p.experiment!
   const net = report.primary === 'netCents'
   const closed = b.end <= s.now
   const main = report.comparisons[0]
+  const [syncing, setSyncing] = useState(false)
+  const project = report.project
+  const stats = s.models.at(-1)?.coldStart
+  const guard = cfg.coldStart
+  const modes = s.decisions.flatMap((d) => d.eval.coldStart ?? [])
+  const protectedCount = modes.filter((v) => v.mode === 'baseline').length
+  const exploring = modes.filter((v) => v.mode === 'explore').length
+  const adaptive = modes.flatMap((v) => v.adaptive ?? [])
+  const average = (select: (v: (typeof adaptive)[number]) => number) =>
+    adaptive.length ? percent(adaptive.reduce((sum, v) => sum + select(v), 0) / adaptive.length) : '—'
   return (
     <>
       <section className="stack">
@@ -372,7 +389,15 @@ function Report({ b, s, go, report }: Pick<Props, 'b' | 's' | 'go'> & { report: 
           <div className="row">
             <h2>增量效果报告</h2>
             <Tag tone={report.final ? 'green' : 'orange'}>
-              {report.final ? '已结算' : closed ? '入组已结束' : b.paused ? '已暂停入组' : '入组中'}
+              {report.final
+                ? '已结算'
+                : closed
+                  ? '入组已结束'
+                  : b.paused
+                    ? '已暂停入组'
+                    : project && !project.receiver && !report.assigned
+                      ? '等待接入'
+                      : '入组中'}
             </Tag>
             {b.demoExperiment && <Tag>合成示例</Tag>}
           </div>
@@ -386,6 +411,113 @@ function Report({ b, s, go, report }: Pick<Props, 'b' | 's' | 'go'> & { report: 
           {!report.final && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
+        {project && (
+          <div className="exp-guard stack">
+            <div className="between">
+              <div className="row">
+                <strong>TA 1772 · 特征与登录反馈</strong>
+                <Tag>{project.receiver ? '本服务已配置回写' : '本服务未开启回写'}</Tag>
+              </div>
+              <button
+                disabled={syncing}
+                onClick={async () => {
+                  setSyncing(true)
+                  try {
+                    await post('experiments/' + b.id + '/sync', {})
+                  } finally {
+                    setSyncing(false)
+                  }
+                }}
+              >
+                {syncing ? '正在同步…' : '同步特征与反馈'}
+              </button>
+            </div>
+            <p>
+              白名单快照 {project.fresh} / {project.allowed} 人　近 30 天有登录 {project.active} 人
+            </p>
+            <small>
+              最早有效快照 {format(project.oldest)}　上次登录检查 {format(project.loginChecked)}
+              （北京时间）
+            </small>
+            {!project.configured && (
+              <p role="alert">
+                请核对 1772 专用入口白名单与轮次 {p.run}，并确保 Hermes 直接进入决策节点。
+              </p>
+            )}
+            {project.failure && (
+              <p role="alert">
+                最近同步未完成 · {project.failure}。请检查白名单及 ae-cli。未完成的窗口不会按零转化结算。
+              </p>
+            )}
+            <small>
+              特征快照有效期 1 小时。同步只查询 TA 并更新本地数据，不发送消息。三组全部入组用户均回查 72
+              小时登录。
+            </small>
+          </div>
+        )}
+        {guard && (
+          <div className="exp-guard stack">
+            <div className="between">
+              <strong>AI 组冷启动保护 · {guard.adaptive ? '自适应' : '固定比例'}</strong>
+              <Tag>
+                {(stats?.samples ?? 0) >= guard.minSamples && stats?.converted
+                  ? guard.adaptive
+                    ? '按置信度逐步接管'
+                    : p.algorithm === 'contextual'
+                      ? '有画像时按模型选路'
+                      : '模型选路'
+                  : '保护中'}
+              </Tag>
+            </div>
+            <label>
+              有效反馈 {count(stats?.samples ?? 0)} / {count(guard.minSamples)} 人　转化{' '}
+              {count(stats?.converted ?? 0)} 人
+              <progress value={Math.min(stats?.samples ?? 0, guard.minSamples)} max={guard.minSamples} />
+            </label>
+            <p>
+              沿用人工 {count(protectedCount)} 人　探索 {count(exploring)} 人　模型选路{' '}
+              {count(modes.length - protectedCount - exploring)} 人
+            </p>
+            {guard.adaptive && (
+              <dl className="exp-adaptive">
+                {p.algorithm === 'contextual' && (
+                  <div>
+                    <dt>平均画像完整度</dt>
+                    <dd>{average((v) => v.coverage)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>平均决策置信度</dt>
+                  <dd>{average((v) => v.confidence)}</dd>
+                </div>
+                <div>
+                  <dt>平均模型接管概率</dt>
+                  <dd>{average((v) => v.releasePercent / 100)}</dd>
+                </div>
+                <div>
+                  <dt>平均探索概率</dt>
+                  <dd>{average((v) => ((1 - v.releasePercent / 100) * v.explorePercent) / 100)}</dd>
+                </div>
+              </dl>
+            )}
+            <small>
+              {guard.adaptive ? (
+                <>
+                  保护期探索上限 {guard.explorePercent}%。
+                  {p.algorithm === 'contextual' && '缺少可用画像时沿用人工策略。'}
+                  达到样本门槛且至少有一次转化后，按置信度逐步交由模型选路。均值按 AI
+                  组入组时的决策计算，探索概率已计入模型接管的影响。
+                </>
+              ) : (
+                <>
+                  保护期内约 {guard.explorePercent}% 探索其他路径。达到门槛且至少有一次转化后放开。
+                  {p.algorithm === 'contextual' && '缺少画像时继续保护。'}
+                </>
+              )}
+              以上用户均保留在 AI 组。
+            </small>
+          </div>
+        )}
         <details>
           <summary>实验设置与统计口径</summary>
           <p>
@@ -476,12 +608,87 @@ export default function Experiments({
   busy,
   go,
   newExperiment,
+  newCoffeebar,
   demoExperiment,
 }: ExperimentProps) {
   const experiments = s.bindings.filter((v) => v.config.experiment).reverse()
   const id = b?.config.experiment ? b.id : experiments[0]?.id
   const [snapshot, setSnapshot] = useState<{ state: Props['s']; report?: ExperimentReport }>()
   const [running, setRunning] = useState(false)
+  type Source = 'demo' | 'reference'
+  const [checking, check] = useState<Source>()
+  type ReplayResult = Awaited<ReturnType<typeof import('@/lib/coffeebar-replay').referenceReplay1772>>
+  type Replay = ReplayResult & { source: Source }
+  const [replay, show] = useState<Replay>()
+  async function verify(source: Source) {
+    check(source)
+    show(undefined)
+    try {
+      const result = await post<Replay>('experiments/1772/replay', { source }, '', false)
+      if (result) show({ ...result, source })
+    } finally {
+      check(undefined)
+    }
+  }
+  const summary = replay && (
+    <section className="exp-guard stack">
+      <div className="between">
+        <strong>1772 · {replay.source === 'demo' ? '演示白名单' : '匿名沉默用户'}回放（未触达）</strong>
+        <button onClick={() => show(undefined)}>收起</button>
+      </div>
+      <p>
+        {format(replay.start)} 至 {format(replay.end)}　{count(replay.ready)} 人完成结算，
+        {count(replay.hits)} 人登录（{percent(replay.hits / replay.ready)}）。
+      </p>
+      <p>{replay.arms.map((g) => labels[g.arm] + ' ' + count(g.assigned) + ' 人').join('　')}</p>
+      {replay.previous ? (
+        <Table heads={['AI 组策略', '沿用人工', '探索其他路径', '缺少画像']}>
+          {[
+            { label: 'V3.1 固定比例', data: replay.previous },
+            { label: 'V3.2 自适应', data: replay },
+          ].map(({ label, data }) => (
+            <tr key={label}>
+              <td>{label}</td>
+              <td>{count(data.baseline)} 人</td>
+              <td>{count(data.explore)} 人</td>
+              <td>{count(data.missing)} 人</td>
+            </tr>
+          ))}
+        </Table>
+      ) : (
+        <p>
+          AI 组沿用人工 {count(replay.baseline)} 人，探索 {count(replay.explore)} 人。
+        </p>
+      )}
+      {replay.previous && replay.coverage != null && replay.planned != null && (
+        <p>
+          首批 AI 组平均画像完整度 {percent(replay.coverage)}，V3.2 的平均计划探索比例为{' '}
+          {percent(replay.planned / 100)}。
+        </p>
+      )}
+      {replay.followup && replay.previous?.followup && (
+        <div className="stack exp-guard">
+          <strong>首批结算后 · 另一批 {count(replay.followup.total)} 人的选路预检</strong>
+          <p>
+            在 {format(replay.followup.at)}，新一批 AI 组有 {count(replay.followup.ai)} 人。V3.1
+            交由模型选路 {count(replay.previous.followup.released)} 人。V3.2 交由模型选路{' '}
+            {count(replay.followup.released)} 人，沿用人工 {count(replay.followup.baseline)} 人，探索{' '}
+            {count(replay.followup.explore)} 人。
+          </p>
+          <small>两批用户互不重叠。预检只使用首批回放训练的临时模型，没有第二批的转化结果。</small>
+        </div>
+      )}
+      <small>
+        仅 {count(replay.training)} 条 AI 样本用于回放训练。
+        {replay.previous && '缺少画像人数包含在前两项中。'}
+        {replay.source === 'demo'
+          ? '仅读取演示账号的历史登录。'
+          : '按匿名汇总数据重建样本，筛选近 30 天有登录、近 7 个完整自然日及当天截至入组前未登录的用户。'}
+        按 45% / 45% / 10%
+        模板虚拟分组，假定三条路径都可选。没有实际干预，不能估计增量。结果不写入实验库。
+      </small>
+    </section>
+  )
   const attempted = useRef<Props['s'] | null>(null)
   const load = useEffectEvent((id: string) =>
     post<ExperimentReport>('experiments/' + id + '/report', undefined, undefined, false),
@@ -521,6 +728,19 @@ export default function Experiments({
           {running ? '正在生成…' : '运行示例实验'}
         </button>
       )}
+      {s.env === 'test' && s.taProject === '1772' && (
+        <>
+          <button disabled={!!checking} onClick={() => verify('demo')}>
+            {checking === 'demo' ? '正在核对 TA…' : '回放 1772 白名单'}
+          </button>
+          <button disabled={!!checking} onClick={() => verify('reference')}>
+            {checking === 'reference' ? '正在回放…' : '回放匿名样本'}
+          </button>
+        </>
+      )}
+      <button onClick={newCoffeebar} disabled={running}>
+        1772 召回模板
+      </button>
       <button className="primary" onClick={newExperiment} disabled={running}>
         <Plus />
         新建实验
@@ -547,6 +767,7 @@ export default function Experiments({
           ))}
         </div>
         {actions}
+        {summary}
         {s.env === 'simulation' && <small>示例仅使用模拟数据，不会向用户发送消息。</small>}
       </div>
     )
@@ -563,6 +784,7 @@ export default function Experiments({
         />
         {actions}
       </div>
+      {summary}
       {id !== s.id && !busy ? (
         <button onClick={() => select(id)}>加载实验版本</button>
       ) : snapshot?.state !== s ? (
@@ -570,7 +792,7 @@ export default function Experiments({
           正在读取实验…
         </div>
       ) : snapshot.report ? (
-        <Report s={s} b={b} go={go} report={snapshot.report} />
+        <Report s={s} b={b} go={go} post={post} report={snapshot.report} />
       ) : (
         <div className="row" role="alert">
           报告读取失败，请重试。<button onClick={() => select(id)}>重新加载</button>

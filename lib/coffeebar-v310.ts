@@ -1,0 +1,59 @@
+import base from '../examples/coffeebar-0682.json'
+import { schema, type Policy } from './domain'
+import { taBehaviorFeatures } from './ta-feature-schema'
+
+export const experimentPopulationPrefix = 'cb1772_v31_'
+export const coldDefaults = { minSamples: 200, explorePercent: 10 }
+export const adaptiveDefaults = { minSamples: 200, explorePercent: 30, adaptive: true }
+const original = schema.parse(base)
+const features = schema.parse({
+  ...original,
+  features: [...original.features, ...taBehaviorFeatures],
+}).features
+
+// The profile receiver and login collector both rely on this contract.
+// Keep the template usable from the browser without importing the TA client.
+export function coffeebarExperiment(run = 'CB0682_V31_R01'): Policy {
+  return schema.parse({
+    ...original,
+    run,
+    name: 'Coffeebar 1772 · 三组召回实验',
+    population: experimentPopulationPrefix + run,
+    features,
+    experiment: { ai: 45, manual: 45, holdout: 10, priority: ['normal'], coldStart: coldDefaults },
+  })
+}
+
+export function adaptiveCoffeebarExperiment(run = 'CB0682_V32_R01'): Policy {
+  const p = coffeebarExperiment(run)
+  return schema.parse({
+    ...p,
+    name: 'Coffeebar 1772 · 自适应三组召回',
+    experiment: { ...p.experiment, coldStart: adaptiveDefaults },
+  })
+}
+
+export function isCoffeebarExperiment(p: Policy): boolean {
+  return !!(
+    p.experiment?.coldStart &&
+    p.id === original.id &&
+    p.source === original.source &&
+    p.property === original.property &&
+    p.point === original.point &&
+    p.identity === original.identity &&
+    p.identityType === 'account_id' &&
+    p.population === experimentPopulationPrefix + p.run &&
+    p.mode === 'realtime' &&
+    p.algorithm === 'contextual' &&
+    p.event === 'login' &&
+    p.hours === 72 &&
+    !p.audienceSync &&
+    !p.revenue &&
+    !p.monitor &&
+    !p.warmStart &&
+    !p.multiTouch &&
+    p.learning !== 'recent' &&
+    JSON.stringify(p.features) === JSON.stringify(features) &&
+    JSON.stringify(p.actions) === JSON.stringify(original.actions)
+  )
+}

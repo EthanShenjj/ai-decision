@@ -54,6 +54,7 @@ type Cohort = {
   comparisons: Contrast[]
 }
 export type ExperimentReport = Cohort & {
+  project?: ReturnType<typeof import('./coffeebar-sync').projectStatus>
   binding: string
   primary: 'conversion' | 'netCents'
   final: boolean

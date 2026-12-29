@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Copy, ArrowRight, CircleCheck, Route } from 'lucide-react'
 import { experimentArms, format, type Decision } from '@/lib/domain'
+import { isCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { examplePayload, routeValue, simulatedBranch, split } from '@/lib/paths'
 import { ExampleSwitch, ModeInfo } from './path-modes'
 import { Select, Table, Tag, type Props } from './ui'
@@ -16,7 +17,24 @@ function WebhookPanel(props: Props) {
   const { s, b, post, go, notify } = props
   const p = b.config,
     path = 'webhooks/hermes/' + b.id
-  const sample = JSON.stringify(examplePayload(p), null, 2)
+  const dedicated = s.env === 'test' && isCoffeebarExperiment(p)
+  const sample = JSON.stringify(
+    dedicated
+      ? [
+          {
+            params: { run_id: p.run },
+            custom_params: {
+              player_key: 'demo-REPLACE',
+              menu_allowed: true,
+              member_allowed: true,
+              cart_allowed: true,
+            },
+          },
+        ]
+      : examplePayload(p),
+    null,
+    2,
+  )
   const [input, set] = useState(sample)
   const [result, show] = useState<Result>()
   const branches = useRef<HTMLElement>(null)
@@ -103,6 +121,13 @@ function WebhookPanel(props: Props) {
             决策点　{p.point}　轮次 {p.run}　到期 {format(b.end)}
           </p>
           <h3>TA 路由属性 · {p.property}</h3>
+          {dedicated && (
+            <p>
+              使用 1772 专用入口接收完整白名单。人工组与 AI
+              组共用已授权路径。不触达、回写失败、过期或未匹配均直接结束。旧版 0682 的 A/B
+              节点不应串联到本实验。
+            </p>
+          )}
           <Table heads={['特征分流精确匹配值', '资格条件', 'Hermes 分支']}>
             {p.actions.map((a) => (
               <tr key={a.id}>
@@ -148,6 +173,12 @@ function WebhookPanel(props: Props) {
               恢复示例
             </button>
           </div>
+          {dedicated && (
+            <p>
+              将 demo-REPLACE 换成已授权的演示账号。预检使用本机 TA
+              快照，请求中的六项数值画像不会覆盖它。渠道资格须按实际授权填写。
+            </p>
+          )}
           {p.algorithm === 'llm' && p.mode === 'realtime' && (
             <p>预检仅校验本地字段。新玩家的有效调用会实际请求外部模型并可能计费。</p>
           )}

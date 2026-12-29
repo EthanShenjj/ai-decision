@@ -1,0 +1,60 @@
+import { resolve } from 'node:path'
+import { check, DomainError, example } from '../lib/domain'
+import { Store } from '../lib/store'
+import { projectStatus, syncCoffeebar } from '../lib/coffeebar-sync'
+import {
+  adaptiveCoffeebarExperiment,
+  coffeebarExperiment,
+  isCoffeebarExperiment,
+} from '../lib/coffeebar-v310'
+import { profileAccounts } from '../lib/ta-profile'
+import { publish, save } from '../lib/service'
+
+// Only create an isolated workbench binding, never retire an existing campaign.
+const adaptive = process.argv.includes('--adaptive')
+async function setup() {
+  process.umask(0o077)
+  process.loadEnvFile('.env.local')
+  const p = adaptive ? adaptiveCoffeebarExperiment() : coffeebarExperiment()
+  process.env.DECISION_DIR = resolve('.data', adaptive ? 'v320-1772' : 'v310-1772')
+  process.env.TA_PROFILE_ENABLED = 'no'
+  process.env.TA_PROFILE_RUN = p.run
+  const accounts = profileAccounts()
+  check(accounts.size > 0 && [...accounts].every((id) => id.startsWith('demo-')), 'TA_ACCOUNT_DENIED')
+  const s = new Store('test')
+  try {
+    const b = s.tx(() => {
+      const bindings = s.all('binding')
+      if (bindings.length) {
+        const found = bindings.find((v) => v.config.run === p.run)
+        check(
+          found &&
+            isCoffeebarExperiment(found.config) &&
+            found.end > s.now() &&
+            !found.paused &&
+            !!found.config.experiment?.coldStart?.adaptive === adaptive,
+          adaptive ? 'V320_BINDING_CONFLICT' : 'V310_BINDING_CONFLICT',
+        )
+        return found
+      }
+      return publish(s, p.id, save(s, p, 0).revision, example(p))
+    })
+    const result = await syncCoffeebar(s)
+    check(result && !result.error, result?.error || 'TA_SYNC_FAILED')
+    console.log(
+      JSON.stringify({
+        binding: b.id,
+        run: p.run,
+        project: projectStatus(s, b),
+        feedback: result,
+        receiver: false,
+      }),
+    )
+  } finally {
+    s.db.close()
+  }
+}
+setup().catch((e) => {
+  console.error(e instanceof DomainError ? e.code : adaptive ? 'V320_SETUP_FAILED' : 'V310_SETUP_FAILED')
+  process.exitCode = 1
+})

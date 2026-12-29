@@ -3,13 +3,17 @@ import { DatabaseSync } from 'node:sqlite'
 import { isDeepStrictEqual } from 'node:util'
 import type { Binding, Model, Policy } from './domain'
 import { effectiveActions, schema } from './domain'
+import { isCoffeebarExperiment } from './coffeebar-v310'
 import type { Store } from './store'
 import example from '../examples/coffeebar-0682.json'
 
 const task = schema.parse(example)
 export const pool = 'coffeebar_1772_login_72h'
+// Experiment bindings have their own model and per-assignment TA receipts.
+export const isLoginExperiment = isCoffeebarExperiment
 export function isLoginPolicy(p: Policy) {
   return (
+    !p.experiment &&
     p.id === task.id &&
     p.property === task.property &&
     p.source === task.source &&

@@ -189,6 +189,13 @@ const experimentSchema = z.strictObject({
   manual: share,
   holdout: share,
   priority: z.array(key).min(1).max(11),
+  coldStart: z
+    .strictObject({
+      minSamples: z.number().int().min(1).max(100000),
+      explorePercent: z.number().int().min(0).max(50),
+      adaptive: z.boolean().optional(),
+    })
+    .optional(),
 })
 export type Experiment = z.infer<typeof experimentSchema>
 
@@ -267,6 +274,7 @@ export const schema = z
     if (p.experiment) {
       const { ai, manual, holdout, priority } = p.experiment
       if (ai + manual + holdout !== 100) error('experiment', '三组流量比例之和必须为 100%')
+      if (p.experiment.coldStart && p.revenue) error('experiment', '三组实验的冷启动保护仅支持转化目标')
       if (p.audienceSync || p.monitor || !['contextual', 'thompson'].includes(p.algorithm))
         error('experiment', '自动实验仅支持本地学习算法和属性分流，请关闭独立路径预警')
       if (
@@ -682,6 +690,12 @@ export type PayCorrection = {
   adjustment?: PayAdjustment
 }
 export type Model = {
+  // Only trainable AI rows from this binding, excluding all borrowed data.
+  coldStart?: {
+    samples: number
+    converted: number
+    byAction?: Record<string, { samples: number; converted: number }>
+  }
   hourly?: import('./hourly-v270').HourlyProtection
   history250?: {
     autoSources?: string[]
@@ -897,6 +911,21 @@ export type ActionGuardLog = {
 }
 export type Evaluation = {
   arm?: ExperimentArm
+  coldStart?: {
+    mode: 'baseline' | 'explore' | 'released'
+    reason: 'samples' | 'missing' | 'no_conversion' | 'ready'
+    samples: number
+    converted: number
+    baseline: string
+    proposed: string
+    adaptive?: {
+      coverage: number
+      confidence: number
+      releasePercent: number
+      explorePercent: number
+      candidate?: string
+    }
+  }
   uplift?: {
     v250?: {
       integrated?: true

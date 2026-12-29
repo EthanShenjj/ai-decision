@@ -1,12 +1,84 @@
-import type { Evaluation, Experiment, ExperimentArm, Policy, Row } from './domain'
+import type { Evaluation, Experiment, ExperimentArm, Model, Policy, Row } from './domain'
+import { adaptivePlan, featureCoverage } from './adaptive-cold-start'
 import { candidates, choose, eligible } from './engine'
 import { digest } from './store'
 
 // Use the immutable binding UUID as a fresh salt. Model exploration, request order,
 // retries and batch tokens must never participate in the experimental draw.
+function draw(salt: string, binding: string, player: string) {
+  return parseInt(digest([salt, binding, player]).slice(0, 12), 16) / 2 ** 48
+}
+
 export function experimentArm(config: Experiment, binding: string, player: string): ExperimentArm {
-  const bucket = (parseInt(digest(['experiment', binding, player]).slice(0, 12), 16) / 2 ** 48) * 100
+  const bucket = draw('experiment', binding, player) * 100
   return bucket < config.ai ? 'ai' : bucket < config.ai + config.manual ? 'manual' : 'holdout'
+}
+
+function protect(
+  binding: string,
+  player: string,
+  p: Policy,
+  model: Pick<Model, 'id' | 'coldStart' | 'params'>,
+  baseline: string,
+  actions: Policy['actions'],
+  proposal: Evaluation,
+): Evaluation {
+  const guard = p.experiment?.coldStart
+  if (!guard || p.revenue) return proposal
+  // An old snapshot or a pre-warmed model is not evidence of local conversions.
+  const { samples, converted } = model.coldStart ?? { samples: 0, converted: 0 }
+  const coverage = featureCoverage(p, proposal.features)
+  const reason = !coverage
+    ? 'missing'
+    : samples < guard.minSamples
+      ? 'samples'
+      : !converted
+        ? 'no_conversion'
+        : 'ready'
+  const alternatives = actions.filter((a) => a.id !== baseline)
+  const adaptive = guard.adaptive
+    ? adaptivePlan(
+        p,
+        guard,
+        model,
+        proposal,
+        baseline,
+        coverage,
+        reason === 'ready',
+        !!alternatives.length,
+      )
+    : undefined
+  const audit = {
+    samples,
+    converted,
+    baseline,
+    proposed: proposal.action,
+    ...(adaptive && { adaptive }),
+  }
+  if (
+    reason === 'ready' &&
+    (!adaptive ||
+      (adaptive.candidate && draw('cold-release', binding, player) * 100 < adaptive.releasePercent))
+  )
+    return {
+      ...proposal,
+      action: adaptive?.candidate ?? proposal.action,
+      coldStart: { ...audit, reason, mode: 'released' },
+    }
+
+  // Separate from the outer arm and the model's draw. Randomize over remaining
+  // eligible actions in policy order, never over the sampled score ranking.
+  const explore =
+    alternatives.length > 0 &&
+    draw('cold-explore', binding, player) * 100 < (adaptive?.explorePercent ?? guard.explorePercent)
+  const action = explore
+    ? alternatives[Math.floor(draw('cold-action', binding, player) * alternatives.length)].id
+    : baseline
+  return {
+    ...proposal,
+    action,
+    coldStart: { ...audit, reason, mode: explore ? 'explore' : 'baseline' },
+  }
 }
 
 export function routeExperiment(
@@ -30,11 +102,10 @@ export function routeExperiment(
       model: '未入组',
     }
   const arm = experimentArm(p.experiment, binding, player)
-  if (arm === 'ai') return { ...choose(...args), arm }
+  const baseline = p.experiment.priority.find((id) => actions.some((a) => id === a.id)) ?? 'no_action'
+  if (arm === 'ai')
+    return { ...protect(binding, player, p, model, baseline, actions, choose(...args)), arm }
   const manual = arm === 'manual'
-  const action = manual
-    ? p.experiment.priority.find((id) => actions.some((a) => id === a.id))
-    : undefined
   return {
     arm,
     x,
@@ -42,7 +113,7 @@ export function routeExperiment(
     excluded,
     usage,
     scores: [],
-    action: action ?? 'no_action',
+    action: manual ? baseline : 'no_action',
     model: manual ? '人工策略' : '独立不触达',
   }
 }
@@ -58,6 +129,7 @@ export function suppressRevoked(p: Policy, e: Evaluation, signals: Row): Evaluat
   if (!revoked.length) return e
   return {
     arm: e.arm,
+    ...(e.coldStart && { coldStart: e.coldStart }),
     model: e.model,
     x: e.x,
     features: e.features,

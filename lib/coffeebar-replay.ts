@@ -1,0 +1,261 @@
+import { check, example, hour, type Row } from './domain'
+import { adaptiveCoffeebarExperiment, coffeebarExperiment } from './coffeebar-v310'
+import { buildExperimentReport } from './experiment-report'
+import { ingest, settle } from './feedback'
+import { loginReader } from './login-query'
+import { finish, prepare, publish, save } from './service'
+import { Store } from './store'
+import { cli, taTarget, type Command } from './ta'
+import { readTaFeatures } from './ta-features'
+import { followupAt, read1772Reference, read1772Followup } from './ta-feature-cohort'
+import { routeExperiment } from './experiment'
+import type { Binding, Model } from './domain'
+
+// Fixed completed window, Beijing time. Use the same anonymous replay IDs and salt
+// across releases. No account identifiers or traits leave the isolated workspace.
+export const replayStart = Date.parse('2026-12-25T17:00:00+08:00')
+const end = replayStart + 72 * hour
+const checked = Date.parse('2026-12-29T00:05:00+08:00')
+export type ReplayRow = { features: Row; hit: boolean }
+
+// The disjoint later cohort has no labels. Both versions see identical
+// anonymous identities and seeds and never write these previews to a store.
+function scoreFollowup(b: Binding, model: Model, rows: Row[]) {
+  const counts = { ai: 0, manual: 0, holdout: 0 }
+  const modes = { released: 0, baseline: 0, explore: 0 }
+  let confidence = 0,
+    changed = 0
+  for (const [i, features] of rows.entries()) {
+    const decision = routeExperiment(
+      b.id,
+      'followup' + i,
+      b.config,
+      { ...features, menu_allowed: true, member_allowed: true, cart_allowed: true },
+      model,
+      1772 + i,
+    )
+    check(decision.arm, 'REPLAY_DECISION')
+    counts[decision.arm]++
+    if (decision.arm === 'manual') check(decision.action === 'normal', 'REPLAY_BASELINE')
+    if (decision.arm === 'holdout') check(decision.action === 'no_action', 'REPLAY_HOLDOUT')
+    if (decision.arm === 'ai') {
+      const audit = decision.coldStart
+      check(audit && audit.samples === model.n, 'REPLAY_MODEL')
+      modes[audit.mode]++
+      confidence += audit.adaptive?.confidence ?? 0
+      if (decision.action !== audit.baseline) changed++
+    }
+  }
+  return {
+    at: followupAt,
+    total: rows.length,
+    ...counts,
+    ...modes,
+    changed,
+    confidence:
+      b.config.experiment?.coldStart?.adaptive && counts.ai ? confidence / counts.ai : undefined,
+  }
+}
+
+export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[]) {
+  const s = new Store('simulation', ':memory:')
+  try {
+    const p = adaptive ? adaptiveCoffeebarExperiment() : coffeebarExperiment()
+    p.validHours = followup ? 73 : 1
+    s.put('clock', 'time', replayStart)
+    const draft = save(s, p, 0)
+    const binding = publish(s, p.id, draft.revision, example(p))
+    // Only the in-memory fixture has a fixed binding; actual launches use a new UUID.
+    const b = { ...binding, id: 'B1772000000000001' }
+    s.db.prepare('UPDATE binding SET id=?,data=? WHERE id=?').run(b.id, JSON.stringify(b), binding.id)
+    const events = []
+    let baseline = 0,
+      explore = 0,
+      missing = 0,
+      withHistory = 0,
+      coverage = 0,
+      planned = 0
+    for (const [i, row] of rows.entries()) {
+      const player = 'profile' + i
+      const data = {
+        params: { run_id: p.run },
+        custom_params: {
+          ...row.features,
+          player_key: player,
+          menu_allowed: true,
+          member_allowed: true,
+          cart_allowed: true,
+        },
+      }
+      const job = prepare(s, b.id, data, i + 1, 'replay', false, { simulationSeed: 1772 + i })
+      check(job.d && !job.item.error && job.d.eval.arm, 'REPLAY_DECISION')
+      finish(s, job, 'accepted')
+      const e = job.d.eval
+      if (e.arm === 'manual') check(e.action === 'normal', 'REPLAY_BASELINE')
+      if (e.arm === 'holdout') check(e.action === 'no_action', 'REPLAY_HOLDOUT')
+      if (e.coldStart?.mode === 'baseline') baseline++
+      if (e.coldStart?.mode === 'explore') explore++
+      if (e.coldStart?.reason === 'missing') missing++
+      if (adaptive && e.arm === 'ai') {
+        const audit = e.coldStart?.adaptive
+        check(audit && audit.releasePercent === 0, 'REPLAY_PREMATURE_RELEASE')
+        coverage += audit.coverage
+        planned += audit.explorePercent
+      }
+      if (Number(row.features.login_count_30d) > 0) withHistory++
+      const repeat = prepare(s, b.id, data, i + 1, 'retry', false, { simulationSeed: 999 })
+      check(
+        repeat.d?.id === job.d.id &&
+          repeat.d.eval.arm === e.arm &&
+          repeat.d.eval.action === e.action &&
+          !repeat.item.error,
+        'REPLAY_RETRY',
+      )
+      // The source only supplies a binary outcome. Never infer a real send time.
+      if (row.hit)
+        events.push({
+          event_id: 'event_' + i,
+          player_key: player,
+          event_name: p.event,
+          occurred_at: new Date(replayStart + hour).toISOString(),
+        })
+    }
+    s.put('clock', 'time', followup ? followupAt : checked)
+    const iso = (t: number) => new Date(t).toISOString()
+    for (let i = 0; i < Math.max(events.length, 1); i += 5000) {
+      const receipt = ingest(s, {
+        source_id: p.source,
+        population_id: p.population,
+        batch_id: 'read_' + i,
+        event_name: p.event,
+        coverage_start: iso(replayStart),
+        coverage_end: iso(end),
+        is_complete: true,
+        events: events.slice(i, i + 5000),
+      })
+      check(!receipt.errors.length, 'REPLAY_RECEIPT')
+    }
+    settle(s)
+    const r = buildExperimentReport(s, b)
+    check(
+      r.ready === rows.length &&
+        r.assigned === rows.length &&
+        r.arms[0].assigned === s.model(b.id).n &&
+        r.arms.reduce((n, g) => n + g.converted, 0) === events.length,
+      'REPLAY_INCOMPLETE',
+    )
+    return {
+      start: replayStart,
+      end,
+      assigned: r.assigned,
+      ready: r.ready,
+      withHistory,
+      hits: events.length,
+      baseline,
+      explore,
+      missing,
+      ...(adaptive &&
+        r.arms[0].assigned > 0 && {
+          coverage: coverage / r.arms[0].assigned,
+          planned: planned / r.arms[0].assigned,
+        }),
+      arms: r.arms.map(({ arm, assigned, converted, actions }) => ({
+        arm,
+        assigned,
+        converted,
+        actions,
+      })),
+      training: s.model(b.id).n,
+      followup: followup ? scoreFollowup(b, s.model(b.id), followup) : undefined,
+    }
+  } finally {
+    s.db.close()
+  }
+}
+
+export function pairedReplay1772(rows: ReplayRow[], adaptive = true, followup?: Row[]) {
+  const before = replay1772(rows, false, followup)
+  const previous = adaptive
+    ? {
+        baseline: before.baseline,
+        explore: before.explore,
+        missing: before.missing,
+        followup: before.followup,
+      }
+    : undefined
+  const after = adaptive ? replay1772(rows, true, followup) : before
+  if (followup)
+    check(
+      before.followup?.ai === after.followup?.ai &&
+        before.followup?.manual === after.followup?.manual &&
+        before.followup?.holdout === after.followup?.holdout,
+      'REPLAY_FOLLOWUP_CHANGED',
+    )
+  check(
+    before.hits === after.hits &&
+      before.ready === after.ready &&
+      before.arms.every((arm, i) => {
+        const other = after.arms[i]
+        return (
+          arm.arm === other.arm &&
+          arm.assigned === other.assigned &&
+          arm.converted === other.converted &&
+          (arm.arm === 'ai' || JSON.stringify(arm.actions) === JSON.stringify(other.actions))
+        )
+      }),
+    'REPLAY_ASSIGNMENT_CHANGED',
+  )
+  return { ...after, previous }
+}
+
+export async function referenceReplay1772(
+  call: Command = (args) => cli(args, 145000),
+  adaptive = true,
+  includeFollowup = false,
+) {
+  const target = taTarget()
+  check(
+    target?.project === '1772' && target.host === 'https://web-ta-demo.thinkingdata.cn',
+    'TA_TARGET_CHANGED',
+  )
+  check(Date.now() >= checked, 'TA_FEATURE_TIME')
+  const cells = await read1772Reference(call)
+  check(cells.reduce((total, cell) => total + cell.n, 0) <= 10000, 'TA_REFERENCE_LIMIT')
+  const replay = pairedReplay1772(
+    cells.flatMap(({ n, hit, ...features }) => Array.from({ length: n }, () => ({ features, hit }))),
+    adaptive,
+    includeFollowup ? await read1772Followup(call) : undefined,
+  )
+  // The warehouse provides cell counts, never historical arm assignments.
+  // A synthetic allocation of outcomes must not be reported as group conversions.
+  return {
+    ...replay,
+    arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
+  }
+}
+
+export async function demoReplay1772(call: Command = (args) => cli(args, 145000), adaptive = true) {
+  const target = taTarget()
+  check(
+    target?.project === '1772' &&
+      target.host === 'https://web-ta-demo.thinkingdata.cn' &&
+      target.accounts.size === 10 &&
+      [...target.accounts].every((id) => id.startsWith('demo-')),
+    'TA_TARGET_CHANGED',
+  )
+  check(Date.now() >= checked, 'TA_FEATURE_TIME')
+  const players = [...target.accounts].sort()
+  const features = await readTaFeatures(target.accounts, call, { players, asOf: replayStart })
+  const outcomes = await loginReader(call)(
+    players.map((player, i) => ({ id: 'D' + i, player, at: replayStart, end })),
+    checked,
+  )
+  return pairedReplay1772(
+    players.map((id, i) => {
+      const hit = outcomes.get('D' + i)
+      check(hit && hit.latest != null && hit.latest >= end, 'LOGIN_QUERY_INCOMPLETE')
+      return { features: features.get(id)!.values, hit: hit.first !== null }
+    }),
+    adaptive,
+  )
+}

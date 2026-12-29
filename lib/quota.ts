@@ -121,6 +121,7 @@ export function refreshEligibility(
   if (!assigned.some((id) => excluded[id])) return { ...e, usage }
   return {
     ...(e.arm && { arm: e.arm }),
+    ...(e.coldStart && { coldStart: e.coldStart }),
     action: 'no_action',
     probe: e.probe,
     model: e.model,

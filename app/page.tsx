@@ -36,6 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
+import { adaptiveCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -164,7 +165,11 @@ export default function Home() {
         LEARNING_PREVIEW_STALE: '配置或版本已变化，请刷新学习预览后重新确认',
         NO_COMPATIBLE_HISTORY: '没有可调整的兼容历史，发布后将自动从空模型开始',
         SHARED_LEARNING: '1772 专用共享模型沿用累计学习，暂不支持衰减、重置或监测',
-        EXPERIMENT_PROFILE: '请为实验使用新的策略 ID 和路由属性，1772 专用登录任务保留原分组',
+        EXPERIMENT_PROFILE: '请从自动实验打开 1772 召回模板，保留原有登录目标、特征及冷启动保护',
+        TA_PROFILE_INACTIVE: '请核对 1772 独立入口的启用开关和轮次 ID',
+        TA_PROFILE_ACCOUNTS: '请配置 1772 专用回写白名单',
+        LOGIN_FEEDBACK_MANAGED: '本实验由 1772 登录反馈自动结算，请在自动实验中同步',
+        TA_CLI_FAILED: 'TA 查询失败，请检查本机 ae-cli 登录和项目权限',
         EXPERIMENT_NOT_ENABLED: '此版本未开启自动实验',
         LEARNING_UNAVAILABLE: '当前模型不支持调整学习起点',
         PROPERTY_CONFLICT: '该路由属性已被其他生效策略使用，请更换属性',
@@ -424,6 +429,15 @@ export default function Home() {
                 {...props}
                 key={s.env}
                 busy={busy}
+                newCoffeebar={() => {
+                  const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
+                  let i = 1,
+                    config = adaptiveCoffeebarExperiment()
+                  while (s.bindings.some((v) => v.config.run === config.run))
+                    config = adaptiveCoffeebarExperiment('CB0682_V32_R' + String(++i).padStart(2, '0'))
+                  setAgentDraft({ revision: existing?.revision ?? 0, config })
+                  go(1)
+                }}
                 newExperiment={() => {
                   create('experiment')
                   go(1)

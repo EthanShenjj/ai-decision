@@ -27,7 +27,7 @@ import { storeFutureNets, trainingHistory250 } from './history-v250'
 import { hourlyProtection } from './hourly-signal-v270'
 export { skipTraining, trainable } from './history'
 import { isLearningMode } from './paths'
-import { isLoginPolicy } from './login-model'
+import { isLoginExperiment, isLoginPolicy } from './login-model'
 import { forecast, syncAdaptation, updateMonitoring } from './monitoring'
 import { decayWeight } from './adaptation'
 import { resolvePrior } from './warm-start'
@@ -133,6 +133,7 @@ export function previewMonitor(s: Store, p: Policy) {
 }
 
 function changeScope(s: Store, p: Policy, older: Binding[]) {
+  check(!isLoginExperiment(p), 'LEARNING_UNAVAILABLE')
   check(isLearningMode(p.algorithm), 'LEARNING_UNAVAILABLE')
   check(s.env !== 'test' || !isLoginPolicy(p), 'SHARED_LEARNING')
   const history = compatibleHistory(p, older)
@@ -183,6 +184,10 @@ export function publicationLearning(s: Store, p: Policy, older: Binding[], input
     return {}
   }
   const version = older.length + 1
+  if (isLoginExperiment(p)) {
+    check(input === undefined, 'LEARNING_UNAVAILABLE')
+    return { learningEpoch: version }
+  }
   if (input === undefined) {
     const history = compatibleHistory(p, older)
     return { learningEpoch: history.at(-1)?.learningEpoch ?? history[0]?.version ?? version }
@@ -362,6 +367,18 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
         source && source.learningEpoch === epoch && source.manifest.every((k) => keys.has(k))
       lineage = { version: b.id + '/' + id, previous: reusable ? source?.uplift : undefined }
     }
+    const guard = p.experiment?.coldStart
+    const local = guard ? samples.slice(inherited) : []
+    // An inherited or warm model can score a path before this experiment has
+    // tried it. Only the current binding's trainable AI rows count as support.
+    const counts = new Map<string, { samples: number; converted: number }>()
+    if (guard?.adaptive)
+      for (const d of local) {
+        const cell = counts.get(d.eval.action) ?? { samples: 0, converted: 0 }
+        cell.samples++
+        if (reward(d)! > 0) cell.converted++
+        counts.set(d.eval.action, cell)
+      }
     s.put(
       'model',
       id,
@@ -372,6 +389,13 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
         manifest,
         n: samples.length,
         inherited,
+        ...(guard && {
+          coldStart: {
+            samples: local.length,
+            converted: local.filter((d) => reward(d)! > 0).length,
+            ...(guard.adaptive && { byAction: Object.fromEntries(counts) }),
+          },
+        }),
         reliability: rates,
         hourly,
         payCorrection,

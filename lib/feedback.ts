@@ -21,6 +21,7 @@ import { digest, Store, type Tables } from './store'
 import { resolveTouch, type Candidate, type Ownership } from './multitouch'
 import { nextModelId, rebuildModels, skipTraining } from './learning'
 import { creditFilter } from './credit-v265'
+import { experimentPopulationPrefix } from './coffeebar-v310'
 
 export function inWindow(d: WindowDecision, occurredAt: number) {
   const start = attributionStart(d)
@@ -94,6 +95,10 @@ export function ingest(s: Store, body: unknown, decisionId?: string) {
     payload = { ...meta, events },
     hash = digest(decisionId ? { data: payload, decisionId } : payload),
     at = s.now()
+  // Dedicated TA populations use per-decision warehouse receipts only. This
+  // also protects a new round from a CSV imported before it is published.
+  if (s.env === 'test' && meta.population_id.startsWith(experimentPopulationPrefix))
+    check(decisionId && meta.batch_id.startsWith('ta72_'), 'LOGIN_FEEDBACK_MANAGED')
   check(meta.coverage_start < meta.coverage_end && meta.coverage_end <= at, 'COVERAGE_INVALID')
   const prev = s.get('receipt', data.batch_id, data.source_id)
   if (prev) {
@@ -166,7 +171,7 @@ export function ingest(s: Store, body: unknown, decisionId?: string) {
   s.put('receipt', data.batch_id, receipt, meta.source_id)
   return receipt
 }
-export function settle(s: Store, correct?: string, onlyBinding?: string) {
+export function settle(s: Store, correct?: string, onlyBinding?: string, taHits?: ReadonlySet<string>) {
   const now = s.now(),
     all = s.all('binding').map((b) => ({ b, rows: s.all('decision', b.id) }))
   const calibration = new Map<string, Tables['event'][]>()
@@ -346,7 +351,8 @@ export function settle(s: Store, correct?: string, onlyBinding?: string) {
         !d.gaps.length &&
         isEffective(d) &&
         (!previous ||
-          (d.conflict && d.id === correct) ||
+          (d.conflict &&
+            (d.id === correct || (previous.value === 0 && value === 1 && taHits?.has(d.id)))) ||
           (p.multiTouch && !d.conflict && previous.event !== d.event))
       ) {
         if (d.conflict) {

@@ -4,6 +4,10 @@ Looptavi 是独立的 Next.js 单机 AI 决策工作台，负责配置和运行�
 
 ## 项目文档
 
+- [V3.2 自适应冷启动与 1772 两批回放](docs/experiments-v320.md) 按画像完整度调整探索，按本轮路径证据决定模型接管比例。提供 V3.1 固定模式对照、两批匿名回放和逐批模拟测试。
+
+- [V3.1 TA 特征、冷启动保护与 1772 三组联调](docs/experiments-v310.md) 提供授权账号特征预取、72 小时登录回流和两种只读回放。查看 [1772 联调草稿](https://web-ta-demo.thinkingdata.cn/#/hermes/flow/edit?flowUuid=0696_797311184&currentProjectId=1772)。
+
 - [V3.0 三组自动实验与增量效果报告](docs/experiments-v300.md) 支持实时和普通批量策略。进入[自动实验](http://127.0.0.1:3210/#experiments)，可用 720 人合成示例查看报告，或新建实验配置 AI、人工策略和不触达三组。启用后请在 Hermes 将全量目标人群送入同一个 Webhook，避免重复分组。
 
 - [V2.9.6 至 V2.9.9 联合验证](docs/learning-v299.md) 对比 V2.9.5 的小流量恢复、探索支出、同价订单归因、故障首日付费率、整体净收益和 1、30、90 天累计用户价值。Hermes 接入不变。可查看[离线报告](docs/learning-v299.html)，运行 `npm run evaluate:v299` 串行限速复现，或用 `npm run report:v299` 从归档数据生成报告。

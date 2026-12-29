@@ -6,6 +6,8 @@ import { cli } from '../lib/ta'
 import { loginReader } from '../lib/login-query'
 import { monitor, recordFailure, syncLogins } from '../lib/login-feedback'
 import { pool } from '../lib/login-model'
+import { syncCoffeebar } from '../lib/coffeebar-sync'
+import { isCoffeebarExperiment } from '../lib/coffeebar-v310'
 
 async function main() {
   process.umask(0o077)
@@ -31,6 +33,14 @@ async function main() {
     if (!claimed) {
       console.log('LOGIN_ALREADY_RUNNING')
       return
+    }
+    // The existing LaunchAgent does not load Next.js environment files.
+    if (workbench.all('binding').some((b) => isCoffeebarExperiment(b.config))) {
+      if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+      const experiment = await syncCoffeebar(workbench).catch((e) => ({
+        error: e instanceof DomainError ? e.code : 'TA_SYNC_FAILED',
+      }))
+      console.log(JSON.stringify({ experiment }))
     }
     for (const dir of readdirSync(root, { withFileTypes: true })) {
       if (!dir.isDirectory() || !/^CB0682_LIVE_[0-9]{10}$/.test(dir.name)) continue

@@ -12,7 +12,7 @@ import {
 import { ingest, settle } from './feedback'
 import { choose } from './engine'
 import { fitDecisions, sampleKey, trainable } from './learning'
-import { isLoginPolicy, pool } from './login-model'
+import { isLoginExperiment, isLoginPolicy, pool } from './login-model'
 import { digest, Store } from './store'
 import type { ReadLogins, LoginResult } from './login-query'
 
@@ -70,10 +70,10 @@ function apply({ s, b, d }: Entry, hit: LoginResult, now: number) {
   const complete =
     now >= d.end &&
     (eventAt !== null || (now >= d.end + grace && hit.latest !== null && hit.latest >= d.end))
-  if (eventAt === null && !complete) return
+  if (eventAt === null && !complete) return false
   const eventId = eventAt === null ? undefined : 'login_' + digest([p.population, d.player, eventAt])
   const batch = 'ta72_' + digest([d.id, eventId, complete])
-  if (s.get('receipt', batch, p.source)) return
+  if (s.get('receipt', batch, p.source)) return false
   const iso = (t: number) => new Date(t).toISOString()
   const receipt = ingest(
     s,
@@ -100,6 +100,110 @@ function apply({ s, b, d }: Entry, hit: LoginResult, now: number) {
     d.id,
   )
   check(!receipt.errors.length, 'LOGIN_INGEST_ERROR')
+  return true
+}
+
+// Unlike legacy shared learning, the experiment has to observe *every*
+// assignment, including rejected writes and failed sends. Such decisions
+// intentionally have no training reward. Use warehouse receipts, not the
+// reward or delivery status, to decide when to stop polling them.
+function experimentLabels(s: Store, bindings: Binding[]) {
+  const labels = new Map<string, { complete: boolean; hit: boolean }>()
+  if (!bindings.length) return labels
+  // Every 1772 experiment uses the same TA event source and a private
+  // population. Scan the shared receipt stream only once for all rounds.
+  const populations = new Set(bindings.map((b) => b.config.population))
+  for (const r of s.all('receipt', bindings[0].config.source)) {
+    if (
+      !r.decisionId ||
+      !r.batch_id.startsWith('ta72_') ||
+      !populations.has(r.population_id) ||
+      r.event_name !== 'login' ||
+      r.errors.length
+    )
+      continue
+    const label = labels.get(r.decisionId) ?? { complete: false, hit: false }
+    label.complete ||= r.is_complete
+    label.hit ||= r.accepted + r.duplicate > 0
+    labels.set(r.decisionId, label)
+  }
+  return labels
+}
+
+export async function syncExperimentLogins(s: Store, read: ReadLogins) {
+  check(s.env === 'test', 'LOGIN_TEST_ONLY')
+  const now = s.now()
+  // Enrollment can stop before an observation window closes.
+  const bindings = s.all('binding').filter((b) => isLoginExperiment(b.config) && !b.demoExperiment)
+  const due: Entry[] = []
+  const ids = new Set<string>()
+  const labels = experimentLabels(s, bindings)
+  for (const b of bindings) {
+    for (const d of s.all('decision', b.id)) {
+      if (!d.eval.arm) continue
+      check(!ids.has(d.id) && d.binding === b.id && d.end === d.at + 72 * hour, 'LOGIN_BAD_DECISION')
+      ids.add(d.id)
+      const label = labels.get(d.id)
+      if (d.at >= now || (label?.hit && now < d.end)) continue
+      if (!label?.complete || (!label.hit && now < d.end + lookback)) due.push({ s, b, d })
+    }
+  }
+  // No transaction during the potentially batched read. Validate every page
+  // before committing any of the assignments or correcting late events.
+  const results = due.length
+    ? await read(
+        due.map(({ d: { id, player, at, end } }) => ({ id, player, at, end })),
+        now,
+      )
+    : new Map<string, LoginResult>()
+  check(results.size === due.length, 'LOGIN_QUERY_INCOMPLETE')
+  return s.tx(() => {
+    const changed = new Map<string, Set<string>>()
+    for (const entry of due) {
+      const { b, d } = entry
+      const hit = results.get(d.id)
+      check(hit, 'LOGIN_QUERY_INCOMPLETE')
+      const current = s.get('decision', d.player, b.id)
+      // Concurrent new entrants and delivery updates are fine. Never attach
+      // a result to a different assignment or a changed observation window.
+      check(
+        current?.id === d.id &&
+          current.at === d.at &&
+          current.end === d.end &&
+          current.eval.arm === d.eval.arm &&
+          current.player === d.player,
+        'LOGIN_STATE_CHANGED',
+      )
+      if (!apply(entry, hit, now)) continue
+      const corrections = changed.get(b.id) ?? new Set<string>()
+      if (
+        hit.first !== null &&
+        reward(current) === 0 &&
+        s.get('receipt', 'ta72_' + digest([d.id, undefined, true]), b.config.source)?.decisionId === d.id
+      )
+        corrections.add(d.id)
+      changed.set(b.id, corrections)
+    }
+    // One settlement and one model rebuild per changed binding even when
+    // hundreds of previously negative labels are revised in the same poll.
+    for (const [id, corrections] of changed) settle(s, undefined, id, corrections)
+    let ready = 0,
+      hits = 0
+    for (const [id, label] of changed.size ? experimentLabels(s, bindings) : labels) {
+      if (!ids.has(id) || !label.complete) continue
+      ready++
+      if (label.hit) hits++
+    }
+    return {
+      checked: now,
+      bindings: bindings.length,
+      assigned: ids.size,
+      queried: due.length,
+      hits,
+      ready,
+      samples: bindings.reduce((n, b) => n + s.model(b.id).n, 0),
+    }
+  })
 }
 
 // A manual CSV coverage declaration must never override 1772's data freshness check.

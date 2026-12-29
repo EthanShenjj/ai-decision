@@ -1,4 +1,5 @@
 import { financials } from '@/lib/profit'
+import { isCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { breakdown } from './profit'
 import { modeNames } from '@/lib/paths'
 import { useState } from 'react'
@@ -691,6 +692,23 @@ export function Feedback({ s, b, post, notify, go }: Props) {
       working(false)
     }
   }
+  if (s.env === 'test' && isCoffeebarExperiment(p))
+    return (
+      <div className="stack">
+        <div className="panel inner stack">
+          <h2>1772 · 自动登录反馈</h2>
+          <p>
+            按首次入组查询三组的 72 小时登录。无登录样本需等待数据推进到窗口结束后再确认，7
+            天内回查迟到事件。此实验不接受手工覆盖登录。
+          </p>
+          <div className="row">
+            <button onClick={() => go(9)}>查看增量报告与同步状态</button>
+            <button onClick={() => go(3)}>查看决策记录</button>
+          </div>
+        </div>
+        <ExecutionImport key={b.id} s={s} b={b} notify={notify} post={post} />
+      </div>
+    )
   return (
     <div className="stack">
       {s.login1772 && <LoginFeedback report={s.login1772} b={b} now={s.now} />}

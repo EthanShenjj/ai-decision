@@ -23,6 +23,7 @@ import {
   type Decision,
   type Evaluation,
   type Item,
+  type Policy,
   type Row,
 } from './domain'
 import { decisionModel, isLoginPolicy } from './login-model'
@@ -36,17 +37,28 @@ import { routeExperiment, suppressRevoked } from './experiment'
 import { connection, decideLLM } from './llm'
 import { digest, Store, uid } from './store'
 import { touchReader } from './multitouch'
-import { usesProfileReceiver, writeProfile } from './ta-profile'
+import { profileAccounts, profileReceiverReady, usesProfileReceiver, writeProfile } from './ta-profile'
+import { experimentPopulationPrefix, isCoffeebarExperiment } from './coffeebar-v310'
+import { cachedTaFeatures } from './ta-features'
+import { taFeatureNames } from './ta-feature-schema'
 
 export function binding(s: Store, id: string) {
   const b = s.get('binding', id)
   check(b, 'BINDING_NOT_FOUND', 'binding_id', 404)
   return b
 }
+function validateProject(s: Store, config: Policy) {
+  if (
+    s.env === 'test' &&
+    ((config.experiment && usesProfileReceiver(config)) ||
+      config.population.startsWith(experimentPopulationPrefix))
+  )
+    check(isCoffeebarExperiment(config), 'EXPERIMENT_PROFILE')
+}
 export function save(s: Store, input: unknown, expected: number) {
   const config = schema.parse(input),
     prev = s.get('draft', config.id)
-  check(!config.experiment || s.env !== 'test' || !usesProfileReceiver(config), 'EXPERIMENT_PROFILE')
+  validateProject(s, config)
   check(!(config.warmStart || config.multiTouch) || !isLoginPolicy(config), 'SHARED_LEARNING')
   check(s.env !== 'test' || !usesProfileReceiver(config) || !config.revenue, 'SHARED_LEARNING')
   check(s.env !== 'test' || !usesProfileReceiver(config) || !usesReceipts(config), 'LOGIN_WINDOW_FIXED')
@@ -74,6 +86,7 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
   const p = draft.config,
     all = s.all('binding'),
     older = all.filter((b) => b.config.id === id)
+  validateProject(s, p)
   player.parse(sample[p.identity])
   if (p.algorithm === 'llm') {
     connection(s, p.llm!.connection)
@@ -90,6 +103,14 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
     'property',
   )
   const learning = publicationLearning(s, p, older, learningChange)
+  if (isCoffeebarExperiment(p)) {
+    check(!all.some((r) => r.config.population === p.population), 'RUN_REUSED', 'run')
+    check(
+      !s.all('receipt', p.source).some((r) => r.population_id === p.population),
+      'RUN_REUSED',
+      'population',
+    )
+  }
   for (const old of older)
     if (old.end > s.now()) {
       old.end = s.now()
@@ -311,6 +332,17 @@ export const payload = z
   .min(1)
   .max(1000)
 type Incoming = z.infer<typeof payload>[number]
+// Never trust externally supplied numeric features for an authenticated TA
+// experiment. Missing or stale snapshots activate the cold-start fallback.
+export function taSignals(s: Store, p: Policy, subject: string, input: Row, at: number) {
+  if (s.env !== 'test' || !isCoffeebarExperiment(p)) return input
+  const accounts = profileAccounts()
+  check(accounts.has(subject), 'TA_ACCOUNT_DENIED')
+  const row = { ...input }
+  for (const key of taFeatureNames) delete row[key]
+  return { ...row, ...cachedTaFeatures(s, subject, accounts, at)?.values }
+}
+
 export function prepare(
   s: Store,
   id: string,
@@ -346,6 +378,10 @@ export function prepare(
     active(s, b)
     check(run === p.run, 'RUN_MISMATCH')
     check(item.player, 'IDENTITY_INVALID')
+    if (s.env === 'test' && isCoffeebarExperiment(p)) {
+      for (const field of taFeatureNames) delete signals[field]
+      Object.assign(signals, taSignals(s, p, item.player, signals, at))
+    }
     const existing = s.get('decision', item.player, b.id)
     if (existing) {
       d = existing
@@ -525,7 +561,10 @@ async function write(s: Store, b: Binding, d: Decision): Promise<WriteResult> {
   }
 }
 export async function webhook(s: Store, id: string, data: unknown, preview = false) {
-  check(!binding(s, id).config.audienceSync, 'TA_BATCH_ONLY')
+  const p = binding(s, id).config
+  check(!p.audienceSync, 'TA_BATCH_ONLY')
+  if (!preview && s.env === 'test' && isCoffeebarExperiment(p))
+    check(profileReceiverReady(p), 'TA_PROFILE_INACTIVE')
   const rows = payload.parse(data),
     request = uid('Q'),
     fail_list: { index: number; message: string }[] = []

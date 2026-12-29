@@ -5,11 +5,21 @@ import { POST } from '../app/api/v1/[...path]/route'
 import { Store } from '../lib/store'
 import { z } from 'zod'
 import { payload } from '../lib/service'
+import { isCoffeebarExperiment } from '../lib/coffeebar-v310'
+import { syncCoffeebar } from '../lib/coffeebar-sync'
 import { player } from '../lib/domain'
 
 process.loadEnvFile('.env.local')
 // Live verification is isolated from the normal workbench, its allowlist and its prior decisions.
 const live = process.argv[2] === '--verified-one'
+const adaptive = process.argv[2] === '--v32-demo-write'
+const projectExperiment = process.argv[2] === '--v31-demo-write' || adaptive
+if (!live && !projectExperiment && process.argv[2] !== '--demo-write')
+  throw Error('Pass --demo-write only for the verified demo accounts')
+if (projectExperiment) {
+  process.env.DECISION_DIR = resolve('.data', adaptive ? 'v320-1772' : 'v310-1772')
+  process.env.TA_PROFILE_RUN = adaptive ? 'CB0682_V32_R01' : 'CB0682_V31_R01'
+}
 if (live) {
   const round = z
     .string()
@@ -41,17 +51,30 @@ if (
   binding.config.algorithm !== 'contextual' ||
   binding.config.property !== 'ai_cb0682_route' ||
   binding.config.identity !== 'player_key' ||
+  (projectExperiment &&
+    (!isCoffeebarExperiment(binding.config) ||
+      !!binding.config.experiment?.coldStart?.adaptive !== adaptive)) ||
+  (live && binding.config.experiment) ||
   (live && (binding.config.validHours > 1 || binding.config.mode !== 'realtime')) ||
   binding.end <= Date.now() ||
   binding.paused
 )
   throw Error('No active 0682 binding')
-store.db.close()
+if (isCoffeebarExperiment(binding.config)) {
+  const sync = async () => {
+    try {
+      const res = await syncCoffeebar(store)
+      console.log('1772 experiment refresh', res)
+    } catch {
+      console.warn('1772 experiment refresh unavailable')
+    }
+  }
+  void sync()
+  setInterval(sync, 15 * 60_000).unref()
+} else store.db.close()
 const path = ['webhooks', 'hermes', binding.id]
 const run = binding.config.run
 // Only this isolated process can enable the profile receiver. Never expose the Next development server.
-if (!live && process.argv[2] !== '--demo-write')
-  throw Error('Pass --demo-write only for the verified demo accounts')
 process.env.TA_PROFILE_ENABLED = 'yes'
 process.env.TA_TEST_ENABLED = 'no'
 const enabled = (v: unknown) => v === true || v === 'true' || v === '1' || v === 1

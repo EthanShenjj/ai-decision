@@ -1,0 +1,69 @@
+import { check, DomainError, type Binding } from './domain'
+import { isCoffeebarExperiment } from './coffeebar-v310'
+import { cli, type Command } from './ta'
+import { profileAccounts, profileReceiverReady } from './ta-profile'
+import { cachedTaFeatures, refreshTaFeatures } from './ta-features'
+import { syncExperimentLogins } from './login-feedback'
+import { loginReader } from './login-query'
+import { uid, type Store } from './store'
+
+const scope = 'cb1772_v31'
+export function projectStatus(s: Store, b: Binding) {
+  if (s.env !== 'test' || !isCoffeebarExperiment(b.config)) return
+  const accounts = profileAccounts()
+  const now = s.now()
+  const available = [...accounts].flatMap((id) => cachedTaFeatures(s, id, accounts, now) ?? [])
+  return {
+    allowed: accounts.size,
+    fresh: available.length,
+    active: available.filter((r) => (r.values.login_count_30d ?? 0) > 0).length,
+    oldest: available.length ? Math.min(...available.map((r) => r.asOf)) : undefined,
+    loginChecked: s.get('clock', 'lastLogin', scope),
+    failure: s.get('meta', 'error', scope) || undefined,
+    configured: process.env.TA_PROFILE_RUN === b.config.run && accounts.size > 0,
+    receiver: profileReceiverReady(b.config) && accounts.size > 0,
+  }
+}
+
+// Keep the two reads independent. A bad profile must not block a valid
+// outcome, and a failed outcome query must never masquerade as a zero.
+export async function syncCoffeebar(s: Store, call: Command = (args) => cli(args, 145_000)) {
+  check(s.env === 'test', 'LOGIN_TEST_ONLY')
+  const bindings = s.all('binding').filter((b) => isCoffeebarExperiment(b.config))
+  if (!bindings.length) return
+  const now = s.now()
+  const ticket = uid('sync')
+  s.tx(() => {
+    const lock = s.get('clock', 'sync', scope)
+    check(!lock || now - lock > 15 * 60_000, 'TA_BUSY')
+    s.put('clock', 'sync', now, scope)
+    s.put('meta', 'ticket', ticket, scope)
+  })
+  try {
+    let fresh = 0
+    let error = ''
+    if (bindings.some((b) => b.end > now && !b.paused)) {
+      try {
+        const allow = profileAccounts()
+        check(allow.size, 'TA_PROFILE_ACCOUNTS')
+        fresh = (await refreshTaFeatures(s, allow, call)).size
+      } catch (e) {
+        error = e instanceof DomainError ? e.code : 'TA_FEATURE_FAILED'
+      }
+    }
+    try {
+      const report = await syncExperimentLogins(s, loginReader(call))
+      s.put('clock', 'lastLogin', report.checked, scope)
+      return { fresh, ...report, ...(error && { error }) }
+    } catch (e) {
+      error = e instanceof DomainError ? e.code : 'LOGIN_QUERY_FAILED'
+      return { fresh, error }
+    } finally {
+      s.put('meta', 'error', error, scope)
+    }
+  } finally {
+    s.tx(() => {
+      if (s.get('meta', 'ticket', scope) === ticket) s.put('clock', 'sync', 0, scope)
+    })
+  }
+}

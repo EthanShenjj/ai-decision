@@ -202,6 +202,7 @@ export function choose(
     Model,
     | 'id'
     | 'params'
+    | 'coldStart'
     | 'encoding'
     | 'reliability'
     | 'sendRates'
