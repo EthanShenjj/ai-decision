@@ -128,9 +128,7 @@ test('V2.6.5 calibration obeys availability, reset, local support and shared-pri
   assert.equal(evaluate()?.withheld[0].reason, 'organic')
   // High organic volume concentrated before the candidate cutoff must
   // not suppress a delayed payment. Two tail purchases are still sparse.
-  const early = events.map((e) =>
-    e.decision_id ? e : { ...e, occurred_at: start + hour },
-  )
+  const early = events.map((e) => (e.decision_id ? e : { ...e, occurred_at: start + hour }))
   assert.equal(evaluate(rows, early)?.windowHours, 6)
   const sparse = early.map((e) =>
     ['c0', 'c1'].includes(e.player_key) ? { ...e, occurred_at: start + 2 * hour } : e,

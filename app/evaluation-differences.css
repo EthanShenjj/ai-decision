@@ -1,5 +1,5 @@
 .dv {
-  --dv-accent: #8a3a6f;
+  --dv-accent: var(--series-1);
   --dv-line: var(--line, #e6e3e5);
   --dv-muted: var(--muted, #635d63);
   font-variant-numeric: tabular-nums;
@@ -57,7 +57,7 @@
   color: #166749;
 }
 .dv .dv-down {
-  color: #a32c21;
+  color: var(--danger);
 }
 .dv .dv-active td {
   background: #faf5f8;

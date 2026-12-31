@@ -43,17 +43,19 @@ async function main() {
       console.log(JSON.stringify({ experiment }))
     }
     // The isolated verification workbench must continue polling after its receiver stops.
-    const isolated = join(root, 'v330-1772', 'test.sqlite')
-    if (existsSync(isolated) && lstatSync(isolated).isFile()) {
-      if (existsSync('.env.local')) process.loadEnvFile('.env.local')
-      const verification = new Store('test', isolated)
-      try {
-        const result = await syncCoffeebar(verification).catch((e) => ({
-          error: e instanceof DomainError ? e.code : 'TA_SYNC_FAILED',
-        }))
-        console.log(JSON.stringify({ verification: result }))
-      } finally {
-        verification.db.close()
+    for (const dir of ['v330-1772', 'v340-1772']) {
+      const isolated = join(root, dir, 'test.sqlite')
+      if (existsSync(isolated) && lstatSync(isolated).isFile()) {
+        if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+        const verification = new Store('test', isolated)
+        try {
+          const result = await syncCoffeebar(verification).catch((e) => ({
+            error: e instanceof DomainError ? e.code : 'TA_SYNC_FAILED',
+          }))
+          console.log(JSON.stringify({ dir, verification: result }))
+        } finally {
+          verification.db.close()
+        }
       }
     }
     for (const dir of readdirSync(root, { withFileTypes: true })) {

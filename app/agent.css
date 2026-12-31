@@ -37,7 +37,7 @@
   box-shadow: 0 4px 15px #00000008;
 }
 .planner-composer:focus-within {
-  border-color: #686868;
+  border-color: var(--muted);
 }
 .planner-composer textarea {
   font: inherit;
@@ -133,7 +133,7 @@
   margin-block: 20px;
 }
 .planner-log svg {
-  color: #8a3a6f;
+  color: var(--series-1);
   margin-top: 4px;
 }
 .planner-result {

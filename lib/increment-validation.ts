@@ -50,6 +50,14 @@ export function conversionPlan(
   return Number.isSafeInteger(total) ? { baseline, target, control, ai, comparison, total } : null
 }
 
+// Presentation and validation share the same distinction between missing
+// evidence while the window is open and an actual reconciliation exception.
+export function reconciliationState(r: ExperimentReport['reconciliation']) {
+  if (!r) return 'unavailable'
+  if (r.passed) return 'passed'
+  return r.paused || r.error || r.issues.length ? 'blocked' : 'pending'
+}
+
 export type IncrementValidation = {
   status: 'blocked' | 'positive' | 'negative' | 'inconclusive'
   label: string
@@ -70,7 +78,10 @@ export function validateIncrement(
   const holdout = report.arms.find((a) => a.arm === 'holdout')
   if (report.primary !== 'conversion') reasons.push('仅支持以转化率为主指标的实验')
   if (!report.final || report.ready !== report.assigned) reasons.push('实验尚未结束或结果窗口未全部结算')
-  if (!reconciled || report.arms.some((a) => a.uncertain > 0)) reasons.push('执行回执或自动对账尚未通过')
+  if (!reconciled && reconciliationState(report.reconciliation) === 'pending')
+    reasons.push('等待执行回执和完整观察期覆盖')
+  else if (!reconciled || report.arms.some((a) => a.uncertain > 0))
+    reasons.push('执行回执或自动对账尚未通过')
   if (!ai?.assigned || !manual?.assigned || !holdout?.assigned) reasons.push('三组均需有入组用户')
   else if (holdout.noAction !== holdout.assigned) reasons.push('不触达组存在触达动作')
   if (report.allocationWarning) reasons.push('实际分流比例异常')

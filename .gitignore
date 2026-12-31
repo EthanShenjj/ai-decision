@@ -13,3 +13,4 @@ docs/coffeebar-guard.json.partial*
 docs/coffeebar-resilience.json.partial*
 docs/coffeebar-swift.json.partial*
 .tmp/
+__pycache__/

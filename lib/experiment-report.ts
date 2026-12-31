@@ -11,6 +11,7 @@ import {
   type Receipt,
 } from './domain'
 import { compareMeans, type Stats } from './evaluation-stats'
+import { impactCollector, type ExperimentImpact } from './experiment-impact'
 import { gaps, mergeCoverage, validReceipts } from './feedback'
 import { readEntries } from './ledger-v295'
 import { costFor, pricing, reportedCosts, settleCosts, wasSent } from './profit'
@@ -47,7 +48,7 @@ export type Contrast = {
   relative: number | null
   interval: ReturnType<typeof compareMeans>
 }
-type Cohort = {
+type Summary = {
   assigned: number
   ready: number
   allocationP: number | null
@@ -55,6 +56,7 @@ type Cohort = {
   arms: ArmReport[]
   comparisons: Contrast[]
 }
+type Cohort = Summary & { impact: ExperimentImpact }
 export type ExperimentReport = Cohort & {
   reconciliation?: ReturnType<typeof reconciliationReport>
   validation?: IncrementValidation
@@ -146,6 +148,7 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
   const groups = { ai: empty('ai'), manual: empty('manual'), holdout: empty('holdout') }
   const observing: Decision[] = []
   const squares = { ai: 0, manual: 0, holdout: 0 }
+  const impact = impactCollector(p, now)
   const covered = coverageCheck(s, b)
   const adjustments = p.revenue && readEntries(s, p.source, now)
   const events = new Map<string, EventRow[]>()
@@ -195,6 +198,7 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
       }
       cost += expense
     }
+    impact.observe(d, orders)
     group.ready++
     const converted = Number(p.revenue ? amount > 0 : orders.length > 0)
     group.converted += converted
@@ -214,26 +218,50 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
     group.observing++
   }
   const all = summarize(p, groups, squares)
+  const final = now >= b.end && all.assigned > 0 && all.ready === all.assigned
+  const v = p.experiment.verification
+  const reconciliation = v && reconciliationReport(s, b, decisions)
   const report: ExperimentReport = {
     binding: b.id,
     primary: p.revenue ? 'netCents' : 'conversion',
-    final: now >= b.end && all.assigned > 0 && all.ready === all.assigned,
+    final,
     ...all,
-    ...(mature && { mature }),
+    impact: impact.summarize(all, final, reconciliation),
   }
-  const v = p.experiment.verification
-  if (v) {
-    report.reconciliation = reconciliationReport(s, b, decisions)
+  if (mature) {
+    // New assignments may still be awaiting receipts. Check the earlier
+    // cutoff independently while retaining binding-wide Hermes anomalies.
+    const earlier =
+      v &&
+      reconciliationReport(
+        s,
+        b,
+        decisions.filter((d) => d.at <= through),
+      )
+    report.mature = { ...mature, impact: impact.summarize(mature, false, earlier) }
+  }
+  if (v && reconciliation) {
+    report.reconciliation = reconciliation
     report.validation = validateIncrement(
       report,
       conversionPlan(p.experiment, v.baselinePercent / 100, v.targetPercent / 100),
-      report.reconciliation.passed,
+      reconciliation.passed,
     )
+    if (final && report.impact.status === 'provisional') {
+      if (report.validation.status === 'blocked') {
+        report.impact.label = '未达到验证条件，仅供观察'
+        report.impact.reasons.push(...report.validation.reasons)
+      } else {
+        report.impact.status = 'validated'
+        report.impact.label = report.validation.label
+        report.impact.reasons.push('仅检验转化率差异，收入、成本和增量 ROI 均为描述性估算')
+      }
+    }
   }
   return report
 }
 
-function summarize(p: Policy, groups: Record<Arm, ArmReport>, squares: Record<Arm, number>): Cohort {
+function summarize(p: Policy, groups: Record<Arm, ArmReport>, squares: Record<Arm, number>): Summary {
   const arms = Object.values(groups)
   for (const group of arms) {
     if (!group.assigned || group.assigned !== group.ready) continue

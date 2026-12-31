@@ -160,7 +160,12 @@ export function Records({ s, b, filter, go, post }: Props & { filter: Filter }) 
         </div>
       )}
       <div className="row" onChange={() => paginate(0)}>
-        <input placeholder="搜索玩家、轮次或编号" value={q} onChange={(e) => search(e.target.value)} />
+        <input
+          aria-label="搜索玩家、轮次或编号"
+          placeholder="搜索玩家、轮次或编号"
+          value={q}
+          onChange={(e) => search(e.target.value)}
+        />
         {p.experiment && tab === 0 && (
           <Select
             label="实验组"
@@ -673,6 +678,7 @@ function ExecutionImport({ s, b, post, notify }: Pick<Props, 's' | 'b' | 'post' 
 }
 export function Feedback({ s, b, post, notify, go }: Props) {
   const p = b.config,
+    payments = !!(p.experiment?.uplift || p.experiment?.economics),
     eventHeader = 'event_id,player_key,event_name,occurred_at' + (p.revenue ? ',amount_cents' : ''),
     first = s.coverage.at(-1)?.[1] ?? s.decisions[0]?.at ?? s.now - hour
   const [start, left] = useState(local(first)),
@@ -726,6 +732,7 @@ export function Feedback({ s, b, post, notify, go }: Props) {
       const header = text.trim().split(',')
       const optional = [
         'decision_id',
+        ...(p.experiment && !p.revenue ? ['amount_cents'] : []),
         ...(p.revenue?.costs ? ['coupon_cost_cents', 'gift_cost_cents'] : []),
       ]
       const base = eventHeader.split(',').length
@@ -767,10 +774,12 @@ export function Feedback({ s, b, post, notify, go }: Props) {
     return (
       <div className="stack">
         <div className="panel inner stack">
-          <h2>1772 · 自动登录反馈</h2>
+          <h2>1772 · 自动登录{payments && '与支付'}反馈</h2>
           <p>
             按首次入组查询三组的 72 小时登录。无登录样本需等待数据推进到窗口结束后再确认，7
             天内回查迟到事件。此实验不接受手工覆盖登录。
+            {payments &&
+              '收入独立查询同一窗口内的 order_payment_succeeded，按订单去重后汇总人民币实付金额。'}
           </p>
           <div className="row">
             <button onClick={() => go(9)}>查看增量报告与同步状态</button>
@@ -798,6 +807,9 @@ export function Feedback({ s, b, post, notify, go }: Props) {
           <input
             type="number"
             className="num"
+            aria-label="推进虚拟时间（小时）"
+            min={1}
+            max={8760}
             value={hours}
             onChange={(e) => setHours(+e.target.value)}
           />
@@ -867,6 +879,12 @@ export function Feedback({ s, b, post, notify, go }: Props) {
             </div>
           )}
           <FileBox value={text} set={updateCSV} notify={notify} reading={working} />
+          {p.experiment && !p.revenue && !isCoffeebarExperiment(p) && (
+            <p>
+              若转化事件含收入，请为每条事件追加 amount_cents 列，填人民币整数分。
+              未提供完整金额时仅统计转化，增量收入和 ROI 留空。
+            </p>
+          )}
           {p.revenue && (
             <p>
               每笔支付一行，用唯一 event_id 去重。amount_cents 填人民币整数分，例如 1990 表示

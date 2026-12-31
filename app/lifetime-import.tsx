@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, FileUp } from 'lucide-react'
 import { trackingExample } from '@/lib/member-tracking'
-import { count, download, Modal } from './ui'
+import { count, CSVFileButton, download, Modal } from './ui'
 import {
   prepareTrackingBatch,
   readText,
@@ -39,17 +39,7 @@ function FromWorkbench() {
     <details>
       <summary>用「自有实验」原分组生成名单模板</summary>
       <p>选择原始三组分配文件，按匿名编号和种子核对分组。请确认三组的实际策略与下方顺序一致。</p>
-      <input
-        type="file"
-        accept=".csv,text/csv"
-        aria-label="恢复三组分配"
-        disabled={busy}
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          e.target.value = ''
-          if (file) void read(file)
-        }}
-      />
+      <CSVFileButton title="恢复三组分配" disabled={busy} onFile={read} />
       {error && <p role="alert">{error}</p>}
       {value && (
         <>

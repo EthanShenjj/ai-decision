@@ -191,9 +191,9 @@ function Trend({
           <svg viewBox="0 0 600 200" preserveAspectRatio="none">
             <defs>
               <linearGradient id="area">
-                <stop stopColor="#ffe15b" />
-                <stop offset=".48" stopColor="#ff9365" />
-                <stop offset="1" stopColor="#8a3a6f" />
+                <stop stopColor={colors[2]} />
+                <stop offset=".48" stopColor={colors[1]} />
+                <stop offset="1" stopColor={colors[0]} />
               </linearGradient>
               <linearGradient id="fade" x2="0" y2="1">
                 <stop stopColor="white" />
@@ -312,6 +312,18 @@ export default function Analytics({ s, b, select, go, post }: Props) {
           'decision_id',
           'player_key',
           ...(p.experiment ? ['experiment_arm'] : []),
+          ...(p.experiment?.uplift
+            ? [
+                'conversion_uplift_mode',
+                'conversion_uplift_reason',
+                'conversion_probe_rate',
+                'assignment_probability',
+                'recommended_action',
+                'estimated_no_action_conversion',
+                'estimated_action_conversion',
+                'estimated_conversion_lift',
+              ]
+            : []),
           'action_id',
           'route',
           'algorithm',
@@ -422,6 +434,22 @@ export default function Analytics({ s, b, select, go, post }: Props) {
           d.id,
           d.player,
           ...(p.experiment ? [d.eval.arm] : []),
+          ...(p.experiment?.uplift
+            ? (() => {
+                const u = d.eval.conversionUplift
+                const score = u?.scores.find((v) => v.action === d.eval.action)
+                return [
+                  u?.mode,
+                  u?.reason,
+                  u?.probeRate,
+                  u?.probability,
+                  u?.recommended,
+                  u?.control,
+                  score?.probability,
+                  score?.lift,
+                ]
+              })()
+            : []),
           d.eval.action,
           d.route,
           p.algorithm,
@@ -546,7 +574,10 @@ export default function Analytics({ s, b, select, go, post }: Props) {
     <div className="stack dashboard">
       {p.experiment && (
         <div className="between">
-          <p>路径表现汇总三组已确认的决策。只有 AI 组的合格样本参与本轮训练。</p>
+          <p>
+            路径表现汇总三组已确认的决策。只有 AI 组的合格{p.experiment.uplift && '随机探测'}
+            样本参与本轮训练。
+          </p>
           <button onClick={() => go(9)}>查看三组增量报告</button>
         </div>
       )}
@@ -1045,11 +1076,13 @@ export default function Analytics({ s, b, select, go, post }: Props) {
                       )}
                     </td>
                     <td>
-                      {p.revenue?.uplift?.v250
-                        ? jointVersion(p.revenue.uplift.v250) + ' 联合决策'
-                        : p.revenue?.uplift
-                          ? '因果增量决策'
-                          : algos[p.algorithm]}
+                      {p.experiment?.uplift
+                        ? 'Uplift 增量建模'
+                        : p.revenue?.uplift?.v250
+                          ? jointVersion(p.revenue.uplift.v250) + ' 联合决策'
+                          : p.revenue?.uplift
+                            ? '因果增量决策'
+                            : algos[p.algorithm]}
                     </td>
                     <td>
                       <details>
@@ -1066,7 +1099,7 @@ export default function Analytics({ s, b, select, go, post }: Props) {
                             ))}
                           </p>
                         )}
-                        <pre>{JSON.stringify(v.uplift ?? v.params, null, 2)}</pre>
+                        <pre>{JSON.stringify(v.conversionUplift ?? v.uplift ?? v.params, null, 2)}</pre>
                         {v.spend && (
                           <>
                             <strong>付费后金额模型</strong>

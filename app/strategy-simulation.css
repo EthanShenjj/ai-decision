@@ -43,7 +43,7 @@
   box-shadow: 0 1px 4px #0001;
 }
 .sim-error {
-  color: #a32c21;
+  color: var(--danger);
 }
 .sim-report {
   margin: 20px 0;
@@ -110,7 +110,7 @@
   text-align: left;
 }
 .sim-report.comparing .sim-line span:last-child {
-  color: #8a3a6f;
+  color: var(--series-1);
 }
 .sim-head {
   color: var(--muted);

@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
-import { Download, FileUp, Plus, Shuffle, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Download, Plus, Shuffle, X } from 'lucide-react'
 import type { EvaluationRun } from '@/lib/evaluation'
 import {
   assignRoster,
@@ -13,34 +13,11 @@ import {
   settlementTemplate,
   type Allocation,
 } from '@/lib/evaluation-import'
-import { count, csv, download } from './ui'
+import { count, csv, CSVFileButton, download } from './ui'
 import './evaluation-import.css'
 
 const defaults = ['因果增量策略', '分群最优策略']
 const example = [['player_key'], ...Array.from({ length: 12 }, (_, i) => ['DEMO_' + (101 + i)])]
-function UploadCSV({ title, read }: { title: string; read: (file: File) => void }) {
-  const input = useRef<HTMLInputElement>(null)
-  return (
-    <>
-      <input
-        ref={input}
-        type="file"
-        accept=".csv,text/csv"
-        aria-label={title}
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          e.target.value = ''
-          if (file) read(file)
-        }}
-      />
-      <button type="button" onClick={() => input.current?.click()}>
-        <FileUp />
-        {title}
-      </button>
-    </>
-  )
-}
 
 export default function EvaluationImport({ onResult }: { onResult: (v: EvaluationRun) => void }) {
   const [members, setMembers] = useState<string[]>([])
@@ -110,7 +87,7 @@ export default function EvaluationImport({ onResult }: { onResult: (v: Evaluatio
             清除本次名单
           </button>
         ) : (
-          <UploadCSV title="导入已有分组" read={(file) => read(file, 'assignment')} />
+          <CSVFileButton title="导入已有分组" onFile={(file) => read(file, 'assignment')} />
         )}
       </div>
       {!allocation ? (
@@ -122,7 +99,7 @@ export default function EvaluationImport({ onResult }: { onResult: (v: Evaluatio
               {count(rosterLimit)} 人。
             </p>
             <div className="row">
-              <UploadCSV title="导入名单 CSV" read={(file) => read(file, 'roster')} />
+              <CSVFileButton title="导入名单 CSV" onFile={(file) => read(file, 'roster')} />
               <button
                 type="button"
                 className="text"
@@ -241,7 +218,7 @@ export default function EvaluationImport({ onResult }: { onResult: (v: Evaluatio
                 <Download />
                 下载结算模板
               </button>
-              <UploadCSV title="导入结算 CSV" read={(file) => read(file, 'settlement')} />
+              <CSVFileButton title="导入结算 CSV" onFile={(file) => read(file, 'settlement')} />
             </div>
             {done && <p role="status">全部成员已核对，已生成分组汇总。</p>}
           </section>

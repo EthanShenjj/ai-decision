@@ -11,7 +11,7 @@ import {
 } from '@/lib/agent/populations'
 import type { Plan } from '@/lib/agent/plan'
 import type { Simulation, Scenario } from '@/lib/agent/simulation'
-import { colors, count, csv, download, Modal } from './ui'
+import { colors, count, csv, CSVFileButton, download, Modal } from './ui'
 import './strategy-simulation.css'
 
 export type Selection = { source: Source; size: number; name: string }
@@ -106,34 +106,24 @@ export function PopulationPicker({
       ) : (
         <>
           <div className="between">
-            <label className="button">
-              <FileSpreadsheet />
-              选择 CSV 文件
-              <input
-                hidden
-                type="file"
-                disabled={reading}
-                accept=".csv,text/csv"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0]
-                  if (!f) return
-                  e.target.value = ''
-                  setContent('')
-                  setName('')
-                  setError('')
-                  if (f.size > fileLimit) return setError('文件不能超过 1.5 MB')
-                  setReading(true)
-                  try {
-                    setContent(await f.text())
-                    setName(f.name)
-                  } catch {
-                    setError('读取文件失败')
-                  } finally {
-                    setReading(false)
-                  }
-                }}
-              />
-            </label>
+            <CSVFileButton
+              disabled={reading}
+              onFile={async (f) => {
+                setContent('')
+                setName('')
+                setError('')
+                if (f.size > fileLimit) return setError('文件不能超过 1.5 MB')
+                setReading(true)
+                try {
+                  setContent(await f.text())
+                  setName(f.name)
+                } catch {
+                  setError('读取文件失败')
+                } finally {
+                  setReading(false)
+                }
+              }}
+            />
             <button
               className="text"
               onClick={() =>

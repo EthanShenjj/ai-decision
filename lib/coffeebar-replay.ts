@@ -1,11 +1,8 @@
 import { check, example, hour, type Row } from './domain'
-import {
-  adaptiveCoffeebarExperiment,
-  coffeebarExperiment,
-  verifiedCoffeebarExperiment,
-} from './coffeebar-v310'
+import { coffeebarRelease } from './coffeebar-v310'
 import { buildExperimentReport } from './experiment-report'
 import { ingest, settle } from './feedback'
+import { paymentReader, referencePayments } from './experiment-revenue'
 import { loginReader } from './login-query'
 import { finish, prepare, publish, save } from './service'
 import { Store } from './store'
@@ -61,14 +58,18 @@ function scoreFollowup(b: Binding, model: Model, rows: Row[]) {
   }
 }
 
-export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[], verified = false) {
+export function replay1772(
+  rows: ReplayRow[],
+  adaptive = false,
+  followup?: Row[],
+  verified = false,
+  uplift = false,
+) {
+  verified ||= uplift
   const s = new Store('simulation', ':memory:')
   try {
-    const p = verified
-      ? verifiedCoffeebarExperiment()
-      : adaptive
-        ? adaptiveCoffeebarExperiment()
-        : coffeebarExperiment()
+    const release = coffeebarRelease({ uplift, verified, adaptive })
+    const p = release.create()
     p.validHours = followup ? 73 : 1
     s.put('clock', 'time', replayStart)
     const draft = save(s, p, 0)
@@ -77,6 +78,7 @@ export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[]
     const b = { ...binding, id: 'B1772000000000001' }
     s.db.prepare('UPDATE binding SET id=?,data=? WHERE id=?').run(b.id, JSON.stringify(b), binding.id)
     const events = []
+    const modes = { probe: 0, fallback: 0, uplift: 0, suppress: 0 }
     let baseline = 0,
       explore = 0,
       missing = 0,
@@ -104,7 +106,14 @@ export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[]
       if (e.coldStart?.mode === 'baseline') baseline++
       if (e.coldStart?.mode === 'explore') explore++
       if (e.coldStart?.reason === 'missing') missing++
-      if (adaptive && e.arm === 'ai') {
+      if (uplift && e.arm === 'ai') {
+        const audit = e.conversionUplift
+        check(
+          audit && audit.control === null && (audit.mode === 'probe' || audit.mode === 'fallback'),
+          'REPLAY_PREMATURE_RELEASE',
+        )
+        modes[audit.mode]++
+      } else if (adaptive && e.arm === 'ai') {
         const audit = e.coldStart?.adaptive
         check(audit && audit.releasePercent === 0, 'REPLAY_PREMATURE_RELEASE')
         coverage += audit.coverage
@@ -162,7 +171,10 @@ export function replay1772(rows: ReplayRow[], adaptive = false, followup?: Row[]
       baseline,
       explore,
       missing,
+      ...(uplift && { uplift: modes }),
+      ...(verified && { impact: r.impact }),
       ...(adaptive &&
+        !uplift &&
         r.arms[0].assigned > 0 && {
           coverage: coverage / r.arms[0].assigned,
           planned: planned / r.arms[0].assigned,
@@ -227,7 +239,9 @@ export async function referenceReplay1772(
   adaptive = true,
   includeFollowup = false,
   verified = false,
+  uplift = false,
 ) {
+  verified ||= uplift
   const target = taTarget()
   check(
     target?.project === '1772' && target.host === 'https://web-ta-demo.thinkingdata.cn',
@@ -240,12 +254,13 @@ export async function referenceReplay1772(
     Array.from({ length: n }, () => ({ features, hit })),
   )
   const replay = verified
-    ? { ...replay1772(rows, true, undefined, true), previous: undefined }
+    ? { ...replay1772(rows, true, undefined, true, uplift), previous: undefined }
     : pairedReplay1772(rows, adaptive, includeFollowup ? await read1772Followup(call) : undefined)
   // The warehouse provides cell counts, never historical arm assignments.
   // A synthetic allocation of outcomes must not be reported as group conversions.
   return {
     ...replay,
+    ...(uplift && { payment: await referencePayments(call, replay.assigned, checked) }),
     arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
   }
 }
@@ -254,7 +269,9 @@ export async function demoReplay1772(
   call: Command = (args) => cli(args, 145000),
   adaptive = true,
   verified = false,
+  uplift = false,
 ) {
+  verified ||= uplift
   const target = taTarget()
   check(
     target?.project === '1772' &&
@@ -275,5 +292,23 @@ export async function demoReplay1772(
     check(hit && hit.latest != null && hit.latest >= end, 'LOGIN_QUERY_INCOMPLETE')
     return { features: features.get(id)!.values, hit: hit.first !== null }
   })
-  return verified ? replay1772(rows, true, undefined, true) : pairedReplay1772(rows, adaptive)
+  const replay = verified
+    ? replay1772(rows, true, undefined, true, uplift)
+    : pairedReplay1772(rows, adaptive)
+  if (!uplift) return replay
+  const results = await paymentReader(call)(
+    players.map((player, i) => ({ id: 'D' + i, player, at: replayStart, end })),
+    checked,
+  )
+  const payment = { orders: 0, payers: 0, revenueCents: 0 }
+  for (const { orders, cents } of results.values()) {
+    if (orders) payment.payers++
+    payment.orders += orders
+    payment.revenueCents += cents
+  }
+  return {
+    ...replay,
+    payment,
+    arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
+  }
 }

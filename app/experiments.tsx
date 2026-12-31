@@ -5,6 +5,8 @@ import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
 import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
+import { ImpactSummary, impactRows } from './experiment-impact'
+import { ConversionUpliftStatus, UpliftCounts } from './conversion-uplift'
 import './experiments.css'
 
 type ExperimentProps = Props & {
@@ -36,6 +38,10 @@ function conclusion(ci: Contrast['interval'], final: boolean, warning: boolean) 
   if (!final) return '阶段估计'
   if (!ci.significant) return '差异未达显著'
   return ci.low > 0 ? '显著增加' : '显著减少'
+}
+
+function pauseComparison(cohort: Pick<ExperimentReport, 'impact'>, verified: boolean) {
+  return cohort.impact.status === 'blocked' || (verified && cohort.impact.status === 'pending')
 }
 
 function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props['s']) {
@@ -76,6 +82,7 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       report.final ? '已结算' : '阶段性数据',
     ],
     ...validationRows(b.config.experiment!, report),
+    ...impactRows(b.config.experiment!, cohorts),
     [],
     [
       '统计范围',
@@ -132,19 +139,21 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       '校正后 p 值',
     ],
     ...cohorts.flatMap(([label, cohort]) =>
-      cohort.comparisons.map((c) => [
-        label,
-        pair(c),
-        unit,
-        c.delta,
-        c.relative,
-        c.delta == null ? null : c.delta * cohort.arms.find((a) => a.arm === c.left)!.assigned,
-        cohort.allocationP,
-        cohort.allocationWarning ? '需复核' : cohort.allocationP == null ? '样本不足' : '未触发',
-        c.interval?.low,
-        c.interval?.high,
-        c.interval?.adjustedP,
-      ]),
+      pauseComparison(cohort, !!b.config.experiment?.verification)
+        ? [[label, '暂停比较', cohort.impact.label]]
+        : cohort.comparisons.map((c) => [
+            label,
+            pair(c),
+            unit,
+            c.delta,
+            c.relative,
+            c.delta == null ? null : c.delta * cohort.arms.find((a) => a.arm === c.left)!.assigned,
+            cohort.allocationP,
+            cohort.allocationWarning ? '需复核' : cohort.allocationP == null ? '样本不足' : '未触发',
+            c.interval?.low,
+            c.interval?.high,
+            c.interval?.adjustedP,
+          ]),
     ),
   ]
   download('增量效果报告-' + b.config.run, csv(rows))
@@ -153,6 +162,7 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
 function Comparisons({ report, ready }: { report: ExperimentReport; ready: boolean }) {
   const net = report.primary === 'netCents'
   const { mature } = report
+  if (pauseComparison(mature ?? report, !!report.reconciliation)) return null
   const { comparisons, allocationWarning } = mature ?? report
   const warning = allocationWarning || report.allocationWarning
   const limit = Math.max(
@@ -376,10 +386,11 @@ function Report({
   const net = report.primary === 'netCents'
   const closed = b.end <= s.now
   const main = report.comparisons[0]
+  const paused = pauseComparison(report, !!cfg.verification)
   const [syncing, setSyncing] = useState(false)
   const project = report.project
   const stats = s.models.at(-1)?.coldStart
-  const guard = cfg.coldStart
+  const guard = !cfg.uplift && cfg.coldStart
   const modes = s.decisions.flatMap((d) => d.eval.coldStart ?? [])
   const protectedCount = modes.filter((v) => v.mode === 'baseline').length
   const exploring = modes.filter((v) => v.mode === 'explore').length
@@ -415,12 +426,20 @@ function Report({
           {!ready && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
+        <ImpactSummary report={report} config={cfg} />
         {project && (
           <div className="exp-guard stack">
             <div className="between">
               <div className="row">
                 <strong>
-                  TA 1772 · {cfg.verification ? '特征、执行回执与登录反馈' : '特征与登录反馈'}
+                  TA 1772 ·{' '}
+                  {cfg.uplift || cfg.economics
+                    ? cfg.verification
+                      ? '特征、执行回执、登录与支付'
+                      : '特征、登录与支付'
+                    : cfg.verification
+                      ? '特征、执行回执与登录反馈'
+                      : '特征与登录反馈'}
                 </strong>
                 <Tag>{project.receiver ? '本服务已配置回写' : '本服务未开启回写'}</Tag>
               </div>
@@ -435,7 +454,15 @@ function Report({
                   }
                 }}
               >
-                {syncing ? '正在同步…' : cfg.verification ? '同步特征、回执与登录' : '同步特征与反馈'}
+                {syncing
+                  ? '正在同步…'
+                  : cfg.uplift || cfg.economics
+                    ? cfg.verification
+                      ? '同步特征、回执、登录与支付'
+                      : '同步特征、登录与支付'
+                    : cfg.verification
+                      ? '同步特征、回执与登录'
+                      : '同步特征与反馈'}
               </button>
             </div>
             <p>
@@ -469,12 +496,15 @@ function Report({
             <small>
               特征快照有效期 1 小时。同步仅查询{cfg.verification ? ' TA 和 Hermes' : ' TA'}{' '}
               并更新本地数据，不发送消息。三组全部入组用户均回查 72 小时登录。
+              {(cfg.uplift || cfg.economics) &&
+                '支付独立于登录，汇总同一窗口内按订单去重的人民币实付金额。'}
             </small>
           </div>
         )}
         {cfg.verification && (
           <HermesValidation config={cfg} report={report} simulation={s.env === 'simulation'} go={go} />
         )}
+        {cfg.uplift && <ConversionUpliftStatus p={p} s={s} />}
         {guard && (
           <div className="exp-guard stack">
             <div className="between">
@@ -596,19 +626,21 @@ function Report({
             </div>
             <div>
               <span>AI 相对人工策略的{metric(net)}增量</span>
-              <strong>{main.delta == null ? '暂无数据' : signed(main.delta, net)}</strong>
+              <strong>{paused || main.delta == null ? '暂无数据' : signed(main.delta, net)}</strong>
               <small>
-                {main.delta == null
-                  ? report.mature
-                    ? '已满观察期的用户见下方阶段比较'
-                    : '等待两组入组并完成结算'
-                  : (main.relative == null ? '相对增幅不可用' : '相对增幅 ' + percent(main.relative)) +
-                    ' · ' +
-                    conclusion(
-                      main.interval,
-                      ready,
-                      report.allocationWarning || !!report.mature?.allocationWarning,
-                    )}
+                {paused
+                  ? report.impact.label
+                  : main.delta == null
+                    ? report.mature
+                      ? '已满观察期的用户见下方阶段比较'
+                      : '等待两组入组并完成结算'
+                    : (main.relative == null ? '相对增幅不可用' : '相对增幅 ' + percent(main.relative)) +
+                      ' · ' +
+                      conclusion(
+                        main.interval,
+                        ready,
+                        report.allocationWarning || !!report.mature?.allocationWarning,
+                      )}
               </small>
             </div>
           </div>
@@ -648,10 +680,15 @@ export default function Experiments({
         const history = await post<HistoryResult>('experiments/1772/history', {}, '', false)
         if (history) show({ ...history, source })
       } else {
-        const verified = experiments.find((v) => v.id === id)?.config.experiment?.verification
+        const policy = experiments.find((v) => v.id === id)?.config
+        const cfg = policy?.experiment
         const replay = await post<ReplayResult>(
           'experiments/1772/replay',
-          verified ? { source, verified: true } : { source },
+          {
+            source,
+            ...(cfg?.verification && { verified: true }),
+            ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
+          },
           '',
           false,
         )
@@ -673,9 +710,17 @@ export default function Experiments({
         {count(replay.hits)} 人登录（{percent(replay.hits / replay.ready)}）。
       </p>
       <p>{replay.arms.map((g) => labels[g.arm] + ' ' + count(g.assigned) + ' 人').join('　')}</p>
+      {replay.payment && (
+        <p>
+          历史全体支付 {count(replay.payment.payers)} 人，{count(replay.payment.orders)} 笔订单， 总收入{' '}
+          {money(replay.payment.revenueCents)}。未按实验组归因，无法据此计算增量收入或 ROI。
+        </p>
+      )}
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
-          <strong>V3.3 回放 · {replay.validation?.label ?? '暂无法验证增量'}</strong>
+          <strong>
+            {replay.uplift ? 'V3.4' : 'V3.3'} 回放 · {replay.validation?.label ?? '暂无法验证增量'}
+          </strong>
           <p>
             计划不触达 {count(replay.noAction)} 人，预计应收回执 {count(replay.expected)} 条， 缺回执{' '}
             {count(replay.missingExecution)} 条。
@@ -686,7 +731,12 @@ export default function Experiments({
           </small>
         </div>
       )}
-      {replay.previous ? (
+      {replay.uplift ? (
+        <>
+          <strong>AI 组 · Uplift 模拟选路</strong>
+          <UpliftCounts modes={replay.uplift} />
+        </>
+      ) : replay.previous ? (
         <Table heads={['AI 组策略', '沿用人工', '探索其他路径', '缺少画像']}>
           {[
             { label: 'V3.1 固定比例', data: replay.previous },
@@ -727,7 +777,9 @@ export default function Experiments({
         {replay.expected == null && '仅 ' + count(replay.training) + ' 条 AI 样本用于回放训练。'}
         {replay.previous && '缺少画像人数包含在前两项中。'}
         {replay.source === 'demo'
-          ? '仅读取演示账号的历史登录。'
+          ? replay.payment
+            ? '仅读取演示账号的历史登录和支付。'
+            : '仅读取演示账号的历史登录。'
           : '按匿名汇总数据重建样本，筛选近 30 天有登录、近 7 个完整自然日及当天截至入组前未登录的用户。'}
         按 45% / 45% / 10%
         模板虚拟分组，假定三条路径都可选。没有实际干预，不能估计增量。结果不写入实验库。

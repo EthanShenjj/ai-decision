@@ -378,11 +378,15 @@ export function settle(s: Store, correct?: string, onlyBinding?: string, taHits?
                 ? d.eval.model
                 : p.algorithm === 'random'
                   ? '基准'
-                  : d.eval.uplift?.probability === 1 || d.eval.uplift?.actualExploreRate === 0
-                    ? '未开启随机探索，结果仅结算'
-                    : skipTraining(d)
-                      ? '无可选触达或执行失败，未训练'
-                      : model,
+                  : d.eval.conversionUplift
+                    ? d.eval.conversionUplift.mode === 'probe'
+                      ? '随机探测，同批执行和转化验证全部通过后纳入增量训练'
+                      : '非随机探测，仅结算'
+                    : d.eval.uplift?.probability === 1 || d.eval.uplift?.actualExploreRate === 0
+                      ? '未开启随机探索，结果仅结算'
+                      : skipTraining(d)
+                        ? '无可选触达或执行失败，未训练'
+                        : model,
         })
         settled++
       }

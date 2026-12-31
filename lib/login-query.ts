@@ -8,7 +8,7 @@ export type ReadLogins = (windows: LoginWindow[], now: number) => Promise<Map<st
 
 // Project 1772 stores local timestamps (UTC+8). Use calendar arithmetic, not the
 // machine or Trino session timezone. Only aggregate results leave the warehouse.
-function stamp(ms: number) {
+export function stamp(ms: number) {
   return "TIMESTAMP '" + new Date(ms + 8 * hour).toISOString().slice(0, 23).replace('T', ' ') + "'"
 }
 const epoch = stamp(0)

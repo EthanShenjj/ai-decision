@@ -203,6 +203,7 @@ export function choose(
     | 'id'
     | 'params'
     | 'coldStart'
+    | 'conversionUplift'
     | 'encoding'
     | 'reliability'
     | 'sendRates'

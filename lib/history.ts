@@ -1,5 +1,6 @@
 import { revenueTask } from './profit'
 import { validAssignment } from './uplift'
+import { validConversionProbe } from './conversion-uplift'
 import {
   effectiveActions,
   isEffective,
@@ -14,6 +15,12 @@ import { digest } from './store'
 // Run-specific population names (e.g. coffeebar_0683_R02) are interchangeable
 // only when both explicitly name their own run and have the same prefix.
 export function compatible(a: Policy, b: Policy) {
+  // Probe assignments and their support belong to a single experiment run.
+  if (
+    (a.experiment?.uplift || b.experiment?.uplift) &&
+    (!a.experiment?.uplift || !b.experiment?.uplift || a.run !== b.run)
+  )
+    return false
   if (a.population !== b.population) {
     const prefix = (p: Policy) =>
       p.population.endsWith('_' + p.run) ? p.population.slice(0, -p.run.length) : undefined
@@ -56,6 +63,7 @@ export function skipTraining(d: Decision) {
     d.awaitingSilenceCheck ||
     (d.requiresExecution && (!d.hermes || (d.delivery !== 'sent' && d.delivery !== 'delivered'))) ||
     d.eval.blocked ||
+    (d.eval.conversionUplift && !validConversionProbe(d)) ||
     (d.eval.uplift && !validAssignment(d.eval.uplift, d.eval.action)) ||
     (d.eval.action === 'no_action' && !d.eval.scores.some((s) => s.id !== 'no_action')) ||
     d.delivery === 'blocked' ||

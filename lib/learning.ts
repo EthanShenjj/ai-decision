@@ -21,6 +21,7 @@ import {
 } from './domain'
 import { rebuildCorrection } from './pay-correction'
 import { fitModel, type Observation } from './engine'
+import { fitConversionUplift } from './conversion-uplift'
 import { executionCounts, reliability } from './reliability'
 import { compatible, compatibleHistory, skipTraining, trainable } from './history'
 import { storeFutureNets, trainingHistory250 } from './history-v250'
@@ -133,7 +134,7 @@ export function previewMonitor(s: Store, p: Policy) {
 }
 
 function changeScope(s: Store, p: Policy, older: Binding[]) {
-  check(!isLoginExperiment(p), 'LEARNING_UNAVAILABLE')
+  check(!isLoginExperiment(p) && !p.experiment?.uplift, 'LEARNING_UNAVAILABLE')
   check(isLearningMode(p.algorithm), 'LEARNING_UNAVAILABLE')
   check(s.env !== 'test' || !isLoginPolicy(p), 'SHARED_LEARNING')
   const history = compatibleHistory(p, older)
@@ -184,7 +185,7 @@ export function publicationLearning(s: Store, p: Policy, older: Binding[], input
     return {}
   }
   const version = older.length + 1
-  if (isLoginExperiment(p)) {
+  if (isLoginExperiment(p) || p.experiment?.uplift) {
     check(input === undefined, 'LEARNING_UNAVAILABLE')
     return { learningEpoch: version }
   }
@@ -208,6 +209,37 @@ function mayBorrow(s: Store, target: Binding, source: Policy) {
   // Invalidate based on the frozen relationship, not today's task match.
   const status = s.model(target.id).history250
   return status?.autoSources?.includes(source.id) || status?.rejectedSources?.includes(source.id)
+}
+
+// Dropping only failed sends would preferentially retain reachable users.
+// Predefine cohorts by eligibility and enrollment time, and admit all probes
+// in a cohort together, including silent ones, or none. A short-window cohort
+// closes before its first label can mature. Recompute on late corrections.
+function* completeConversionProbes(s: Store, b: Binding, rows: Decision[]) {
+  if (s.all('meta', 'hermes-issues:' + b.id).length) return
+  const p = b.config
+  const experiment = p.experiment!
+  const rate = experiment.coldStart!.explorePercent / 100
+  const cutoff =
+    (s.get('clock', 'coverage', 'hermes:' + b.id) ?? 0) -
+    Math.max(p.hours * hour, experiment.verification!.graceMinutes * 60_000)
+  const cohorts = new Map<string, Decision[] | null>()
+  for (const d of rows) {
+    const audit = d.eval.conversionUplift
+    if (d.eval.arm !== 'ai' || audit?.mode !== 'probe') continue
+    const local = d.at + 8 * hour
+    const key = JSON.stringify([
+      Math.floor(local / day),
+      Math.floor((local % day) / (p.hours * hour)),
+      audit.candidates,
+    ])
+    const members = cohorts.get(key)
+    if (members === null) continue
+    if (d.at > cutoff || audit.probeRate !== rate || !trainable(d)) cohorts.set(key, null)
+    else if (members) members.push(d)
+    else cohorts.set(key, [d])
+  }
+  for (const members of cohorts.values()) if (members) yield* members
 }
 
 // Walk forward in publication order. Each snapshot sees only that binding
@@ -268,10 +300,15 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
         }
     }
     let inherited = 0
-    for (const round of included) {
-      if (round.b.id === b.id) inherited = eligible.size
-      for (const d of round.rows)
-        if (trainable(d) && (ready.get(cohort(d)) ?? 0) <= now) eligible.set(d.id, d)
+    const uplift = p.experiment?.uplift
+    if (uplift) {
+      for (const d of completeConversionProbes(s, b, rows)) eligible.set(d.id, d)
+    } else {
+      for (const round of included) {
+        if (round.b.id === b.id) inherited = eligible.size
+        for (const d of round.rows)
+          if (trainable(d) && (ready.get(cohort(d)) ?? 0) <= now) eligible.set(d.id, d)
+      }
     }
     const previous = s.model(b.id)
     const hourly = hourlyProtection(p, included, now, previous.hourly, (id) =>
@@ -410,7 +447,9 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
           weight: weights.reduce(sum, 0),
           inheritedWeight: weights.slice(0, inherited).reduce(sum, 0),
         },
-        ...fitDecisions(p, samples, weights, transfer?.prior, lineage, extra),
+        ...(uplift
+          ? fitConversionUplift(p, local)
+          : fitDecisions(p, samples, weights, transfer?.prior, lineage, extra)),
       },
       b.id,
     )

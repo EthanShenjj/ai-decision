@@ -15,11 +15,7 @@ import {
   type Snapshot,
 } from '../lib/coffee-lifetime'
 import { retentionPolicy } from '../lib/coffee-objective'
-import {
-  retentionDefaults,
-  type RetentionHead,
-  type Weights,
-} from '../lib/retention-objective'
+import { retentionDefaults, type RetentionHead, type Weights } from '../lib/retention-objective'
 import { channels } from '../lib/member-contract'
 const protect = process.argv.includes('--protect')
 const name = protect ? 'objective-protected' : 'objective'

@@ -4,6 +4,8 @@ Looptavi 是独立的 Next.js 单机 AI 决策工作台，负责配置和运行�
 
 ## 项目文档
 
+- [V3.4 转化增量建模与 1772 复测](docs/experiments-v340.md) 按用户估算各路径相对不触达的转化提升。[实验报告](http://127.0.0.1:3240/#experiments) 按相同人数比较 AI 与人工策略的转化人数、实付收入、成本和增量 ROI，支持导出 CSV。
+
 - [V3.3 Hermes 执行对账与增量验证](docs/experiments-v330.md) 对接带时间的渠道回执，支持 1772 邮件节点只读核验。异常自动暂停新入组，缺回执或样本不足时保留三组统计并说明原因。[本地联调工作台](http://127.0.0.1:3230/#experiments) 默认不发送。
 
 - [V3.2 自适应冷启动与 1772 两批回放](docs/experiments-v320.md) 按画像完整度调整探索，按本轮路径证据决定模型接管比例。提供 V3.1 固定模式对照、两批匿名回放和逐批模拟测试。
@@ -199,4 +201,6 @@ Hermes 在画布中配置可执行的分支，调用当前服务的 Webhook。�
 
 ## 验证
 
-运行 npm run typecheck、npm test、npm run build 和 npm run replay。浏览器用例在已启动服务上执行 python3 tests/browser-smoke.py，依赖 Python Playwright 和 Chrome。Agent 用例使用独立的 3227 端口，其余写入用例使用 3211 端口，见 [验收记录](docs/verification.md) 和 [本次全量回归报告](docs/regression-2026-12-25.md)。原始算法回放见 [replay.json](docs/replay.json)。
+运行 `npm run typecheck`、`npm test`、`npm run build` 和 `npm run replay`。原始算法回放见 [replay.json](docs/replay.json)。
+
+启动本地服务后，用 Python Playwright 和 Chrome 执行 `python3 tests/browser-layout.py` 和 `python3 tests/browser-design.py`。默认地址为 `http://127.0.0.1:3210`，可通过 `URL` 指定。设置 `AXE_CORE_PATH` 指向本机的 `axe.min.js` 可同时扫描无障碍问题。写入用例请使用独立临时库，Agent 使用 3227 端口，自动实验使用 3277 端口，模拟调用、分群和大模型使用 3211 端口。详见 [V3.4 全量回归与设计检查](docs/regression-v340.md)、[验收记录](docs/verification.md) 和 [历史回归](docs/regression-2026-12-25.md)。

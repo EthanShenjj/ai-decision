@@ -189,6 +189,18 @@ const experimentSchema = z.strictObject({
   manual: share,
   holdout: share,
   priority: z.array(key).min(1).max(11),
+  uplift: z
+    .strictObject({
+      minPerAction: z.number().int().min(1).max(100000),
+      minLiftPercent: z.number().min(0).max(100),
+    })
+    .optional(),
+  economics: z
+    .strictObject({
+      sendCostCents: z.number().int().min(0).max(1_000_000_000).optional(),
+      aiCostCents: z.number().int().min(0).max(1_000_000_000).optional(),
+    })
+    .optional(),
   verification: z
     .strictObject({
       baselinePercent: z.number().gt(0).lt(100),
@@ -283,6 +295,29 @@ export const schema = z
       if (ai + manual + holdout !== 100) error('experiment', '三组流量比例之和必须为 100%')
       if (p.experiment.coldStart && p.revenue) error('experiment', '三组实验的冷启动保护仅支持转化目标')
       const verification = p.experiment.verification
+      if (p.experiment.economics && p.revenue)
+        error('experiment', '金额目标请使用原有渠道与补贴成本设置')
+      if (p.experiment.uplift) {
+        if (!verification || !p.experiment.coldStart?.explorePercent)
+          error('experiment', '用户增量建模需启用执行验证、冷启动和非零随机探测比例')
+        if (
+          p.algorithm !== 'contextual' ||
+          p.mode !== 'realtime' ||
+          p.revenue ||
+          p.warmStart ||
+          p.multiTouch ||
+          p.learning === 'recent' ||
+          p.actions.some(
+            (a) =>
+              (a.attributionFrom ?? 'decision') !== 'decision' ||
+              (a.attributionHours ?? p.hours) !== p.hours,
+          )
+        )
+          error(
+            'experiment',
+            '用户增量建模仅支持统一决策窗口的实时个性化转化实验，请关闭历史预热、多触点和近期优先',
+          )
+      }
       if (verification && (p.revenue || verification.targetPercent <= verification.baselinePercent))
         error('experiment', '执行与增量验证仅支持转化目标，目标转化率须高于基线')
       if (p.audienceSync || p.monitor || !['contextual', 'thompson'].includes(p.algorithm))
@@ -700,6 +735,7 @@ export type PayCorrection = {
   adjustment?: PayAdjustment
 }
 export type Model = {
+  conversionUplift?: import('./conversion-uplift').ConversionUpliftModel
   // Only trainable AI rows from this binding, excluding all borrowed data.
   coldStart?: {
     samples: number
@@ -920,6 +956,7 @@ export type ActionGuardLog = {
   targetRate: number
 }
 export type Evaluation = {
+  conversionUplift?: import('./conversion-uplift').ConversionUpliftDecision
   arm?: ExperimentArm
   coldStart?: {
     mode: 'baseline' | 'explore' | 'released'
@@ -1046,12 +1083,16 @@ export type Decision = {
   requiresExecution?: boolean
   awaitingSilenceCheck?: boolean
   executionInvalid?: boolean
+  // Separate from the conversion reward. Present only for complete, verified
+  // payment windows in the experiment, including confirmed zero amounts.
+  experimentRevenue?: { cents: number; checked: number }
   hermesAttempt?: { node: string; flow: string; day: string }
   hermes?: {
     flow: string
     node: string
     message?: string
     reportDay?: string
+    sent?: true
     observed: number
   }
   event?: string

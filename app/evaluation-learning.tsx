@@ -1,6 +1,6 @@
 import type { LearningReport, LearningCase } from '@/lib/learning-report'
 import { Metrics } from './evaluation-report'
-import { count, Table } from './ui'
+import { count, Table, ScrollArea } from './ui'
 
 type Score = LearningCase['full']
 type Evidence = LearningCase['opportunity']
@@ -21,7 +21,7 @@ const verdict = (v: Score) =>
 export function Trend({ s }: { s: LearningCase }) {
   const max = Math.max(1, ...s.byMonth.map((m) => Math.abs(m.gain)))
   return (
-    <div className="ev-months" aria-label="逐月净收益差，单位为元">
+    <ScrollArea className="ev-months" label="逐月净收益差，单位为元">
       {s.byMonth.map((m) => (
         <div
           key={m.period}
@@ -45,7 +45,7 @@ export function Trend({ s }: { s: LearningCase }) {
           <span>第 {m.period} 月</span>
         </div>
       ))}
-    </div>
+    </ScrollArea>
   )
 }
 

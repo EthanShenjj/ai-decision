@@ -111,12 +111,13 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const verified = z.boolean().default(false).parse(x.verified)
+        const uplift = z.boolean().default(false).parse(x.uplift)
+        const verified = z.boolean().default(false).parse(x.verified) || uplift
         const { demoReplay1772, referenceReplay1772 } = await import('@/lib/coffeebar-replay')
         return Response.json(
           source === 'reference'
-            ? await referenceReplay1772(undefined, true, true, verified)
-            : await demoReplay1772(undefined, true, verified),
+            ? await referenceReplay1772(undefined, true, true, verified, uplift)
+            : await demoReplay1772(undefined, true, verified, uplift),
         )
       }
       if (post && op === 'experiments' && id && sub === 'sync' && path.length === 3) {

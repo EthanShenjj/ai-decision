@@ -6,6 +6,7 @@ import { cachedTaFeatures, refreshTaFeatures } from './ta-features'
 import { syncExperimentLogins } from './login-feedback'
 import { syncHermes } from './hermes-sync'
 import { flowStatus } from './hermes-reconciliation'
+import { paymentReader, syncExperimentRevenue } from './experiment-revenue'
 import { loginReader } from './login-query'
 import { uid, type Store } from './store'
 
@@ -63,13 +64,22 @@ export async function syncCoffeebar(s: Store, call: Command = (args) => cli(args
         error = e instanceof DomainError ? e.code : 'TA_FEATURE_FAILED'
       }
     }
+    let payments
+    if (bindings.some((b) => b.config.experiment?.uplift || b.config.experiment?.economics)) {
+      try {
+        payments = await syncExperimentRevenue(s, paymentReader(call))
+      } catch (e) {
+        error = e instanceof DomainError ? e.code : 'PAYMENT_QUERY_FAILED'
+      }
+    }
+    const revenue = payments ? { payments } : {}
     try {
       const report = await syncExperimentLogins(s, loginReader(call))
       s.put('clock', 'lastLogin', report.checked, scope)
-      return { fresh, ...hermes, ...report, ...(error && { error }) }
+      return { fresh, ...hermes, ...revenue, ...report, ...(error && { error }) }
     } catch (e) {
       error = e instanceof DomainError ? e.code : 'LOGIN_QUERY_FAILED'
-      return { fresh, ...hermes, error }
+      return { fresh, ...hermes, ...revenue, error }
     } finally {
       s.put('meta', 'error', error, scope)
     }

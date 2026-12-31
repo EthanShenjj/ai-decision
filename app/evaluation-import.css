@@ -30,7 +30,7 @@
   margin-top: 8px;
 }
 .import-experiment [role='alert'] {
-  color: #a32c21;
+  color: var(--danger);
 }
 @media (max-width: 960px) {
   .import-columns {

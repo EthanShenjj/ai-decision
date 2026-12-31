@@ -2,30 +2,20 @@ import { resolve } from 'node:path'
 import { check, DomainError, example } from '../lib/domain'
 import { Store } from '../lib/store'
 import { projectStatus, syncCoffeebar } from '../lib/coffeebar-sync'
-import {
-  adaptiveCoffeebarExperiment,
-  coffeebarExperiment,
-  isCoffeebarExperiment,
-  verifiedCoffeebarExperiment,
-} from '../lib/coffeebar-v310'
+import { isCoffeebarExperiment, coffeebarRelease } from '../lib/coffeebar-v310'
 import { profileAccounts } from '../lib/ta-profile'
 import { publish, save } from '../lib/service'
 
 // Only create an isolated workbench binding, never retire an existing campaign.
-const verified = process.argv.includes('--verified')
+const uplift = process.argv.includes('--uplift')
+const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
+const release = coffeebarRelease({ uplift, verified, adaptive })
 async function setup() {
   process.umask(0o077)
   process.loadEnvFile('.env.local')
-  const p = verified
-    ? verifiedCoffeebarExperiment()
-    : adaptive
-      ? adaptiveCoffeebarExperiment()
-      : coffeebarExperiment()
-  process.env.DECISION_DIR = resolve(
-    '.data',
-    verified ? 'v330-1772' : adaptive ? 'v320-1772' : 'v310-1772',
-  )
+  const p = release.create()
+  process.env.DECISION_DIR = resolve('.data', release.version.toLowerCase() + '-1772')
   process.env.TA_PROFILE_ENABLED = 'no'
   process.env.TA_PROFILE_RUN = p.run
   const accounts = profileAccounts()
@@ -41,13 +31,10 @@ async function setup() {
             isCoffeebarExperiment(found.config) &&
             found.end > s.now() &&
             !found.paused &&
+            !!found.config.experiment?.uplift === uplift &&
             !!found.config.experiment?.verification === verified &&
             !!found.config.experiment?.coldStart?.adaptive === adaptive,
-          verified
-            ? 'V330_BINDING_CONFLICT'
-            : adaptive
-              ? 'V320_BINDING_CONFLICT'
-              : 'V310_BINDING_CONFLICT',
+          release.version + '_BINDING_CONFLICT',
         )
         return found
       }
@@ -69,14 +56,6 @@ async function setup() {
   }
 }
 setup().catch((e) => {
-  console.error(
-    e instanceof DomainError
-      ? e.code
-      : verified
-        ? 'V330_SETUP_FAILED'
-        : adaptive
-          ? 'V320_SETUP_FAILED'
-          : 'V310_SETUP_FAILED',
-  )
+  console.error(e instanceof DomainError ? e.code : release.version + '_SETUP_FAILED')
   process.exitCode = 1
 })

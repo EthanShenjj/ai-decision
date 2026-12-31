@@ -4,6 +4,7 @@ import profiles from '../examples/coffeebar-0683-profiles.json'
 import { hour, type Binding, type Policy, type Evaluation, type ExperimentArm } from '../lib/domain'
 import { random } from '../lib/engine'
 import { buildExperimentReport } from '../lib/experiment-report'
+import { importHermes } from '../lib/hermes-reconciliation'
 import { ingest, settle } from '../lib/feedback'
 import { finish, prepare } from '../lib/service'
 import { Store } from '../lib/store'
@@ -16,7 +17,7 @@ export const probabilities: Record<string, Record<string, number>> = {
   high: { normal: 0.09, member: 0.38, cart: 0.15, no_action: 0.06 },
 }
 
-export type Scene = 'profile' | 'behavior' | 'missing' | 'noise'
+export type Scene = 'profile' | 'behavior' | 'missing' | 'noise' | 'harm' | 'sparse'
 type Observation = {
   n: number
   arm: ExperimentArm
@@ -35,7 +36,13 @@ function traits(scene: Scene, index: number) {
   }
 }
 
-export function simulate(p: Policy, scene: Scene, seed: number, observe?: (row: Observation) => void) {
+export function simulate(
+  p: Policy,
+  scene: Scene,
+  seed: number,
+  observe?: (row: Observation) => void,
+  synthetic?: { orderCents: number; purchaseRate: number },
+) {
   assert.ok(
     Number.isSafeInteger(seed) && seed >= 0 && seed <= 1_000_000,
     'Expected a seed in [0, 1000000]',
@@ -58,15 +65,25 @@ export function simulate(p: Policy, scene: Scene, seed: number, observe?: (row: 
     s.put('binding', b.id, b)
     const selection = random(seed),
       response = random(seed + 100000)
+    const purchases = random(seed + 200000)
+    let expectedLift = 0,
+      suppressed = 0
     const modes = { baseline: 0, explore: 0, released: 0 }
     function summary() {
       const report = buildExperimentReport(s, b)
       const [ai, manual, holdout] = report.arms
       assert.equal(report.assigned, report.ready)
-      assert.equal(s.model(b.id).n, ai.assigned)
+      if (p.experiment?.verification) assert.ok(report.reconciliation?.passed)
+      assert.equal(s.model(b.id).n, p.experiment?.uplift ? modes.explore : ai.assigned)
       assert.equal(manual.actions.normal, manual.assigned)
       assert.equal(holdout.noAction, holdout.assigned)
       return {
+        ...(p.experiment?.verification && {
+          impact: report.impact,
+          expected: expectedLift / ai.assigned,
+          suppressed,
+          training: s.model(b.id).n,
+        }),
         assigned: report.assigned,
         allocationP: report.allocationP,
         ai: ai.conversion!,
@@ -89,7 +106,8 @@ export function simulate(p: Policy, scene: Scene, seed: number, observe?: (row: 
       const at = start + r * p.hours * hour
       const end = at + p.hours * hour
       s.put('clock', 'time', at)
-      const events = []
+      const events = [],
+        receipts: unknown[] = []
       for (let i = 0; i < size; i++) {
         const n = r * size + i,
           index = n % profiles.length
@@ -127,9 +145,39 @@ export function simulate(p: Policy, scene: Scene, seed: number, observe?: (row: 
         // Draw once for each player even when their chosen path changes.
         // Only the selected path's outcome reaches the training pipeline.
         const group = profiles[index].member_progress < 50 ? 'low' : 'high'
-        const rate = probabilities[group][action]
+        // Under harm, high-activity users often return without a message.
+        const rates =
+          scene === 'harm' && group === 'high'
+            ? ({ normal: 0.24, member: 0.24, cart: 0.24, no_action: 0.55 } as Record<string, number>)
+            : probabilities[group]
+        const scale = scene === 'sparse' ? 0.005 / 0.235 : 1
+        const rate = scale * rates[action]
+        if (arm === 'ai') {
+          expectedLift += rate - scale * rates.normal
+          if (job.d.eval.conversionUplift?.mode === 'suppress') suppressed++
+        }
+        if (p.experiment?.verification && action !== 'no_action')
+          receipts.push({
+            player_key: player,
+            action_id: action,
+            decision_id: job.d.id,
+            run_id: p.run,
+            route: job.d.route,
+            receipt_id: 'r' + n,
+            message_id: 'm' + n,
+            flow_uuid: 'synthetic',
+            node_id: 'node_' + action,
+            delivery: 'sent',
+            occurred_at: new Date(at + 300000).toISOString(),
+          })
         assert.ok(Number.isFinite(rate))
         const converted = response() < rate
+        if (synthetic) {
+          const order = purchases() < synthetic.purchaseRate
+          const d = s.get('decision', player, b.id)!
+          d.experimentRevenue = { cents: order && converted ? synthetic.orderCents : 0, checked: end }
+          s.put('decision', player, d, b.id)
+        }
         assert.ok(arm)
         observe?.({ n, arm, converted, audit })
         if (converted)
@@ -152,7 +200,13 @@ export function simulate(p: Policy, scene: Scene, seed: number, observe?: (row: 
         events,
       })
       assert.deepEqual(receipt.errors, [])
-      settle(s)
+      if (p.experiment?.verification) {
+        const res = s.tx(() =>
+          importHermes(s, b, { receipts, complete_through: new Date(end).toISOString() }),
+        )
+        assert.equal(res.anomalies, 0)
+        assert.equal(res.accepted, receipts.length)
+      } else settle(s)
       if (!r) first = summary()
     }
     const overall = summary()

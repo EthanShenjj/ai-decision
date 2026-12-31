@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     expect(page.locator('h1')).to_have_text('决策记录')
     expect(page.get_by_label('决策状态', exact=True)).to_have_value('已结算')
     assert page.get_by_label('开始日期').input_value() == page.get_by_label('结束日期').input_value()
-    for title in ['营销决策 Agent', '决策策略', '决策调试', '决策记录', '事件反馈', '接入配置', '大模型配置', '模型分析']:
+    for title in ['营销决策 Agent', '自动实验', '效果评估中心', '决策策略', '决策调试', '决策记录', '事件反馈', '接入配置', '大模型配置', '模型分析']:
         menu.click()
         expect(drawer).to_be_visible()
         check_layout()

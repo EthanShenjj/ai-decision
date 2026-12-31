@@ -23,7 +23,8 @@ with sync_playwright() as pw:
     report = page.locator('section').filter(has=page.get_by_role('heading', name='1772 · 自动登录反馈')).last
     expect(report).to_be_visible()
     expect(report).to_contain_text('共享模型')
-    expect(report).to_contain_text('最近同步成功')
+    expected_status = '同步延迟' if os.environ.get('EXPECT_STALE') == '1' else '最近同步成功'
+    expect(report.get_by_text(expected_status, exact=True)).to_be_visible()
     expect(report).to_contain_text(expected_run)
     expect(report).to_contain_text('会员进度')
     if os.environ.get('LOGIN_FEEDBACK_SCREENSHOT'):

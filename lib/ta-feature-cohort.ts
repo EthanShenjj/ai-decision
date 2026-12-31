@@ -7,7 +7,7 @@ import type { Command } from './ta'
 const cutoff = Date.parse('2026-12-25T17:00:00+08:00')
 const end = cutoff + 3 * day
 export const followupAt = end + 30 * 60_000
-const sql = `WITH history AS (
+export const referenceCohort = `WITH history AS (
   SELECT "#user_id" AS uid, "#event_time" AS ts
   FROM "hive"."ta"."v_event_1772"
   WHERE "$part_date" BETWEEN '2026-11-25' AND '2026-12-28'
@@ -31,11 +31,12 @@ const sql = `WITH history AS (
   HAVING count_if(ts < TIMESTAMP '2026-12-18 00:00:00') > 0
     AND count_if(ts >= TIMESTAMP '2026-12-18 00:00:00' AND ts < TIMESTAMP '2026-12-25 17:00:00') = 0
 ), eligible AS (
-  SELECT login_count_30d, active_days_30d, days_since_login, hit, count(*) OVER () AS cohort_total
+  SELECT uid, login_count_30d, active_days_30d, days_since_login, hit, count(*) OVER () AS cohort_total
   FROM activity JOIN users USING (uid)
   WHERE account_rows = 1 AND user_rows = 1 AND length(trim(aid)) > 0
     AND NOT coalesce(is_demo_user, false)
-), heartbeat AS (
+)`
+const sql = `${referenceCohort}, heartbeat AS (
   SELECT date_diff('millisecond', TIMESTAMP '1970-01-01 08:00:00', max("#event_time")) AS watermark_ms
   FROM "hive"."ta"."v_event_1772"
   WHERE "$part_date" BETWEEN '2026-12-28' AND '2026-12-29'
@@ -91,7 +92,7 @@ const output = z.object({
   rows: z.array(z.tuple([integer, integer, integer, integer, integer, integer, integer.nullable()])),
 })
 
-function query(call: Command, sql: string) {
+export function query1772(call: Command, sql: string) {
   return call([
     'analysis',
     'adhoc',
@@ -118,7 +119,7 @@ export async function read1772Followup(call: Command) {
     .extend({
       rows: z.array(z.tuple([integer, integer, integer, integer, integer, integer])),
     })
-    .safeParse(await query(call, followupSql))
+    .safeParse(await query1772(call, followupSql))
   check(
     data.success && data.data.rows.length > 0 && data.data.returned_rows === data.data.rows.length,
     'TA_FOLLOWUP_INCOMPLETE',
@@ -151,7 +152,7 @@ export async function read1772Followup(call: Command) {
 }
 
 export async function read1772Reference(call: Command) {
-  const res = output.safeParse(await query(call, sql))
+  const res = output.safeParse(await query1772(call, sql))
   check(
     res.success && res.data.returned_rows === res.data.rows.length && res.data.rows.length > 0,
     'TA_REFERENCE_INCOMPLETE',

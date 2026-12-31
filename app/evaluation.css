@@ -1,5 +1,5 @@
 .ev-center {
-  --ev-accent: #8a3a6f;
+  --ev-accent: var(--series-1);
 }
 .ev-center .heading {
   margin-bottom: 26px;
@@ -137,7 +137,7 @@
 }
 .ev-bad,
 .ev-center [role='alert'] {
-  color: #a32c21;
+  color: var(--danger);
 }
 .ev-ratio {
   display: inline-grid;
@@ -386,7 +386,7 @@
 .ev-member-pair {
   margin-top: 26px;
   padding-left: 18px;
-  border-left: 3px solid #c9abc1;
+  border-left: 3px solid var(--series-4);
 }
 .ev-member-pair small {
   margin-top: 12px;
@@ -487,7 +487,7 @@
   background: #117869;
 }
 .ev-rapid-key span:nth-child(2):before {
-  background: #8a3a6f;
+  background: var(--series-1);
 }
 .ev-rapid-key span:nth-child(3):before {
   background: #f8edda;
@@ -512,7 +512,7 @@
   padding-top: 4px;
 }
 .ev-rapid-chart b:last-child {
-  color: #8a3a6f;
+  color: var(--series-1);
   padding-bottom: 12px;
 }
 .ev-rapid-axis {
@@ -535,7 +535,7 @@
 }
 .ev-rapid-axis i + i {
   left: 52%;
-  background: #8a3a6f;
+  background: var(--series-1);
 }
 
 .ev-top .tabs {

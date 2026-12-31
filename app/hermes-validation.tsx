@@ -1,4 +1,5 @@
 import { deliveryNames, format, type Experiment } from '@/lib/domain'
+import { reconciliationState } from '@/lib/increment-validation'
 import type { ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { ExperimentPlan, planFor } from './experiment-editor'
@@ -78,6 +79,13 @@ function metrics(labels: Partial<typeof fields>, data: Reconciliation) {
   }))
 }
 
+function reconciliationLabel(report: ExperimentReport) {
+  const state = reconciliationState(report.reconciliation)
+  if (state === 'passed') return '通过'
+  if (state === 'pending') return report.assigned ? '等待中' : '待入组'
+  return '未通过'
+}
+
 export function validationRows(config: Experiment, report: ExperimentReport) {
   const v = config.verification
   if (!v) return []
@@ -117,7 +125,7 @@ export function validationRows(config: Experiment, report: ExperimentReport) {
       ...totals.map((m) => m.label),
     ],
     [
-      r?.passed ? '通过' : '未通过',
+      reconciliationLabel(report),
       v.graceMinutes,
       format(r?.lastSync),
       format(r?.coveredThrough),
@@ -148,7 +156,7 @@ export function HermesValidation({
       <div className="between">
         <div className="row">
           <strong>Hermes 执行对账 · 本轮</strong>
-          <Tag tone={r.passed ? 'green' : 'orange'}>{r.passed ? '对账通过' : '对账未通过'}</Tag>
+          <Tag tone={r.passed ? 'green' : 'orange'}>对账{reconciliationLabel(report)}</Tag>
         </div>
         <button className="text" onClick={() => go(3)}>
           查看决策记录

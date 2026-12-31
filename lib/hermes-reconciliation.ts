@@ -248,6 +248,7 @@ export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[
       flow: r.flow_uuid,
       node: r.node_id,
       observed: now,
+      ...((prior === 'sent' || r.delivery === 'sent') && { sent: true as const }),
       ...(event && { message: event.message_id }),
       ...('day' in r && { reportDay: r.day }),
     }
@@ -260,8 +261,11 @@ export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[
     s.put('binding', b.id, b)
     s.log('Hermes 对账异常 ' + anomalies + ' 条，已暂停新入组', b.id)
   }
+  let coverageAdvanced = false
   if (through !== undefined) {
-    s.put('clock', 'coverage', Math.max(through, s.get('clock', 'coverage', ns) ?? 0), ns)
+    const previous = s.get('clock', 'coverage', ns) ?? 0
+    coverageAdvanced = !!b.config.experiment?.uplift && through > previous
+    s.put('clock', 'coverage', Math.max(through, previous), ns)
     for (const d of s.all('decision', b.id)) {
       if (
         d.awaitingSilenceCheck &&
@@ -277,7 +281,7 @@ export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[
   }
   s.put('clock', 'sync', now, ns)
   if (accepted) s.log('Hermes 执行反馈 · 新增 ' + accepted + ' 条', b.id)
-  const settled = accepted || anomalies || silence ? settle(s) : 0
+  const settled = accepted || anomalies || silence || coverageAdvanced ? settle(s) : 0
   return { accepted, duplicate, anomalies, settled, paused: b.paused }
 }
 

@@ -1,7 +1,7 @@
 import type { RapidReport, RapidCase } from '@/lib/rapid-report'
 import { Metrics } from './evaluation-report'
 import { delta, range, wins } from './evaluation-learning'
-import { Table, count } from './ui'
+import { Table, count, ScrollArea } from './ui'
 
 const percent = (n: number) => (n * 100).toFixed(2) + '%'
 const ratio = (n: number, total: number) => (total ? n + ' / ' + total : '无样本')
@@ -20,7 +20,7 @@ export function Chart({
 }) {
   const max = Math.max(1, ...s.months.flatMap((m) => [Math.abs(m.gain), Math.abs(m.learning)]))
   return (
-    <div className="ev-rapid-chart" role="group" aria-label="AI 较两种参照的月度净收益差">
+    <ScrollArea className="ev-rapid-chart" label="AI 较两种参照的月度净收益差">
       {s.months.map((m) => (
         <div
           key={m.month}
@@ -47,7 +47,7 @@ export function Chart({
           <b>{delta(m.learning)}</b>
         </div>
       ))}
-    </div>
+    </ScrollArea>
   )
 }
 

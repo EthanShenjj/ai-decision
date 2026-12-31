@@ -174,7 +174,7 @@
 }
 .obj-case {
   margin-top: 22px;
-  border-left: 3px solid #c9abc1;
+  border-left: 3px solid var(--series-4);
   padding-left: 16px;
 }
 .obj-case small {

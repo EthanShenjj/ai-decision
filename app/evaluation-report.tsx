@@ -1,6 +1,6 @@
 import type { EvaluationRun, Simulation } from '@/lib/evaluation'
 import { meanNet, type Analysis } from '@/lib/evaluation-report'
-import { count, Table } from './ui'
+import { count, Table, ScrollArea } from './ui'
 
 const money = (cents: number, digits = 3) =>
   (cents / 100).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
@@ -66,7 +66,7 @@ export function Trial({ run, report }: { run: EvaluationRun; report: Analysis })
         <p>
           用{a.name}减去各行策略。圆点表示估计差值，横线表示{level} 同时置信区间，竖线为零。
         </p>
-        <div className="scroll">
+        <ScrollArea>
           <table className="ev-forest">
             <thead>
               <tr>
@@ -112,7 +112,7 @@ export function Trial({ run, report }: { run: EvaluationRun; report: Analysis })
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <small>
           采用双侧 Welch 检验，按全部 {pairs} 对策略做 Bonferroni
           校正。区间含零时证据不足，仍可能存在业务差异。样本不足两人或组内无波动时不做检验。

@@ -1,5 +1,6 @@
 import { GuardEditor, GuardDecision } from './pay-guard'
 import { UpliftEditor, UpliftDecision } from './uplift'
+import { ConversionUpliftAudit, upliftModes } from './conversion-uplift'
 import { jointVersion } from './v250'
 import { CostEditor, breakdown } from './profit'
 import { RuleEditor, RuleSummary } from './constraints'
@@ -78,6 +79,7 @@ export function Inputs({ p, row, set }: { p: Policy; row: Row; set: (r: Row) => 
   )
 }
 function ColdStartAudit({ p, result }: { p: Policy; result: Evaluation }) {
+  if (result.conversionUplift) return <ConversionUpliftAudit p={p} audit={result.conversionUplift} />
   const audit = result.coldStart
   if (!audit) return null
   const { adaptive, mode } = audit
@@ -199,32 +201,34 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
         </Tag>
         {result.arm === 'ai' && <strong>AI 组</strong>}
         {modeNames[p.algorithm]} · {result.model} ·{' '}
-        {result.coldStart?.adaptive && result.coldStart.mode === 'released'
-          ? '模型接管 · 按估计均值选路'
-          : result.coldStart && result.coldStart.mode !== 'released'
-            ? result.coldStart.mode === 'baseline'
-              ? '冷启动保护 · 沿用人工策略'
-              : '冷启动保护 · 探索其他路径'
-            : result.uplift
-              ? result.uplift.exploring
-                ? '因果增量 · 随机探索'
-                : '因果增量 · 常规分配'
-              : result.probe
-                ? (result.probe.baseline === false ? '加速期新增探索' : '监测随机分配') +
-                  ' · 入组 ' +
-                  percent(result.probe.probability) +
-                  ' · 组内 ' +
-                  percent(result.probe.conditional) +
-                  ' · 模型分数仅供参考'
-                : result.windowBalance
-                  ? '仍有路径在等待反馈，未学习路径各保留等分份额，其他流量按已学习路径的分数分配'
-                  : result.payPlan
-                    ? '按净收益与付费率分流'
-                    : result.scores.length === 1
-                      ? '唯一合格路径'
-                      : p.algorithm === 'random'
-                        ? '合格路径均匀抽取'
-                        : '合格路径中抽样分数最高'}
+        {result.conversionUplift
+          ? upliftModes[result.conversionUplift.mode]
+          : result.coldStart?.adaptive && result.coldStart.mode === 'released'
+            ? '模型接管 · 按估计均值选路'
+            : result.coldStart && result.coldStart.mode !== 'released'
+              ? result.coldStart.mode === 'baseline'
+                ? '冷启动保护 · 沿用人工策略'
+                : '冷启动保护 · 探索其他路径'
+              : result.uplift
+                ? result.uplift.exploring
+                  ? '因果增量 · 随机探索'
+                  : '因果增量 · 常规分配'
+                : result.probe
+                  ? (result.probe.baseline === false ? '加速期新增探索' : '监测随机分配') +
+                    ' · 入组 ' +
+                    percent(result.probe.probability) +
+                    ' · 组内 ' +
+                    percent(result.probe.conditional) +
+                    ' · 模型分数仅供参考'
+                  : result.windowBalance
+                    ? '仍有路径在等待反馈，未学习路径各保留等分份额，其他流量按已学习路径的分数分配'
+                    : result.payPlan
+                      ? '按净收益与付费率分流'
+                      : result.scores.length === 1
+                        ? '唯一合格路径'
+                        : p.algorithm === 'random'
+                          ? '合格路径均匀抽取'
+                          : '合格路径中抽样分数最高'}
       </div>
       <RuleSummary p={p} usage={result.usage} />
       <ColdStartAudit p={p} result={result} />
@@ -255,7 +259,7 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
           </code>
         </p>
       )}
-      {result.uplift ? (
+      {result.conversionUplift ? null : result.uplift ? (
         <UpliftDecision p={p} result={result} />
       ) : (
         <>
@@ -317,6 +321,10 @@ export function Ranking({ p, result }: { p: Policy; result: Evaluation }) {
     </div>
   )
 }
+function hasIndependentModel(p: Policy) {
+  return !!p.experiment && (p.id === 'coffeebar_0682' || !!p.experiment.uplift)
+}
+
 export default function Strategies(
   props: Props & { initial?: Draft; create: 'experiment' | 'policy' | null; reset: () => void },
 ) {
@@ -328,13 +336,20 @@ export default function Strategies(
   const p = draft?.config ?? template
   const upliftIssue = p.revenue?.uplift && upliftRequirement(p)
   const dedicated = p.id === 'coffeebar_0682' && !!p.experiment
+  const independent = hasIndependentModel(p)
+  const incompatibleLearning = [
+    p.learning === 'recent' && '近期优先',
+    p.warmStart && '历史预热',
+    p.monitor && '独立路径预警',
+  ].filter(Boolean)
   const issue =
     experimentIssue(p) ??
     (s.env === 'test' && dedicated && !isCoffeebarExperiment(p)
       ? '请使用 1772 模板并保留原有特征、路径、登录目标和冷启动保护。'
       : undefined)
   const unifiedWindow = !!p.revenue?.uplift && !p.revenue.uplift.v250?.integrated
-  const [impact, setImpact] = useState<LearningPreview>()
+  const [historyPreview, setImpact] = useState<LearningPreview>()
+  const impact = independent ? undefined : historyPreview
   const [warm, setWarm] = useState<WarmPreview>()
   async function previewWarm() {
     busy(true)
@@ -453,6 +468,8 @@ export default function Strategies(
       delete config.warmStart
       delete config.multiTouch
       delete config.revenue
+      setImpact(undefined)
+    } else if (hasIndependentModel(config)) {
       setImpact(undefined)
     } else if (impact) {
       setStale(true)
@@ -650,9 +667,15 @@ export default function Strategies(
           close={() => edit(undefined)}
           wide
         >
-          <div className="steps">
+          <div className="steps" role="group" aria-label="策略配置步骤">
             {steps.map((name, i) => (
-              <button key={name} onClick={() => stepTo(i)} className={step === i ? 'selected' : ''}>
+              <button
+                type="button"
+                key={name}
+                aria-pressed={step === i}
+                onClick={() => stepTo(i)}
+                className={step === i ? 'selected' : ''}
+              >
                 {i + 1}　{name}
               </button>
             ))}
@@ -869,6 +892,7 @@ export default function Strategies(
                         {a.id !== 'no_action' && (
                           <>
                             <Select
+                              label={'路径资格条件 · ' + (a.name || a.id || i + 1)}
                               value={a.condition}
                               onChange={(condition) => update({ condition })}
                               options={{
@@ -1060,7 +1084,32 @@ export default function Strategies(
                     onChange={(algorithm) => change({ algorithm: algorithm as Policy['algorithm'] })}
                   />
                   {p.algorithm === 'llm' && <Settings p={p} s={s} post={post} change={change} />}
-                  {p.revenue?.uplift ? (
+                  {independent ? (
+                    <>
+                      <p>
+                        {p.experiment?.uplift
+                          ? 'Uplift 增量建模仅使用本轮 AI 组内完成执行核对和结算的随机探测样本，按相同可选路径组合累计学习。'
+                          : '1772 召回实验只学习本轮新入组的有效 AI 反馈。'}
+                        不借用历史轮次或其他画布的数据。
+                      </p>
+                      {incompatibleLearning.length > 0 && (
+                        <div className="row">
+                          <span>本轮独立训练，请关闭{incompatibleLearning.join('、')}。</span>
+                          <button
+                            onClick={() =>
+                              change({
+                                learning: 'cumulative',
+                                warmStart: undefined,
+                                monitor: undefined,
+                              })
+                            }
+                          >
+                            关闭冲突设置
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : p.revenue?.uplift ? (
                     <p>
                       因果增量决策使用累计学习。
                       {p.revenue.uplift.v250
@@ -1165,6 +1214,7 @@ export default function Strategies(
                           onChange={(e) => update({ name: e.target.value })}
                         />
                         <Select
+                          label={'特征类型 · ' + (f.name || i + 1)}
                           value={f.type}
                           options={{ bool: '布尔', enum: '枚举', number: '数值' }}
                           onChange={(v) => update({ type: v as typeof f.type, eligibilityOnly: false })}
@@ -1178,6 +1228,7 @@ export default function Strategies(
                           />
                         ) : f.type === 'enum' ? (
                           <input
+                            aria-label={'枚举值 · ' + (f.name || i + 1)}
                             placeholder="逗号分隔"
                             value={f.values.join(',')}
                             onChange={(e) => update({ values: e.target.value.split(',') })}
@@ -1236,12 +1287,29 @@ export default function Strategies(
                     <div className="preview stack">
                       <strong>三组自动实验 · 发布后开始接收入组</strong>
                       <ExperimentPlan config={p.experiment} />
-                      {p.experiment.coldStart && (
+                      {p.experiment.uplift && p.experiment.coldStart ? (
                         <p>
-                          {p.experiment.coldStart.adaptive ? '自适应冷启动' : '固定冷启动保护'}　
-                          {p.experiment.coldStart.minSamples} 个有效样本，
-                          {p.experiment.coldStart.adaptive ? '探索上限' : '探索'}{' '}
-                          {p.experiment.coldStart.explorePercent}%
+                          Uplift 增量建模 · 随机探测 {p.experiment.coldStart.explorePercent}%，
+                          同一可选路径组合至少 {p.experiment.coldStart.minSamples} 个有效随机样本，
+                          每条路径至少 {p.experiment.uplift.minPerAction} 人。 预计提升须为正且至少达到{' '}
+                          {p.experiment.uplift.minLiftPercent} 个百分点才按模型发送。
+                        </p>
+                      ) : (
+                        p.experiment.coldStart && (
+                          <p>
+                            {p.experiment.coldStart.adaptive ? '自适应冷启动' : '固定冷启动保护'}　
+                            {p.experiment.coldStart.minSamples} 个有效样本，
+                            {p.experiment.coldStart.adaptive ? '探索上限' : '探索'}{' '}
+                            {p.experiment.coldStart.explorePercent}%
+                          </p>
+                        )
+                      )}
+                      {!p.revenue && (
+                        <p>
+                          单次发送成本 {money(p.experiment.economics?.sendCostCents)}， 每位 AI
+                          用户额外成本 {money(p.experiment.economics?.aiCostCents ?? 0)}。
+                          {p.experiment.economics?.sendCostCents == null &&
+                            '发送成本未填，增量 ROI 可能不可用。'}
                         </p>
                       )}
                       <p>
@@ -1270,6 +1338,7 @@ export default function Strategies(
                   {input('validHours', '有效时长（小时）', true)}
                   {input('identity', '玩家标识字段')}
                   <Select
+                    label="玩家标识类型"
                     value={p.identityType}
                     options={
                       p.audienceSync
@@ -1335,8 +1404,8 @@ export default function Strategies(
                             '确认反转后最多 7 天提高至 8%，同期半衰期缩短至 3.5 天。'}
                         </p>
                       )}
-                      {dedicated && <p>本轮使用独立模型，只学习新入组的有效 AI 反馈。</p>}
-                      {previous && !impact && !dedicated && (
+                      {independent && <p>本轮独立训练，不继承历史模型。</p>}
+                      {previous && !impact && !independent && (
                         <>
                           <p>默认沿用兼容历史。更换优惠或素材后，可在本轮从空模型开始。</p>
                           <button disabled={trying} onClick={preview}>
@@ -1441,7 +1510,9 @@ export default function Strategies(
                 <p>
                   {p.algorithm === 'llm'
                     ? '试算会实际调用所选模型。'
-                    : '草稿试算使用空模型，发布时再加载历史。'}
+                    : independent
+                      ? '草稿试算与正式发布均从空模型开始。'
+                      : '草稿试算使用空模型，发布时再加载历史。'}
                   不写入路由，不参与训练。
                 </p>
               )}

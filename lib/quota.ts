@@ -114,10 +114,14 @@ export function refreshEligibility(
   signals: Record<string, unknown>,
   usage: Usage,
 ): Evaluation {
-  if ((!p.rules && sharedLimit(p) == null) || (e.action === 'no_action' && !e.uplift)) return e
+  if (
+    (!p.rules && sharedLimit(p) == null) ||
+    (e.action === 'no_action' && !e.uplift && !e.conversionUplift)
+  )
+    return e
   const facts = audienceFacts(p, e, signals)
   const excluded = ruleExclusions(p, facts, usage)
-  const assigned = e.uplift?.candidates ?? [e.action]
+  const assigned = e.uplift?.candidates ?? e.conversionUplift?.candidates ?? [e.action]
   if (!assigned.some((id) => excluded[id])) return { ...e, usage }
   return {
     ...(e.arm && { arm: e.arm }),

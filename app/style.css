@@ -6,6 +6,12 @@
   --cloud: #f1f1f1;
   --paper: #fff;
   --focus: #3b82f6;
+  --danger: #a32c21;
+  --series-1: #8a3a6f;
+  --series-2: #ff9365;
+  --series-3: #ffe15b;
+  --series-4: #c9abc1;
+  --metric-size: clamp(32px, 3vw, 44px);
   --edge: clamp(32px, 3.6vw, 64px);
   --radius: 6px;
   --pill: 999px;
@@ -159,7 +165,7 @@ summary:hover {
   background: transparent;
 }
 .text.danger {
-  color: #a32c21;
+  color: var(--danger);
 }
 .stack {
   display: flex;
@@ -217,6 +223,7 @@ select {
 }
 .select select {
   appearance: none;
+  text-overflow: ellipsis;
   padding-right: 38px;
   width: 100%;
 }
@@ -413,6 +420,7 @@ main {
   gap: 8px;
 }
 .compact {
+  text-overflow: ellipsis;
   max-width: min(450px, 100%);
   padding-right: 12px;
 }
@@ -511,7 +519,7 @@ main {
   height: 15px;
 }
 .stat strong {
-  font-size: clamp(32px, 3vw, 44px);
+  font-size: var(--metric-size);
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.2;
@@ -743,26 +751,22 @@ main {
 .experiment-editor .row > span {
   margin-right: auto;
 }
-.experiment-editor .icon {
-  width: 30px;
-  height: 30px;
-}
 .experiment-editor .arm-strip {
   display: flex;
   gap: 3px;
   height: 8px;
-  border-radius: 8px;
+  border-radius: var(--pill);
   overflow: hidden;
   margin-bottom: 8px;
 }
 .experiment-editor .arm-strip i {
-  background: #8a3a6f;
+  background: var(--series-1);
 }
 .experiment-editor .arm-strip i:nth-child(2) {
-  background: #ff9365;
+  background: var(--series-2);
 }
 .experiment-editor .arm-strip i:last-child {
-  background: #ffe15b;
+  background: var(--series-3);
 }
 .tabs,
 .steps {
@@ -809,6 +813,10 @@ td input {
 }
 td .row {
   flex-wrap: nowrap;
+}
+td .row > button.text {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 tr:hover td {
   background: #fafafa;
@@ -996,6 +1004,15 @@ dialog {
 }
 dialog.wide {
   width: min(1080px, 94vw);
+  scroll-padding-top: 84px;
+}
+@container (width > 868px) {
+  dialog.wide .editor > .preview {
+    position: sticky;
+    top: 88px;
+    max-height: calc(90dvh - 112px);
+    overflow-y: auto;
+  }
 }
 dialog::backdrop {
   background: #0006;
@@ -1017,6 +1034,7 @@ dialog::backdrop {
 }
 .toast {
   position: fixed;
+  pointer-events: none;
   inset: 18px auto auto 50%;
   margin: 0;
   border: 0;
@@ -1186,6 +1204,7 @@ dialog::backdrop {
 @media (max-width: 720px) {
   :root {
     --edge: 20px;
+    --metric-size: 30px;
   }
   .heading > .row:first-child {
     gap: 12px;
@@ -1212,8 +1231,8 @@ dialog::backdrop {
   .stat {
     gap: 4px;
   }
-  .stat strong {
-    font-size: 30px;
+  .experiment-editor .arm-inputs {
+    grid-template-columns: minmax(0, 1fr);
   }
   .results {
     margin-top: 32px;

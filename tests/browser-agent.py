@@ -27,11 +27,11 @@ with sync_playwright() as pw:
         page.get_by_role('button', name='召回沉默玩家').click()
         button('生成方案').click()
         result = page.locator('.planner-result')
-        expect(result).to_contain_text('72 小时内发生 login')
+        expect(result.locator('.sim-summary dd').nth(1)).to_contain_text('login · 72 小时')
         expect(result.locator('.sim-report')).to_contain_text('1,000 人')
         field.fill('改为 36 小时，加入短信')
         field.press('Enter')
-        expect(result).to_contain_text('36 小时内发生 login')
+        expect(result.locator('.sim-summary dd').nth(1)).to_contain_text('login · 36 小时')
         expect(result).to_contain_text('sms_allowed')
         responsive()
         expect(page.locator('h1')).to_have_count(1)
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
         responsive()
         page.reload(wait_until='networkidle')
         button('决策策略').click()
-        expect(page.locator('tr').filter(has_text='agent_').last).to_contain_text('36 h')
+        expect(page.locator('tr').filter(has_text='agent_').last).to_contain_text('login · 36 小时')
         r = page.request.post(base+'/api/v1/llm', data={
             'provider':'custom', 'baseUrl':'https://hermes.invalid/v1', 'model':'agent-test',
             'timeout':10, 'apiKey':'fixture-key'
@@ -66,10 +66,10 @@ with sync_playwright() as pw:
         expect(button('生成方案')).to_be_disabled()
         page.get_by_role('checkbox').check()
         button('生成方案').click()
-        expect(result).to_contain_text('24 小时内发生 tutorial_complete')
+        expect(result.locator('.sim-summary dd').nth(1)).to_contain_text('tutorial_complete · 24 小时')
         field.fill('改为48小时')
         button('更新方案').click()
-        expect(result).to_contain_text('48 小时内发生 tutorial_complete')
+        expect(result.locator('.sim-summary dd').nth(1)).to_contain_text('tutorial_complete · 48 小时')
         assert 'fixture-key' not in page.content()
         assert not errors, errors
         print('Agent interface and Deep Agents tool call checks passed')

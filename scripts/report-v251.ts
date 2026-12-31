@@ -349,7 +349,7 @@ function totals() {
       const n = batch.reduce((a, s) => a + days * s.daily * s.trials.length, 0)
       const before = net('v250')
       const after = net('v251')
-      return `<tr><th scope="row">${labels[i]}</th><td>${num(n)}</td><td>${amount(before)}</td><td>${amount(after)}</td><td>${signed((after - before) / 100, ' 元')}</td><td>${before > 0 ? signed(100 * (after - before) / before, '%') : '—'}</td></tr>`
+      return `<tr><th scope="row">${labels[i]}</th><td>${num(n)}</td><td>${amount(before)}</td><td>${amount(after)}</td><td>${signed((after - before) / 100, ' 元')}</td><td>${before > 0 ? signed((100 * (after - before)) / before, '%') : '—'}</td></tr>`
     }),
   )
 }

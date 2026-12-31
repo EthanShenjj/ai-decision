@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { verifiedCoffeebarExperiment } from '@/lib/coffeebar-v310'
+import { upliftCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -437,9 +437,9 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = verifiedCoffeebarExperiment()
+                    config = upliftCoffeebarExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = verifiedCoffeebarExperiment('CB0682_V33_R' + String(++i).padStart(2, '0'))
+                    config = upliftCoffeebarExperiment('CB0682_V34_R' + String(++i).padStart(2, '0'))
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}
@@ -531,7 +531,13 @@ export default function Home() {
                       load('', 'test', String(new FormData(e.currentTarget).get('token')))
                     }}
                   >
-                    <input name="token" type="password" required placeholder="管理员令牌" />
+                    <input
+                      name="token"
+                      aria-label="管理员令牌"
+                      type="password"
+                      required
+                      placeholder="管理员令牌"
+                    />
                     <button>进入联调环境</button>
                   </form>
                 </>

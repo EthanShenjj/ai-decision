@@ -729,7 +729,9 @@ function Sensitivity({ report }: { report: ObjectiveReport }) {
           </tr>
         ))}
       </Table>
-      <small>每行都会改变后续决策和反馈，差额不能相加。后期购买率按第 61–90 天内是否发生有效购买计算。</small>
+      <small>
+        每行都会改变后续决策和反馈，差额不能相加。后期购买率按第 61–90 天内是否发生有效购买计算。
+      </small>
     </details>
   )
 }

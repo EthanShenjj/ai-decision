@@ -45,6 +45,34 @@ export function verifiedCoffeebarExperiment(run = 'CB0682_V33_R01'): Policy {
   })
 }
 
+export function upliftCoffeebarExperiment(run = 'CB0682_V34_R01'): Policy {
+  const p = verifiedCoffeebarExperiment(run)
+  return schema.parse({
+    ...p,
+    name: 'Coffeebar 1772 · 用户增量建模',
+    experiment: {
+      ...p.experiment,
+      uplift: { minPerAction: 30, minLiftPercent: 0 },
+    },
+  })
+}
+
+// Pick the matching template, workspace and CLI errors from a single release.
+export function coffeebarRelease({
+  uplift,
+  verified,
+  adaptive,
+}: {
+  uplift: boolean
+  verified: boolean
+  adaptive: boolean
+}) {
+  if (uplift) return { version: 'V340', create: upliftCoffeebarExperiment }
+  if (verified) return { version: 'V330', create: verifiedCoffeebarExperiment }
+  if (adaptive) return { version: 'V320', create: adaptiveCoffeebarExperiment }
+  return { version: 'V310', create: coffeebarExperiment }
+}
+
 export function isCoffeebarExperiment(p: Policy): boolean {
   return !!(
     p.experiment?.coldStart &&

@@ -1,9 +1,10 @@
-"""Disposable simulation only. Check 1772 adaptive protection, receipts and increment validation."""
+"""Disposable simulation only. Check uplift, impact accounting, protection and receipts."""
+import csv
 import json
 import os
-import re
 from datetime import datetime, timezone
 from pathlib import Path
+from browser_audit import BrowserAudit
 from playwright.sync_api import sync_playwright
 
 url = os.environ['EXPERIMENT_TEST_URL']
@@ -23,9 +24,24 @@ with sync_playwright() as playwright:
     def wait(text):
         page.get_by_text(text, exact=False).first.wait_for()
 
-    def snapshot(name):
-        page.screenshot(path=shots / (name + '.png'), full_page=True)
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    checks = BrowserAudit(page)
+
+    def snapshot(name, full_page=True):
+        page.screenshot(path=shots / (name + '.png'), full_page=full_page)
+        checks.check(name)
+
+    def export():
+        with page.expect_download() as event:
+            button('导出报告').click()
+        data = Path(event.value.path()).read_text('utf-8-sig')
+        rows = list(csv.reader(data.splitlines()))
+        index = next(i for i, row in enumerate(rows) if '增量 ROI（比例）' in row)
+        return data, dict(zip(rows[index], rows[index + 1]))
+
+    def impact():
+        section = page.locator('.exp-impact')
+        assert section.locator('dt').all_inner_texts() == ['新增转化人数（估算）', '增量收入', '增量 ROI']
+        return section.locator('dd').all_inner_texts()
 
     try:
         page.goto(url + '/#experiments', wait_until='networkidle')
@@ -33,10 +49,10 @@ with sync_playwright() as playwright:
         wait('人均净收益增量')
         snapshot('experiment')
         assert page.locator('.exp-contrast').count() == 3
-        with page.expect_download() as event:
-            button('导出报告').click()
-        data = Path(event.value.path()).read_text('utf-8-sig')
+        data, metrics = export()
         assert '人工策略组' in data and '不触达组' in data and '95%' in data
+        assert metrics['收入来源'] == '订单实收金额'
+        assert '人' in impact()[0] and '¥' in impact()[1]
         page.set_viewport_size({'width': 390, 'height': 844})
         snapshot('mobile')
         page.set_viewport_size({'width': 1440, 'height': 960})
@@ -51,8 +67,11 @@ with sync_playwright() as playwright:
         ai.fill('50')
         assert button('单人试算').is_disabled()
         ai.fill('40')
+        # Known costs and synthetic outcomes below give an exact ROI check.
+        dialog.get_by_label('单次发送成本（分）').fill('0')
+        dialog.get_by_label('每位 AI 用户额外成本（分）').fill('20')
         button('上移 Email').click()
-        page.screenshot(path=shots / 'editor.png')
+        snapshot('editor', full_page=False)
         button('单人试算').click()
         wait('路由预期')
         page.get_by_role('button', name='联调与发布').click()
@@ -70,16 +89,36 @@ with sync_playwright() as playwright:
         wait('成功 120 项')
         page.locator('nav').get_by_role('button', name='自动实验').click()
         wait('待结算原因')
+        assert impact() == ['—', '—', '暂无数据']
+        binding = page.get_by_label('实验版本', exact=True).input_value()
+        state = page.request.get(url + '/api/v1/state?binding_id=' + binding + '&env=simulation').json()
+        players = [d['player'] for d in state['decisions'] if d['eval']['arm'] == 'ai']
+        assert 0 < len(players) < 120
         page.locator('nav').get_by_role('button', name='事件反馈').click()
         button('推进时间').click()
         wait('已推进模拟时间')
         page.get_by_role('button', name='填入 user119').click()
+        box = page.get_by_label('CSV 内容', exact=True)
+        header, sample = list(csv.reader(box.input_value().splitlines()))
+        # One yuan for each AI user, zero conversions in the other arms.
+        box.fill('\n'.join([','.join(header + ['amount_cents'])] + [
+            ','.join(['test_' + player, player, sample[2], sample[3], '100']) for player in players
+        ]))
         page.get_by_label('确认此人群').check()
         button('提交反馈').click()
         wait('当前版本新结算 120')
         button('查看增量报告').click()
         wait('转化率增量')
         assert '100.00%' in page.locator('.exp-summary').inner_text()
+        n = len(players)
+        assert impact() == [f'+{n}.00 人', f'+¥{n}.00', '+400.00%'], impact()
+        data, metrics = export()
+        assert metrics['AI 组实际转化人数'] == str(n)
+        assert metrics['同等人数下人工策略预计转化人数'] == '0'
+        assert metrics['新增转化人数（估算）'] == str(n)
+        assert metrics['增量收入（分）'] == str(100 * n)
+        assert metrics['增量成本（分）'] == str(20 * n)
+        assert metrics['增量 ROI（比例）'] == '4'
         snapshot('conversion')
 
         # Use only the simulation template. TA replay and synchronization must stay hidden.
@@ -112,8 +151,17 @@ with sync_playwright() as playwright:
         grace.fill('45')
         wait('预计三组共需 254,503 人')
         baseline_rate.scroll_into_view_if_needed()
-        page.screenshot(path=shots / '1772-plan.png')
+        snapshot('1772-plan', full_page=False)
         assert dialog.get_by_label('AI 组冷启动保护').is_checked()
+        uplift = dialog.get_by_label('Uplift 增量建模', exact=True)
+        assert uplift.is_checked()
+        assert dialog.get_by_label('AI 组冷启动保护').is_disabled()
+        assert dialog.get_by_label('Hermes 执行对账与增量验证').is_disabled()
+        assert dialog.get_by_label('每条路径最低样本数').input_value() == '30'
+        assert dialog.get_by_label('最低增量（百分点）').input_value() == '0'
+        assert dialog.get_by_label('随机探测比例（%）').input_value() == '30'
+        assert dialog.get_by_label('单次发送成本（分）').input_value() == ''
+        uplift.uncheck()
         adaptive = dialog.get_by_label('自适应冷启动', exact=True)
         assert adaptive.is_checked()
         minimum = dialog.get_by_label('最低有效样本数')
@@ -130,12 +178,34 @@ with sync_playwright() as playwright:
         assert button('保存草稿').is_disabled()
         explore.fill('15')
         wait('概率不超过 15%')
-        page.screenshot(path=shots / '1772-editor.png')
+        uplift.check()
+        probe = dialog.get_by_label('随机探测比例（%）')
+        assert probe.input_value() == '15'
+        probe.fill('0')
+        assert button('单人试算').is_disabled()
+        probe.fill('15')
+        per_path = dialog.get_by_label('每条路径最低样本数')
+        per_path.fill('0')
+        assert button('保存草稿').is_disabled()
+        per_path.fill('24')
+        lift = dialog.get_by_label('最低增量（百分点）')
+        lift.fill('101')
+        assert button('保存草稿').is_disabled()
+        lift.fill('0.2')
+        cost = dialog.get_by_label('单次发送成本（分）')
+        cost.fill('0.1')
+        assert button('保存草稿').is_disabled()
+        cost.fill('2')
+        dialog.get_by_label('每位 AI 用户额外成本（分）').fill('1')
+        snapshot('1772-editor', full_page=False)
         page.get_by_role('button', name='联调与发布').click()
-        wait('180 个有效样本，探索上限 15%')
+        wait('随机探测 15%')
+        wait('180 个有效随机样本')
+        wait('每条路径至少 24 人')
+        wait('单次发送成本 ¥0.02')
         wait('预计三组共需 254,503 人')
         wait('回执宽限期 45 分钟')
-        assert dialog.get_by_label('轮次 ID', exact=True).input_value().startswith('CB0682_V33_')
+        assert dialog.get_by_label('轮次 ID', exact=True).input_value().startswith('CB0682_V34_')
         wait('统一观察 72 小时')
         button('单人试算').click()
         wait('路由预期')
@@ -144,12 +214,13 @@ with sync_playwright() as playwright:
         wait('保护中')
         assert button('同步特征与反馈').count() == 0
         assert button('同步特征、回执与登录').count() == 0
+        assert button('同步特征、回执、登录与支付').count() == 0
         wait('暂无法验证增量')
         wait('模拟环境仅使用本地数据')
         wait('回执宽限期 45 分钟')
         page.locator('.exp-start').get_by_role('button', name='接入配置').click()
         first = json.loads(payload.input_value())[0]
-        assert first['params']['run_id'].startswith('CB0682_V33_')
+        assert first['params']['run_id'].startswith('CB0682_V34_')
         assert {'login_count_30d', 'active_days_30d', 'days_since_login'} <= first['custom_params'].keys()
         eligibility = {key: val for key, val in first['custom_params'].items() if key.endswith('_allowed')}
         payload.fill(json.dumps([{**first, 'custom_params': {
@@ -159,7 +230,7 @@ with sync_playwright() as playwright:
         button('模拟调用').click()
         wait('成功 120 项')
         button('查看增量报告').click()
-        wait('保护期探索上限 15%')
+        wait('固定探测比例 15%')
         wait('待结算原因')
         def receipts():
             stats = page.locator('.exp-receipts')
@@ -168,27 +239,27 @@ with sync_playwright() as playwright:
         before = receipts()
         assert 0 < before['应收回执'] < 120, before
         assert before['宽限期内待回执'] == before['应收回执'] and before['已有回执'] == before['逾期缺回执'] == 0, before
-        wait('对账未通过')
+        wait('对账等待中')
+        wait('回执仍在宽限期内，等待执行结果')
+        assert page.locator('.exp-contrast').count() == 0
         page.get_by_text('查看未通过原因', exact=False).first.click()
-        wait('执行回执或自动对账尚未通过')
+        wait('等待执行回执和完整观察期覆盖')
         wait('人工策略组样本不足')
-        with page.expect_download() as event:
-            button('导出报告').click()
-        data = Path(event.value.path()).read_text('utf-8-sig')
+        data, metrics = export()
         assert all(x in data for x in ['Hermes 执行对账', '暂无法验证增量', '不触达误发', '254503'])
-        guard = page.locator('.exp-guard').filter(has_text='AI 组冷启动保护')
-        assert guard.locator('progress').get_attribute('max') == '180'
-        means = guard.locator('.exp-adaptive dd').all_inner_texts()
-        assert len(means) == 4, means
-        coverage, confidence, release, exploration = [float(v.rstrip('%')) for v in means]
-        assert 0 < coverage < 100 and 0 <= confidence <= 100
-        assert release == 0 and 0 < exploration <= 15
-        counts = re.search(r'沿用人工 (\d+) 人\s+探索 (\d+) 人\s+模型选路 (\d+) 人', guard.inner_text())
-        assert counts, guard.inner_text()
-        baseline, exploring, released = map(int, counts.groups())
+        assert impact() == ['—', '—', '暂无数据']
+        assert all(metrics[k] == '' for k in ['新增转化人数（估算）', '增量收入（分）', '增量 ROI（比例）'])
+        assert metrics['状态'] == '等待入组或结算'
+        assert '对账未通过' not in data and '暂停比较' in data
+        assert metrics['单次发送成本（分）'] == '2' and metrics['每位 AI 用户额外成本（分）'] == '1'
+        guard = page.locator('.exp-uplift')
+        counts = guard.locator('dd').all_inner_texts()
+        probe_count, baseline, released, suppressed = [int(v.split()[0]) for v in counts]
         ai_row = button('AI 组').locator('xpath=ancestor::tr')
-        assert baseline + exploring == int(ai_row.locator('td').nth(1).inner_text())
-        assert released == 0
+        assert baseline + probe_count == int(ai_row.locator('td').nth(1).inner_text())
+        assert released == suppressed == 0
+        guard.get_by_text('查看各路径样本与接管条件').click()
+        wait('每条路径至少 24 人')
         snapshot('1772')
         page.set_viewport_size({'width': 390, 'height': 844})
         snapshot('1772-mobile')
@@ -200,15 +271,15 @@ with sync_playwright() as playwright:
             search.fill(marker)
             record = page.get_by_role('row').filter(has_text=marker).first
             record.get_by_role('button', name='详情').click()
-            wait('模型接管概率 0.00%')
+            wait('选中路径的分配概率')
             audit = dialog.inner_text()
-            assert '自适应冷启动' in audit and '决策置信度' in audit, audit
+            assert 'Uplift 增量建模' in audit and '相对不触达的提升' in audit, audit
             if marker == 'missing_':
-                assert '画像完整度 0.00%' in audit and '保护期探索概率 0.00%' in audit
+                assert '随机探测概率 0.00%' in audit and '分配概率 100.00%' in audit
                 assert '沿用人工策略' in audit and '画像缺失' in audit
             else:
-                assert '画像完整度 100.00%' in audit
-                page.screenshot(path=shots / '1772-audit.png')
+                assert '随机探测概率 15.00%' in audit and '有效随机样本不足' in audit
+                snapshot('1772-audit', full_page=False)
             dialog.get_by_role('button', name='关闭').click()
         page.locator('nav').get_by_role('button', name='事件反馈').click()
         page.get_by_text('Hermes 执行回执接入', exact=False).click()
@@ -219,6 +290,7 @@ with sync_playwright() as playwright:
         button('查看增量报告').click()
         wait('暂无法验证增量')
         after = receipts()
+        wait('对账未通过')
         assert after['逾期缺回执'] == before['应收回执'] and after['宽限期内待回执'] == 0, after
         snapshot('1772-missing')
 
@@ -264,9 +336,11 @@ with sync_playwright() as playwright:
         wait('本轮已暂停入组')
         assert receipts()['不触达误发'] == 1
         wait('对账未通过')
+        assert impact() == ['—', '—', '暂无数据']
         page.get_by_text('查看对账异常明细', exact=False).first.click()
         wait(holdout['id'])
         snapshot('1772-paused')
+        checks.verify()
         assert not errors, errors
         print('Experiment, export, drill-down, settlement, 1772 protection, sample planning and receipt checks passed.')
     except Exception:

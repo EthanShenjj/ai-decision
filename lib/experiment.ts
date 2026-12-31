@@ -1,6 +1,7 @@
 import type { Evaluation, Experiment, ExperimentArm, Model, Policy, Row } from './domain'
 import { adaptivePlan, featureCoverage } from './adaptive-cold-start'
 import { candidates, choose, eligible } from './engine'
+import { selectConversionUplift } from './conversion-uplift'
 import { digest } from './store'
 
 // Use the immutable binding UUID as a fresh salt. Model exploration, request order,
@@ -103,6 +104,20 @@ export function routeExperiment(
     }
   const arm = experimentArm(p.experiment, binding, player)
   const baseline = p.experiment.priority.find((id) => actions.some((a) => id === a.id)) ?? 'no_action'
+  if (arm === 'ai' && p.experiment.uplift)
+    return selectConversionUplift(
+      binding,
+      player,
+      p,
+      model,
+      baseline,
+      actions.map((a) => a.id),
+      {
+        features,
+        excluded,
+        usage,
+      },
+    )
   if (arm === 'ai')
     return { ...protect(binding, player, p, model, baseline, actions, choose(...args)), arm }
   const manual = arm === 'manual'
@@ -124,7 +139,7 @@ export function suppressRevoked(p: Policy, e: Evaluation, signals: Row): Evaluat
   if (!e.arm) return e
   // For the AI's nested uplift experiment, check the original candidate set,
   // including for voluntary no_action, before keeping any training evidence.
-  const ids = e.uplift?.candidates ?? [e.action]
+  const ids = e.uplift?.candidates ?? e.conversionUplift?.candidates ?? [e.action]
   const revoked = p.actions.filter((a) => ids.includes(a.id) && !eligible(a.condition, signals))
   if (!revoked.length) return e
   return {

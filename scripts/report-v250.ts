@@ -198,19 +198,25 @@ function aggregateIntervals() {
   const rows = references.map((baseline) => {
     const cells = primary.map((key) => {
       const observations = Array.from({ length: runs }, (_, index) =>
-        mean(scenes.map((scene) => {
-          const { result } = results[scene].trials[index]
-          return result.v250[key] - result[baseline][key]
-        })),
+        mean(
+          scenes.map((scene) => {
+            const { result } = results[scene].trials[index]
+            return result.v250[key] - result[baseline][key]
+          }),
+        ),
       )
       const pair = pairedDifferences(observations, 0.95, primary.length * references.length)
       if (!pair) return '<td>差值无变异，无法估计区间</td>'
       near(pair.delta, aggregate('v250', key) - aggregate(baseline, key))
-      return `<td>[${difference(key,pair.low)}, ${difference(key,pair.high)}]</td>`
+      return `<td>[${difference(key, pair.low)}, ${difference(key, pair.high)}]</td>`
     })
     return `<tr><th scope="row">较 ${names[baseline]}</th>${cells.join('')}</tr>`
   })
-  return table(['等权平均差值',...primary.map((k)=>metrics[k]+' · '+unit(k))],rows,'总体配对差值区间')
+  return table(
+    ['等权平均差值', ...primary.map((k) => metrics[k] + ' · ' + unit(k))],
+    rows,
+    '总体配对差值区间',
+  )
 }
 
 function comparison(base: Baseline) {
@@ -294,11 +300,11 @@ function recovery(scene: 'drop' | 'restore') {
         const trial = result[p]
         return trial.exposedBefore >= 0.8 && trial.recovery != null ? [trial] : []
       })
-      const resumed = throttled.flatMap((trial) => trial.resume == null ? [] : [trial.resume])
+      const resumed = throttled.flatMap((trial) => (trial.resume == null ? [] : [trial.resume]))
       return row(p, [
         pct(t.exposedBefore),
         pct(t.duringOutage),
-        event(throttled.length ? mean(throttled.map(t => t.recovery!)) : null, throttled.length),
+        event(throttled.length ? mean(throttled.map((t) => t.recovery!)) : null, throttled.length),
         ...(back ? [event(resumed.length ? mean(resumed) : null, resumed.length)] : []),
       ])
     }),

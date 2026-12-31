@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { X, ChevronDown, Upload } from 'lucide-react'
 import type { Binding, State, ExperimentArm } from '@/lib/domain'
 
@@ -18,10 +18,10 @@ export type Props = {
   notify: (msg: string) => void
 }
 export const colors = [
-  '#8a3a6f',
-  '#ff9365',
-  '#ffe15b',
-  '#c9abc1',
+  'var(--series-1)',
+  'var(--series-2)',
+  'var(--series-3)',
+  'var(--series-4)',
   '#c93b00',
   '#563046',
   '#e97690',
@@ -47,6 +47,12 @@ export function Modal({
   useEffect(() => {
     const d = ref.current!
     d.showModal()
+    // The newest item in the top layer wins, even over an already visible status message.
+    const toast = document.querySelector<HTMLElement>('.toast[popover]')
+    if (toast?.hidePopover && toast.matches(':popover-open')) {
+      toast.hidePopover()
+      toast.showPopover()
+    }
     return () => d.close()
   }, [])
   return (
@@ -88,9 +94,40 @@ export function Select({
     </div>
   )
 }
+export function ScrollArea({
+  children,
+  className = 'scroll',
+  label,
+}: {
+  children: ReactNode
+  className?: string
+  label?: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  // Keep static reports keyboard-scrollable. In the app only overflowing regions need a tab stop.
+  const [overflow, setOverflow] = useState(true)
+  useEffect(() => {
+    const box = ref.current!
+    const observer = new ResizeObserver(() => setOverflow(box.scrollWidth > box.clientWidth))
+    observer.observe(box)
+    if (box.firstElementChild) observer.observe(box.firstElementChild)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div
+      ref={ref}
+      className={className}
+      role={label ? 'group' : undefined}
+      aria-label={label}
+      tabIndex={overflow ? 0 : undefined}
+    >
+      {children}
+    </div>
+  )
+}
 export function Table({ heads, children }: { heads: string[]; children: ReactNode }) {
   return (
-    <div className="scroll">
+    <ScrollArea>
       <table>
         <thead>
           <tr>
@@ -101,7 +138,7 @@ export function Table({ heads, children }: { heads: string[]; children: ReactNod
         </thead>
         <tbody>{children}</tbody>
       </table>
-    </div>
+    </ScrollArea>
   )
 }
 export function Empty({ text = '暂无数据' }: { text?: string }) {
@@ -156,6 +193,43 @@ export function download(name: string, content: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 2000)
 }
 export { parseCSV } from '@/lib/csv'
+export function CSVFileButton({
+  title = '选择 CSV 文件',
+  disabled,
+  onFile,
+}: {
+  title?: string
+  disabled?: boolean
+  onFile: (file: File) => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input
+        ref={input}
+        hidden
+        type="file"
+        aria-label={title}
+        accept=".csv,text/csv"
+        disabled={disabled}
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (file) onFile(file)
+        }}
+      />
+      <button
+        type="button"
+        className="button"
+        disabled={disabled}
+        onClick={() => input.current?.click()}
+      >
+        <Upload />
+        {title}
+      </button>
+    </>
+  )
+}
 export function FileBox({
   label = 'CSV 内容',
   value,
@@ -171,29 +245,19 @@ export function FileBox({
 }) {
   return (
     <>
-      <label className="button">
-        <Upload />
-        选择 CSV 文件
-        <input
-          hidden
-          type="file"
-          accept=".csv"
-          onChange={async (e) => {
-            const f = e.target.files?.[0]
-            if (!f) return
-            e.target.value = ''
-            if (f.size > 1500000) return notify('文件不能超过 1.5 MB')
-            reading(true)
-            try {
-              set(await f.text())
-            } catch {
-              notify('无法读取 CSV 文件，请重新选择')
-            } finally {
-              reading(false)
-            }
-          }}
-        />
-      </label>
+      <CSVFileButton
+        onFile={async (f) => {
+          if (f.size > 1500000) return notify('文件不能超过 1.5 MB')
+          reading(true)
+          try {
+            set(await f.text())
+          } catch {
+            notify('无法读取 CSV 文件，请重新选择')
+          } finally {
+            reading(false)
+          }
+        }}
+      />
       <textarea aria-label={label} rows={5} value={value} onChange={(e) => set(e.target.value)} />
     </>
   )
