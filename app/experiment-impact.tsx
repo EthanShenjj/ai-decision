@@ -3,6 +3,7 @@ import type { ExperimentReport } from '@/lib/experiment-report'
 import { count, Tag } from './ui'
 
 const sources = {
+  finance: '逐人核验的扣退款收入',
   payments: 'TA 观察窗口内实付金额',
   events: '转化事件的 amount_cents',
   orders: '订单实收金额',

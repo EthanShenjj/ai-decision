@@ -1307,7 +1307,12 @@ export default function Strategies(
                       {!p.revenue && (
                         <p>
                           单次发送成本 {money(p.experiment.economics?.sendCostCents)}， 每位 AI
-                          用户额外成本 {money(p.experiment.economics?.aiCostCents ?? 0)}。
+                          用户额外成本{' '}
+                          {money(
+                            p.experiment.economics?.aiCostCents ??
+                              (p.experiment.confirmation ? undefined : 0),
+                          )}
+                          。
                           {p.experiment.economics?.sendCostCents == null &&
                             '发送成本未填，增量 ROI 可能不可用。'}
                         </p>

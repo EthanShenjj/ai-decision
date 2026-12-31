@@ -184,7 +184,33 @@ export type Execution = {
 export const experimentArms = { ai: 'AI 组', manual: '人工策略组', holdout: '不触达组' }
 export type ExperimentArm = keyof typeof experimentArms
 const share = z.number().int().min(1).max(98)
+const confirmationSchema = z.strictObject({
+  mode: z.enum(['pilot', 'conversion', 'commercial']),
+  holdoutBaselinePercent: z.number().gt(0).lt(100),
+  refundHours: z.number().int().min(0).max(8760),
+  dailyUsers: z.number().int().positive().max(100000000).optional(),
+  baselineReference: z.string().trim().min(1).max(128).optional(),
+  candidateBinding: player.optional(),
+  commercial: z
+    .strictObject({
+      sdCents: z.number().positive().max(1e9),
+      manualGapCents: z.number().positive().max(1e9),
+      holdoutGapCents: z.number().positive().max(1e9),
+      manualMarginCents: z.number().nonnegative().max(1e9),
+      holdoutMarginCents: z.number().nonnegative().max(1e9),
+      minimum: z
+        .strictObject({
+          ai: z.number().int().min(30),
+          manual: z.number().int().min(30),
+          holdout: z.number().int().min(30),
+        })
+        .optional(),
+    })
+    .optional(),
+})
+export type Confirmation = z.infer<typeof confirmationSchema>
 const experimentSchema = z.strictObject({
+  confirmation: confirmationSchema.optional(),
   ai: share,
   manual: share,
   holdout: share,
@@ -295,6 +321,24 @@ export const schema = z
       if (ai + manual + holdout !== 100) error('experiment', '三组流量比例之和必须为 100%')
       if (p.experiment.coldStart && p.revenue) error('experiment', '三组实验的冷启动保护仅支持转化目标')
       const verification = p.experiment.verification
+      const confirm = p.experiment.confirmation
+      if (confirm) {
+        if (
+          !verification ||
+          !p.experiment.uplift ||
+          confirm.holdoutBaselinePercent >= verification.targetPercent
+        )
+          error('experiment', 'V3.5 需启用转化增量建模和执行对账，目标转化率须高于两组基线')
+        if (confirm.mode !== 'pilot' && (!confirm.baselineReference || p.validHours < 168))
+          error('experiment', '正式确认需要人工策略核验记录和至少 7 天入组期')
+        if (
+          confirm.mode === 'commercial' &&
+          (!confirm.commercial ||
+            p.experiment.economics?.sendCostCents == null ||
+            p.experiment.economics.aiCostCents == null)
+        )
+          error('experiment', '商业确认需要独立收益计划、实际发送单价和每位 AI 用户成本，免费请填 0')
+      }
       if (p.experiment.economics && p.revenue)
         error('experiment', '金额目标请使用原有渠道与补贴成本设置')
       if (p.experiment.uplift) {
@@ -657,6 +701,13 @@ export type AudienceSync = {
   error?: string
 }
 export type Binding = {
+  confirmationPlan?: {
+    version: string
+    deadline: number
+    model: string
+    candidateVersion?: string
+    minimum: Record<ExperimentArm, number>
+  }
   demoExperiment?: true
   id: string
   config: Policy
@@ -957,6 +1008,7 @@ export type ActionGuardLog = {
 }
 export type Evaluation = {
   conversionUplift?: import('./conversion-uplift').ConversionUpliftDecision
+  assignment?: { stratum: string; baseline: string; planVersion: string }
   arm?: ExperimentArm
   coldStart?: {
     mode: 'baseline' | 'explore' | 'released'
@@ -1085,7 +1137,7 @@ export type Decision = {
   executionInvalid?: boolean
   // Separate from the conversion reward. Present only for complete, verified
   // payment windows in the experiment, including confirmed zero amounts.
-  experimentRevenue?: { cents: number; checked: number }
+  experimentRevenue?: { cents: number; checked: number; orders?: number }
   hermesAttempt?: { node: string; flow: string; day: string }
   hermes?: {
     flow: string

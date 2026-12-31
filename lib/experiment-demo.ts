@@ -9,7 +9,7 @@ import { Store, uid } from './store'
 // rows back, so running the example cannot age or settle an existing campaign.
 export function demoExperiment(s: Store) {
   check(s.env === 'simulation', 'SIMULATION_ONLY', '', 403)
-  const existing = s.all('binding').find((b) => b.demoExperiment)
+  const existing = s.all('binding').find((b) => b.demoExperiment && !b.config.experiment?.confirmation)
   if (existing) return existing.id
   const demo = new Store('simulation', ':memory:')
   try {

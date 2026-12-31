@@ -95,9 +95,9 @@ export function validationRows(config: Experiment, report: ExperimentReport) {
   return [
     [],
     [
-      '主比较',
-      '增量验证',
-      '未通过原因',
+      config.confirmation ? '转化规划参考' : '主比较',
+      config.confirmation ? '转化设计' : '增量验证',
+      config.confirmation ? '说明' : '未通过原因',
       '人工基线（%）',
       'AI 目标（%）',
       '预计总人数',
@@ -106,8 +106,8 @@ export function validationRows(config: Experiment, report: ExperimentReport) {
     ],
     [
       'AI 组 − 人工策略组',
-      validation?.label ?? '暂无验证结果',
-      validation?.reasons.join(' / '),
+      config.confirmation ? '单项样本规划' : (validation?.label ?? '暂无验证结果'),
+      config.confirmation ? '最终结论见三组确认结果' : validation?.reasons.join(' / '),
       v.baselinePercent,
       v.targetPercent,
       plan?.total,
@@ -122,6 +122,7 @@ export function validationRows(config: Experiment, report: ExperimentReport) {
       '全量执行覆盖至（北京时间）',
       '应覆盖至（北京时间）',
       '同步错误',
+      ...(config.confirmation ? ['消息清单校验标识', '消息清单条数', '节点数'] : []),
       ...totals.map((m) => m.label),
     ],
     [
@@ -131,6 +132,9 @@ export function validationRows(config: Experiment, report: ExperimentReport) {
       format(r?.coveredThrough),
       format(r?.requiredThrough),
       r?.error,
+      ...(config.confirmation
+        ? [r?.manifest?.checksum, r?.manifest?.receiptCount, r?.manifest?.nodes]
+        : []),
       ...totals.map((m) => m.value),
     ],
     ...(r?.issues.length
@@ -207,11 +211,21 @@ export function HermesValidation({
         </details>
       )}
       <div className="row exp-validation">
-        <strong>增量验证 · AI 组与人工策略组</strong>
+        <strong>{config.confirmation ? '三组统计验证' : '增量验证 · AI 组与人工策略组'}</strong>
         <Tag tone={validation.status === 'positive' ? 'green' : 'orange'}>{validation.label}</Tag>
       </div>
       <ExperimentPlan config={config} />
-      <small>目标用于估算样本量。最终检验比较两组实际转化率的差值与零。</small>
+      <small>
+        {config.confirmation
+          ? '仅使用消息级完整回执核验执行，按日去重名单用于辅助排查。登录样本规划独立于商业收益检验。'
+          : '目标用于估算样本量。最终检验比较两组实际转化率的差值与零。'}
+      </small>
+      {r.manifest && (
+        <small>
+          消息清单已核 {count(r.manifest.receiptCount)} 条 · 节点 {r.manifest.nodes} 个 · 校验标识{' '}
+          {r.manifest.checksum.slice(0, 12)}
+        </small>
+      )}
       {validation.reasons.length > 0 && (
         <details>
           <summary>查看未通过原因（{validation.reasons.length} 项）</summary>

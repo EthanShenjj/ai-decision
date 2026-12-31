@@ -10,8 +10,26 @@ function draw(salt: string, binding: string, player: string) {
   return parseInt(digest([salt, binding, player]).slice(0, 12), 16) / 2 ** 48
 }
 
-export function experimentArm(config: Experiment, binding: string, player: string): ExperimentArm {
-  const bucket = draw('experiment', binding, player) * 100
+export function enrollmentKey(p: Policy, binding: string) {
+  return p.experiment?.confirmation ? digest(['V350', p.source, p.run]) : binding
+}
+// Pearson goodness of fit for three fixed arms (df = 2). Diagnostic only.
+export function allocationCheck(config: Experiment, arms: { arm: ExperimentArm; assigned: number }[]) {
+  const total = arms.reduce((n, g) => n + g.assigned, 0)
+  const expected = arms.map((g) => (total * config[g.arm]) / 100)
+  const allocationP = expected.some((n) => n < 5)
+    ? null
+    : Math.exp(-0.5 * arms.reduce((x, g, i) => x + (g.assigned - expected[i]) ** 2 / expected[i], 0))
+  return { allocationP, allocationWarning: allocationP != null && allocationP < 0.001 }
+}
+export function experimentArm(
+  config: Experiment,
+  binding: string,
+  player: string,
+  stratum = '',
+): ExperimentArm {
+  const bucket =
+    draw('experiment', config.confirmation ? digest([binding, stratum]) : binding, player) * 100
   return bucket < config.ai ? 'ai' : bucket < config.ai + config.manual ? 'manual' : 'holdout'
 }
 
@@ -102,7 +120,8 @@ export function routeExperiment(
       blocked: true,
       model: '未入组',
     }
-  const arm = experimentArm(p.experiment, binding, player)
+  const stratum = JSON.stringify(actions.map((a) => a.id))
+  const arm = experimentArm(p.experiment, enrollmentKey(p, binding), player, stratum)
   const baseline = p.experiment.priority.find((id) => actions.some((a) => id === a.id)) ?? 'no_action'
   if (arm === 'ai' && p.experiment.uplift)
     return selectConversionUplift(

@@ -7,10 +7,11 @@ import { prepare, publish, save } from '../lib/service'
 import { Store } from '../lib/store'
 import { profileAccounts } from '../lib/ta-profile'
 
-const uplift = process.argv.includes('--uplift')
+const confirmation = process.argv.includes('--confirmation')
+const uplift = confirmation || process.argv.includes('--uplift')
 const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
-const release = coffeebarRelease({ uplift, verified, adaptive })
+const release = coffeebarRelease({ confirmation, uplift, verified, adaptive })
 async function main() {
   process.loadEnvFile('.env.local')
   // Only queries, local preflights and anonymous in-memory simulations. No receiver.
@@ -20,7 +21,7 @@ async function main() {
     console.log(
       JSON.stringify({
         source: '1772-aggregate-no-send',
-        ...(await referenceReplay1772(undefined, adaptive, adaptive, verified, uplift)),
+        ...(await referenceReplay1772(undefined, adaptive, adaptive, verified, uplift, confirmation)),
       }),
     )
     return
@@ -74,7 +75,7 @@ async function main() {
   console.log(
     JSON.stringify({
       source: '1772-demo-no-send',
-      ...(await demoReplay1772(undefined, adaptive, verified, uplift)),
+      ...(await demoReplay1772(undefined, adaptive, verified, uplift, confirmation)),
     }),
   )
 }

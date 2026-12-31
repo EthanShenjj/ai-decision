@@ -33,6 +33,7 @@ import { assignProbe } from './monitoring'
 import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
+import { lockPlan, checkExperimentConflict } from './confirmation'
 import { routeExperiment, suppressRevoked } from './experiment'
 import { connection, decideLLM } from './llm'
 import { digest, Store, uid } from './store'
@@ -41,7 +42,7 @@ import { profileAccounts, profileReceiverReady, usesProfileReceiver, writeProfil
 import { experimentPopulationPrefix, isCoffeebarExperiment } from './coffeebar-v310'
 import { cachedTaFeatures } from './ta-features'
 import { taFeatureNames } from './ta-feature-schema'
-import { flowMap } from './hermes-reconciliation'
+import { feedbackConfigured, flowMap } from './hermes-reconciliation'
 
 export function binding(s: Store, id: string) {
   const b = s.get('binding', id)
@@ -103,6 +104,8 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
     'PROPERTY_CONFLICT',
     'property',
   )
+  if (p.experiment?.confirmation)
+    check(!all.some((v) => v.config.run === p.run && v.config.source === p.source), 'RUN_REUSED', 'run')
   const learning = publicationLearning(s, p, older, learningChange)
   if (isCoffeebarExperiment(p)) {
     check(!all.some((r) => r.config.population === p.population), 'RUN_REUSED', 'run')
@@ -128,6 +131,8 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
     paused: false,
     ...learning,
   }
+  if (p.experiment?.confirmation) b.end = b.start + p.validHours * hour
+  lockPlan(s, b)
   attachWarmStart(s, b)
   freezeDonor(s, b, older)
   s.put('binding', b.id, b)
@@ -398,6 +403,7 @@ export function prepare(
         check(at < d.end, 'WINDOW_CLOSED')
       }
     } else {
+      checkExperimentConflict(s, b, item.player, at)
       // Do this before assigning either arm. If overlapping purchases alone
       // were rejected at settlement, nonbuyers would be overrepresented.
       // Population names can change per run, so match on the policy ID too.
@@ -476,6 +482,15 @@ export function prepare(
           at,
         )
         if (!preview) evaluation = assignProbe(s, b, item.player, at, evaluation)
+      }
+      if (p.experiment?.confirmation && evaluation.arm) {
+        const candidates = p.actions.filter((a) => !evaluation.excluded[a.id]).map((a) => a.id)
+        check(b.confirmationPlan, 'CONFIRMATION_PLAN')
+        evaluation.assignment = {
+          stratum: JSON.stringify(candidates),
+          baseline: p.experiment.priority.find((a) => candidates.includes(a)) ?? 'no_action',
+          planVersion: b.confirmationPlan.version,
+        }
       }
       d = {
         id: uid('D'),
@@ -571,6 +586,8 @@ async function write(s: Store, b: Binding, d: Decision): Promise<WriteResult> {
 export async function webhook(s: Store, id: string, data: unknown, preview = false) {
   const p = binding(s, id).config
   check(!p.audienceSync, 'TA_BATCH_ONLY')
+  if (!preview && s.env === 'test' && p.experiment?.confirmation)
+    check(feedbackConfigured(), 'FEEDBACK_TOKEN_REQUIRED')
   if (!preview && s.env === 'test' && isCoffeebarExperiment(p))
     check(profileReceiverReady(p), 'TA_PROFILE_INACTIVE')
   if (!preview && s.env === 'test' && p.experiment?.verification) s.tx(() => flowMap(s, binding(s, id)))

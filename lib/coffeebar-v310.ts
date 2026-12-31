@@ -57,16 +57,31 @@ export function upliftCoffeebarExperiment(run = 'CB0682_V34_R01'): Policy {
   })
 }
 
+export function confirmationCoffeebarExperiment(run = 'CB0682_V35_R01'): Policy {
+  const p = upliftCoffeebarExperiment(run)
+  return schema.parse({
+    ...p,
+    name: 'Coffeebar 1772 · 三组增量与财务对账',
+    experiment: {
+      ...p.experiment,
+      confirmation: { mode: 'pilot', holdoutBaselinePercent: 0.5, refundHours: 168 },
+    },
+  })
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  confirmation,
   uplift,
   verified,
   adaptive,
 }: {
+  confirmation?: boolean
   uplift: boolean
   verified: boolean
   adaptive: boolean
 }) {
+  if (confirmation) return { version: 'V350', create: confirmationCoffeebarExperiment }
   if (uplift) return { version: 'V340', create: upliftCoffeebarExperiment }
   if (verified) return { version: 'V330', create: verifiedCoffeebarExperiment }
   if (adaptive) return { version: 'V320', create: adaptiveCoffeebarExperiment }

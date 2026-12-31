@@ -5,6 +5,7 @@ import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
 import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
+import { ConfirmationView, confirmationRows } from './confirmation'
 import { ImpactSummary, impactRows } from './experiment-impact'
 import { ConversionUpliftStatus, UpliftCounts } from './conversion-uplift'
 import './experiments.css'
@@ -12,7 +13,7 @@ import './experiments.css'
 type ExperimentProps = Props & {
   newExperiment: () => void
   newCoffeebar: () => void
-  demoExperiment: () => Promise<void>
+  demoExperiment: (confirmation?: boolean) => Promise<void>
   busy: boolean
 }
 const palette = { ai: colors[0], manual: colors[1], holdout: colors[2] }
@@ -74,15 +75,17 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       b.id,
       b.config.event,
       b.config.hours,
-      metric(net),
+      b.config.experiment?.confirmation?.mode === 'commercial' ? '分层后人均净收益' : metric(net),
       priority(b),
-      format(now),
+      format(report.confirmation?.asOf ?? now),
       env === 'simulation' ? '模拟数据' : '联调环境',
       b.demoExperiment ? '合成示例' : b.config.source,
-      report.final ? '已结算' : '阶段性数据',
+      report.confirmation?.label ?? (report.final ? '已结算' : '阶段性数据'),
     ],
     ...validationRows(b.config.experiment!, report),
-    ...impactRows(b.config.experiment!, cohorts),
+    ...(report.confirmation
+      ? confirmationRows(b.config.experiment!, cohorts)
+      : impactRows(b.config.experiment!, cohorts)),
     [],
     [
       '统计范围',
@@ -381,6 +384,7 @@ function Report({
   const p = b.config
   const cfg = p.experiment!
   const ready =
+    (!cfg.confirmation || cfg.confirmation.mode === 'conversion') &&
     report.final &&
     (!cfg.verification || (!!report.validation && report.validation.status !== 'blocked'))
   const net = report.primary === 'netCents'
@@ -403,9 +407,19 @@ function Report({
         <div className="between">
           <div className="row">
             <h2>增量效果报告</h2>
-            <Tag tone={report.final ? 'green' : 'orange'}>
+            <Tag
+              tone={
+                report.final && (!report.confirmation || report.confirmation.finance.status === 'ready')
+                  ? 'green'
+                  : 'orange'
+              }
+            >
               {report.final
-                ? '已结算'
+                ? report.confirmation
+                  ? report.primary === 'stratifiedNetCents'
+                    ? '财务已结算'
+                    : '转化已结算'
+                  : '已结算'
                 : closed
                   ? '入组已结束'
                   : b.paused
@@ -422,11 +436,16 @@ function Report({
           </button>
         </div>
         <p>
-          目标事件 {p.event} · 入组后 {p.hours} 小时 · 主指标为{metric(net)}
-          {!ready && ' · 阶段性数据，仅供监测'}
+          目标事件 {p.event} · 入组后 {p.hours} 小时 · 主指标为
+          {cfg.confirmation?.mode === 'commercial' ? '分层后人均净收益差' : metric(net)}
+          {!ready && !cfg.confirmation && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
-        <ImpactSummary report={report} config={cfg} />
+        {report.confirmation ? (
+          <ConfirmationView report={report} config={cfg} />
+        ) : (
+          <ImpactSummary report={report} config={cfg} />
+        )}
         {project && (
           <div className="exp-guard stack">
             <div className="between">
@@ -477,6 +496,11 @@ function Report({
                 请核对 1772 专用入口白名单与轮次 {p.run}，并确保 Hermes 直接进入决策节点。
               </p>
             )}
+            {project.feedbackConfigured === false && (
+              <small>
+                消息回执和财务账单入口未就绪，请在服务端配置独立的 FEEDBACK_TOKEN。配置前仅可预检。
+              </small>
+            )}
             {project.execution && (
               <small>
                 {project.execution.error
@@ -488,6 +512,22 @@ function Report({
                     ' 个发送节点。'}
               </small>
             )}
+            {project.tasks?.map((t) => (
+              <small key={t.task} role={t.alert ? 'alert' : undefined}>
+                {
+                  { hermes: 'Hermes 回执', profiles: '用户画像', payments: '支付', logins: '登录' }[
+                    t.task
+                  ]
+                }{' '}
+                ·{' '}
+                {
+                  { waiting: '等待', running: '同步中', ok: '正常', failed: '失败', stale: '缺少心跳' }[
+                    t.status
+                  ]
+                }{' '}
+                · 上次成功 {format(t.lastSuccess)} {t.error}
+              </small>
+            ))}
             {project.failure && (
               <p role="alert">
                 最近同步未完成 · {project.failure}。请检查白名单及 ae-cli。未完成的窗口不会按零转化结算。
@@ -620,7 +660,7 @@ function Report({
               <small>三组总计</small>
             </div>
             <div>
-              <span>已结算</span>
+              <span>{cfg.confirmation ? '转化已结算' : '已结算'}</span>
               <strong>{count(report.ready)}</strong>
               <small>占入组用户 {percent(report.ready / report.assigned)}</small>
             </div>
@@ -687,6 +727,7 @@ export default function Experiments({
           {
             source,
             ...(cfg?.verification && { verified: true }),
+            ...(cfg?.confirmation && { confirmation: true }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
           },
           '',
@@ -706,20 +747,22 @@ export default function Experiments({
         <button onClick={() => show(undefined)}>收起</button>
       </div>
       <p>
-        {format(replay.start)} 至 {format(replay.end)}　{count(replay.ready)} 人完成结算，
+        {format(replay.start)} 至 {format(replay.end)}　{count(replay.ready)} 人完成历史观察，
         {count(replay.hits)} 人登录（{percent(replay.hits / replay.ready)}）。
       </p>
       <p>{replay.arms.map((g) => labels[g.arm] + ' ' + count(g.assigned) + ' 人').join('　')}</p>
       {replay.payment && (
         <p>
-          历史全体支付 {count(replay.payment.payers)} 人，{count(replay.payment.orders)} 笔订单， 总收入{' '}
-          {money(replay.payment.revenueCents)}。未按实验组归因，无法据此计算增量收入或 ROI。
+          历史全体支付 {count(replay.payment.payers)} 人，{count(replay.payment.orders)}{' '}
+          笔订单，退款前实付 {money(replay.payment.revenueCents)}。未按实验组归因，无法据此计算增量收入或
+          ROI。
         </p>
       )}
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {replay.uplift ? 'V3.4' : 'V3.3'} 回放 · {replay.validation?.label ?? '暂无法验证增量'}
+            {'confirmation' in replay && replay.confirmation ? 'V3.5' : replay.uplift ? 'V3.4' : 'V3.3'}{' '}
+            回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
             计划不触达 {count(replay.noAction)} 人，预计应收回执 {count(replay.expected)} 条， 缺回执{' '}
@@ -729,6 +772,9 @@ export default function Experiments({
             回放没有实际发送。缺少执行回执的触达决策不参与训练，本次用于训练的 AI 样本为{' '}
             {count(replay.training)} 条。登录仅反映历史表现。
           </small>
+          {'confirmation' in replay && replay.confirmation && (
+            <p>未接入本轮逐人账单。多转化人数、增量收入、净收益与增量 ROI 均无法估计。</p>
+          )}
         </div>
       )}
       {replay.uplift ? (
@@ -815,22 +861,40 @@ export default function Experiments({
   }, [id, s])
   const actions = (
     <div className="row">
-      {s.env === 'simulation' && !experiments.some((v) => v.demoExperiment) && (
-        <button
-          disabled={running}
-          onClick={async () => {
-            setRunning(true)
-            try {
-              await demoExperiment()
-            } finally {
-              setRunning(false)
-            }
-          }}
-        >
-          <FlaskConical />
-          {running ? '正在生成…' : '运行示例实验'}
-        </button>
-      )}
+      {s.env === 'simulation' &&
+        !experiments.some((v) => v.demoExperiment && !v.config.experiment?.confirmation) && (
+          <button
+            disabled={running}
+            onClick={async () => {
+              setRunning(true)
+              try {
+                await demoExperiment()
+              } finally {
+                setRunning(false)
+              }
+            }}
+          >
+            <FlaskConical />
+            {running ? '正在生成…' : '运行示例实验'}
+          </button>
+        )}
+      {s.env === 'simulation' &&
+        !experiments.some((v) => v.demoExperiment && v.config.experiment?.confirmation) && (
+          <button
+            disabled={running}
+            onClick={async () => {
+              setRunning(true)
+              try {
+                await demoExperiment(true)
+              } finally {
+                setRunning(false)
+              }
+            }}
+          >
+            <FlaskConical />
+            三组对账示例
+          </button>
+        )}
       {s.env === 'test' && s.taProject === '1772' && (
         <>
           <button disabled={!!checking} onClick={() => verify('history')}>

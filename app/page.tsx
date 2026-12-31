@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { upliftCoffeebarExperiment } from '@/lib/coffeebar-v310'
+import { confirmationCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -170,8 +170,13 @@ export default function Home() {
         LEARNING_PREVIEW_STALE: '配置或版本已变化，请刷新学习预览后重新确认',
         NO_COMPATIBLE_HISTORY: '没有可调整的兼容历史，发布后将自动从空模型开始',
         SHARED_LEARNING: '1772 专用共享模型沿用累计学习，暂不支持衰减、重置或监测',
+        EXPERIMENT_OVERLAP: '用户已参加候选轮或仍处于其他实验观察期',
+        CONFIRMATION_CANDIDATE: '正式确认需指定同一策略已结束、对账通过且具备有效模型的探索轮绑定 ID',
+        CONFIRMATION_TRAFFIC: '计划入组期不足以收齐样本',
+        CONFIRMATION_PLAN: '请核对统计计划和分组比例',
         EXPERIMENT_PROFILE: '请从自动实验打开 1772 召回模板，保留原有登录目标、特征及冷启动保护',
         TA_PROFILE_INACTIVE: '请核对 1772 独立入口的启用开关和轮次 ID',
+        FEEDBACK_TOKEN_REQUIRED: '请先为回执和账单入口配置独立的 FEEDBACK_TOKEN，当前仅允许预检',
         TA_PROFILE_ACCOUNTS: '请配置 1772 专用回写白名单',
         LOGIN_FEEDBACK_MANAGED: '本实验由 1772 登录反馈自动结算，请在自动实验中同步',
         TA_CLI_FAILED: 'TA 查询失败，请检查本机 ae-cli 登录和项目权限',
@@ -437,9 +442,11 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = upliftCoffeebarExperiment()
+                    config = confirmationCoffeebarExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = upliftCoffeebarExperiment('CB0682_V34_R' + String(++i).padStart(2, '0'))
+                    config = confirmationCoffeebarExperiment(
+                      'CB0682_V35_R' + String(++i).padStart(2, '0'),
+                    )
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}
@@ -447,8 +454,13 @@ export default function Home() {
                   create('experiment')
                   go(1)
                 }}
-                demoExperiment={async () => {
-                  const demo = await post<{ binding: string }>('experiments/demo', {}, '', false)
+                demoExperiment={async (confirmation = false) => {
+                  const demo = await post<{ binding: string }>(
+                    'experiments/demo',
+                    { confirmation },
+                    '',
+                    false,
+                  )
                   if (demo) await load(demo.binding)
                 }}
               />

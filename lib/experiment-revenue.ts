@@ -134,10 +134,11 @@ export async function referencePayments(call: Command, expected: number, now: nu
   return { payers, orders, revenueCents }
 }
 
-export async function syncExperimentRevenue(s: Store, read: ReadPayments) {
+export async function syncExperimentRevenue(s: Store, read: ReadPayments, recheckBinding?: string) {
   check(s.env === 'test', 'PAYMENT_TEST_ONLY')
   const now = s.now()
   const due: Decision[] = []
+  const confirmed = new Set<string>()
   for (const b of s.all('binding')) {
     if (
       b.demoExperiment ||
@@ -145,11 +146,19 @@ export async function syncExperimentRevenue(s: Store, read: ReadPayments) {
       !(b.config.experiment?.uplift || b.config.experiment?.economics)
     )
       continue
+    if (b.config.experiment?.confirmation) confirmed.add(b.id)
     for (const d of s.all('decision', b.id)) {
+      const prior = d.experimentRevenue
       if (
         !d.eval.arm ||
         now < d.end + hour / 4 ||
-        (d.experimentRevenue && d.experimentRevenue.checked >= d.end + 7 * day)
+        (prior &&
+          prior.checked >= d.end + 7 * day &&
+          (!confirmed.has(b.id) ||
+            (b.id !== recheckBinding &&
+              prior.orders != null &&
+              Number.isSafeInteger(prior.orders) &&
+              prior.orders >= 0)))
       )
         continue
       check(d.binding === b.id && d.end === d.at + 72 * hour, 'PAYMENT_WINDOW')
@@ -180,10 +189,19 @@ export async function syncExperimentRevenue(s: Store, read: ReadPayments) {
         )
         const payment = result.get(d.id)
         check(
-          payment && Number.isSafeInteger(payment.cents) && payment.cents >= 0,
+          payment &&
+            Number.isSafeInteger(payment.cents) &&
+            payment.cents >= 0 &&
+            Number.isSafeInteger(payment.orders) &&
+            payment.orders >= 0 &&
+            (payment.orders > 0 || payment.cents === 0),
           'PAYMENT_QUERY_INCOMPLETE',
         )
-        current.experimentRevenue = { cents: payment.cents, checked: now }
+        current.experimentRevenue = {
+          cents: payment.cents,
+          checked: now,
+          ...(confirmed.has(d.binding) && { orders: payment.orders }),
+        }
         s.put('decision', d.player, current, d.binding)
       }
     })

@@ -7,16 +7,18 @@ import { profileAccounts } from '../lib/ta-profile'
 import { publish, save } from '../lib/service'
 
 // Only create an isolated workbench binding, never retire an existing campaign.
-const uplift = process.argv.includes('--uplift')
+const confirmation = process.argv.includes('--confirmation')
+const uplift = confirmation || process.argv.includes('--uplift')
 const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
-const release = coffeebarRelease({ uplift, verified, adaptive })
+const release = coffeebarRelease({ confirmation, uplift, verified, adaptive })
 async function setup() {
   process.umask(0o077)
   process.loadEnvFile('.env.local')
   const p = release.create()
   process.env.DECISION_DIR = resolve('.data', release.version.toLowerCase() + '-1772')
   process.env.TA_PROFILE_ENABLED = 'no'
+  process.env.TA_TEST_ENABLED = 'no'
   process.env.TA_PROFILE_RUN = p.run
   const accounts = profileAccounts()
   check(accounts.size > 0 && [...accounts].every((id) => id.startsWith('demo-')), 'TA_ACCOUNT_DENIED')
@@ -31,6 +33,7 @@ async function setup() {
             isCoffeebarExperiment(found.config) &&
             found.end > s.now() &&
             !found.paused &&
+            !!found.config.experiment?.confirmation === confirmation &&
             !!found.config.experiment?.uplift === uplift &&
             !!found.config.experiment?.verification === verified &&
             !!found.config.experiment?.coldStart?.adaptive === adaptive,

@@ -136,6 +136,18 @@ export function fitConversionUplift(p: Policy, rows: Decision[]) {
   }
 }
 
+// The confirmation gate and the live scorer must use exactly the same
+// support rule. A fitted but unusable layer is still a cold start.
+export function layerSupport(p: Policy, candidates: string[], layer?: Stratum) {
+  if (
+    !layer ||
+    layer.samples < p.experiment!.coldStart!.minSamples ||
+    candidates.some((id) => (layer.heads[id]?.samples ?? 0) < p.experiment!.uplift!.minPerAction)
+  )
+    return 'samples'
+  return layer.converted < 5 || layer.samples - layer.converted < 5 ? 'no_conversion' : 'ready'
+}
+
 export function selectConversionUplift(
   binding: string,
   player: string,
@@ -146,22 +158,14 @@ export function selectConversionUplift(
   context: Pick<Evaluation, 'features' | 'excluded' | 'usage'>,
 ): Evaluation {
   const guard = p.experiment!.coldStart!
-  const { minPerAction, minLiftPercent } = p.experiment!.uplift!
+  const { minLiftPercent } = p.experiment!.uplift!
   const stratum = model.conversionUplift?.strata[JSON.stringify(candidates)]
   const { samples, converted } = stratum ?? { samples: 0, converted: 0 }
   const coverage = featureCoverage(p, context.features)
   const x = transform(p, context.features, stratum?.encoding).x
   // Require support in every arm. An unseen route is not evidence that
   // every route is harmful. A single rare event cannot release the model.
-  const reason = !coverage
-    ? 'missing'
-    : !stratum ||
-        samples < guard.minSamples ||
-        candidates.some((id) => (stratum.heads[id]?.samples ?? 0) < minPerAction)
-      ? 'samples'
-      : converted < 5 || samples - converted < 5
-        ? 'no_conversion'
-        : 'ready'
+  const reason = !coverage ? 'missing' : layerSupport(p, candidates, stratum)
   const ready = reason === 'ready'
   const control = ready ? predict(stratum!.heads[none], x) : null
   const scores = candidates.map((action) => {

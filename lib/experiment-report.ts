@@ -8,11 +8,17 @@ import {
   type EventRow,
   type ExperimentArm,
   type Policy,
-  type Receipt,
 } from './domain'
 import { compareMeans, type Stats } from './evaluation-stats'
+import { allocationCheck } from './experiment'
+import {
+  applyConfirmation,
+  confirmCohort,
+  snapshotReport,
+  type ConfirmationReport,
+} from './confirmation-report'
 import { impactCollector, type ExperimentImpact } from './experiment-impact'
-import { gaps, mergeCoverage, validReceipts } from './feedback'
+import { coverageCheck } from './feedback'
 import { readEntries } from './ledger-v295'
 import { costFor, pricing, reportedCosts, settleCosts, wasSent } from './profit'
 import type { Store } from './store'
@@ -56,13 +62,16 @@ type Summary = {
   arms: ArmReport[]
   comparisons: Contrast[]
 }
-type Cohort = Summary & { impact: ExperimentImpact }
+type Cohort = Summary & { impact: ExperimentImpact; confirmation?: ConfirmationReport }
 export type ExperimentReport = Cohort & {
   reconciliation?: ReturnType<typeof reconciliationReport>
   validation?: IncrementValidation
   project?: ReturnType<typeof import('./coffeebar-sync').projectStatus>
   binding: string
-  primary: 'conversion' | 'netCents'
+  // Legacy arms and comparisons retain their original measurement scale.
+  primary: 'conversion' | 'netCents' | 'stratifiedNetCents'
+  comparisonMetric?: 'conversion'
+  outcomesComplete?: boolean
   final: boolean
   mature?: Cohort & { through: number }
 }
@@ -117,27 +126,6 @@ function marketingCost(p: Policy, d: Decision, amount: number, events: EventRow[
       return null
   }
   return settleCosts(p, d, failed ? 0 : amount, actual).costs.totalCents
-}
-
-// Common outcome horizon from first assignment. Neither the action-specific
-// attribution window nor lack of a delivery receipt shortens it for controls.
-function coverageCheck(s: Store, b: Binding) {
-  const broad: Receipt[] = []
-  const targeted = new Map<string, Receipt[]>()
-  for (const receipt of validReceipts(s, b)) {
-    if (!receipt.decisionId) broad.push(receipt)
-    else {
-      const list = targeted.get(receipt.decisionId) ?? []
-      list.push(receipt)
-      targeted.set(receipt.decisionId, list)
-    }
-  }
-  const periods = mergeCoverage(broad)
-  return (d: Decision, end: number) => {
-    const individual = targeted.get(d.id)
-    const span = individual ? mergeCoverage([...broad, ...individual]) : periods
-    return !gaps(d.at, end, span).length
-  }
 }
 
 export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
@@ -225,6 +213,7 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
     binding: b.id,
     primary: p.revenue ? 'netCents' : 'conversion',
     final,
+    ...(reconciliation && { reconciliation }),
     ...all,
     impact: impact.summarize(all, final, reconciliation),
   }
@@ -239,9 +228,20 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
         decisions.filter((d) => d.at <= through),
       )
     report.mature = { ...mature, impact: impact.summarize(mature, false, earlier) }
+    if (p.experiment.confirmation)
+      applyConfirmation(
+        report.mature,
+        confirmCohort(
+          s,
+          b,
+          decisions.filter((d) => d.at <= through),
+          report,
+          report.mature,
+          earlier,
+        ),
+      )
   }
-  if (v && reconciliation) {
-    report.reconciliation = reconciliation
+  if (v && reconciliation && !p.experiment.confirmation) {
     report.validation = validateIncrement(
       report,
       conversionPlan(p.experiment, v.baselinePercent / 100, v.targetPercent / 100),
@@ -257,6 +257,24 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
         report.impact.reasons.push('仅检验转化率差异，收入、成本和增量 ROI 均为描述性估算')
       }
     }
+  }
+  if (p.experiment.confirmation) {
+    const confirmation = confirmCohort(s, b, decisions, report, report, reconciliation)
+    applyConfirmation(report, confirmation)
+    const { status, label, reasons } = confirmation
+    report.validation = {
+      status:
+        status === 'negative' || status === 'positive' || status === 'inconclusive' ? status : 'blocked',
+      label,
+      reasons,
+    }
+    report.outcomesComplete = final
+    report.comparisonMetric = 'conversion'
+    if (p.experiment.confirmation.mode === 'commercial') {
+      report.primary = 'stratifiedNetCents'
+      report.final = final && !!confirmation.statistics
+    } else if (status === 'blocked' || status === 'waiting') report.final = false
+    snapshotReport(s, b, report)
   }
   return report
 }
@@ -296,17 +314,10 @@ function summarize(p: Policy, groups: Record<Arm, ArmReport>, squares: Record<Ar
   }
   const assigned = arms.reduce((n, g) => n + g.assigned, 0)
   const ready = arms.reduce((n, g) => n + g.ready, 0)
-  // Pearson goodness of fit for three fixed groups (df = 2). Diagnostic only,
-  // not another success criterion or an automatic stopping rule.
-  const expected = arms.map((g) => (assigned * p.experiment![g.arm]) / 100)
-  const allocationP = expected.some((n) => n < 5)
-    ? null
-    : Math.exp(-0.5 * arms.reduce((x, g, i) => x + (g.assigned - expected[i]) ** 2 / expected[i], 0))
   return {
     assigned,
     ready,
-    allocationP,
-    allocationWarning: allocationP != null && allocationP < 0.001,
+    ...allocationCheck(p.experiment!, arms),
     arms,
     comparisons: [contrast('ai', 'manual'), contrast('ai', 'holdout'), contrast('manual', 'holdout')],
   }

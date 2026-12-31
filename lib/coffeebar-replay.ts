@@ -64,11 +64,13 @@ export function replay1772(
   followup?: Row[],
   verified = false,
   uplift = false,
+  confirmation = false,
 ) {
+  uplift ||= confirmation
   verified ||= uplift
   const s = new Store('simulation', ':memory:')
   try {
-    const release = coffeebarRelease({ uplift, verified, adaptive })
+    const release = coffeebarRelease({ confirmation, uplift, verified, adaptive })
     const p = release.create()
     p.validHours = followup ? 73 : 1
     s.put('clock', 'time', replayStart)
@@ -173,6 +175,15 @@ export function replay1772(
       missing,
       ...(uplift && { uplift: modes }),
       ...(verified && { impact: r.impact }),
+      ...(r.confirmation && {
+        confirmation: {
+          status: r.confirmation.status,
+          label: r.confirmation.label,
+          reasons: r.confirmation.reasons,
+          plan: r.confirmation.plan,
+          finance: r.confirmation.finance.status,
+        },
+      }),
       ...(adaptive &&
         !uplift &&
         r.arms[0].assigned > 0 && {
@@ -240,7 +251,9 @@ export async function referenceReplay1772(
   includeFollowup = false,
   verified = false,
   uplift = false,
+  confirmation = false,
 ) {
+  uplift ||= confirmation
   verified ||= uplift
   const target = taTarget()
   check(
@@ -254,7 +267,7 @@ export async function referenceReplay1772(
     Array.from({ length: n }, () => ({ features, hit })),
   )
   const replay = verified
-    ? { ...replay1772(rows, true, undefined, true, uplift), previous: undefined }
+    ? { ...replay1772(rows, true, undefined, true, uplift, confirmation), previous: undefined }
     : pairedReplay1772(rows, adaptive, includeFollowup ? await read1772Followup(call) : undefined)
   // The warehouse provides cell counts, never historical arm assignments.
   // A synthetic allocation of outcomes must not be reported as group conversions.
@@ -270,7 +283,9 @@ export async function demoReplay1772(
   adaptive = true,
   verified = false,
   uplift = false,
+  confirmation = false,
 ) {
+  uplift ||= confirmation
   verified ||= uplift
   const target = taTarget()
   check(
@@ -293,7 +308,7 @@ export async function demoReplay1772(
     return { features: features.get(id)!.values, hit: hit.first !== null }
   })
   const replay = verified
-    ? replay1772(rows, true, undefined, true, uplift)
+    ? replay1772(rows, true, undefined, true, uplift, confirmation)
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
   const results = await paymentReader(call)(

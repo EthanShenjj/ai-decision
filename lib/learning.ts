@@ -256,6 +256,10 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
       histories.delete(p.id)
       continue
     }
+    if (p.experiment?.confirmation && p.experiment.confirmation.mode !== 'pilot') {
+      histories.delete(p.id)
+      continue
+    }
     let history = histories.get(p.id) ?? []
     if (history.length && !compatible(history.at(-1)!.b.config, p)) history = []
     // Reliability, pay correction and hourly protection also read failed or

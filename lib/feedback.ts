@@ -6,6 +6,7 @@ import {
   attributionEnd,
   attributionStart,
   type WindowDecision,
+  type Decision,
   isEffective,
   failedExecution,
   player,
@@ -85,6 +86,27 @@ export function mergeCoverage(receipts: Receipt[]) {
   }
   return periods
 }
+// Common outcome horizon from first assignment. Neither the action-specific
+// attribution window nor lack of a delivery receipt shortens it for controls.
+export function coverageCheck(s: Store, b: Binding) {
+  const broad: Receipt[] = []
+  const targeted = new Map<string, Receipt[]>()
+  for (const receipt of validReceipts(s, b)) {
+    if (!receipt.decisionId) broad.push(receipt)
+    else {
+      const list = targeted.get(receipt.decisionId) ?? []
+      list.push(receipt)
+      targeted.set(receipt.decisionId, list)
+    }
+  }
+  const periods = mergeCoverage(broad)
+  return (d: Decision, end: number) => {
+    const individual = targeted.get(d.id)
+    const span = individual ? mergeCoverage([...broad, ...individual]) : periods
+    return !gaps(d.at, end, span).length
+  }
+}
+
 export function coverage(s: Store, b: Binding, decisionId?: string) {
   return mergeCoverage(validReceipts(s, b).filter((r) => !r.decisionId || r.decisionId === decisionId))
 }

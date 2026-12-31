@@ -1,6 +1,12 @@
 import { check, dateKey, day, DomainError, hour, type Binding } from './domain'
 import { hermesReader, type HermesResult } from './hermes-reader'
-import { flowMap, reconcile, recordHermesError, type NodeObservation } from './hermes-reconciliation'
+import {
+  flowMap,
+  reconcile,
+  reconciliationReport,
+  recordHermesError,
+  type NodeObservation,
+} from './hermes-reconciliation'
 import type { Store } from './store'
 import type { Command } from './ta'
 
@@ -32,6 +38,7 @@ export async function syncHermes(s: Store, b: Binding, call: Command, read = her
         check(
           report.emailNodes &&
             report.emailNodes.length === Object.keys(map.nodes).length &&
+            new Set(report.emailNodes).size === report.emailNodes.length &&
             report.emailNodes.every((id) => Object.hasOwn(map.nodes, id)),
           'HERMES_NODE_COVERAGE',
         )
@@ -61,6 +68,14 @@ export async function syncHermes(s: Store, b: Binding, call: Command, read = her
       const result = reconcile(s, current, rows, Math.min(last, now - hour / 4))
       for (const date of closed) s.put('clock', date, now, ns)
       recordHermesError(s, b, '')
+      if (current.config.experiment?.confirmation) {
+        // A successful daily poll is not an acknowledgement of individual
+        // messages. Surface discrepancies even when every CLI page succeeded.
+        const r = reconciliationReport(s, current, s.all('decision', current.id))
+        if (r.error) return { error: r.error }
+        if (r.missing) return { error: 'HERMES_OVERDUE' }
+        if (r.issues.length) return { error: 'HERMES_RECONCILIATION_FAILED' }
+      }
       return result
     })
   } catch (e) {

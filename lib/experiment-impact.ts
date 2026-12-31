@@ -16,14 +16,14 @@ export type ExperimentImpact = {
   status: 'pending' | 'blocked' | 'provisional' | 'validated'
   label: string
   reasons: string[]
-  revenueSource: 'payments' | 'events' | 'orders'
+  revenueSource: 'payments' | 'events' | 'orders' | 'finance'
 }
 
 type Cohort = Pick<ExperimentReport, 'arms' | 'comparisons' | 'allocationWarning' | 'ready' | 'assigned'>
 
 // A sent receipt followed by a failure is still one billable send. An
 // accepted decision or a Hermes attempt alone does not establish a send.
-function sendCost(d: Decision, price: number) {
+export function sendCost(d: Decision, price: number) {
   if (d.hermes?.sent || d.delivery === 'sent' || d.delivery === 'delivered' || wasSent(d)) return price
   if (d.eval.action === 'no_action' || d.eval.blocked || d.write === 'rejected' || failedExecution(d))
     return 0

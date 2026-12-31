@@ -3,6 +3,7 @@ import { experimentArms, type Experiment, type Policy } from '@/lib/domain'
 import { isLearningMode } from '@/lib/paths'
 import { adaptiveDefaults, coldDefaults } from '@/lib/coffeebar-v310'
 import { conversionPlan } from '@/lib/increment-validation'
+import { ConfirmationEditor, confirmationIssue } from './confirmation'
 import { count } from './ui'
 
 const verificationDefaults = { baselinePercent: 0.5, targetPercent: 0.6, graceMinutes: 30 }
@@ -18,6 +19,7 @@ export function ExperimentPlan({ config }: { config: Experiment }) {
   if (!v || !plan) return null
   return (
     <p>
+      {config.confirmation && '仅 AI 对人工的转化规划 · '}
       人工基线 {v.baselinePercent}% → AI 目标 {v.targetPercent}%，预计三组共需 {count(plan.total)} 人。
       AI 组至少 {count(plan.ai)} 人，人工策略组至少 {count(plan.comparison)} 人。 回执宽限期{' '}
       {v.graceMinutes} 分钟。
@@ -96,6 +98,7 @@ export function experimentIssue(p: Policy) {
     )
       return '冷启动样本门槛须为 1 至 100000 的整数，探索比例须为 0 至 50 的整数。'
   }
+  return confirmationIssue(p)
 }
 
 export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) => void }) {
@@ -162,7 +165,7 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
                           explorePercent: e.coldStart?.explorePercent || adaptiveDefaults.explorePercent,
                         },
                       }
-                    : { ...e, uplift: undefined },
+                    : { ...e, uplift: undefined, confirmation: undefined },
                 )
               }
             />
@@ -254,9 +257,12 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
               </div>
             </>
           )}
+          {e.uplift && <ConfirmationEditor p={p} set={set} />}
           {(!p.revenue || e.economics) && (
             <>
-              <strong>增量 ROI 成本（选填）</strong>
+              <strong>
+                增量 ROI 成本{e.confirmation?.mode === 'commercial' ? '（必填）' : '（选填）'}
+              </strong>
               <div className="fields">
                 {(
                   [
@@ -271,7 +277,7 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
                       min={0}
                       max={1_000_000_000}
                       step={1}
-                      placeholder={key === 'sendCostCents' ? '未知' : '默认 0'}
+                      placeholder={key === 'sendCostCents' || e.confirmation ? '未知' : '默认 0'}
                       value={e.economics?.[key] ?? ''}
                       onChange={(event) => {
                         const economics = { ...e.economics }
@@ -284,8 +290,9 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
                 ))}
               </div>
               <small>
-                两组按实际发送次数计费。免费发送请填 0，留空表示未知。AI 额外成本按 AI
-                组入组人数计费，默认 0。 仅在收入和成本可核实且增量成本为正时计算增量 ROI。
+                按实际发送次数计费。免费发送请填 0，留空表示未知。AI 额外成本按 AI 组入组人数计费，
+                {e.confirmation ? '留空表示未知' : '默认 0'}。
+                仅在收入和成本可核实且增量成本为正时计算增量 ROI。
               </small>
             </>
           )}

@@ -28,11 +28,31 @@ const receipt = z.strictObject({
   delivery: z.enum(['sent', 'delivered', 'failed', 'blocked']),
   occurred_at: timestamp,
 })
+// A provider export may span many POSTs. Its final page attests the
+// cumulative count of distinct receipt IDs (not users or message IDs).
+const manifest = z.strictObject({
+  run_id: key,
+  flow_uuid: player,
+  node_ids: z.array(player).min(1).max(5000),
+  complete_from: timestamp,
+  receipt_count: z.number().int().nonnegative(),
+  final_page: z.literal(true),
+})
+type Manifest = z.infer<typeof manifest>
+type Coverage = {
+  from: number
+  through: number
+  sourceCount: number
+  receiptCount: number
+  nodes: number
+  checksum: string
+}
 const batch = z
   .strictObject({
     receipts: z.array(receipt).max(5000),
     // Only the complete channel stream (including unplanned sends) can certify silence.
     complete_through: timestamp.optional(),
+    manifest: manifest.optional(),
   })
   .refine((x) => x.receipts.length || x.complete_through !== undefined)
 type Event = z.infer<typeof receipt>
@@ -54,6 +74,11 @@ const scope = (b: Binding) => 'hermes:' + b.id
 const issues = (b: Binding) => 'hermes-issues:' + b.id
 const mapping = z.record(key, z.strictObject({ flowUuid: player, nodes: z.record(player, key) }))
 export type FlowMap = z.infer<typeof mapping>[string]
+
+export function feedbackConfigured() {
+  const { FEEDBACK_TOKEN: token, ADMIN_TOKEN, HERMES_TOKEN } = process.env
+  return !!token?.trim() && token !== ADMIN_TOKEN && token !== HERMES_TOKEN
+}
 
 // A version must belong to exactly one round. A node ID names a sending
 // node, never the webhook which wrote the decision. Pin at first use.
@@ -104,16 +129,46 @@ export function importHermes(s: Store, b: Binding, input: unknown) {
     body.complete_through === undefined || body.complete_through <= s.now(),
     'HERMES_COVERAGE_INVALID',
   )
-  return reconcile(s, b, body.receipts, body.complete_through)
+  const strict = b.config.experiment?.confirmation && s.env === 'test'
+  if (strict && body.complete_through !== undefined) check(body.manifest, 'HERMES_MANIFEST_REQUIRED')
+  if (body.manifest) {
+    check(strict && body.complete_through !== undefined, 'HERMES_MANIFEST_UNEXPECTED')
+    const m = body.manifest
+    const map = flowMap(s, b)
+    check(
+      m.run_id === b.config.run &&
+        m.flow_uuid === map.flowUuid &&
+        m.complete_from <= b.start &&
+        b.start <= body.complete_through &&
+        m.node_ids.length === Object.keys(map.nodes).length &&
+        new Set(m.node_ids).size === m.node_ids.length &&
+        m.node_ids.every((id) => Object.hasOwn(map.nodes, id)),
+      'HERMES_MANIFEST_INVALID',
+    )
+  }
+  return applyReceipts(s, b, body.receipts, body.complete_through, body.manifest)
 }
 
 // Callers hold a transaction. A node report only supplies an observation
 // day. Never synthesize a provider message ID or an execution timestamp.
-export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[], through?: number) {
+export function reconcile(s: Store, b: Binding, rows: NodeObservation[], through?: number) {
+  return applyReceipts(s, b, rows, b.config.experiment?.confirmation ? undefined : through)
+}
+
+function applyReceipts(
+  s: Store,
+  b: Binding,
+  rows: (Event | NodeObservation)[],
+  through?: number,
+  proof?: Manifest,
+) {
   check(b.config.experiment?.verification, 'HERMES_VERIFICATION_DISABLED')
   const map = s.env === 'test' ? flowMap(s, b) : undefined
   const now = s.now(),
     ns = scope(b)
+  const messageLevel = !!b.config.experiment.confirmation
+  const previous = s.get('clock', 'coverage', ns) ?? 0
+  let late = false
   let accepted = 0,
     duplicate = 0,
     anomalies = 0,
@@ -147,6 +202,12 @@ export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[
       continue
     }
     s.put('meta', ref, hash, ns)
+    if (messageLevel && event && s.env === 'test') {
+      // The immutable digest above identifies the original receipt. Keep
+      // event time alongside it to recheck a seal after delayed backfills.
+      s.put('meta', ref, JSON.stringify({ at: event.occurred_at, hash }), ns + ':stream')
+      if (event.occurred_at <= previous) late = true
+    }
     if (event && d) s.put('meta', ref, d.player, ns + ':owner')
     if (!d) {
       issue('unmatched', undefined, ref)
@@ -208,6 +269,12 @@ export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[
       d.hermesAttempt = { flow: r.flow_uuid, node: r.node_id, day: r.day }
       s.put('decision', d.player, d, b.id)
     }
+    // Daily unique-account reports may reveal an unauthorized send, but
+    // cannot attest delivery, determine billing, or clear a missing message.
+    if (messageLevel && 'day' in r) {
+      if (r.delivery === 'sent') s.put('meta', d.id, r.day, ns + ':daily-sent')
+      continue
+    }
     if (r.delivery === 'attempted') continue
     const prior = d.delivery
     if (prior && prior !== 'sent' && r.delivery !== 'sent' && r.delivery !== prior) {
@@ -262,8 +329,50 @@ export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[
     s.log('Hermes 对账异常 ' + anomalies + ' 条，已暂停新入组', b.id)
   }
   let coverageAdvanced = false
+  let coverageError = ''
+  if (proof && through !== undefined) {
+    // Keep the highest claimed cutoff even after a count mismatch revoked
+    // coverage. Retrying yesterday's valid export must not clear today's gap.
+    const high = s.get('clock', 'claimed', ns) ?? previous
+    if (through < high) through = undefined
+    else s.put('clock', 'claimed', through, ns)
+  }
+  if (proof && through !== undefined && through >= previous) {
+    const end = through
+    const events = s
+      .all('meta', ns + ':stream')
+      .map((v): { at: number; hash: string } => JSON.parse(v))
+      .filter((row) => row.at >= proof.complete_from && row.at <= end)
+    const sealed: Coverage = {
+      from: proof.complete_from,
+      through,
+      receiptCount: events.length,
+      sourceCount: proof.receipt_count,
+      nodes: proof.node_ids.length,
+      checksum: digest([
+        { ...proof, node_ids: [...proof.node_ids].sort() },
+        through,
+        events.map((r) => r.hash).sort(),
+      ]),
+    }
+    s.put('meta', sealed.checksum, JSON.stringify(sealed), ns + ':manifests')
+    s.put('meta', 'manifest', JSON.stringify(sealed), ns)
+    if (sealed.receiptCount !== sealed.sourceCount) coverageError = 'HERMES_COUNT_MISMATCH'
+    else late = false
+  }
+  if (messageLevel && s.env === 'test') {
+    if (late && !coverageError) coverageError = 'HERMES_RESEAL_REQUIRED'
+    if (coverageError || (proof && through !== undefined && through >= previous))
+      s.put('meta', 'coverage-error', coverageError, ns)
+    if (coverageError) {
+      // Commit the underlying evidence even on a bad seal. A rejected
+      // manifest must not hide a holdout violation or leave a stale win.
+      s.put('clock', 'coverage', 0, ns)
+      s.log('Hermes 全量回执待复核 · ' + coverageError, b.id)
+      through = undefined
+    }
+  }
   if (through !== undefined) {
-    const previous = s.get('clock', 'coverage', ns) ?? 0
     coverageAdvanced = !!b.config.experiment?.uplift && through > previous
     s.put('clock', 'coverage', Math.max(through, previous), ns)
     for (const d of s.all('decision', b.id)) {
@@ -279,10 +388,18 @@ export function reconcile(s: Store, b: Binding, rows: (Event | NodeObservation)[
       }
     }
   }
-  s.put('clock', 'sync', now, ns)
+  const poll = messageLevel && !proof && through === undefined && !rows.some((r) => 'occurred_at' in r)
+  s.put('clock', poll ? 'poll' : 'sync', now, ns)
   if (accepted) s.log('Hermes 执行反馈 · 新增 ' + accepted + ' 条', b.id)
-  const settled = accepted || anomalies || silence || coverageAdvanced ? settle(s) : 0
-  return { accepted, duplicate, anomalies, settled, paused: b.paused }
+  const settled = accepted || anomalies || silence || coverageAdvanced || coverageError ? settle(s) : 0
+  return {
+    accepted,
+    duplicate,
+    anomalies,
+    settled,
+    paused: b.paused,
+    ...(coverageError && { coverageError }),
+  }
 }
 
 export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
@@ -290,7 +407,11 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
   const now = s.now(),
     ns = scope(b)
   const list: Issue[] = s.all('meta', issues(b)).map((v) => JSON.parse(v))
+  const messageLevel = !!b.config.experiment?.confirmation
+  const seal = s.get('meta', 'manifest', ns)
   const r = {
+    messageLevel,
+    manifest: seal ? (JSON.parse(seal) as Coverage) : undefined,
     expected: 0,
     confirmed: 0,
     sent: 0,
@@ -309,7 +430,8 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
     passed: false,
     paused: b.paused,
     lastSync: s.get('clock', 'sync', ns),
-    error: s.get('meta', 'error', ns) || undefined,
+    lastPoll: s.get('clock', 'poll', ns),
+    error: s.get('meta', 'coverage-error', ns) || s.get('meta', 'error', ns) || undefined,
     issues: list,
     coveredThrough: s.get('clock', 'coverage', ns),
     requiredThrough: undefined as number | undefined,
@@ -330,6 +452,7 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
     if (d.hermesAttempt && !d.hermes) r.unconfirmed++
     if (
       d.hermes &&
+      (!messageLevel || !!d.hermes.message) &&
       (d.delivery === 'sent' ||
         d.delivery === 'delivered' ||
         d.delivery === 'failed' ||
@@ -337,6 +460,16 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
     ) {
       r[d.delivery]++
       r.confirmed++
+      if (
+        messageLevel &&
+        (r.coveredThrough ?? 0) >= d.at + b.config.hours * hour &&
+        (d.delivery === 'failed' || d.delivery === 'blocked') &&
+        !d.hermes.sent &&
+        s.get('meta', d.id, ns + ':daily-sent')
+      ) {
+        r.conflicts++
+        list.push({ decisionId: d.id, code: 'mismatch', at: d.at })
+      }
     } else if (now < d.at + grace) r.pending++
     else {
       r.missing++
@@ -350,6 +483,11 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
     !list.length &&
     !r.pending &&
     !r.error &&
+    (!messageLevel ||
+      s.env === 'simulation' ||
+      (!!r.manifest &&
+        r.manifest.receiptCount === r.manifest.sourceCount &&
+        r.manifest.through >= required)) &&
     (r.coveredThrough ?? 0) >= required
   return r
 }

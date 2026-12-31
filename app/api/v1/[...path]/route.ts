@@ -6,11 +6,14 @@ import { Store, uid } from '@/lib/store'
 import { configure, updateKey, testConnection, decideLLM } from '@/lib/llm'
 import { decisionModel } from '@/lib/login-model'
 import { routeExperiment } from '@/lib/experiment'
+import { loadSnapshot } from '@/lib/confirmation-report'
 import { buildExperimentReport } from '@/lib/experiment-report'
+import { confirmationDemo } from '@/lib/confirmation-demo'
 import { demoExperiment } from '@/lib/experiment-demo'
 import { ingest, settle } from '@/lib/feedback'
 import { importExecutions } from '@/lib/execution'
-import { importHermes } from '@/lib/hermes-reconciliation'
+import { importFinance } from '@/lib/experiment-finance'
+import { feedbackConfigured, importHermes } from '@/lib/hermes-reconciliation'
 import { importReconciliations } from '@/lib/reconciliation-v295'
 import { stopAdaptation } from '@/lib/monitoring'
 import { previewWarmStart } from '@/lib/warm-start'
@@ -50,6 +53,8 @@ async function handle(req: Request, ctx: Context) {
     const post = req.method === 'POST'
     const isHook = op === 'webhooks' && id === 'hermes' && !!sub && path.length === 3
     const isReceipt = post && op === 'experiments' && !!id && sub === 'hermes' && path.length === 3
+    const finance = post && op === 'experiments' && !!id && sub === 'finance' && path.length === 3
+    check(!finance || (env === 'test' && !hosted), 'FINANCE_TEST_ONLY', '', 403)
     const reconcile = post && op === 'reconciliations' && path.length === 1
     check(!reconcile || !hosted, 'LOCAL_ONLY', '', 403)
     const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get('host') ?? '')
@@ -64,6 +69,7 @@ async function handle(req: Request, ctx: Context) {
       const secret = isHook
         ? process.env.HERMES_TOKEN
         : isReceipt ||
+            finance ||
             reconcile ||
             (post && (op === 'feedback' || op === 'executions') && path.length === 1)
           ? process.env.FEEDBACK_TOKEN
@@ -102,6 +108,12 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'preflight' && path.length === 1)
         return Response.json(await webhook(s, player.parse(x.binding_id), x.rows, true))
       const selected = () => binding(s, player.parse(x.binding_id))
+      if (env === 'test' && (finance || isReceipt) && binding(s, id).config.experiment?.confirmation)
+        check(feedbackConfigured(), 'FEEDBACK_TOKEN_REQUIRED', '', 403)
+      if (finance) {
+        const receipt = s.tx(() => importFinance(s, binding(s, id), x))
+        return Response.json(receipt, { status: receipt.status === 'blocked' ? 409 : 200 })
+      }
       if (isReceipt) return Response.json(s.tx(() => importHermes(s, binding(s, id), x)))
       if (post && op === 'experiments' && id === '1772' && sub === 'history' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
@@ -111,18 +123,19 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const uplift = z.boolean().default(false).parse(x.uplift)
+        const confirmation = z.boolean().default(false).parse(x.confirmation)
+        const uplift = z.boolean().default(false).parse(x.uplift) || confirmation
         const verified = z.boolean().default(false).parse(x.verified) || uplift
         const { demoReplay1772, referenceReplay1772 } = await import('@/lib/coffeebar-replay')
         return Response.json(
           source === 'reference'
-            ? await referenceReplay1772(undefined, true, true, verified, uplift)
-            : await demoReplay1772(undefined, true, verified, uplift),
+            ? await referenceReplay1772(undefined, true, true, verified, uplift, confirmation)
+            : await demoReplay1772(undefined, true, verified, uplift, confirmation),
         )
       }
       if (post && op === 'experiments' && id && sub === 'sync' && path.length === 3) {
         check(env === 'test' && isCoffeebarExperiment(binding(s, id).config), 'EXPERIMENT_PROFILE')
-        return Response.json(await syncCoffeebar(s))
+        return Response.json(await syncCoffeebar(s, undefined, id))
       }
       if (post && op === 'llm') {
         if (id === 'test' && path.length === 2) return Response.json(await testConnection(s, x))
@@ -196,6 +209,7 @@ async function handle(req: Request, ctx: Context) {
           const bid = q.get('binding_id') || undefined
           if (op === 'experiments' && id && sub === 'report' && path.length === 3) {
             const b = binding(s, id)
+            if (q.has('snapshot')) return loadSnapshot(s, b, player.parse(q.get('snapshot')))
             return { ...buildExperimentReport(s, b), project: projectStatus(s, b) }
           }
           if (op === 'state' && path.length === 1) {
@@ -240,6 +254,8 @@ async function handle(req: Request, ctx: Context) {
             }
           }
         } else {
+          if (op === 'experiments' && id === 'demo' && path.length === 2 && x.confirmation === true)
+            return { binding: confirmationDemo(s) }
           if (op === 'experiments' && id === 'demo' && path.length === 2)
             return { binding: demoExperiment(s) }
           if (op === 'policies' && (path.length === 1 || path.length === 3)) {
