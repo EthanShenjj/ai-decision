@@ -21,6 +21,7 @@ import {
 } from './domain'
 import { rebuildCorrection } from './pay-correction'
 import { fitModel, type Observation } from './engine'
+import { refreshValueModel } from './value-learning'
 import { fitConversionUplift } from './conversion-uplift'
 import { executionCounts, reliability } from './reliability'
 import { compatible, compatibleHistory, skipTraining, trainable } from './history'
@@ -258,6 +259,11 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
     }
     if (p.experiment?.confirmation && p.experiment.confirmation.mode !== 'pilot') {
       histories.delete(p.id)
+      continue
+    }
+    if (p.experiment?.adaptiveLearning) {
+      histories.delete(p.id)
+      if (!changed || changed === b.id) refreshValueModel(s, b, rows)
       continue
     }
     let history = histories.get(p.id) ?? []

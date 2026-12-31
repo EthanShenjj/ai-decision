@@ -1,5 +1,5 @@
 import { setTimeout as wait } from 'node:timers/promises'
-import { DomainError, hour } from './domain'
+import { DomainError, hour, type Binding } from './domain'
 import type { Store } from './store'
 
 type Beat = {
@@ -59,4 +59,21 @@ export async function trackFeedback<T>(s: Store, key: string, fallback: string, 
       throw new DomainError(error)
     }
   }
+}
+
+export function firstAssignment(s: Store, b: Binding) {
+  return s.db
+    .prepare(
+      "SELECT json_extract(data, '$.at') AS at FROM decision WHERE scope=? AND json_extract(data,'$.eval.arm') IS NOT NULL ORDER BY rowid LIMIT 1",
+    )
+    .get(b.id)
+}
+export function feedbackTasks(s: Store, b: Binding) {
+  const first = firstAssignment(s, b)
+  const tasks = [
+    feedbackHealth(s, 'logins', b.start),
+    feedbackHealth(s, 'payments', b.start),
+    feedbackHealth(s, 'hermes', first ? Number(first.at) : undefined, 'hermes:' + b.id),
+  ]
+  return b.end > s.now() && !b.paused ? [...tasks, feedbackHealth(s, 'profiles', b.start)] : tasks
 }

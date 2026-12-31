@@ -9,6 +9,7 @@ import {
   type ExperimentArm,
   type Policy,
 } from './domain'
+import { learningReport, type LearningReport } from './value-learning'
 import { compareMeans, type Stats } from './evaluation-stats'
 import { allocationCheck } from './experiment'
 import {
@@ -72,6 +73,7 @@ export type ExperimentReport = Cohort & {
   primary: 'conversion' | 'netCents' | 'stratifiedNetCents'
   comparisonMetric?: 'conversion'
   outcomesComplete?: boolean
+  adaptiveLearning?: LearningReport
   final: boolean
   mature?: Cohort & { through: number }
 }
@@ -274,6 +276,7 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
       report.primary = 'stratifiedNetCents'
       report.final = final && !!confirmation.statistics
     } else if (status === 'blocked' || status === 'waiting') report.final = false
+    if (p.experiment.adaptiveLearning) report.adaptiveLearning = learningReport(s, b, decisions)
     snapshotReport(s, b, report)
   }
   return report

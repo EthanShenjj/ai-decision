@@ -33,6 +33,7 @@ import { assignProbe } from './monitoring'
 import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
+import { hasPrices } from './value-routing'
 import { lockPlan, checkExperimentConflict } from './confirmation'
 import { routeExperiment, suppressRevoked } from './experiment'
 import { connection, decideLLM } from './llm'
@@ -586,8 +587,11 @@ async function write(s: Store, b: Binding, d: Decision): Promise<WriteResult> {
 export async function webhook(s: Store, id: string, data: unknown, preview = false) {
   const p = binding(s, id).config
   check(!p.audienceSync, 'TA_BATCH_ONLY')
-  if (!preview && s.env === 'test' && p.experiment?.confirmation)
+  if (!preview && s.env === 'test' && p.experiment?.confirmation) {
     check(feedbackConfigured(), 'FEEDBACK_TOKEN_REQUIRED')
+    if (p.experiment.adaptiveLearning?.objective === 'incremental_net_value')
+      check(hasPrices(p), 'LEARNING_PRICE_REQUIRED')
+  }
   if (!preview && s.env === 'test' && isCoffeebarExperiment(p))
     check(profileReceiverReady(p), 'TA_PROFILE_INACTIVE')
   if (!preview && s.env === 'test' && p.experiment?.verification) s.tx(() => flowMap(s, binding(s, id)))

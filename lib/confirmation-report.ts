@@ -11,7 +11,7 @@ import { assignmentIssues } from './confirmation'
 import { armNames } from './confirmation-plan'
 import { conversionPlan, reconciliationState } from './increment-validation'
 import { isCoffeebarExperiment } from './coffeebar-v310'
-import { feedbackTasks } from './coffeebar-sync'
+import { feedbackTasks } from './feedback-monitor'
 import { sendCost } from './experiment-impact'
 
 type Arm = ExperimentArm
@@ -302,6 +302,7 @@ export function snapshotReport(s: Store, b: Binding, r: ExperimentReport) {
     review.statistics,
     r.reconciliation?.confirmed,
     r.reconciliation?.manifest?.checksum,
+    ...(r.adaptiveLearning ? [r.adaptiveLearning] : []),
     review.status,
     review.reasons,
   ])

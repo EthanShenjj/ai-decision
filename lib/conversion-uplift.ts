@@ -28,7 +28,7 @@ const none = 'no_action'
 
 // Two draws independent of outer enrollment, policy scores and callback order.
 // The assigned probability includes both ways of selecting the same action.
-function assign(
+export function assignUplift(
   binding: string,
   player: string,
   candidates: string[],
@@ -62,7 +62,7 @@ export function validConversionProbe(d: Decision) {
   )
     return false
   if (e.action === none ? d.hermes || d.delivery : !d.requiresExecution) return false
-  const pick = assign(d.binding, d.player, ids, u.probeRate, u.recommended)
+  const pick = assignUplift(d.binding, d.player, ids, u.probeRate, u.recommended)
   return (
     pick.probe && pick.action === e.action && u.action === e.action && u.probability === pick.probability
   )
@@ -182,7 +182,13 @@ export function selectConversionUplift(
     .sort((a, b) => b.lift! - a.lift!)[0]
   const recommended = ready ? (best?.action ?? none) : baseline
   const probeRate = coverage ? guard.explorePercent / 100 : 0
-  const { probe, action, probability } = assign(binding, player, candidates, probeRate, recommended)
+  const { probe, action, probability } = assignUplift(
+    binding,
+    player,
+    candidates,
+    probeRate,
+    recommended,
+  )
   return {
     ...context,
     arm: 'ai',

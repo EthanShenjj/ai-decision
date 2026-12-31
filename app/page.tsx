@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { confirmationCoffeebarExperiment } from '@/lib/coffeebar-v310'
+import { learningCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -171,11 +171,13 @@ export default function Home() {
         NO_COMPATIBLE_HISTORY: '没有可调整的兼容历史，发布后将自动从空模型开始',
         SHARED_LEARNING: '1772 专用共享模型沿用累计学习，暂不支持衰减、重置或监测',
         EXPERIMENT_OVERLAP: '用户已参加候选轮或仍处于其他实验观察期',
+        LEARNING_PAUSED: '学习数据待复核，已暂停新用户入组，请查看对账及反馈任务',
         CONFIRMATION_CANDIDATE: '正式确认需指定同一策略已结束、对账通过且具备有效模型的探索轮绑定 ID',
         CONFIRMATION_TRAFFIC: '计划入组期不足以收齐样本',
         CONFIRMATION_PLAN: '请核对统计计划和分组比例',
         EXPERIMENT_PROFILE: '请从自动实验打开 1772 召回模板，保留原有登录目标、特征及冷启动保护',
         TA_PROFILE_INACTIVE: '请核对 1772 独立入口的启用开关和轮次 ID',
+        LEARNING_PRICE_REQUIRED: '净收益学习需先确认发送和 AI 单价，免费请填 0',
         FEEDBACK_TOKEN_REQUIRED: '请先为回执和账单入口配置独立的 FEEDBACK_TOKEN，当前仅允许预检',
         TA_PROFILE_ACCOUNTS: '请配置 1772 专用回写白名单',
         LOGIN_FEEDBACK_MANAGED: '本实验由 1772 登录反馈自动结算，请在自动实验中同步',
@@ -442,11 +444,9 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = confirmationCoffeebarExperiment()
+                    config = learningCoffeebarExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = confirmationCoffeebarExperiment(
-                      'CB0682_V35_R' + String(++i).padStart(2, '0'),
-                    )
+                    config = learningCoffeebarExperiment('CB0682_V36_R' + String(++i).padStart(2, '0'))
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}
@@ -454,10 +454,10 @@ export default function Home() {
                   create('experiment')
                   go(1)
                 }}
-                demoExperiment={async (confirmation = false) => {
+                demoExperiment={async (confirmation = false, learning = false) => {
                   const demo = await post<{ binding: string }>(
                     'experiments/demo',
-                    { confirmation },
+                    { confirmation, learning },
                     '',
                     false,
                   )

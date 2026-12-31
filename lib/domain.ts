@@ -211,6 +211,11 @@ const confirmationSchema = z.strictObject({
 export type Confirmation = z.infer<typeof confirmationSchema>
 const experimentSchema = z.strictObject({
   confirmation: confirmationSchema.optional(),
+  adaptiveLearning: z
+    .strictObject({
+      objective: z.enum(['conversion', 'incremental_net_value']),
+    })
+    .optional(),
   ai: share,
   manual: share,
   holdout: share,
@@ -322,6 +327,17 @@ export const schema = z
       if (p.experiment.coldStart && p.revenue) error('experiment', '三组实验的冷启动保护仅支持转化目标')
       const verification = p.experiment.verification
       const confirm = p.experiment.confirmation
+      const learning = p.experiment.adaptiveLearning
+      if (learning) {
+        if (!confirm || !p.experiment.coldStart?.adaptive || !p.experiment.uplift)
+          error('experiment', 'V3.6 需同时开启三组确认、增量建模与自适应冷启动')
+        if (
+          confirm &&
+          confirm.mode !== 'pilot' &&
+          (learning.objective === 'incremental_net_value') !== (confirm.mode === 'commercial')
+        )
+          error('experiment', '确认轮的优化目标须与验证指标一致')
+      }
       if (confirm) {
         if (
           !verification ||
@@ -786,6 +802,7 @@ export type PayCorrection = {
   adjustment?: PayAdjustment
 }
 export type Model = {
+  valueModel?: import('./value-model').ValueModel
   conversionUplift?: import('./conversion-uplift').ConversionUpliftModel
   // Only trainable AI rows from this binding, excluding all borrowed data.
   coldStart?: {
@@ -1007,6 +1024,7 @@ export type ActionGuardLog = {
   targetRate: number
 }
 export type Evaluation = {
+  adaptiveLearning?: import('./value-routing').LearningAudit
   conversionUplift?: import('./conversion-uplift').ConversionUpliftDecision
   assignment?: { stratum: string; baseline: string; planVersion: string }
   arm?: ExperimentArm

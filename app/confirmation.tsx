@@ -1,3 +1,4 @@
+import { SmartPlanning } from './smart-planning'
 import { useState } from 'react'
 import {
   experimentArms as labels,
@@ -46,7 +47,15 @@ export function confirmationIssue(p: Policy) {
 export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experiment) => void }) {
   const e = p.experiment!,
     c = e.confirmation
-  const update = (patch: Partial<Confirmation>) => set({ ...e, confirmation: { ...c!, ...patch } })
+  const update = (patch: Partial<Confirmation>) =>
+    set({
+      ...e,
+      confirmation: { ...c!, ...patch },
+      adaptiveLearning:
+        e.adaptiveLearning && patch.mode && patch.mode !== 'pilot'
+          ? { objective: patch.mode === 'commercial' ? 'incremental_net_value' : 'conversion' }
+          : e.adaptiveLearning,
+    })
   const plan = c && planConfirmation(e)
   return (
     <>
@@ -57,6 +66,7 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
           onChange={(ev) =>
             set({
               ...e,
+              adaptiveLearning: undefined,
               confirmation: ev.target.checked
                 ? {
                     mode: 'pilot',
@@ -71,6 +81,59 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
       </label>
       {c && (
         <>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={!!e.adaptiveLearning}
+              onChange={(ev) =>
+                set({
+                  ...e,
+                  coldStart: { ...e.coldStart!, adaptive: true },
+                  adaptiveLearning: ev.target.checked
+                    ? { objective: c.mode === 'conversion' ? 'conversion' : 'incremental_net_value' }
+                    : undefined,
+                })
+              }
+            />
+            V3.6 自适应冷启动与持续学习
+          </label>
+          {e.adaptiveLearning && (
+            <>
+              {c.mode === 'pilot' ? (
+                <Select
+                  label="学习目标"
+                  value={e.adaptiveLearning.objective}
+                  options={{ incremental_net_value: '增量净收益', conversion: '转化率增量' }}
+                  onChange={(objective) =>
+                    set({
+                      ...e,
+                      adaptiveLearning: {
+                        objective: objective as 'incremental_net_value' | 'conversion',
+                      },
+                    })
+                  }
+                />
+              ) : (
+                <small>
+                  本轮冻结{c.mode === 'commercial' ? '增量净收益' : '转化率增量'}
+                  候选模型，须填写已通过独立验证的来源绑定。
+                </small>
+              )}
+              <small>
+                {c.mode === 'pilot'
+                  ? '非探测用户执行人工规则，模型在后台给出建议。独立验证通过后可新建确认轮。'
+                  : '确认轮保持探测比例和模型固定，未获支持的人群沿用人工。'}
+                {e.adaptiveLearning.objective === 'incremental_net_value' &&
+                  '按每人扣退款收入减发送与账单成本学习。与人工和静默比较时另扣一次 AI 费。'}
+              </small>
+              {e.adaptiveLearning.objective === 'incremental_net_value' &&
+                (e.economics?.sendCostCents == null || e.economics.aiCostCents == null) && (
+                  <small>
+                    当前缺少单价，预检会回退至人工策略。请填写发送、AI 两项成本后再开始净收益探测。
+                  </small>
+                )}
+            </>
+          )}
           <Select
             label="实验目的"
             value={c.mode}
@@ -183,6 +246,7 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
               </small>
             </>
           )}
+          <SmartPlanning p={p} set={set} />
           {plan && (
             <div className="preview" aria-live="polite">
               {plan.commercial ? (

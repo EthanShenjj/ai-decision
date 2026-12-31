@@ -1,6 +1,7 @@
 import type { Evaluation, Experiment, ExperimentArm, Model, Policy, Row } from './domain'
 import { adaptivePlan, featureCoverage } from './adaptive-cold-start'
 import { candidates, choose, eligible } from './engine'
+import { selectLearning } from './value-routing'
 import { selectConversionUplift } from './conversion-uplift'
 import { digest } from './store'
 
@@ -123,6 +124,16 @@ export function routeExperiment(
   const stratum = JSON.stringify(actions.map((a) => a.id))
   const arm = experimentArm(p.experiment, enrollmentKey(p, binding), player, stratum)
   const baseline = p.experiment.priority.find((id) => actions.some((a) => id === a.id)) ?? 'no_action'
+  if (arm === 'ai' && p.experiment.adaptiveLearning)
+    return selectLearning(
+      binding,
+      player,
+      p,
+      model,
+      baseline,
+      actions.map((a) => a.id),
+      { features, excluded, usage, x },
+    )
   if (arm === 'ai' && p.experiment.uplift)
     return selectConversionUplift(
       binding,

@@ -69,18 +69,36 @@ export function confirmationCoffeebarExperiment(run = 'CB0682_V35_R01'): Policy 
   })
 }
 
+// Start an independent discovery round. A missing tariff is unknown, even
+// when the source only exposes a test channel and no message will be sent.
+export function learningCoffeebarExperiment(run = 'CB0682_V36_R01'): Policy {
+  const p = confirmationCoffeebarExperiment(run)
+  return schema.parse({
+    ...p,
+    name: 'Coffeebar 1772 · 增量净收益与持续学习',
+    validHours: 28 * 24,
+    experiment: {
+      ...p.experiment,
+      adaptiveLearning: { objective: 'incremental_net_value' },
+    },
+  })
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  learning,
   confirmation,
   uplift,
   verified,
   adaptive,
 }: {
+  learning?: boolean
   confirmation?: boolean
   uplift: boolean
   verified: boolean
   adaptive: boolean
 }) {
+  if (learning) return { version: 'V360', create: learningCoffeebarExperiment }
   if (confirmation) return { version: 'V350', create: confirmationCoffeebarExperiment }
   if (uplift) return { version: 'V340', create: upliftCoffeebarExperiment }
   if (verified) return { version: 'V330', create: verifiedCoffeebarExperiment }

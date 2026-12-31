@@ -8,6 +8,7 @@ import { decisionModel } from '@/lib/login-model'
 import { routeExperiment } from '@/lib/experiment'
 import { loadSnapshot } from '@/lib/confirmation-report'
 import { buildExperimentReport } from '@/lib/experiment-report'
+import { learningDemo } from '@/lib/learning-demo'
 import { confirmationDemo } from '@/lib/confirmation-demo'
 import { demoExperiment } from '@/lib/experiment-demo'
 import { ingest, settle } from '@/lib/feedback'
@@ -123,14 +124,15 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const confirmation = z.boolean().default(false).parse(x.confirmation)
+        const learning = z.boolean().default(false).parse(x.learning)
+        const confirmation = z.boolean().default(false).parse(x.confirmation) || learning
         const uplift = z.boolean().default(false).parse(x.uplift) || confirmation
         const verified = z.boolean().default(false).parse(x.verified) || uplift
         const { demoReplay1772, referenceReplay1772 } = await import('@/lib/coffeebar-replay')
         return Response.json(
           source === 'reference'
-            ? await referenceReplay1772(undefined, true, true, verified, uplift, confirmation)
-            : await demoReplay1772(undefined, true, verified, uplift, confirmation),
+            ? await referenceReplay1772(undefined, true, true, verified, uplift, confirmation, learning)
+            : await demoReplay1772(undefined, true, verified, uplift, confirmation, learning),
         )
       }
       if (post && op === 'experiments' && id && sub === 'sync' && path.length === 3) {
@@ -254,6 +256,8 @@ async function handle(req: Request, ctx: Context) {
             }
           }
         } else {
+          if (op === 'experiments' && id === 'demo' && path.length === 2 && x.learning === true)
+            return { binding: learningDemo(s) }
           if (op === 'experiments' && id === 'demo' && path.length === 2 && x.confirmation === true)
             return { binding: confirmationDemo(s) }
           if (op === 'experiments' && id === 'demo' && path.length === 2)

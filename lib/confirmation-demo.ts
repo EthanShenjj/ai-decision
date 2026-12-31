@@ -11,7 +11,12 @@ import { Store } from './store'
 // input channels as a real confirmation without replaying any personal data.
 export function confirmationDemo(target: Store) {
   check(target.env === 'simulation', 'SIMULATION_ONLY', '', 403)
-  const prior = target.all('binding').find((b) => b.demoExperiment && b.config.experiment?.confirmation)
+  const prior = target
+    .all('binding')
+    .find(
+      (b) =>
+        b.demoExperiment && b.config.experiment?.confirmation && !b.config.experiment.adaptiveLearning,
+    )
   if (prior) return prior.id
   const s = new Store('simulation', ':memory:')
   try {

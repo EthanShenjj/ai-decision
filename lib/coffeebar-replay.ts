@@ -10,10 +10,11 @@ import { cli, taTarget, type Command } from './ta'
 import { readTaFeatures } from './ta-features'
 import { followupAt, read1772Reference, read1772Followup } from './ta-feature-cohort'
 import { routeExperiment } from './experiment'
+import { smartPlan } from './smart-planning'
 import type { Binding, Model } from './domain'
 
-// Fixed completed window, Beijing time. Use the same anonymous replay IDs and salt
-// across releases. No account identifiers or traits leave the isolated workspace.
+// Fixed completed window, Beijing time. Reuse anonymous IDs and a stable binding.
+// V3.5+ also salts by run and eligible actions, so arm counts can vary by release.
 export const replayStart = Date.parse('2026-12-25T17:00:00+08:00')
 const end = replayStart + 72 * hour
 const checked = Date.parse('2026-12-29T00:05:00+08:00')
@@ -65,13 +66,18 @@ export function replay1772(
   verified = false,
   uplift = false,
   confirmation = false,
+  learning = false,
 ) {
+  confirmation ||= learning
   uplift ||= confirmation
   verified ||= uplift
   const s = new Store('simulation', ':memory:')
   try {
-    const release = coffeebarRelease({ confirmation, uplift, verified, adaptive })
+    const release = coffeebarRelease({ learning, confirmation, uplift, verified, adaptive })
     const p = release.create()
+    // The suggested allocation only plans a future conversion experiment.
+    // It never alters this replay or uses the following outcome labels.
+    const plan = learning && smartPlan(p.experiment!)
     p.validHours = followup ? 73 : 1
     s.put('clock', 'time', replayStart)
     const draft = save(s, p, 0)
@@ -81,6 +87,8 @@ export function replay1772(
     s.db.prepare('UPDATE binding SET id=?,data=? WHERE id=?').run(b.id, JSON.stringify(b), binding.id)
     const events = []
     const modes = { probe: 0, fallback: 0, uplift: 0, suppress: 0 }
+    const stages = { protected: 0, sampling: 0, shadow: 0, confirmed: 0 }
+    const protection = { no_price: 0, no_profile: 0 }
     let baseline = 0,
       explore = 0,
       missing = 0,
@@ -115,6 +123,24 @@ export function replay1772(
           'REPLAY_PREMATURE_RELEASE',
         )
         modes[audit.mode]++
+        if (learning) {
+          const state = e.adaptiveLearning
+          check(
+            state &&
+              state.stage === 'protected' &&
+              (state.reason === 'no_price' || state.reason === 'no_profile') &&
+              state.probeRate === 0 &&
+              state.releaseRate === 0 &&
+              !state.candidate &&
+              state.probability === 1 &&
+              state.probabilities[e.action] === 1 &&
+              audit.mode === 'fallback' &&
+              e.action === audit.baseline,
+            'REPLAY_UNPRICED_ACTION',
+          )
+          stages[state.stage]++
+          protection[state.reason]++
+        }
       } else if (adaptive && e.arm === 'ai') {
         const audit = e.coldStart?.adaptive
         check(audit && audit.releasePercent === 0, 'REPLAY_PREMATURE_RELEASE')
@@ -156,10 +182,11 @@ export function replay1772(
     }
     settle(s)
     const r = buildExperimentReport(s, b)
+    const training = s.model(b.id).n
     check(
       r.ready === rows.length &&
         r.assigned === rows.length &&
-        (verified ? 0 : r.arms[0].assigned) === s.model(b.id).n &&
+        (verified ? 0 : r.arms[0].assigned) === training &&
         r.arms.reduce((n, g) => n + g.converted, 0) === events.length,
       'REPLAY_INCOMPLETE',
     )
@@ -175,6 +202,29 @@ export function replay1772(
       missing,
       ...(uplift && { uplift: modes }),
       ...(verified && { impact: r.impact }),
+      ...(learning && {
+        learning: {
+          objective: p.experiment!.adaptiveLearning!.objective,
+          stages,
+          protection,
+          training,
+          shadow: stages.shadow,
+          estimatedNetCents: null,
+          reason:
+            '缺少发送和 AI 单价，AI 组保护回退。回放没有实际触达、消息级回执及逐人账单，无法训练或估计净收益。',
+          plan: plan
+            ? {
+                metric: 'conversion' as const,
+                split: plan.split,
+                total: plan.total,
+                currentTotal: plan.currentTotal,
+                baselinePercent: p.experiment!.verification!.baselinePercent,
+                holdoutBaselinePercent: p.experiment!.confirmation!.holdoutBaselinePercent,
+                targetPercent: p.experiment!.verification!.targetPercent,
+              }
+            : null,
+        },
+      }),
       ...(r.confirmation && {
         confirmation: {
           status: r.confirmation.status,
@@ -193,10 +243,10 @@ export function replay1772(
       arms: r.arms.map(({ arm, assigned, converted, actions }) => ({
         arm,
         assigned,
-        converted,
+        ...(!learning && { converted }),
         actions,
       })),
-      training: s.model(b.id).n,
+      training,
       ...(r.reconciliation && {
         expected: r.reconciliation.expected,
         missingExecution: r.reconciliation.missing,
@@ -252,7 +302,9 @@ export async function referenceReplay1772(
   verified = false,
   uplift = false,
   confirmation = false,
+  learning = false,
 ) {
+  confirmation ||= learning
   uplift ||= confirmation
   verified ||= uplift
   const target = taTarget()
@@ -267,7 +319,7 @@ export async function referenceReplay1772(
     Array.from({ length: n }, () => ({ features, hit })),
   )
   const replay = verified
-    ? { ...replay1772(rows, true, undefined, true, uplift, confirmation), previous: undefined }
+    ? { ...replay1772(rows, true, undefined, true, uplift, confirmation, learning), previous: undefined }
     : pairedReplay1772(rows, adaptive, includeFollowup ? await read1772Followup(call) : undefined)
   // The warehouse provides cell counts, never historical arm assignments.
   // A synthetic allocation of outcomes must not be reported as group conversions.
@@ -284,7 +336,9 @@ export async function demoReplay1772(
   verified = false,
   uplift = false,
   confirmation = false,
+  learning = false,
 ) {
+  confirmation ||= learning
   uplift ||= confirmation
   verified ||= uplift
   const target = taTarget()
@@ -308,7 +362,7 @@ export async function demoReplay1772(
     return { features: features.get(id)!.values, hit: hit.first !== null }
   })
   const replay = verified
-    ? replay1772(rows, true, undefined, true, uplift, confirmation)
+    ? replay1772(rows, true, undefined, true, uplift, confirmation, learning)
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
   const results = await paymentReader(call)(

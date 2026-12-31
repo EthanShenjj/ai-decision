@@ -5,6 +5,7 @@ import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
 import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
+import { LearningView, learningRows } from './adaptive-learning'
 import { ConfirmationView, confirmationRows } from './confirmation'
 import { ImpactSummary, impactRows } from './experiment-impact'
 import { ConversionUpliftStatus, UpliftCounts } from './conversion-uplift'
@@ -13,7 +14,7 @@ import './experiments.css'
 type ExperimentProps = Props & {
   newExperiment: () => void
   newCoffeebar: () => void
-  demoExperiment: (confirmation?: boolean) => Promise<void>
+  demoExperiment: (confirmation?: boolean, learning?: boolean) => Promise<void>
   busy: boolean
 }
 const palette = { ai: colors[0], manual: colors[1], holdout: colors[2] }
@@ -83,6 +84,7 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       report.confirmation?.label ?? (report.final ? '已结算' : '阶段性数据'),
     ],
     ...validationRows(b.config.experiment!, report),
+    ...(report.adaptiveLearning ? learningRows(report.adaptiveLearning) : []),
     ...(report.confirmation
       ? confirmationRows(b.config.experiment!, cohorts)
       : impactRows(b.config.experiment!, cohorts)),
@@ -441,6 +443,7 @@ function Report({
           {!ready && !cfg.confirmation && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
+        {report.adaptiveLearning && <LearningView r={report.adaptiveLearning} p={p} />}
         {report.confirmation ? (
           <ConfirmationView report={report} config={cfg} />
         ) : (
@@ -544,7 +547,7 @@ function Report({
         {cfg.verification && (
           <HermesValidation config={cfg} report={report} simulation={s.env === 'simulation'} go={go} />
         )}
-        {cfg.uplift && <ConversionUpliftStatus p={p} s={s} />}
+        {cfg.uplift && !cfg.adaptiveLearning && <ConversionUpliftStatus p={p} s={s} />}
         {guard && (
           <div className="exp-guard stack">
             <div className="between">
@@ -728,6 +731,7 @@ export default function Experiments({
             source,
             ...(cfg?.verification && { verified: true }),
             ...(cfg?.confirmation && { confirmation: true }),
+            ...(cfg?.adaptiveLearning && { learning: true }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
           },
           '',
@@ -761,7 +765,13 @@ export default function Experiments({
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {'confirmation' in replay && replay.confirmation ? 'V3.5' : replay.uplift ? 'V3.4' : 'V3.3'}{' '}
+            {'learning' in replay && replay.learning
+              ? 'V3.6'
+              : 'confirmation' in replay && replay.confirmation
+                ? 'V3.5'
+                : replay.uplift
+                  ? 'V3.4'
+                  : 'V3.3'}{' '}
             回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
@@ -776,6 +786,24 @@ export default function Experiments({
             <p>未接入本轮逐人账单。多转化人数、增量收入、净收益与增量 ROI 均无法估计。</p>
           )}
         </div>
+      )}
+      {'learning' in replay && replay.learning && (
+        <>
+          <strong>净收益学习 · 保护状态</strong>
+          <p>
+            保护回退 {count(replay.learning.stages.protected)} 人，训练样本{' '}
+            {count(replay.learning.training)} 条，影子评分 {count(replay.learning.shadow)} 人。
+          </p>
+          <small>{replay.learning.reason}</small>
+          {replay.learning.plan && (
+            <p>
+              转化确认试算建议 AI / 人工 / 不触达 {replay.learning.plan.split.ai}% /{' '}
+              {replay.learning.plan.split.manual}% / {replay.learning.plan.split.holdout}%，预计样本量{' '}
+              {count(replay.learning.plan.currentTotal)} → {count(replay.learning.plan.total)}{' '}
+              人。该建议未应用到本轮。
+            </p>
+          )}
+        </>
       )}
       {replay.uplift ? (
         <>
@@ -879,7 +907,12 @@ export default function Experiments({
           </button>
         )}
       {s.env === 'simulation' &&
-        !experiments.some((v) => v.demoExperiment && v.config.experiment?.confirmation) && (
+        !experiments.some(
+          (v) =>
+            v.demoExperiment &&
+            v.config.experiment?.confirmation &&
+            !v.config.experiment.adaptiveLearning,
+        ) && (
           <button
             disabled={running}
             onClick={async () => {
@@ -893,6 +926,23 @@ export default function Experiments({
           >
             <FlaskConical />
             三组对账示例
+          </button>
+        )}
+      {s.env === 'simulation' &&
+        !experiments.some((v) => v.demoExperiment && v.config.experiment?.adaptiveLearning) && (
+          <button
+            disabled={running}
+            onClick={async () => {
+              setRunning(true)
+              try {
+                await demoExperiment(true, true)
+              } finally {
+                setRunning(false)
+              }
+            }}
+          >
+            <FlaskConical />
+            影子学习示例
           </button>
         )}
       {s.env === 'test' && s.taProject === '1772' && (

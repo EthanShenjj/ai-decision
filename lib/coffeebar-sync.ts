@@ -8,27 +8,12 @@ import { syncHermes } from './hermes-sync'
 import { feedbackConfigured, flowStatus } from './hermes-reconciliation'
 import { paymentReader, syncExperimentRevenue } from './experiment-revenue'
 import { loginReader } from './login-query'
+import { refreshValueModel } from './value-learning'
 import { uid, type Store } from './store'
-import { feedbackHealth, trackFeedback } from './feedback-monitor'
+export { feedbackTasks } from './feedback-monitor'
+import { feedbackTasks, firstAssignment, trackFeedback } from './feedback-monitor'
 
 const scope = 'cb1772_v31'
-function firstAssignment(s: Store, b: Binding) {
-  return s.db
-    .prepare(
-      "SELECT json_extract(data, '$.at') AS at FROM decision WHERE scope=? AND json_extract(data,'$.eval.arm') IS NOT NULL ORDER BY rowid LIMIT 1",
-    )
-    .get(b.id)
-}
-export function feedbackTasks(s: Store, b: Binding) {
-  const first = firstAssignment(s, b)
-  const tasks = [
-    feedbackHealth(s, 'logins', b.start),
-    feedbackHealth(s, 'payments', b.start),
-    feedbackHealth(s, 'hermes', first ? Number(first.at) : undefined, 'hermes:' + b.id),
-  ]
-  return b.end > s.now() && !b.paused ? [...tasks, feedbackHealth(s, 'profiles', b.start)] : tasks
-}
-
 export function projectStatus(s: Store, b: Binding) {
   if (s.env !== 'test' || !isCoffeebarExperiment(b.config)) return
   const accounts = profileAccounts()
@@ -118,6 +103,14 @@ export async function syncCoffeebar(
       return { fresh, ...hermes, ...revenue, error }
     } finally {
       s.put('meta', 'error', error, scope)
+      // A payment recheck or completed watermark can mature a batch with zero new logins.
+      for (const b of bindings)
+        if (b.config.experiment?.adaptiveLearning && firstAssignment(s, b)) {
+          s.tx(() => {
+            const current = s.get('binding', b.id)
+            if (current) refreshValueModel(s, current, s.all('decision', b.id))
+          })
+        }
     }
   } finally {
     s.tx(() => {

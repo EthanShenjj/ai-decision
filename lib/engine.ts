@@ -204,6 +204,7 @@ export function choose(
     | 'params'
     | 'coldStart'
     | 'conversionUplift'
+    | 'valueModel'
     | 'encoding'
     | 'reliability'
     | 'sendRates'

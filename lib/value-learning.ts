@@ -1,0 +1,252 @@
+import { day, hour, type Binding, type Decision, type Model } from './domain'
+import { isCoffeebarExperiment } from './coffeebar-v310'
+import { feedbackTasks } from './feedback-monitor'
+import { assignmentIssues } from './confirmation'
+import { allocationCheck } from './experiment'
+import { armNames } from './confirmation-plan'
+import { readFinance } from './experiment-finance'
+import { sendCost } from './experiment-impact'
+import { coverageCheck } from './feedback'
+import { reconciliationReport } from './hermes-reconciliation'
+import { fitValueModel, type ValueSample } from './value-model'
+import { hasPrices, learningSchedule } from './value-routing'
+import { digest, type Store } from './store'
+import { nextModelId } from './learning'
+
+// The observation is the assigned action, including failures and deliberate
+// silence. Path attribution on an individual send is not a conversion label.
+function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
+  const p = b.config,
+    e = p.experiment!,
+    net = e.adaptiveLearning!.objective === 'incremental_net_value'
+  const rows = decisions.filter((d) => d.eval.arm)
+  const reasons = assignmentIssues(s, b, rows)
+  const split = allocationCheck(
+    e,
+    armNames.map((arm) => ({ arm, assigned: rows.filter((d) => d.eval.arm === arm).length })),
+  )
+  if (split.allocationWarning) reasons.push('分流比例异常')
+  if (net && !hasPrices(p)) reasons.push('待确认发送及 AI 单价')
+  const probes = rows.filter((d) => d.eval.arm === 'ai' && d.eval.adaptiveLearning?.probe)
+  const samples: ValueSample[] = [],
+    manifest: string[] = []
+  const closed = (blocked = false) => ({
+    blocked,
+    samples,
+    manifest,
+    reasons: [...new Set(reasons)],
+    pending: probes.length - samples.length,
+  })
+  if (reasons.length) return closed(true)
+  if (!probes.length) return closed()
+  if (s.env === 'test' && isCoffeebarExperiment(p) && feedbackTasks(s, b).some((t) => t.alert)) {
+    reasons.push('1772 反馈任务异常或超时，待重新核验')
+    return closed(true)
+  }
+  const finance = net ? readFinance(s, b, probes) : undefined
+  if (finance?.status === 'blocked') {
+    reasons.push(...finance.reasons)
+    return closed(true)
+  }
+  const execution = reconciliationReport(s, b, rows)
+  if (execution.issues.length || execution.error || execution.paused) {
+    reasons.push('执行对账异常，暂停学习')
+    return closed(true)
+  }
+  const now = s.now(),
+    covered = coverageCheck(s, b)
+  const events = new Map<string, number[]>()
+  for (const event of s.all('event', p.source)) {
+    if (event.population !== p.population || event.event_name !== p.event || event.received > now)
+      continue
+    const times = events.get(event.player_key) ?? []
+    times.push(event.occurred_at)
+    events.set(event.player_key, times)
+  }
+  const groups = new Map<string, Decision[]>()
+  const batchOf = (at: number) => Math.floor((at + 8 * hour) / day) * day - 8 * hour
+  for (const d of probes) {
+    const key = batchOf(d.at) + '/' + d.eval.assignment!.stratum
+    const batch = groups.get(key) ?? []
+    batch.push(d)
+    groups.set(key, batch)
+  }
+  for (const [key, group] of groups) {
+    const batch = batchOf(group[0].at)
+    if (
+      Math.min(b.end, batch + day) > now ||
+      group.some(
+        (d) =>
+          d.at + p.hours * hour > now || !covered(d, d.at + p.hours * hour) || d.conflict || d.ambiguous,
+      )
+    ) {
+      reasons.push('等待完整批次观察与转化核验')
+      continue
+    }
+    if (!reconciliationReport(s, b, group).passed) {
+      reasons.push('等待同期消息回执和静默核验')
+      continue
+    }
+    if (
+      finance &&
+      group.some((d) => !finance.users.has(d.id) || sendCost(d, e.economics!.sendCostCents!) == null)
+    ) {
+      reasons.push('等待同层整批账单及退款核验')
+      continue
+    }
+    const values = group.map((d): ValueSample => {
+      const u = d.eval.conversionUplift!,
+        money = finance?.users.get(d.id)
+      const netCents = money
+        ? money.revenueCents - money.costCents - sendCost(d, e.economics!.sendCostCents!)!
+        : null
+      return {
+        batch,
+        candidates: u.candidates,
+        baseline: u.baseline,
+        action: d.eval.action,
+        features: d.eval.features,
+        probeRate: u.probeRate,
+        converted: events.get(d.player)?.some((t) => t >= d.at && t < d.at + p.hours * hour) ?? false,
+        netCents,
+        grossCents: money?.grossCents,
+      }
+    })
+    if (values.some((v) => v.netCents != null && !Number.isSafeInteger(v.netCents))) {
+      reasons.push('净收益超出有效范围')
+      continue
+    }
+    manifest.push(digest([key, group.map((d) => [d.id, d.at]), values]))
+    samples.push(...values)
+  }
+  return closed()
+}
+
+const stateKey = 'adaptive-learning'
+export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
+  const p = b.config,
+    e = p.experiment!
+  if (!e?.adaptiveLearning || e.confirmation!.mode !== 'pilot') return
+  const { samples, manifest, reasons, pending, blocked } = matureSamples(s, b, rows)
+  const prior = s.model(b.id)
+  const status = JSON.stringify({ reasons, pending, blocked })
+  if (s.get('meta', b.id, stateKey) !== status) s.put('meta', b.id, status, stateKey)
+  // Store one signature per complete day/stratum. A same-size corrected
+  // ledger changes the signature. Duplicate reports never manufacture models.
+  if (digest(prior.manifest) === digest(manifest)) return
+  const valueModel = fitValueModel(p, samples)
+  const id = nextModelId(prior)
+  const converted = samples.filter((a) => a.converted).length
+  const model: Model = {
+    valueModel,
+    id,
+    parent: prior.id,
+    at: s.now(),
+    manifest,
+    params: {},
+    n: samples.length,
+    coldStart: { samples: samples.length, converted },
+  }
+  s.put('model', id, model, b.id)
+  s.log(
+    'V3.6 · ' +
+      id +
+      ' · ' +
+      samples.length +
+      ' 条探测 · ' +
+      manifest.length +
+      ' 个完整分层批次' +
+      (prior.n > samples.length ? ' · 已撤回不完整批次' : ''),
+    b.id,
+  )
+}
+
+export function learningReport(s: Store, b: Binding, rows: Decision[]) {
+  const p = b.config,
+    e = p.experiment!,
+    m = s.model(b.id)
+  const state = s.get('meta', b.id, stateKey)
+  const status: { reasons: string[]; pending: number; blocked?: boolean } = state
+    ? JSON.parse(state)
+    : { reasons: [], pending: 0 }
+  const stages = { protected: 0, sampling: 0, shadow: 0, confirmed: 0 }
+  const strata = new Set(Object.keys(m.valueModel?.strata ?? {}))
+  const filters = { no_price: 0, no_profile: 0, unsupported: 0 }
+  let probes = 0,
+    adopted = 0,
+    diverged = 0,
+    shadowManual = 0,
+    shadowSilent = 0,
+    shadowSilence = 0
+  for (const d of rows) {
+    const audit = d.eval.adaptiveLearning
+    if (!audit || d.eval.arm !== 'ai') continue
+    if (d.eval.assignment) strata.add(d.eval.assignment.stratum)
+    stages[audit.stage]++
+    if (audit.probe) probes++
+    if (audit.stage === 'confirmed' && !audit.probe) adopted++
+    if (audit.reason === 'no_price' || audit.reason === 'no_profile' || audit.reason === 'unsupported')
+      filters[audit.reason]++
+    if (audit.stage === 'shadow' && audit.candidate) {
+      if (audit.candidate.recommended !== audit.baseline) diverged++
+      if (audit.candidate.recommended === 'no_action') shadowSilence++
+      shadowManual += audit.candidate.vsManual
+      shadowSilent += audit.candidate.vsHoldout
+    }
+  }
+  if (e.adaptiveLearning!.objective === 'incremental_net_value' && !hasPrices(p))
+    status.reasons.push('待确认发送及 AI 单价')
+  const layers = [...strata].map((key) => {
+    const layer = m.valueModel?.strata[key]
+    return {
+      actions: JSON.parse(key) as string[],
+      ...learningSchedule(p, layer),
+      samples: layer?.samples ?? 0,
+      ess: layer?.ess ?? 0,
+      batches: layer?.batches ?? 0,
+      ready: layer?.ready ?? false,
+      passed: layer?.passed ?? false,
+      calibration: layer?.calibration ?? null,
+      validation: layer?.validation,
+      reasons: layer?.reasons ?? [],
+      training: layer?.training,
+      byAction: layer?.byAction,
+      weights: layer?.weights,
+      payers: layer?.payers,
+      converted: layer?.converted,
+      calibrationBatch: layer?.calibrationBatch,
+      validationBatch: layer?.validationBatch,
+    }
+  })
+  const history = s.all('model', b.id).map((x) => ({
+    id: x.id,
+    at: x.at,
+    n: x.n,
+    batches: x.manifest.length,
+    passed: Object.values(x.valueModel?.strata ?? {}).filter((v) => v.passed).length,
+  }))
+  const pilot = e.confirmation!.mode === 'pilot'
+  return {
+    objective: e.adaptiveLearning!.objective,
+    model: m.id,
+    pilot,
+    training: m.n,
+    stages,
+    probes,
+    filters,
+    adopted,
+    blocked: !!status.blocked,
+    pending: pilot ? Math.max(status.pending, probes - m.n) : 0,
+    reasons: [...new Set(status.reasons)],
+    layers,
+    history,
+    shadow: {
+      scored: stages.shadow,
+      diverged,
+      silence: shadowSilence,
+      vsManual: stages.shadow ? shadowManual / stages.shadow : null,
+      vsHoldout: stages.shadow ? shadowSilent / stages.shadow : null,
+    },
+  }
+}
+export type LearningReport = ReturnType<typeof learningReport>

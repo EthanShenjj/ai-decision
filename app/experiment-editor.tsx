@@ -165,16 +165,22 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
                           explorePercent: e.coldStart?.explorePercent || adaptiveDefaults.explorePercent,
                         },
                       }
-                    : { ...e, uplift: undefined, confirmation: undefined },
+                    : { ...e, uplift: undefined, confirmation: undefined, adaptiveLearning: undefined },
                 )
               }
             />
             Uplift 增量建模
           </label>
           <small>
-            适用于实时个性化转化实验。AI
-            估计每条路径相对不触达的转化率提升，模型接管后只向预计提升为正且达到门槛的用户发送。
-            {e.uplift && '启用后保留固定比例的随机探测，同时开启执行对账和冷启动保护。'}
+            {e.adaptiveLearning ? (
+              '按相同可选动作分层，比较每条路径与不触达的预期差额。'
+            ) : (
+              <>
+                适用于实时个性化转化实验。AI
+                估计每条路径相对不触达的转化率提升，模型接管后只向预计提升为正且达到门槛的用户发送。
+                {e.uplift && '启用后保留固定比例的随机探测，同时开启执行对账和冷启动保护。'}
+              </>
+            )}
           </small>
           {e.uplift && (
             <div className="fields">
@@ -191,6 +197,10 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
                     min={key === 'minPerAction' ? 1 : 0}
                     max={key === 'minPerAction' ? 100000 : 100}
                     step={key === 'minPerAction' ? 1 : 'any'}
+                    disabled={
+                      key === 'minLiftPercent' &&
+                      e.adaptiveLearning?.objective === 'incremental_net_value'
+                    }
                     value={Number.isNaN(e.uplift![key]) ? '' : e.uplift![key]}
                     onChange={(event) =>
                       set({
@@ -408,7 +418,13 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
                 </label>
               </div>
               <small>
-                {e.uplift ? (
+                {e.adaptiveLearning ? (
+                  e.confirmation?.mode === 'pilot' ? (
+                    '填写初始随机探测上限。样本充足并通过校准后上限降至 15%，通过保留验证后降至 5%。缺少画像时不探测，候选不接管。'
+                  ) : (
+                    '确认轮固定使用此探测比例。模型只在有验证支持的资格层参与选路。'
+                  )
+                ) : e.uplift ? (
                   <>
                     有可用画像的 AI 组用户中，{e.coldStart.explorePercent}%
                     随机分配至可选路径（含不触达）。

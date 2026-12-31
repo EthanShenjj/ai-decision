@@ -1,5 +1,6 @@
 import { GuardEditor, GuardDecision } from './pay-guard'
 import { UpliftEditor, UpliftDecision } from './uplift'
+import { LearningDecision } from './adaptive-learning'
 import { ConversionUpliftAudit, upliftModes } from './conversion-uplift'
 import { jointVersion } from './v250'
 import { CostEditor, breakdown } from './profit'
@@ -79,6 +80,7 @@ export function Inputs({ p, row, set }: { p: Policy; row: Row; set: (r: Row) => 
   )
 }
 function ColdStartAudit({ p, result }: { p: Policy; result: Evaluation }) {
+  if (result.adaptiveLearning) return <LearningDecision p={p} a={result.adaptiveLearning} />
   if (result.conversionUplift) return <ConversionUpliftAudit p={p} audit={result.conversionUplift} />
   const audit = result.coldStart
   if (!audit) return null
@@ -1287,7 +1289,19 @@ export default function Strategies(
                     <div className="preview stack">
                       <strong>三组自动实验 · 发布后开始接收入组</strong>
                       <ExperimentPlan config={p.experiment} />
-                      {p.experiment.uplift && p.experiment.coldStart ? (
+                      {p.experiment.adaptiveLearning ? (
+                        <p>
+                          V3.6 ·{' '}
+                          {p.experiment.adaptiveLearning.objective === 'conversion'
+                            ? '转化率增量'
+                            : '增量净收益'}{' '}
+                          ·{' '}
+                          {p.experiment.confirmation?.mode === 'pilot'
+                            ? '影子模型仅记录建议，探测上限'
+                            : '冻结确认，固定探测'}{' '}
+                          {p.experiment.coldStart?.explorePercent}%。
+                        </p>
+                      ) : p.experiment.uplift && p.experiment.coldStart ? (
                         <p>
                           Uplift 增量建模 · 随机探测 {p.experiment.coldStart.explorePercent}%，
                           同一可选路径组合至少 {p.experiment.coldStart.minSamples} 个有效随机样本，

@@ -324,6 +324,19 @@ export default function Analytics({ s, b, select, go, post }: Props) {
                 'estimated_conversion_lift',
               ]
             : []),
+          ...(p.experiment?.adaptiveLearning
+            ? [
+                'learning_objective',
+                'learning_stage',
+                'learning_reason',
+                'probe_inclusion',
+                'assignment_probabilities',
+                'candidate_action',
+                'candidate_vs_manual',
+                'candidate_vs_holdout',
+                'candidate_unit',
+              ]
+            : []),
           'action_id',
           'route',
           'algorithm',
@@ -447,6 +460,22 @@ export default function Analytics({ s, b, select, go, post }: Props) {
                   u?.control,
                   score?.probability,
                   score?.lift,
+                ]
+              })()
+            : []),
+          ...(p.experiment?.adaptiveLearning
+            ? (() => {
+                const v = d.eval.adaptiveLearning
+                return [
+                  v?.objective,
+                  v?.stage,
+                  v?.reason,
+                  v?.inclusion,
+                  v && JSON.stringify(v.probabilities),
+                  v?.candidate?.recommended,
+                  v?.candidate?.vsManual,
+                  v?.candidate?.vsHoldout,
+                  v && (v.objective === 'conversion' ? 'proportion' : 'CNY_cent'),
                 ]
               })()
             : []),
@@ -1099,7 +1128,13 @@ export default function Analytics({ s, b, select, go, post }: Props) {
                             ))}
                           </p>
                         )}
-                        <pre>{JSON.stringify(v.conversionUplift ?? v.uplift ?? v.params, null, 2)}</pre>
+                        <pre>
+                          {JSON.stringify(
+                            v.valueModel ?? v.conversionUplift ?? v.uplift ?? v.params,
+                            null,
+                            2,
+                          )}
+                        </pre>
                         {v.spend && (
                           <>
                             <strong>付费后金额模型</strong>

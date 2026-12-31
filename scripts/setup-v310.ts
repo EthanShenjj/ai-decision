@@ -7,11 +7,12 @@ import { profileAccounts } from '../lib/ta-profile'
 import { publish, save } from '../lib/service'
 
 // Only create an isolated workbench binding, never retire an existing campaign.
-const confirmation = process.argv.includes('--confirmation')
+const learning = process.argv.includes('--learning')
+const confirmation = learning || process.argv.includes('--confirmation')
 const uplift = confirmation || process.argv.includes('--uplift')
 const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
-const release = coffeebarRelease({ confirmation, uplift, verified, adaptive })
+const release = coffeebarRelease({ learning, confirmation, uplift, verified, adaptive })
 async function setup() {
   process.umask(0o077)
   process.loadEnvFile('.env.local')
@@ -33,6 +34,9 @@ async function setup() {
             isCoffeebarExperiment(found.config) &&
             found.end > s.now() &&
             !found.paused &&
+            found.config.experiment?.adaptiveLearning?.objective ===
+              p.experiment?.adaptiveLearning?.objective &&
+            (!learning || found.config.experiment?.confirmation?.mode === 'pilot') &&
             !!found.config.experiment?.confirmation === confirmation &&
             !!found.config.experiment?.uplift === uplift &&
             !!found.config.experiment?.verification === verified &&
