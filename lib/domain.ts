@@ -211,6 +211,14 @@ const confirmationSchema = z.strictObject({
 export type Confirmation = z.infer<typeof confirmationSchema>
 const experimentSchema = z.strictObject({
   confirmation: confirmationSchema.optional(),
+  optimization: z
+    .strictObject({
+      users: z.number().int().positive().max(1e9).optional(),
+      ratePercent: z.number().min(0).max(100).optional(),
+      layers: z.number().int().min(1).max(1000),
+      coveragePercent: z.number().gt(0).max(100),
+    })
+    .optional(),
   adaptiveLearning: z
     .strictObject({
       objective: z.enum(['conversion', 'incremental_net_value']),
@@ -328,6 +336,9 @@ export const schema = z
       const verification = p.experiment.verification
       const confirm = p.experiment.confirmation
       const learning = p.experiment.adaptiveLearning
+      const opt = p.experiment.optimization
+      if (opt && (!learning || (opt.users == null) !== (opt.ratePercent == null)))
+        error('experiment', 'V3.7 需要持续学习，预计人数与历史目标率须同时填写或同时留空')
       if (learning) {
         if (!confirm || !p.experiment.coldStart?.adaptive || !p.experiment.uplift)
           error('experiment', 'V3.6 需同时开启三组确认、增量建模与自适应冷启动')
@@ -717,6 +728,8 @@ export type AudienceSync = {
   error?: string
 }
 export type Binding = {
+  contest?: import('./competition').Champion
+  rollout?: import('./rollout').Rollout
   confirmationPlan?: {
     version: string
     deadline: number
@@ -1024,6 +1037,7 @@ export type ActionGuardLog = {
   targetRate: number
 }
 export type Evaluation = {
+  releaseStage?: number
   adaptiveLearning?: import('./value-routing').LearningAudit
   conversionUplift?: import('./conversion-uplift').ConversionUpliftDecision
   assignment?: { stratum: string; baseline: string; planVersion: string }

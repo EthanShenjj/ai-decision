@@ -12,6 +12,7 @@ import { armNames } from './confirmation-plan'
 import { conversionPlan, reconciliationState } from './increment-validation'
 import { isCoffeebarExperiment } from './coffeebar-v310'
 import { feedbackTasks } from './feedback-monitor'
+import { comparePolicies, incumbentDraw, type ContestRow, type ContestResult } from './competition'
 import { sendCost } from './experiment-impact'
 
 type Arm = ExperimentArm
@@ -46,6 +47,7 @@ export type ConfirmationReport = {
   arms: Balance[]
   pairs: Pair[]
   statistics?: CommercialStatistics
+  contest?: ContestResult
   asOf: number
   snapshot?: string
   previous?: string
@@ -119,6 +121,7 @@ export function confirmCohort(
     !!receipt?.passed && !!cohort.assigned && cohort.assigned === cohort.ready && !problems.length
   const closed = report.final && report === cohort
   const inputs: CommercialUser[] = []
+  const contestRows: ContestRow[] = []
   const arms = cohort.arms.map(({ arm, assigned }): Balance => {
     let gross = 0,
       refund = 0,
@@ -147,6 +150,8 @@ export function confirmCohort(
         revenueCents: entry.revenueCents,
         costCents: amount,
       })
+      if (b.contest)
+        contestRows.push({ ...inputs.at(-1)!, incumbent: arm === 'ai' && incumbentDraw(b, d.player) })
     }
     const covered = !!assigned && confirmed === assigned && finance.status !== 'blocked'
     if (![gross, refund, cost].every(Number.isSafeInteger)) problems.push('金额合计超出有效范围')
@@ -201,6 +206,7 @@ export function confirmCohort(
   if (!rows.length) return finish('waiting', '等待三组入组')
   if (!settled)
     return finish('waiting', '等待回执和结果覆盖', ['统一观察窗和消息级完整水位均需覆盖所有入组用户'])
+  if (b.rollout) return finish('descriptive', '发布监测，不重复检验')
   if (!closed) return finish('descriptive', '阶段估算，尚未到正式截止')
   if (c.mode === 'pilot')
     return finish('descriptive', '联调与探索仅供观察', ['本轮没有预注册正式检验，不能据此放量'])
@@ -245,6 +251,28 @@ export function confirmCohort(
   if (finance.status !== 'ready' || missingPrice || inputs.length !== rows.length)
     return finish('waiting', '等待三组财务结算', deficits)
   const { manualMarginCents, holdoutMarginCents } = c.commercial!
+  if (b.contest) {
+    const key = digest([plan.version, contestRows])
+    const cache = 'contest-ci:' + b.id
+    const saved = s.get('meta', key, cache)
+    const outcome: ContestResult = saved
+      ? JSON.parse(saved)
+      : comparePolicies(contestRows, { minimum: plan.minimum, manualMarginCents, holdoutMarginCents })
+    if (!saved) s.put('meta', key, JSON.stringify(outcome), cache)
+    result.contest = outcome
+    result.statistics = outcome.againstBaselines
+    const label = {
+      positive: '挑战者同时胜过原模型、人工与静默',
+      negative: '挑战者净收益受损',
+      inconclusive: '未证实挑战者胜出',
+      insufficient: '新旧模型竞争样本不足',
+      blocked: '新旧模型分流异常',
+    }[outcome.status]
+    return finish(outcome.status, label, [
+      ...outcome.againstBaselines.reasons,
+      ...(outcome.headToHead?.reasons ?? []).map((x) => x.replace('人工策略组', '原模型组')),
+    ])
+  }
   const cache = 'commercial-ci:' + b.id
   const key = digest(['V350', plan.version, inputs])
   const stored = s.get('meta', key, cache)
@@ -300,6 +328,7 @@ export function snapshotReport(s: Store, b: Binding, r: ExperimentReport) {
     r.arms,
     r.comparisons,
     review.statistics,
+    ...(review.contest ? [review.contest] : []),
     r.reconciliation?.confirmed,
     r.reconciliation?.manifest?.checksum,
     ...(r.adaptiveLearning ? [r.adaptiveLearning] : []),

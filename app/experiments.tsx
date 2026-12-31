@@ -5,6 +5,7 @@ import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
 import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
+import { ReleaseExercise, ReleasePanel, releaseRows, Supply } from './optimization'
 import { LearningView, learningRows } from './adaptive-learning'
 import { ConfirmationView, confirmationRows } from './confirmation'
 import { ImpactSummary, impactRows } from './experiment-impact'
@@ -84,6 +85,7 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       report.confirmation?.label ?? (report.final ? '已结算' : '阶段性数据'),
     ],
     ...validationRows(b.config.experiment!, report),
+    ...(b.config.experiment?.optimization ? releaseRows(b, report) : []),
     ...(report.adaptiveLearning ? learningRows(report.adaptiveLearning) : []),
     ...(report.confirmation
       ? confirmationRows(b.config.experiment!, cohorts)
@@ -378,11 +380,12 @@ function Outcomes({ b, go, report }: Pick<Props, 'b' | 'go'> & { report: Experim
 
 function Report({
   b,
+  select,
   s,
   go,
   post,
   report,
-}: Pick<Props, 'b' | 's' | 'go' | 'post'> & { report: ExperimentReport }) {
+}: Pick<Props, 'b' | 's' | 'go' | 'post' | 'select'> & { report: ExperimentReport }) {
   const p = b.config
   const cfg = p.experiment!
   const ready =
@@ -443,6 +446,9 @@ function Report({
           {!ready && !cfg.confirmation && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
+        {cfg.optimization && report.confirmation && (
+          <ReleasePanel key={b.id} b={b} post={post} select={select} report={report} />
+        )}
         {report.adaptiveLearning && <LearningView r={report.adaptiveLearning} p={p} />}
         {report.confirmation ? (
           <ConfirmationView report={report} config={cfg} />
@@ -732,6 +738,7 @@ export default function Experiments({
             ...(cfg?.verification && { verified: true }),
             ...(cfg?.confirmation && { confirmation: true }),
             ...(cfg?.adaptiveLearning && { learning: true }),
+            ...(cfg?.optimization && { optimization: true }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
           },
           '',
@@ -765,13 +772,15 @@ export default function Experiments({
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {'learning' in replay && replay.learning
-              ? 'V3.6'
-              : 'confirmation' in replay && replay.confirmation
-                ? 'V3.5'
-                : replay.uplift
-                  ? 'V3.4'
-                  : 'V3.3'}{' '}
+            {replay.supply
+              ? 'V3.7'
+              : 'learning' in replay && replay.learning
+                ? 'V3.6'
+                : 'confirmation' in replay && replay.confirmation
+                  ? 'V3.5'
+                  : replay.uplift
+                    ? 'V3.4'
+                    : 'V3.3'}{' '}
             回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
@@ -789,6 +798,7 @@ export default function Experiments({
       )}
       {'learning' in replay && replay.learning && (
         <>
+          {replay.supply && <Supply plan={replay.supply} />}
           <strong>净收益学习 · 保护状态</strong>
           <p>
             保护回退 {count(replay.learning.stages.protected)} 人，训练样本{' '}
@@ -860,12 +870,18 @@ export default function Experiments({
       </small>
     </section>
   )
-  const summary =
-    result?.source === 'history' ? (
-      <HistoricalCheck result={result} close={() => show(undefined)} />
-    ) : (
-      replaySummary
-    )
+  const summary = (
+    <>
+      {result?.source === 'history' ? (
+        <HistoricalCheck result={result} close={() => show(undefined)} />
+      ) : (
+        replaySummary
+      )}
+      {s.env === 'simulation' && process.env.NEXT_PUBLIC_NETLIFY_SIMULATION !== '1' && (
+        <ReleaseExercise post={post} />
+      )}
+    </>
+  )
   const attempted = useRef<Props['s'] | null>(null)
   const load = useEffectEvent((id: string) =>
     post<ExperimentReport>('experiments/' + id + '/report', undefined, undefined, false),
@@ -1012,7 +1028,7 @@ export default function Experiments({
           正在读取实验…
         </div>
       ) : snapshot.report ? (
-        <Report s={s} b={b} go={go} post={post} report={snapshot.report} />
+        <Report s={s} b={b} select={select} go={go} post={post} report={snapshot.report} />
       ) : (
         <div className="row" role="alert">
           报告读取失败，请重试。<button onClick={() => select(id)}>重新加载</button>

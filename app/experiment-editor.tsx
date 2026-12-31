@@ -165,7 +165,13 @@ export function ExperimentEditor({ p, set }: { p: Policy; set: (v?: Experiment) 
                           explorePercent: e.coldStart?.explorePercent || adaptiveDefaults.explorePercent,
                         },
                       }
-                    : { ...e, uplift: undefined, confirmation: undefined, adaptiveLearning: undefined },
+                    : {
+                        ...e,
+                        uplift: undefined,
+                        confirmation: undefined,
+                        adaptiveLearning: undefined,
+                        optimization: undefined,
+                      },
                 )
               }
             />

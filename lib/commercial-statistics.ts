@@ -297,7 +297,7 @@ function prepare(arm: Arm, strata: NonNullable<ReturnType<typeof group>>, plan: 
   return { net: covered && safe ? net : null, cost: users ? costTotal / users : 0, reasons, layers }
 }
 
-function bounds(a: Float64Array, b: Float64Array): Bounds {
+function bounds(a: Float64Array, b: Float64Array, confidence: number): Bounds {
   const values = a.map((x, i) => x - b[i]).sort()
   const k = Math.floor((replicates * (1 - confidence)) / 2)
   return { low: values[k], high: values[replicates - 1 - k] }
@@ -309,8 +309,9 @@ function bounds(a: Float64Array, b: Float64Array): Bounds {
 export function commercialStatistics(
   users: readonly CommercialUser[],
   plan: CommercialPlan,
+  family: 3 | 6 = 3,
 ): CommercialStatistics {
-  const meta = { seed, replicates, confidence }
+  const meta = { seed, replicates, confidence: family === 3 ? confidence : 1 - 0.05 / family }
   const strata = group(users)
   if (
     !strata ||
@@ -342,8 +343,8 @@ export function commercialStatistics(
     if (!reasons.length) {
       const l = sample(left)
       const r = sample(right)
-      interval = bounds(l.net, r.net)
-      costInterval = bounds(l.cost, r.cost)
+      interval = bounds(l.net, r.net, meta.confidence)
+      costInterval = bounds(l.cost, r.cost, meta.confidence)
       if (interval.low >= interval.high) {
         interval = null
         reasons.push('净收益区间退化，需更多独立用户')

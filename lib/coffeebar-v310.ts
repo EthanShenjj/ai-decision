@@ -84,20 +84,32 @@ export function learningCoffeebarExperiment(run = 'CB0682_V36_R01'): Policy {
   })
 }
 
+export function optimizedCoffeebarExperiment(run = 'CB0682_V37_R01'): Policy {
+  const p = learningCoffeebarExperiment(run)
+  return schema.parse({
+    ...p,
+    name: 'Coffeebar 1772 · 模型竞争与受控放量',
+    experiment: { ...p.experiment, optimization: { layers: 1, coveragePercent: 100 } },
+  })
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  optimization,
   learning,
   confirmation,
   uplift,
   verified,
   adaptive,
 }: {
+  optimization?: boolean
   learning?: boolean
   confirmation?: boolean
   uplift: boolean
   verified: boolean
   adaptive: boolean
 }) {
+  if (optimization) return { version: 'V370', create: optimizedCoffeebarExperiment }
   if (learning) return { version: 'V360', create: learningCoffeebarExperiment }
   if (confirmation) return { version: 'V350', create: confirmationCoffeebarExperiment }
   if (uplift) return { version: 'V340', create: upliftCoffeebarExperiment }

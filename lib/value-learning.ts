@@ -107,6 +107,7 @@ function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
         action: d.eval.action,
         features: d.eval.features,
         probeRate: u.probeRate,
+        ...(e.optimization && { inclusion: d.eval.adaptiveLearning!.inclusion }),
         converted: events.get(d.player)?.some((t) => t >= d.at && t < d.at + p.hours * hour) ?? false,
         netCents,
         grossCents: money?.grossCents,
@@ -149,7 +150,7 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   }
   s.put('model', id, model, b.id)
   s.log(
-    'V3.6 · ' +
+    (e.optimization ? 'V3.7 · ' : 'V3.6 · ') +
       id +
       ' · ' +
       samples.length +
@@ -171,7 +172,12 @@ export function learningReport(s: Store, b: Binding, rows: Decision[]) {
     : { reasons: [], pending: 0 }
   const stages = { protected: 0, sampling: 0, shadow: 0, confirmed: 0 }
   const strata = new Set(Object.keys(m.valueModel?.strata ?? {}))
-  const filters = { no_price: 0, no_profile: 0, unsupported: 0 }
+  const filters = {
+    no_price: 0,
+    no_profile: 0,
+    unsupported: 0,
+    ...(e.optimization ? { low_supply: 0 } : {}),
+  }
   let probes = 0,
     adopted = 0,
     diverged = 0,
@@ -187,6 +193,7 @@ export function learningReport(s: Store, b: Binding, rows: Decision[]) {
     if (audit.stage === 'confirmed' && !audit.probe) adopted++
     if (audit.reason === 'no_price' || audit.reason === 'no_profile' || audit.reason === 'unsupported')
       filters[audit.reason]++
+    if (audit.reason === 'low_supply') filters.low_supply = (filters.low_supply ?? 0) + 1
     if (audit.stage === 'shadow' && audit.candidate) {
       if (audit.candidate.recommended !== audit.baseline) diverged++
       if (audit.candidate.recommended === 'no_action') shadowSilence++
@@ -200,7 +207,7 @@ export function learningReport(s: Store, b: Binding, rows: Decision[]) {
     const layer = m.valueModel?.strata[key]
     return {
       actions: JSON.parse(key) as string[],
-      ...learningSchedule(p, layer),
+      ...learningSchedule(p, layer, true, JSON.parse(key).length),
       samples: layer?.samples ?? 0,
       ess: layer?.ess ?? 0,
       batches: layer?.batches ?? 0,

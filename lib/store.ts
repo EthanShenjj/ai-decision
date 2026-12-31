@@ -35,6 +35,9 @@ export const uid = (prefix: string) => prefix + randomUUID().replaceAll('-', '')
 export const digest = (input: unknown) =>
   createHash('sha256').update(JSON.stringify(input)).digest('hex')
 export class Store {
+  bindingId() {
+    return uid('B')
+  }
   db: DatabaseSync
   root: string
   constructor(

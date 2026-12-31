@@ -8,11 +8,12 @@ import { isCoffeebarExperiment } from './coffeebar-v310'
 import { feedbackTasks } from './feedback-monitor'
 import { learningAuditCheck } from './value-routing'
 import { readFinance } from './experiment-finance'
+import { champion, evidenceValid, incumbentId, incumbentDraw } from './competition'
 import { layerSupport } from './conversion-uplift'
 
 // A new binding may point to a finished discovery model, never to a mutable
 // "latest" alias. Persist a local copy and never re-train this version.
-function modelContract(p: Policy) {
+export function modelContract(p: Policy) {
   return digest([
     p.id,
     p.source,
@@ -32,6 +33,7 @@ function modelContract(p: Policy) {
           p.experiment.coldStart?.minSamples,
           p.experiment.economics,
           p.experiment.confirmation?.refundHours,
+          ...(p.experiment.optimization ? ['V370'] : []),
         ]
       : []),
   ])
@@ -47,6 +49,19 @@ export function lockPlan(s: Store, b: Binding) {
   if (frozen && plan.days) check(plan.days * 24 <= p.validHours, 'CONFIRMATION_TRAFFIC', 'validHours')
   if (frozen && (s.env === 'test' || e.adaptiveLearning))
     check(c.candidateBinding, 'CONFIRMATION_CANDIDATE', 'experiment')
+  if (e.optimization && c.mode === 'commercial' && !b.rollout) {
+    const prior = champion(s, p)
+    if (prior) {
+      check(evidenceValid(s, prior) && prior.contract === modelContract(p), 'CHAMPION_CHANGED')
+      const required = Math.max(plan.total, Math.ceil((200 * plan.minimum.ai) / e.ai))
+      check(
+        !c.dailyUsers || Math.ceil(required / c.dailyUsers) * 24 <= p.validHours,
+        'CONFIRMATION_TRAFFIC',
+      )
+      b.contest = prior
+      s.put('model', incumbentId, { ...s.model(prior.binding), id: incumbentId }, b.id)
+    }
+  }
   let candidateVersion: string | undefined
   if (c.candidateBinding) {
     const donor = s.get('binding', c.candidateBinding)
@@ -92,14 +107,23 @@ export function lockPlan(s: Store, b: Binding) {
       'experiment',
     )
     candidateVersion = digest(model)
+    check(!b.contest || b.contest.version !== candidateVersion, 'CHAMPION_IDENTICAL')
     s.put('model', model.id, model, b.id)
   }
   const deadline = b.start + p.validHours * hour
   const model = frozen ? s.model(b.id).id : 'pilot'
-  const version = digest([p, b.start, deadline, model, candidateVersion, plan.minimum])
+  const version = digest([
+    p,
+    b.start,
+    deadline,
+    model,
+    candidateVersion,
+    plan.minimum,
+    ...(b.contest ? [b.contest] : []),
+  ])
   b.confirmationPlan = { version, model, candidateVersion, deadline, minimum: plan.minimum }
   s.log(
-    (e.adaptiveLearning ? 'V3.6' : 'V3.5') +
+    (e.optimization ? 'V3.7' : e.adaptiveLearning ? 'V3.6' : 'V3.5') +
       ' · 锁定实验计划 ' +
       version.slice(0, 12) +
       ' · ' +
@@ -113,6 +137,18 @@ export function lockPlan(s: Store, b: Binding) {
 export function checkExperimentConflict(s: Store, b: Binding, player: string, at: number) {
   const p = b.config
   const source = p.experiment?.confirmation?.candidateBinding
+  if (b.contest) check(evidenceValid(s, b.contest), 'CHAMPION_CHANGED')
+  if (p.experiment?.optimization && source) {
+    for (const ref of [
+      b.contest?.binding,
+      b.contest &&
+        s.get('binding', b.contest.binding)?.config.experiment?.confirmation?.candidateBinding,
+      b.rollout?.source.binding,
+      b.rollout?.previous?.binding,
+    ]) {
+      if (ref) check(!s.get('decision', player, ref)?.eval.arm, 'EXPERIMENT_OVERLAP')
+    }
+  }
   if (p.experiment?.adaptiveLearning && s.env === 'test') {
     const state = s.get('meta', source ?? b.id, 'adaptive-learning')
     check(!state || !JSON.parse(state).blocked, 'LEARNING_PAUSED', 'experiment')
@@ -159,10 +195,28 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
   if (
     !plan ||
     plan.deadline !== b.end ||
-    plan.version !== digest([p, b.start, plan.deadline, plan.model, plan.candidateVersion, plan.minimum])
+    plan.version !==
+      digest([
+        p,
+        b.start,
+        plan.deadline,
+        plan.model,
+        plan.candidateVersion,
+        plan.minimum,
+        ...(b.contest ? [b.contest] : []),
+      ])
   )
     return ['实验计划或预定截止时间已变更，不能按原计划确认']
   const issues = new Set<string>()
+  if (b.contest) {
+    const copy = s.get('model', incumbentId, b.id)
+    if (
+      !evidenceValid(s, b.contest) ||
+      !copy ||
+      digest({ ...copy, id: b.contest.model }) !== b.contest.version
+    )
+      issues.add('原模型或其验证依据已修订')
+  }
   if (c.candidateBinding) {
     const donor = s.get('binding', c.candidateBinding)
     if (
@@ -195,7 +249,11 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
       issues.add('分组记录或资格快照不一致')
     if (d.eval.arm === 'manual' && d.eval.action !== baseline) issues.add('人工路径与冻结规则不一致')
     if (d.eval.arm === 'holdout' && d.eval.action !== 'no_action') issues.add('不触达组存在触达动作')
-    if (c.mode !== 'pilot' && d.eval.arm === 'ai' && d.eval.model !== plan.model)
+    if (
+      c.mode !== 'pilot' &&
+      d.eval.arm === 'ai' &&
+      d.eval.model !== (incumbentDraw(b, d.player) ? incumbentId : plan.model)
+    )
       issues.add('确认轮出现非受验模型')
   }
   return [...issues]

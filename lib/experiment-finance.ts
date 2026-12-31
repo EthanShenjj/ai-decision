@@ -1,3 +1,4 @@
+import { reviewReleases } from './rollout'
 import { refreshValueModel } from './value-learning'
 import { z } from 'zod'
 import {
@@ -260,6 +261,7 @@ export function importFinance(s: Store, b: Binding, input: unknown): ImportResul
     s.put('meta', String(version), JSON.stringify({ body, received: now, result }), ns + ':history')
     if (b.config.experiment.adaptiveLearning?.objective === 'incremental_net_value')
       refreshValueModel(s, b, s.all('decision', b.id))
+    if (b.config.experiment.optimization) reviewReleases(s)
     s.log('财务对账 · 版本 ' + version + ' · ' + (result.code ?? '更新 ' + result.updated + ' 人'), b.id)
   }
   return result

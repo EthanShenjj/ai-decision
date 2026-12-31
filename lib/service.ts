@@ -33,6 +33,8 @@ import { assignProbe } from './monitoring'
 import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
+import { servingModel } from './competition'
+import { admitRelease, releaseBudget, reviewRelease } from './rollout'
 import { hasPrices } from './value-routing'
 import { lockPlan, checkExperimentConflict } from './confirmation'
 import { routeExperiment, suppressRevoked } from './experiment'
@@ -107,6 +109,7 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
   )
   if (p.experiment?.confirmation)
     check(!all.some((v) => v.config.run === p.run && v.config.source === p.source), 'RUN_REUSED', 'run')
+  check(!older.some((b) => b.end > s.now() && b.rollout?.status === 'active'), 'RELEASE_CONFLICT')
   const learning = publicationLearning(s, p, older, learningChange)
   if (isCoffeebarExperiment(p)) {
     check(!all.some((r) => r.config.population === p.population), 'RUN_REUSED', 'run')
@@ -123,7 +126,7 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
       s.log('切换轮次，停止新激活', old.id)
     }
   const b: Binding = {
-    id: uid('B'),
+    id: s.bindingId(),
     config: p,
     version: older.length + 1,
     revision,
@@ -171,6 +174,7 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
 }
 export function pause(s: Store, b: Binding, paused: boolean, reason: string) {
   check(b.end > s.now(), 'RUN_EXPIRED')
+  check(!b.rollout || b.rollout.status === 'active', 'RELEASE_STOPPED')
   b.paused = paused
   s.put('binding', b.id, b)
   if (b.config.monitor?.autoAdapt) refreshLearning(s, b)
@@ -390,6 +394,7 @@ export function prepare(
       Object.assign(signals, taSignals(s, p, item.player, signals, at))
     }
     const existing = s.get('decision', item.player, b.id)
+    if (b.rollout && existing?.write !== 'accepted') admitRelease(s, b, item.player, preview, !!existing)
     if (existing) {
       d = existing
       item.decision = d.id
@@ -437,6 +442,7 @@ export function prepare(
           )
         check(!activeWindow, 'UPLIFT_WINDOW_OPEN')
       }
+      if (b.rollout) releaseBudget(s, b, preview)
       const usage = usageReader(s, p).read(item.player)
       let evaluation, prediction
       if (p.mode === 'batch') {
@@ -476,7 +482,7 @@ export function prepare(
           item.player,
           p,
           signals,
-          decisionModel(s, b),
+          servingModel(s, b, item.player, decisionModel(s, b)),
           preview ? 42 : (seed ?? randomInt(2 ** 32)),
           usage,
           touchReader(s, p, at)(item.player),
@@ -521,6 +527,7 @@ export function prepare(
         check(!audienceFailures(p.rules.audience, facts).length, 'CONSTRAINT_CHANGED')
       }
       reserveContact(s, b, item.player, d.eval, preview)
+      if (b.rollout && !existing) releaseBudget(s, b, preview, d.eval)
       if (!preview && existing && d.write === 'pending') reconcileContact(s, id, item.player, 'unknown')
       d.write = 'pending'
       d.attempts++
@@ -552,6 +559,7 @@ export function finish(s: Store, job: Prepared, result: WriteResult) {
       s.put('decision', d.player, current, b.id)
       const live = binding(s, b.id)
       if (live.paused || live.end <= s.now()) item.error = 'RUN_STOPPED'
+      if (live.rollout && result !== 'accepted') reviewRelease(s, live)
     }
     s.put('request_item', item.id, item, b.id)
   }

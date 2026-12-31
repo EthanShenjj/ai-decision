@@ -8,6 +8,7 @@ import { syncHermes } from './hermes-sync'
 import { feedbackConfigured, flowStatus } from './hermes-reconciliation'
 import { paymentReader, syncExperimentRevenue } from './experiment-revenue'
 import { loginReader } from './login-query'
+import { reviewReleases } from './rollout'
 import { refreshValueModel } from './value-learning'
 import { uid, type Store } from './store'
 export { feedbackTasks } from './feedback-monitor'
@@ -103,6 +104,7 @@ export async function syncCoffeebar(
       return { fresh, ...hermes, ...revenue, error }
     } finally {
       s.put('meta', 'error', error, scope)
+      if (bindings.some((b) => b.rollout)) s.tx(() => reviewReleases(s))
       // A payment recheck or completed watermark can mature a batch with zero new logins.
       for (const b of bindings)
         if (b.config.experiment?.adaptiveLearning && firstAssignment(s, b)) {

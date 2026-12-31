@@ -325,7 +325,9 @@ function applyReceipts(
   if (duplicate) s.put('clock', 'duplicates', (s.get('clock', 'duplicates', ns) ?? 0) + duplicate, ns)
   if (anomalies) {
     b.paused = true
-    s.put('binding', b.id, b)
+    // A sync may have waited on Hermes while a release advanced or stopped.
+    const live = s.get('binding', b.id)
+    s.put('binding', b.id, live?.rollout ? { ...live, paused: true } : b)
     s.log('Hermes 对账异常 ' + anomalies + ' 条，已暂停新入组', b.id)
   }
   let coverageAdvanced = false

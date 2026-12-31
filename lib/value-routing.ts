@@ -1,3 +1,4 @@
+import { probeDistribution, supplyPlan } from './exploration'
 import { featureCoverage } from './adaptive-cold-start'
 import { assignUplift } from './conversion-uplift'
 import type { Decision, Evaluation, Model, Policy } from './domain'
@@ -7,7 +8,16 @@ import { digest, type Store } from './store'
 export type LearningAudit = {
   stage: 'protected' | 'sampling' | 'shadow' | 'confirmed'
   objective: 'incremental_net_value' | 'conversion'
-  reason: 'no_profile' | 'no_price' | 'collect' | 'evaluate' | 'validated' | 'frozen' | 'unsupported'
+  distribution?: Record<string, number>
+  reason:
+    | 'low_supply'
+    | 'no_profile'
+    | 'no_price'
+    | 'collect'
+    | 'evaluate'
+    | 'validated'
+    | 'frozen'
+    | 'unsupported'
   probeRate: number
   releaseRate: number
   probe: boolean
@@ -23,7 +33,12 @@ export function hasPrices(p: Policy) {
   const prices = p.experiment!.economics
   return prices?.sendCostCents != null && prices.aiCostCents != null
 }
-export function learningSchedule(p: Policy, layer?: ValueLayer, profile = true) {
+export function learningSchedule(
+  p: Policy,
+  layer?: ValueLayer,
+  profile = true,
+  actions = layer?.candidates.length ?? p.actions.length,
+) {
   const e = p.experiment!
   const max = e.coldStart!.explorePercent / 100
   const pilot = e.confirmation!.mode === 'pilot'
@@ -40,6 +55,7 @@ export function learningSchedule(p: Policy, layer?: ValueLayer, profile = true) 
     return layer?.passed && layer.ready
       ? state('confirmed', 'frozen', max, 1)
       : state('protected', 'unsupported')
+  if (!layer?.ready && supplyPlan(e, actions)?.scarce) return state('protected', 'low_supply')
   if (!layer?.ready) return state('sampling', 'collect', max)
   return layer.passed
     ? state('shadow', 'validated', Math.min(max, 0.05))
@@ -57,7 +73,12 @@ export function selectLearning(
 ): Evaluation {
   const layer = model.valueModel?.strata[JSON.stringify(candidates)]
   const objective = p.experiment!.adaptiveLearning!.objective
-  const schedule = learningSchedule(p, layer, featureCoverage(p, context.features) > 0)
+  const schedule = learningSchedule(
+    p,
+    layer,
+    featureCoverage(p, context.features) > 0,
+    candidates.length,
+  )
   const { probeRate, releaseRate, stage } = schedule
   const candidate =
     layer && (stage === 'shadow' || stage === 'confirmed')
@@ -66,17 +87,24 @@ export function selectLearning(
   // Shadow scoring never participates in a user's recommended action. A
   // confirmed version uses its own frozen probe rate and no in-place updates.
   const recommended = releaseRate && candidate ? candidate.recommended : baseline
-  const { action, probe, probability } = assignUplift(
-    binding,
-    player,
-    candidates,
-    probeRate,
-    recommended,
-  )
-  const inclusion = probeRate / candidates.length
+  const distribution =
+    p.experiment!.optimization && probeRate > 0 && stage !== 'confirmed'
+      ? probeDistribution(candidates, layer, candidate)
+      : undefined
+  const draw = assignUplift(binding, player, candidates, probeRate, recommended)
+  const probe = draw.probe
+  let action = draw.action
+  if (probe && distribution) {
+    let remaining = parseInt(digest(['adaptive-action', binding, player]).slice(0, 12), 16) / 2 ** 48
+    action = candidates.find((id) => (remaining -= distribution[id]) < 0) ?? candidates.at(-1)!
+  }
+  const joint = (a: string) =>
+    distribution ? probeRate * distribution[a] : probeRate / candidates.length
+  const inclusion = joint(action)
   const probabilities = Object.fromEntries(
-    candidates.map((a) => [a, inclusion + (1 - probeRate) * Number(a === recommended)]),
+    candidates.map((a) => [a, joint(a) + (1 - probeRate) * Number(a === recommended)]),
   )
+  const probability = probabilities[action]
   const reason = schedule.reason === 'no_profile' ? 'missing' : candidate ? 'ready' : 'samples'
   return {
     ...context,
@@ -85,6 +113,7 @@ export function selectLearning(
     action,
     adaptiveLearning: {
       ...schedule,
+      ...(distribution && { distribution }),
       objective,
       baseline,
       probe,

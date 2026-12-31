@@ -1,5 +1,6 @@
 import { check, example, hour, type Row } from './domain'
-import { coffeebarRelease } from './coffeebar-v310'
+import { supplyPlan } from './exploration'
+import { optimizedCoffeebarExperiment, coffeebarRelease } from './coffeebar-v310'
 import { buildExperimentReport } from './experiment-report'
 import { ingest, settle } from './feedback'
 import { paymentReader, referencePayments } from './experiment-revenue'
@@ -67,13 +68,22 @@ export function replay1772(
   uplift = false,
   confirmation = false,
   learning = false,
+  optimization = false,
 ) {
+  learning ||= optimization
   confirmation ||= learning
   uplift ||= confirmation
   verified ||= uplift
   const s = new Store('simulation', ':memory:')
   try {
-    const release = coffeebarRelease({ learning, confirmation, uplift, verified, adaptive })
+    const release = coffeebarRelease({
+      optimization,
+      learning,
+      confirmation,
+      uplift,
+      verified,
+      adaptive,
+    })
     const p = release.create()
     // The suggested allocation only plans a future conversion experiment.
     // It never alters this replay or uses the following outcome labels.
@@ -295,6 +305,15 @@ export function pairedReplay1772(rows: ReplayRow[], adaptive = true, followup?: 
   return { ...after, previous }
 }
 
+function feasibility(n: number, payers: number) {
+  const p = optimizedCoffeebarExperiment()
+  return supplyPlan(p.experiment!, p.actions.length, {
+    layers: 1,
+    coveragePercent: 100,
+    users: n,
+    ratePercent: n ? (100 * payers) / n : 0,
+  })
+}
 export async function referenceReplay1772(
   call: Command = (args) => cli(args, 145000),
   adaptive = true,
@@ -303,7 +322,9 @@ export async function referenceReplay1772(
   uplift = false,
   confirmation = false,
   learning = false,
+  optimization = false,
 ) {
+  learning ||= optimization
   confirmation ||= learning
   uplift ||= confirmation
   verified ||= uplift
@@ -319,13 +340,18 @@ export async function referenceReplay1772(
     Array.from({ length: n }, () => ({ features, hit })),
   )
   const replay = verified
-    ? { ...replay1772(rows, true, undefined, true, uplift, confirmation, learning), previous: undefined }
+    ? {
+        ...replay1772(rows, true, undefined, true, uplift, confirmation, learning, optimization),
+        previous: undefined,
+      }
     : pairedReplay1772(rows, adaptive, includeFollowup ? await read1772Followup(call) : undefined)
   // The warehouse provides cell counts, never historical arm assignments.
   // A synthetic allocation of outcomes must not be reported as group conversions.
+  const payment = uplift ? await referencePayments(call, replay.assigned, checked) : undefined
   return {
     ...replay,
-    ...(uplift && { payment: await referencePayments(call, replay.assigned, checked) }),
+    ...(payment && { payment }),
+    ...(optimization && payment && { supply: feasibility(replay.assigned, payment.payers) }),
     arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
   }
 }
@@ -337,7 +363,9 @@ export async function demoReplay1772(
   uplift = false,
   confirmation = false,
   learning = false,
+  optimization = false,
 ) {
+  learning ||= optimization
   confirmation ||= learning
   uplift ||= confirmation
   verified ||= uplift
@@ -362,7 +390,7 @@ export async function demoReplay1772(
     return { features: features.get(id)!.values, hit: hit.first !== null }
   })
   const replay = verified
-    ? replay1772(rows, true, undefined, true, uplift, confirmation, learning)
+    ? replay1772(rows, true, undefined, true, uplift, confirmation, learning, optimization)
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
   const results = await paymentReader(call)(
@@ -377,6 +405,7 @@ export async function demoReplay1772(
   }
   return {
     ...replay,
+    ...(optimization && { supply: feasibility(replay.assigned, payment.payers) }),
     payment,
     arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
   }

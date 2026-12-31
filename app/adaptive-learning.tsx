@@ -5,6 +5,7 @@ import { count, Table, Tag } from './ui'
 
 const stages = { protected: '保护回退', sampling: '随机采样', shadow: '影子验证', confirmed: '冻结确认' }
 const reasons = {
+  low_supply: '预计探测样本不足，暂停探测',
   no_price: '发送或 AI 单价待确认',
   no_profile: '缺少可用画像',
   collect: '按人工基线和探测上限采样',
@@ -139,6 +140,9 @@ export function LearningView({ r, p }: { r: LearningReport; p: Policy }) {
         本轮随机探测 {count(r.probes)} 人{r.pilot && '，其中 ' + count(r.pending) + ' 人待核验'}
         。缺少画像 {count(r.filters.no_profile)} 人，缺少单价 {count(r.filters.no_price)} 人。
       </small>
+      {!!r.filters.low_supply && (
+        <small>可用样本不足，{count(r.filters.low_supply)} 人沿用人工策略。</small>
+      )}
       {r.reasons.map((x) => (
         <p key={x}>{x}</p>
       ))}
@@ -276,6 +280,7 @@ export function LearningDecision({ p, a }: { p: Policy; a: LearningAudit }) {
         heads={[
           '路径',
           '分配概率',
+          ...(a.distribution ? ['探测内概率'] : []),
           a.objective === 'conversion' ? '预计转化率' : '预期动作价值',
           '相对静默',
         ]}
@@ -286,6 +291,7 @@ export function LearningDecision({ p, a }: { p: Policy; a: LearningAudit }) {
             <tr key={id}>
               <td>{describe(p, id)}</td>
               <td>{percent(v)}</td>
+              {a.distribution && <td>{percent(a.distribution[id])}</td>}
               <td>
                 {score
                   ? a.objective === 'conversion'

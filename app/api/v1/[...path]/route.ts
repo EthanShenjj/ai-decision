@@ -8,6 +8,8 @@ import { decisionModel } from '@/lib/login-model'
 import { routeExperiment } from '@/lib/experiment'
 import { loadSnapshot } from '@/lib/confirmation-report'
 import { buildExperimentReport } from '@/lib/experiment-report'
+import { servingModel } from '@/lib/competition'
+import { releaseCommand } from '@/lib/rollout'
 import { learningDemo } from '@/lib/learning-demo'
 import { confirmationDemo } from '@/lib/confirmation-demo'
 import { demoExperiment } from '@/lib/experiment-demo'
@@ -98,6 +100,11 @@ async function handle(req: Request, ctx: Context) {
       // Finance uses the CLI's array format and owns its atomic import transaction.
       if (reconcile) return Response.json(importReconciliations(s, data))
       const x = row.parse(data)
+      if (post && op === 'experiments' && id === 'rehearse' && path.length === 2) {
+        check(!hosted && local && env === 'simulation', 'LOCAL_ONLY', '', 403)
+        const { rehearse } = await import('@/lib/rehearsal-server')
+        return Response.json(await rehearse())
+      }
       if (post && op === 'agent' && id === 'simulate' && path.length === 2) {
         const { simulate } = await import('@/lib/agent/simulation')
         return Response.json(simulate(s, x))
@@ -124,15 +131,33 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const learning = z.boolean().default(false).parse(x.learning)
+        const optimization = z.boolean().default(false).parse(x.optimization)
+        const learning = z.boolean().default(false).parse(x.learning) || optimization
         const confirmation = z.boolean().default(false).parse(x.confirmation) || learning
         const uplift = z.boolean().default(false).parse(x.uplift) || confirmation
         const verified = z.boolean().default(false).parse(x.verified) || uplift
         const { demoReplay1772, referenceReplay1772 } = await import('@/lib/coffeebar-replay')
         return Response.json(
           source === 'reference'
-            ? await referenceReplay1772(undefined, true, true, verified, uplift, confirmation, learning)
-            : await demoReplay1772(undefined, true, verified, uplift, confirmation, learning),
+            ? await referenceReplay1772(
+                undefined,
+                true,
+                true,
+                verified,
+                uplift,
+                confirmation,
+                learning,
+                optimization,
+              )
+            : await demoReplay1772(
+                undefined,
+                true,
+                verified,
+                uplift,
+                confirmation,
+                learning,
+                optimization,
+              ),
         )
       }
       if (post && op === 'experiments' && id && sub === 'sync' && path.length === 3) {
@@ -195,7 +220,7 @@ async function handle(req: Request, ctx: Context) {
                 subject,
                 p,
                 b ? taSignals(s, p, subject, input, s.now()) : input,
-                b ? decisionModel(s, b) : { id: 'M000', params: {} },
+                b ? servingModel(s, b, subject, decisionModel(s, b)) : { id: 'M000', params: {} },
                 z
                   .number()
                   .int()
@@ -256,6 +281,8 @@ async function handle(req: Request, ctx: Context) {
             }
           }
         } else {
+          if (op === 'experiments' && id && sub === 'release' && path.length === 3)
+            return releaseCommand(s, id, x)
           if (op === 'experiments' && id === 'demo' && path.length === 2 && x.learning === true)
             return { binding: learningDemo(s) }
           if (op === 'experiments' && id === 'demo' && path.length === 2 && x.confirmation === true)

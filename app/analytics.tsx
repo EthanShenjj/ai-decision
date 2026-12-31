@@ -337,6 +337,9 @@ export default function Analytics({ s, b, select, go, post }: Props) {
                 'candidate_unit',
               ]
             : []),
+          ...(p.experiment?.optimization
+            ? ['release_coverage_pct', 'probe_distribution', 'contest_role']
+            : []),
           'action_id',
           'route',
           'algorithm',
@@ -478,6 +481,17 @@ export default function Analytics({ s, b, select, go, post }: Props) {
                   v && (v.objective === 'conversion' ? 'proportion' : 'CNY_cent'),
                 ]
               })()
+            : []),
+          ...(p.experiment?.optimization
+            ? [
+                d.eval.releaseStage,
+                JSON.stringify(d.eval.adaptiveLearning?.distribution),
+                b.contest && d.eval.arm === 'ai'
+                  ? d.eval.model === 'CHAMPION'
+                    ? 'champion'
+                    : 'challenger'
+                  : '',
+              ]
             : []),
           d.eval.action,
           d.route,

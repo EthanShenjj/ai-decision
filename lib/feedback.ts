@@ -1,3 +1,4 @@
+import { reviewReleases } from './rollout'
 import { pricing, reportedCosts, settleCosts } from './profit'
 import { z } from 'zod'
 import {
@@ -421,5 +422,6 @@ export function settle(s: Store, correct?: string, onlyBinding?: string, taHits?
   }
   check(!correct || corrected, 'CORRECTION_INVALID')
   rebuildModels(s, all, onlyBinding)
+  if (all.some((r) => r.b.rollout)) reviewReleases(s)
   return settled
 }

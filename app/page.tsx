@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { learningCoffeebarExperiment } from '@/lib/coffeebar-v310'
+import { optimizedCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -171,6 +171,12 @@ export default function Home() {
         NO_COMPATIBLE_HISTORY: '没有可调整的兼容历史，发布后将自动从空模型开始',
         SHARED_LEARNING: '1772 专用共享模型沿用累计学习，暂不支持衰减、重置或监测',
         EXPERIMENT_OVERLAP: '用户已参加候选轮或仍处于其他实验观察期',
+        RELEASE_NOT_ELIGIBLE: '需使用未修订且通过验证的正式商业确认快照',
+        RELEASE_STALE: '模型或快照已变化，请重新验证',
+        RELEASE_CONFLICT: '已有发布授权或存在未结束的轮次',
+        RELEASE_LIMIT: '请检查每档预算、总预算和有效期，有效期需长于观察及退款窗口',
+        CHAMPION_CHANGED: '原冠军或其验证依据已变更，需重新核验',
+        CHAMPION_IDENTICAL: '挑战者与冠军为同一版本，请使用独立候选',
         LEARNING_PAUSED: '学习数据待复核，已暂停新用户入组，请查看对账及反馈任务',
         CONFIRMATION_CANDIDATE: '正式确认需指定同一策略已结束、对账通过且具备有效模型的探索轮绑定 ID',
         CONFIRMATION_TRAFFIC: '计划入组期不足以收齐样本',
@@ -444,9 +450,9 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = learningCoffeebarExperiment()
+                    config = optimizedCoffeebarExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = learningCoffeebarExperiment('CB0682_V36_R' + String(++i).padStart(2, '0'))
+                    config = optimizedCoffeebarExperiment('CB0682_V37_R' + String(++i).padStart(2, '0'))
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}

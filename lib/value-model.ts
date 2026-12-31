@@ -11,6 +11,7 @@ export type ValueSample = {
   baseline: string
   features: Evaluation['features']
   probeRate: number
+  inclusion?: number
   converted: boolean
   // Net includes the billable send and variable costs, not the AI fee.
   netCents: number | null
@@ -106,6 +107,8 @@ function checkSupport(
         !Number.isFinite(r.weight) ||
         r.weight <= 0 ||
         r.probeRate > 1 ||
+        r.probeRate <= 0 ||
+        (r.inclusion != null && (!(r.inclusion > 0) || r.inclusion > r.probeRate)) ||
         !layer.candidates.includes(r.action) ||
         !layer.candidates.includes(r.baseline) ||
         (conversion
@@ -152,9 +155,9 @@ function checkSupport(
 
 // The holdout here is a later slice of A probes, never the H experiment arm.
 // The frozen policy is evaluated with a doubly robust contrast. Within a
-// probe each action is randomized with probability 1/K. Between probes the
-// inverse inclusion weights correct changing exploration rates; constant K
-// in the layer cancels in the self-normalized mean.
+// layer, inverse joint inclusion weights standardize action draws to a
+// uniform 1/K reference even for adaptive probes. Under that reference
+// the residual multiplier is K. Do not apply inverse action weights twice.
 function validate(p: Policy, layer: ValueLayer, rows: Observation[]) {
   const k = layer.candidates.length
   const estimates = rows.map((r) => {
@@ -195,7 +198,7 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
   const candidates = group[0].candidates
   const batches = [...new Set(group.map((r) => r.batch))].sort((a, b) => a - b)
   const rows: Observation[] = group.map((r) => {
-    const weight = candidates.length / r.probeRate
+    const weight = r.inclusion == null ? candidates.length / r.probeRate : 1 / r.inclusion
     return {
       ...r,
       weight: Number.isFinite(weight * weight) && weight > 0 ? weight : 0,

@@ -11,6 +11,7 @@ import {
 } from '@/lib/domain'
 import type { ExperimentReport } from '@/lib/experiment-report'
 import type { ConfirmationReport } from '@/lib/confirmation-report'
+import { OptimizationEditor } from './optimization'
 import { armNames, confirmationModes, planConfirmation } from '@/lib/confirmation-plan'
 import { count, Select, Table, Tabs, Tag } from './ui'
 
@@ -18,6 +19,18 @@ export function confirmationIssue(p: Policy) {
   const e = p.experiment,
     c = e?.confirmation
   if (!c || !e) return
+  const o = e.optimization
+  if (
+    o &&
+    ((o.users == null) !== (o.ratePercent == null) ||
+      !Number.isInteger(o.layers) ||
+      o.layers < 1 ||
+      o.layers > 1000 ||
+      !(o.coveragePercent > 0 && o.coveragePercent <= 100) ||
+      (o.users != null && (!Number.isSafeInteger(o.users) || o.users < 1 || o.users > 1e9)) ||
+      (o.ratePercent != null && !(o.ratePercent >= 0 && o.ratePercent <= 100)))
+  )
+    return '请核对合格人数、历史目标率、资格层数和画像覆盖率。'
   if (c.mode !== 'pilot' && (!c.baselineReference?.trim() || p.validHours < 168))
     return '正式确认需填写人工策略核验记录，并设置至少 7 天的入组期。'
   if (!Number.isInteger(c.refundHours) || c.refundHours < 0 || c.refundHours > 8760)
@@ -51,6 +64,10 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
     set({
       ...e,
       confirmation: { ...c!, ...patch },
+      optimization:
+        e.optimization && patch.mode && patch.mode !== 'pilot'
+          ? { ...e.optimization, users: undefined, ratePercent: undefined }
+          : e.optimization,
       adaptiveLearning:
         e.adaptiveLearning && patch.mode && patch.mode !== 'pilot'
           ? { objective: patch.mode === 'commercial' ? 'incremental_net_value' : 'conversion' }
@@ -67,6 +84,7 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
             set({
               ...e,
               adaptiveLearning: undefined,
+              optimization: undefined,
               confirmation: ev.target.checked
                 ? {
                     mode: 'pilot',
@@ -89,6 +107,7 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
                 set({
                   ...e,
                   coldStart: { ...e.coldStart!, adaptive: true },
+                  optimization: undefined,
                   adaptiveLearning: ev.target.checked
                     ? { objective: c.mode === 'conversion' ? 'conversion' : 'incremental_net_value' }
                     : undefined,
@@ -107,6 +126,11 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
                   onChange={(objective) =>
                     set({
                       ...e,
+                      optimization: e.optimization && {
+                        ...e.optimization,
+                        users: undefined,
+                        ratePercent: undefined,
+                      },
                       adaptiveLearning: {
                         objective: objective as 'incremental_net_value' | 'conversion',
                       },
@@ -246,6 +270,7 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
               </small>
             </>
           )}
+          {e.adaptiveLearning && <OptimizationEditor p={p} set={set} />}
           <SmartPlanning p={p} set={set} />
           {plan && (
             <div className="preview" aria-live="polite">
@@ -375,13 +400,13 @@ export function confirmationRows(
       ],
       ...r.pairs.flatMap((a, i) =>
         [a.n, 10000].map((n) => [
-          pair(a),
+          r.contest ? pair(a).replace(labels.ai, 'AI 合计') : pair(a),
           n,
           ...[a.conversions, a.revenueCents, a.costCents, a.netCents].map((x) =>
             x == null || !a.n ? null : (x * n) / a.n,
           ),
           a.roi,
-          roiNote(a, r.statistics?.comparisons[i]?.roiUnstable),
+          roiNote(a, !r.contest && r.statistics?.comparisons[i]?.roiUnstable),
         ]),
       ),
       ...(r.statistics
@@ -398,7 +423,7 @@ export function confirmationRows(
               '预设门槛（分）',
             ],
             ...r.statistics.comparisons.map((a, i) => [
-              pair(r.pairs[i]),
+              r.contest ? pair(r.pairs[i]).replace(labels.ai, '挑战者') : pair(r.pairs[i]),
               a.netCents,
               a.interval?.low,
               a.interval?.high,
@@ -449,7 +474,7 @@ export function ConfirmationView({ report, config }: { report: ExperimentReport;
         {c.mode === 'commercial'
           ? '商业主指标为分层后人均净收益差，转化仅作观察。'
           : '转化结果不能证明净收益。'}{' '}
-        本页不会自动放量。
+        {config.optimization ? '正式发布需授权。' : '本页不会自动放量。'}
       </small>
       <dl className="exp-adaptive">
         {r.arms.map((a) => (
@@ -473,7 +498,7 @@ export function ConfirmationView({ report, config }: { report: ExperimentReport;
             signed(x == null || !a.n ? null : (x * n) / a.n, fmt)
           return (
             <tr key={pair(a)}>
-              <td>{pair(a)}</td>
+              <td>{r.contest ? pair(a).replace(labels.ai, 'AI 合计') : pair(a)}</td>
               <td>{count(n)}</td>
               <td>{scaled(a.conversions, (v) => v.toFixed(2) + ' 人')}</td>
               <td>{scaled(a.revenueCents)}</td>
@@ -481,7 +506,7 @@ export function ConfirmationView({ report, config }: { report: ExperimentReport;
               <td>{scaled(a.netCents)}</td>
               <td>
                 {a.roi == null ? '—' : percent(a.roi)}{' '}
-                <small>{roiNote(a, stats?.comparisons[i]?.roiUnstable)}</small>
+                <small>{roiNote(a, !r.contest && stats?.comparisons[i]?.roiUnstable)}</small>
               </td>
             </tr>
           )
@@ -497,7 +522,7 @@ export function ConfirmationView({ report, config }: { report: ExperimentReport;
           <Table heads={['比较', '人均差值', '区间下限', '区间上限', '业务门槛']}>
             {stats.comparisons.map((a, i) => (
               <tr key={i}>
-                <td>{pair(r.pairs[i])}</td>
+                <td>{r.contest ? pair(r.pairs[i]).replace(labels.ai, '挑战者') : pair(r.pairs[i])}</td>
                 <td>{signed(a.netCents, precise)}</td>
                 <td>{signed(a.interval?.low ?? null, precise)}</td>
                 <td>{signed(a.interval?.high ?? null, precise)}</td>
@@ -512,7 +537,8 @@ export function ConfirmationView({ report, config }: { report: ExperimentReport;
             ))}
           </Table>
           <small>
-            按三组共同的可选动作层权重调整。用户级重抽 {count(stats.replicates)} 次，三项比较同时控制 5%
+            按三组共同的可选动作层权重调整。用户级重抽 {count(stats.replicates)} 次，
+            {r.contest ? '新旧模型竞争按六项比较校正，同时控制 5%' : '三项比较同时控制 5%'}
             错误率。两项下限均须超过门槛。
           </small>
         </>
