@@ -34,6 +34,8 @@ import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
 import { servingModel } from './competition'
+import { permit42 } from './permit42'
+import { timing42 } from './timing42'
 import { manualAction } from './baseline41'
 import { cycleState } from './commercial-center'
 import { guardRisk, reserveRisk, stopRisk } from './live-risk'
@@ -399,6 +401,18 @@ export function prepare(
       Object.assign(signals, taSignals(s, p, item.player, signals, at))
     }
     const existing = s.get('decision', item.player, b.id)
+    if (!preview && s.env === 'test' && p.experiment?.optimization?.intelligence?.program?.autopilot) {
+      check(permit42(s, b).active, 'V420_NOT_ARMED')
+      check(existing?.write !== 'accepted', 'V420_ALREADY_ROUTED')
+      if (existing) {
+        // A previously interrupted write must not resume in another slot.
+        const { window } = timing42(s, b, item.player, signals, at, true)
+        check(
+          window.hour === existing.eval.usage?.window42?.hour && window.due <= at,
+          'V420_WAIT_FOR_SLOT',
+        )
+      }
+    }
     if (b.rollout && existing?.write !== 'accepted') admitRelease(s, b, item.player, preview, !!existing)
     if (!preview && existing?.write !== 'accepted') {
       if (s.env === 'test' && p.experiment?.optimization?.intelligence?.program) {
@@ -477,6 +491,12 @@ export function prepare(
         const locked = manualAction(s, b, item.player)
         check(locked || preview, 'MANUAL_REQUIRED')
         if (locked) usage.manual41 = locked
+        if (p.experiment.optimization.intelligence.program.autopilot) {
+          const { window, prior } = timing42(s, b, item.player, signals, at, preview)
+          usage.window42 = window
+          if (prior) usage.response42 = { actions: prior.actions, decay: prior.decay }
+          if (!preview) check(window.due <= at, 'V420_WAIT_FOR_SLOT')
+        }
       }
       let evaluation, prediction
       if (p.mode === 'batch') {

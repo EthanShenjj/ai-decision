@@ -234,7 +234,29 @@ export const intelligenceDefaults = {
   loginCents: 0,
   payerCents: 0,
 }
+export const autopilotDefaults = {
+  hours: [9, 14, 20],
+  gapHours: 24,
+  weeklyMax: 3,
+  minGainCents: 1,
+  caution: 0.25,
+  fatigueCents: 0,
+}
 const programSchema = z.strictObject({
+  autopilot: z
+    .strictObject({
+      hours: z
+        .array(z.number().int().min(0).max(23))
+        .min(1)
+        .max(12)
+        .refine((v) => new Set(v).size === v.length),
+      gapHours: z.number().int().min(1).max(168),
+      weeklyMax: z.number().int().min(1).max(14),
+      minGainCents: z.number().int().min(0).max(1000000),
+      caution: z.number().finite().min(0).max(3),
+      fatigueCents: z.number().int().min(0).max(1000000),
+    })
+    .optional(),
   adaptive: z.boolean().optional(),
   bank: z
     .array(
@@ -415,6 +437,7 @@ export const schema = z
       const program = opt?.intelligence?.program
       if (program) {
         const contacts = p.actions.filter((a) => a.id !== 'no_action')
+        if (program.autopilot && !program.adaptive) error('experiment', 'V4.2 需要逐人策略和分级学习')
         const bank = program.bank
         if (
           p.mode !== 'realtime' ||

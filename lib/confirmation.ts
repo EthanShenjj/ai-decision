@@ -47,6 +47,9 @@ export function modelContract(p: Policy) {
                       ...(p.experiment.optimization.intelligence.program.adaptive
                         ? [
                             'V410',
+                            ...(p.experiment.optimization.intelligence.program.autopilot
+                              ? ['V420', p.experiment.optimization.intelligence.program.autopilot]
+                              : []),
                             p.experiment.optimization.intelligence.program.segment,
                             p.experiment.optimization.intelligence.program.bank.map(
                               (v) => v.manualCount,
@@ -175,7 +178,9 @@ export function lockPlan(s: Store, b: Binding) {
   b.confirmationPlan = { version, model, candidateVersion, deadline, minimum: plan.minimum }
   s.log(
     (e.optimization?.intelligence?.program?.adaptive
-      ? 'V4.1'
+      ? e.optimization.intelligence.program.autopilot
+        ? 'V4.2'
+        : 'V4.1'
       : e.optimization?.intelligence?.program
         ? 'V4.0'
         : e.optimization?.intelligence

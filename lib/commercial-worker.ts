@@ -1,3 +1,4 @@
+import { pull42, recordHealth42 } from './feed42'
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { check, DomainError, type Binding } from './domain'
@@ -65,6 +66,7 @@ export async function tick(
   options: {
     force?: boolean
     only41?: boolean
+    only42?: boolean
     call?: Command
     approval?: { binding: string; terms: unknown }
   } = {},
@@ -76,7 +78,9 @@ export async function tick(
   // Capture the directory stamp before scanning so a racing file isn't lost.
   for (const b of s.all('binding')) {
     const program = b.config.experiment?.optimization?.intelligence?.program
-    if (!program || (options.only41 && !program.adaptive)) continue
+    if (program?.autopilot && s.env === 'test' && !options.only42) continue
+    if (!program || (options.only42 && !program.autopilot) || (options.only41 && !program.adaptive))
+      continue
     let wake = false
     if (program.adaptive) {
       const stamp = await stat(join(s.root, 'inbox', b.id))
@@ -101,6 +105,7 @@ export async function tick(
     for (const b of due) {
       const smart = !!b.config.experiment?.optimization?.intelligence?.program?.adaptive
       if (!smart && !options.force && (cycleState(s, b)?.next ?? 0) > s.now()) continue
+      const auto = !!b.config.experiment?.optimization?.intelligence?.program?.autopilot
       const prev = cycleState(s, b)
       const dueRemote =
         options.force ||
@@ -117,6 +122,13 @@ export async function tick(
         } catch (e) {
           error = e instanceof DomainError ? e.code : 'FLOW_READ_FAILED'
         }
+      if (auto && s.env === 'test' && process.env.V420_FEED_URL && dueRemote) {
+        try {
+          await pull42(s, b, process.env.V420_FEED_URL, process.env.V420_FEED_TOKEN ?? '')
+        } catch (e) {
+          error = e instanceof DomainError ? e.code : 'V420_FEED_FAILED'
+        }
+      }
       const inbox = await drainInbox(s, b).catch(() => ({
         pending: 1,
         accepted: 0,
@@ -152,9 +164,15 @@ export async function tick(
           )
         }
       }
+      if (auto) s.tx(() => recordHealth42(s, b, cycle))
       let release: string | undefined, releaseError: string | undefined
       const approval = options.approval
-      if (approval?.binding === b.id && !cycle.error && !cycle.pending) {
+      if (
+        approval?.binding === b.id &&
+        !cycle.error &&
+        !cycle.pending &&
+        (!auto || (options.only42 && !cycle.recovery))
+      ) {
         try {
           const terms = approval.terms
           check((terms as { op?: string })?.op === 'approve', 'APPROVAL_REQUIRED')

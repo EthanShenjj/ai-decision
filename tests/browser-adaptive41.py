@@ -58,6 +58,7 @@ with sync_playwright() as playwright:
         page.set_viewport_size({'width': 1440, 'height': 960})
         button('1772 召回模板').click()
         assert field('V4.1 逐人策略对照与分级学习').is_checked()
+        field('V4.2 自主执行与时段优化').uncheck()
         page.get_by_text('智能冷启动 4.0 · 入组可行性', exact=True).first.wait_for()
         field('全轮预计合格人数').fill('3171')
         field('历史付费率（%）').fill('0.25')

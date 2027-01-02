@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { adaptiveCommercialExperiment } from '@/lib/coffeebar-v310'
+import { autonomousCommercialExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -463,9 +463,11 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = adaptiveCommercialExperiment()
+                    config = autonomousCommercialExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = adaptiveCommercialExperiment('CB0682_V41_R' + String(++i).padStart(2, '0'))
+                    config = autonomousCommercialExperiment(
+                      'CB0682_V42_R' + String(++i).padStart(2, '0'),
+                    )
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}

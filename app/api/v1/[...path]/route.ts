@@ -115,7 +115,9 @@ async function handle(req: Request, ctx: Context) {
         check(!hosted && local && env === 'simulation', 'LOCAL_ONLY', '', 403)
         const { rehearse } = await import('@/lib/rehearsal-server')
         return Response.json(
-          await rehearse(z.enum(['v370', 'v380', 'v390', 'v400', 'v410']).optional().parse(x.version)),
+          await rehearse(
+            z.enum(['v370', 'v380', 'v390', 'v400', 'v410', 'v420']).optional().parse(x.version),
+          ),
         )
       }
       if (post && op === 'agent' && id === 'simulate' && path.length === 2) {
@@ -150,7 +152,8 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const v41 = z.boolean().default(false).parse(x.v41)
+        const v42 = z.boolean().default(false).parse(x.v42)
+        const v41 = v42 || z.boolean().default(false).parse(x.v41)
         const commercial = v41 || z.boolean().default(false).parse(x.commercial)
         const intelligence = z.boolean().default(false).parse(x.intelligence) || commercial
         const autonomy = z.boolean().default(false).parse(x.autonomy) || intelligence
@@ -175,6 +178,7 @@ async function handle(req: Request, ctx: Context) {
                 intelligence,
                 commercial,
                 v41,
+                v42,
               )
             : await demoReplay1772(
                 undefined,
@@ -188,6 +192,7 @@ async function handle(req: Request, ctx: Context) {
                 intelligence,
                 commercial,
                 v41,
+                v42,
               ),
         )
       }

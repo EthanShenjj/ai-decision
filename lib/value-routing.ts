@@ -1,3 +1,4 @@
+import { responsePrior42 } from './timing42'
 import { adaptiveDraw } from './adaptive41'
 import { transform } from './engine'
 import { thompsonDistribution, jointDistribution } from './contextual-sampling'
@@ -17,6 +18,7 @@ export type LearningAudit = {
   early?: boolean
   tier?: number
   clickHint?: boolean
+  historyHint?: boolean
   factors?: { channel: string; content: string; incentive: string }
   sampler?: 'joint' | 'manual_prior' | 'uniform' | 'bayesian' | 'contextual'
   reason:
@@ -113,6 +115,8 @@ export function selectLearning(
   const smart = p.experiment!.optimization?.intelligence?.program?.adaptive
   const small = model.valueModel?.probes41?.[JSON.stringify(candidates)]
   const clicks = model.valueModel?.clicks41?.[JSON.stringify(candidates)]
+  const prior = smart && !small?.level && !clicks ? context.usage?.response42 : undefined
+  const history = prior && responsePrior42(candidates, prior.actions, prior.decay)
   if (smart && candidates.length > 1 && schedule.stage === 'sampling' && small?.level) {
     // Cap uncertainty-driven exploration by the authorized probability.
     const means = candidates.map((id) => small.cells[id].global).sort((a, b) => b.mean - a.mean)
@@ -149,7 +153,7 @@ export function selectLearning(
       : undefined
   const distribution =
     smart && baseDistribution
-      ? adaptiveDraw(candidates, context.features, baseDistribution, baseline, small, clicks)
+      ? adaptiveDraw(candidates, context.features, baseDistribution, baseline, small, clicks ?? history)
       : baseDistribution
   const draw = assignUplift(binding, player, candidates, probeRate, recommended)
   const probe = draw.probe
@@ -177,6 +181,7 @@ export function selectLearning(
       ...(smart && {
         tier: candidate?.tier ?? small?.level ?? 0,
         clickHint: !!(distribution && clicks),
+        ...(distribution && history && { historyHint: true }),
       }),
       ...(variant && {
         factors: { channel: variant.channel, content: variant.content, incentive: variant.incentive },

@@ -49,6 +49,16 @@ export function flowDraft(b: Binding) {
     project: isCoffeebarExperiment(p) ? 1772 : undefined,
     flowName: p.run,
     publish: false,
+    ...(p.experiment?.optimization?.intelligence?.program?.autopilot && {
+      execution: {
+        version: '4.2',
+        timeZone: 'Asia/Shanghai',
+        entry: 'repeat_trigger',
+        policy: p.experiment.optimization.intelligence.program.autopilot,
+        failClosed: true,
+        requiresApproval: true,
+      },
+    }),
     assignment: {
       owner: 'webhook',
       plan: b.confirmationPlan!.version,

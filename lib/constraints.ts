@@ -32,6 +32,8 @@ export type Rules = z.infer<typeof rulesSchema>
 export type Condition = Rules['audience'][number]
 export type Usage = {
   depleted?: string[]
+  window42?: import('./timing42').Window42
+  response42?: { actions: import('./timing42').TimingTable; decay: number }
   manual41?: { action: string; version: string }
   contacts: number
   spent: Record<string, number>

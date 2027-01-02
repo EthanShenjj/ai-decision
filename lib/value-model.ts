@@ -1,3 +1,5 @@
+import { trainTiming } from './timing42'
+import { decide42 } from './policy42'
 import { check, type Evaluation, type Policy } from './domain'
 import { type Bandit, fitBandit, fitJoint, jointMean, type Joint } from './contextual-sampling'
 import { type OfflineResult, offlinePolicy, type Outcomes } from './offline-policy'
@@ -9,6 +11,7 @@ import { estimate, fitValueHead, predictValue, type ValueHead } from './value-fi
 // outer manual/holdout user must never be a fitting or validation example.
 export type ValueSample = {
   batch: number
+  slot42?: number
   candidates: string[]
   action: string
   baseline: string
@@ -64,6 +67,7 @@ export type ValueModel = {
   pool?: import('./knowledge').Posterior
   joint?: Record<string, Joint>
   probes41?: Record<string, Hierarchy>
+  timing42?: import('./timing42').TimingTable
   clicks41?: Record<string, Record<string, number>>
   bandits?: Record<string, Bandit>
   early?: { fingerprint: string; samples: number; heads: Record<string, Bandit> }
@@ -148,8 +152,25 @@ export function scoreValue(
     return s.value > winner.value + 1e-9 ? s : winner
   }, manual)
   const minimum = conversion ? e.uplift!.minLiftPercent / 100 : 0
-  const choice =
-    best.lift > 1e-9 && best.lift + 1e-9 >= minimum ? best : scores.find((s) => s.action === none)!
+  const settings = e.optimization?.intelligence?.program?.autopilot
+  const guard = settings
+    ? decide42(
+        settings,
+        scores,
+        baseline,
+        fee,
+        Object.fromEntries(
+          scores.map((v) => [v.action, layer.armBlends?.[v.action]?.error ?? layer.blend?.error ?? 0]),
+        ),
+        conversion,
+        minimum,
+      )
+    : undefined
+  const choice = guard
+    ? scores.find((v) => v.action === guard.action)!
+    : best.lift > 1e-9 && best.lift + 1e-9 >= minimum
+      ? best
+      : scores.find((s) => s.action === none)!
   // The fixed fee cancels between any two AI actions. Deduct once when
   // comparing the whole policy with each external counterfactual.
   const blend = layer.armBlends?.[choice.action] ?? layer.blend
@@ -158,10 +179,11 @@ export function scoreValue(
       ? 0
       : Math.hypot(blend?.error ?? 0, layer.armBlends?.[baseline]?.error ?? 0)
   return {
+    ...(guard && { guard }),
     ...(blend && {
       tier: blend.tier,
       uncertainty,
-      vsManualConservative: choice.value - manual.value - fee - uncertainty,
+      vsManualConservative: guard?.manualFloor ?? choice.value - manual.value - fee - uncertainty,
     }),
     recommended: choice.action,
     scores,
@@ -471,6 +493,9 @@ export function fitValueModel(p: Policy, rows: ValueSample[], pool?: ValueModel[
   }
   return {
     objective,
+    ...(p.experiment?.optimization?.intelligence?.program?.autopilot && {
+      timing42: trainTiming(p, rows),
+    }),
     ...(p.experiment?.optimization?.intelligence?.program?.adaptive && {
       probes41: Object.fromEntries(
         [...groups].map(([key, group]) => [key, hierarchy(p, JSON.parse(key), group, pool?.[key])]),

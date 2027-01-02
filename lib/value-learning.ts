@@ -1,3 +1,4 @@
+import { localHour42 } from './timing42'
 import { fitBandit } from './contextual-sampling'
 import { day, hour, type Binding, type Decision, type Model } from './domain'
 import { isCoffeebarExperiment } from './coffeebar-v310'
@@ -104,6 +105,7 @@ export function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
         : null
       return {
         batch,
+        ...(e.optimization?.intelligence?.program?.autopilot && { slot42: localHour42(d.at) }),
         candidates: u.candidates,
         baseline: u.baseline,
         action: d.eval.action,
@@ -118,7 +120,10 @@ export function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
     })
     if (pendingLedger) {
       // Conversion evidence can guide only future probes. Never impute a pending bill as zero.
-      if (e.optimization?.intelligence?.loginCents && e.confirmation?.mode === 'pilot')
+      if (
+        (e.optimization?.intelligence?.loginCents || e.optimization?.intelligence?.program?.autopilot) &&
+        e.confirmation?.mode === 'pilot'
+      )
         early.push(...values)
       reasons.push('等待同层整批账单及退款核验')
       continue
@@ -249,7 +254,9 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   s.put('model', id, model, b.id)
   s.log(
     (e.optimization?.intelligence?.program?.adaptive
-      ? 'V4.1 · '
+      ? e.optimization.intelligence.program.autopilot
+        ? 'V4.2 · '
+        : 'V4.1 · '
       : e.optimization?.intelligence?.program
         ? 'V4.0 · '
         : e.optimization?.intelligence

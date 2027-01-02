@@ -1,3 +1,4 @@
+import { center42 } from './center42'
 import { operations41 } from './operations41'
 import { hour, type Binding, type Decision } from './domain'
 import { readFinance } from './experiment-finance'
@@ -103,6 +104,7 @@ export function commercialCenter(s: Store, b: Binding, r: ExperimentReport, deci
     !!state &&
     !state.error &&
     !state.pending &&
+    (!program.autopilot || !state.recovery) &&
     state.next + 60000 > s.now() &&
     s.env === 'test' &&
     q.statistics?.status === 'positive' &&
@@ -172,6 +174,9 @@ export function commercialCenter(s: Store, b: Binding, r: ExperimentReport, deci
               ? '评估候选，独立验证'
               : '保持冻结，复查统计结论'
   return {
+    ...(program.autopilot && {
+      autonomous: center42(s, b, r, rows, facts, usable && r.final && !b.contest, state),
+    }),
     operations: program.adaptive
       ? operations41(s, b, r, rows, usable && r.final && !b.contest)
       : undefined,

@@ -1,3 +1,4 @@
+import { permit42 } from './permit42'
 import { manualLock } from './baseline41'
 import { cycleState } from './commercial-center'
 import { hour, type Binding, type Decision } from './domain'
@@ -138,7 +139,26 @@ export function businessReadiness(s: Store, b: Binding, report: ExperimentReport
         '学习任务',
         !!cycle && !cycle.error && !cycle.pending && cycle.next + 60000 > now,
         '入组',
-        cycle?.error ?? (cycle ? '检查最近执行与待补偿批次' : '请启动 V4.0 后台任务'),
+        cycle?.error ?? (cycle ? '检查最近执行与待补偿批次' : '请启动后台学习任务'),
+      )
+    }
+    if (o.intelligence?.program?.autopilot) {
+      const permit = permit42(s, b)
+      add(
+        '常驻进程',
+        permit.online,
+        '入组',
+        permit.online ? '近两分钟有心跳' : '请启动 V4.2 常驻学习任务',
+      )
+      add(
+        '执行授权',
+        permit.active,
+        '入组',
+        permit.active
+          ? '本轮已授权且画布运行中'
+          : permit.state === 'armed'
+            ? '等待 Hermes 排期'
+            : '需核准本轮策略、画布和白名单后启动',
       )
     }
     add('风险授权', a.riskAccepted, '入组', a.riskAccepted ? '已确认限额' : '需确认各项限额与风险估值')

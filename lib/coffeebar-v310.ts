@@ -1,5 +1,5 @@
 import base from '../examples/coffeebar-0682.json'
-import { schema, autonomyDefaults, intelligenceDefaults, type Policy } from './domain'
+import { autopilotDefaults, schema, autonomyDefaults, intelligenceDefaults, type Policy } from './domain'
 import { taBehaviorFeatures } from './ta-feature-schema'
 
 export const experimentPopulationPrefix = 'cb1772_v31_'
@@ -134,8 +134,16 @@ export function adaptiveCommercialExperiment(run = 'CB0682_V41_R01'): Policy {
   return schema.parse(p)
 }
 
+export function autonomousCommercialExperiment(run = 'CB0682_V42_R01'): Policy {
+  const p = adaptiveCommercialExperiment(run)
+  p.name = 'Coffeebar 1772 · 自主决策与时段优化'
+  p.experiment!.optimization!.intelligence!.program!.autopilot = autopilotDefaults
+  return schema.parse(p)
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  v42,
   v41,
   commercial,
   intelligence,
@@ -147,6 +155,7 @@ export function coffeebarRelease({
   verified,
   adaptive,
 }: {
+  v42?: boolean
   v41?: boolean
   commercial?: boolean
   intelligence?: boolean
@@ -158,6 +167,7 @@ export function coffeebarRelease({
   verified: boolean
   adaptive: boolean
 }) {
+  if (v42) return { version: 'V420', create: autonomousCommercialExperiment }
   if (v41) return { version: 'V410', create: adaptiveCommercialExperiment }
   if (commercial) return { version: 'V400', create: commercialCoffeebarExperiment }
   if (intelligence) return { version: 'V390', create: intelligentCoffeebarExperiment }

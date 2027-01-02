@@ -5,6 +5,7 @@ import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
 import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
+import { Supply42 } from './autopilot42'
 import { CenterPanel, Plan40, CommercialExercise, commercialRows } from './commercial'
 import { IntelligenceExercise, IntelligencePanel, LearningPlan, intelligenceRows } from './intelligence'
 import { AutonomyPanel, autonomyRows, Capacity, AutonomyExercise } from './autonomy'
@@ -777,6 +778,7 @@ export default function Experiments({
             ...(cfg?.optimization?.intelligence?.program && {
               commercial: true,
               v41: cfg.optimization.intelligence.program.adaptive,
+              v42: !!cfg.optimization.intelligence.program.autopilot,
             }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
           },
@@ -811,23 +813,25 @@ export default function Experiments({
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {replay.adaptive41
-              ? 'V4.1'
-              : replay.commercial
-                ? 'V4.0'
-                : replay.intelligence
-                  ? 'V3.9'
-                  : replay.capacity
-                    ? 'V3.8'
-                    : replay.supply
-                      ? 'V3.7'
-                      : 'learning' in replay && replay.learning
-                        ? 'V3.6'
-                        : 'confirmation' in replay && replay.confirmation
-                          ? 'V3.5'
-                          : replay.uplift
-                            ? 'V3.4'
-                            : 'V3.3'}{' '}
+            {replay.autopilot42
+              ? 'V4.2'
+              : replay.adaptive41
+                ? 'V4.1'
+                : replay.commercial
+                  ? 'V4.0'
+                  : replay.intelligence
+                    ? 'V3.9'
+                    : replay.capacity
+                      ? 'V3.8'
+                      : replay.supply
+                        ? 'V3.7'
+                        : 'learning' in replay && replay.learning
+                          ? 'V3.6'
+                          : 'confirmation' in replay && replay.confirmation
+                            ? 'V3.5'
+                            : replay.uplift
+                              ? 'V3.4'
+                              : 'V3.3'}{' '}
             回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
@@ -851,7 +855,19 @@ export default function Experiments({
               人。回放使用普通邮件模拟名单，未导入真实运营策略，不计入训练与商业增量。
             </p>
           )}
-          {replay.businessPlan && <Plan40 plan={replay.businessPlan} adaptive={!!replay.adaptive41} />}
+          {replay.slots42 && (
+            <p>
+              时段试排（北京时间） ·{' '}
+              {replay.slots42
+                .map((x) => String(x.hour).padStart(2, '0') + ':00 ' + count(x.planned) + ' 人')
+                .join('，')}
+              。按匿名样本均衡分配，未使用历史触达记录或转化标签，未实际发送。历史观察窗口保持不变。
+            </p>
+          )}
+          {replay.autopilot42 && <Supply42 v={replay.autopilot42} />}
+          {!replay.autopilot42 && replay.businessPlan && (
+            <Plan40 plan={replay.businessPlan} adaptive={!!replay.adaptive41} />
+          )}
           {replay.intelligence && (
             <LearningPlan plan={replay.intelligence.plan} scenario={replay.intelligence.ifApproved} />
           )}
@@ -937,6 +953,7 @@ export default function Experiments({
       )}
       {s.env === 'simulation' && process.env.NEXT_PUBLIC_NETLIFY_SIMULATION !== '1' && (
         <>
+          <CommercialExercise post={post} autonomous />
           <CommercialExercise post={post} adaptive />
           <CommercialExercise post={post} />
           <IntelligenceExercise post={post} />

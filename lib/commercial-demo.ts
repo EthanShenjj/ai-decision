@@ -1,7 +1,7 @@
 import { fixtureManual } from './baseline41'
 import { Store } from './store'
 import { commercialCoffeebarExperiment } from './coffeebar-v310'
-import { check, type Binding, example } from './domain'
+import { autopilotDefaults, check, type Binding, example } from './domain'
 import { launch, simulateDay } from './release-demo'
 import { runCycle, candidateDraft, importClicks } from './commercial-cycle'
 import { buildExperimentReport } from './experiment-report'
@@ -36,11 +36,16 @@ export function demoProgram() {
 export function commercialDemo(
   inspect?: (s: Store, pilot: Binding, confirmed: Binding) => void,
   adaptive = false,
+  v42 = false,
 ) {
   const s = new CommercialSandbox('simulation', ':memory:')
   try {
     s.put('clock', 'time', Date.UTC(2026, 0, 1))
     const p = demoProgram()
+    if (v42) {
+      adaptive = true
+      p.experiment!.optimization!.intelligence!.program!.autopilot = { ...autopilotDefaults, hours: [8] }
+    }
     if (adaptive) p.experiment!.optimization!.intelligence!.program!.adaptive = true
     const b = launch(s, p)
     const people = (run: string, tag: string, n: number) =>

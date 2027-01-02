@@ -1,7 +1,13 @@
 import { check, example, hour, type Row } from './domain'
+import { chooseWindow42 } from './timing42'
+import { plan42 } from './policy42'
 import { businessPlan } from './commercial-plan'
 import { fixtureManual } from './baseline41'
-import { adaptiveCommercialExperiment, commercialCoffeebarExperiment } from './coffeebar-v310'
+import {
+  autonomousCommercialExperiment,
+  adaptiveCommercialExperiment,
+  commercialCoffeebarExperiment,
+} from './coffeebar-v310'
 import { learningCapacity } from './intelligent-plan'
 import { capacityPlan, supplyPlan } from './exploration'
 import {
@@ -82,7 +88,9 @@ export function replay1772(
   intelligence = false,
   commercial = false,
   v41 = false,
+  v42 = false,
 ) {
+  v41 ||= v42
   commercial ||= v41
   intelligence ||= commercial
   autonomy ||= intelligence
@@ -94,6 +102,7 @@ export function replay1772(
   const s = new Store('simulation', ':memory:')
   try {
     const release = coffeebarRelease({
+      v42,
       v41,
       commercial,
       intelligence,
@@ -106,6 +115,27 @@ export function replay1772(
       adaptive,
     })
     const p = release.create()
+    // Project the untrained schedule independently, before the fixed-time replay.
+    // The anonymous cohort has no linked contact history, labels or prior.
+    const cfg = v42 ? p.experiment!.optimization!.intelligence!.program!.autopilot : undefined
+    const slots42 = cfg?.hours.map((hour) => ({ hour, planned: 0 }))
+    if (cfg && slots42)
+      rows.forEach((_, i) => {
+        const slot = chooseWindow42({
+          cfg,
+          now: replayStart,
+          group: 'all',
+          records: [],
+          seed: 'B1772000000000001|profile' + i,
+        })
+        slots42.find((x) => x.hour === slot.hour)!.planned++
+      })
+    // Historical rows are simultaneous. Preserve this single reference
+    // hour in memory only, without fabricating observations at other times.
+    if (v42)
+      p.experiment!.optimization!.intelligence!.program!.autopilot!.hours = [
+        new Date(replayStart + 8 * 3600000).getUTCHours(),
+      ]
     // Only the in-memory no-send replay may represent the whole anonymous cohort at once.
     const risk = p.experiment?.optimization?.autonomy
     if (risk) {
@@ -236,6 +266,7 @@ export function replay1772(
     return {
       start: replayStart,
       end,
+      ...(slots42 && { slots42 }),
       ...(v41 && {
         adaptive41: {
           manual: 'synthetic_normal',
@@ -384,7 +415,9 @@ export async function referenceReplay1772(
   intelligence = false,
   commercial = false,
   v41 = false,
+  v42 = false,
 ) {
+  v41 ||= v42
   commercial ||= v41
   intelligence ||= commercial
   autonomy ||= intelligence
@@ -419,6 +452,7 @@ export async function referenceReplay1772(
           intelligence,
           commercial,
           v41,
+          v42,
         ),
         previous: undefined,
       }
@@ -429,10 +463,23 @@ export async function referenceReplay1772(
   return {
     ...replay,
     ...(payment && { payment }),
+    ...(v42 &&
+      payment && {
+        autopilot42: plan42(
+          autonomousCommercialExperiment(),
+          replay.assigned,
+          (100 * payment.payers) / (replay.assigned || 1),
+          (100 * replay.hits) / (replay.assigned || 1),
+        ),
+      }),
     ...(commercial &&
       payment && {
         businessPlan: businessPlan(
-          v41 ? adaptiveCommercialExperiment() : commercialCoffeebarExperiment(),
+          v42
+            ? autonomousCommercialExperiment()
+            : v41
+              ? adaptiveCommercialExperiment()
+              : commercialCoffeebarExperiment(),
           replay.assigned,
           (100 * payment.payers) / (replay.assigned || 1),
         ),
@@ -459,7 +506,9 @@ export async function demoReplay1772(
   intelligence = false,
   commercial = false,
   v41 = false,
+  v42 = false,
 ) {
+  v41 ||= v42
   commercial ||= v41
   intelligence ||= commercial
   autonomy ||= intelligence
@@ -502,6 +551,7 @@ export async function demoReplay1772(
         intelligence,
         commercial,
         v41,
+        v42,
       )
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
@@ -519,7 +569,11 @@ export async function demoReplay1772(
     ...replay,
     ...(commercial && {
       businessPlan: businessPlan(
-        v41 ? adaptiveCommercialExperiment() : commercialCoffeebarExperiment(),
+        v42
+          ? autonomousCommercialExperiment()
+          : v41
+            ? adaptiveCommercialExperiment()
+            : commercialCoffeebarExperiment(),
         replay.assigned,
         (100 * payment.payers) / (replay.assigned || 1),
       ),
@@ -530,6 +584,15 @@ export async function demoReplay1772(
       capacity: capacityPlan(autonomousCoffeebarExperiment(), replay.assigned, payment.payers),
     }),
     payment,
+    ...(v42 &&
+      payment && {
+        autopilot42: plan42(
+          autonomousCommercialExperiment(),
+          replay.assigned,
+          (100 * payment.payers) / (replay.assigned || 1),
+          (100 * replay.hits) / (replay.assigned || 1),
+        ),
+      }),
     arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
   }
 }

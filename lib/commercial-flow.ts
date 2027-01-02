@@ -1,3 +1,4 @@
+import { remote42, inspectGraph42 } from './hermes42'
 import { z } from 'zod'
 import { check, DomainError, type Binding } from './domain'
 import { isCoffeebarExperiment } from './coffeebar-v310'
@@ -28,7 +29,14 @@ const detail = z.object({
   }),
 })
 const tagged = (name: string, id: string) => name === id || name.startsWith('[' + id + ']')
-export async function discoverFlow(b: Binding, call: Command = cli) {
+type Discovery = {
+  scanned: number
+  matched: number
+  map?: FlowMap
+  remote?: ReturnType<typeof inspectGraph42>
+  fingerprint?: string
+}
+export async function discoverFlow(b: Binding, call: Command = cli): Promise<Discovery> {
   const p = b.config
   check(isCoffeebarExperiment(p) && p.experiment?.optimization?.intelligence?.program, 'DISCOVERY_SCOPE')
   const data = listing.parse(
@@ -46,18 +54,21 @@ export async function discoverFlow(b: Binding, call: Command = cli) {
   if (!matches.length) return { scanned: data.total, matched: 0 }
   check(matches.length === 1, 'DISCOVERY_AMBIGUOUS')
   const flowUuid = matches[0].flow_uuid
-  const { flow } = detail.parse(
-    await call([
-      'engage-flow',
-      'flow',
-      'get',
-      ...project,
-      '--flow-uuid',
-      flowUuid,
-      '--jq',
-      '{flow:(.flow|{flow_uuid,project_id,flow_name,node_list:[.node_list[]|{node_id,type,name}]})}',
-    ]),
-  )
+  const smart = p.experiment.optimization.intelligence.program.autopilot
+  const raw = await call([
+    'engage-flow',
+    'flow',
+    'get',
+    ...project,
+    '--flow-uuid',
+    flowUuid,
+    '--jq',
+    smart
+      ? '{flow:(.flow|{flow_uuid,flow_id,project_id,flow_name,mapping_status,node_list:[.node_list[]|{id,node_id,type,name,config}],edge_list:[.edge_list[]|{source,target,source_branch_id}]})}'
+      : '{flow:(.flow|{flow_uuid,project_id,flow_name,node_list:[.node_list[]|{node_id,type,name}]})}',
+  ])
+  const { flow } = detail.parse(raw)
+  const remote = smart ? inspectGraph42(b, z.object({ flow: remote42 }).parse(raw).flow) : undefined
   check(flow.flow_uuid === flowUuid && flow.flow_name === matches[0].flow_name, 'DISCOVERY_CHANGED')
   const nodes: Record<string, string> = {}
   const bank = p.experiment.optimization.intelligence.program.bank
@@ -84,7 +95,16 @@ export async function discoverFlow(b: Binding, call: Command = cli) {
     scanned: data.total,
     matched: 1,
     map: { flowUuid, nodes },
-    fingerprint: digest([b.id, p.run, flowUuid, flow.node_list, nodes, bank]),
+    ...(remote && { remote }),
+    fingerprint: digest([
+      b.id,
+      p.run,
+      flowUuid,
+      flow.node_list,
+      nodes,
+      bank,
+      ...(remote ? [remote.seal] : []),
+    ]),
   }
 }
 // Approval is tied to the exact version, route set and campaign, never inferred from a name.
@@ -94,7 +114,18 @@ export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
   if (existing?.version && !adaptive) return { pinned: existing.version }
   if (!existing?.version && existing?.error !== 'HERMES_MAP_REQUIRED')
     throw new DomainError(existing?.error ?? 'DISCOVERY_FAILED')
-  const proposal = await discoverFlow(b, call)
+  const proposal = await discoverFlow(b, call).catch((error) => {
+    if (b.config.experiment?.optimization?.intelligence?.program?.autopilot)
+      s.tx(() =>
+        s.put(
+          'meta',
+          b.id,
+          JSON.stringify({ scanned: 0, matched: 0, checked: s.now() }),
+          'flow-check41',
+        ),
+      )
+    throw error
+  })
   if (adaptive) {
     s.tx(() =>
       s.put(
@@ -102,6 +133,7 @@ export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
         b.id,
         JSON.stringify({
           scanned: proposal.scanned,
+          remote: proposal.remote,
           matched: proposal.matched,
           fingerprint: proposal.fingerprint,
           mapping: proposal.map && digest([proposal.map.flowUuid, proposal.map.nodes]),
@@ -141,7 +173,12 @@ export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
       s.put('meta', map.flowUuid, b.id, 'hermes-flows')
       s.put('meta', 'flow', JSON.stringify(map), 'hermes:' + b.id)
       if (adaptive) s.put('meta', b.id, proposal.fingerprint!, 'flow-seal41')
-      s.log((adaptive ? 'V4.1' : 'V4.0') + ' · 核准并锁定 Hermes 版本 ' + map.flowUuid, b.id)
+      s.log(
+        (proposal.remote ? 'V4.2' : adaptive ? 'V4.1' : 'V4.0') +
+          ' · 核准并锁定 Hermes 版本 ' +
+          map.flowUuid,
+        b.id,
+      )
     })
   }
   return proposal

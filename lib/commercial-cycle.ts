@@ -1,3 +1,4 @@
+import { importHistory42 } from './timing42'
 import { importManual } from './baseline41'
 import { z } from 'zod'
 import { check, hour, player, timestamp, type Binding } from './domain'
@@ -70,7 +71,7 @@ export function importClicks(s: Store, b: Binding, raw: unknown) {
 const file = z.strictObject({
   id: player,
   run: player,
-  kind: z.enum(['hermes', 'safety', 'clicks', 'finance', 'conversion', 'manual']),
+  kind: z.enum(['hermes', 'safety', 'clicks', 'finance', 'conversion', 'manual', 'history']),
   body: z.record(z.string(), z.unknown()),
 })
 export function applyBatch(s: Store, b: Binding, input: unknown) {
@@ -86,7 +87,8 @@ export function applyBatch(s: Store, b: Binding, input: unknown) {
   check(!prior || prior === ref, 'JOB_CONFLICT')
   if (prior) return 'duplicate'
   const payload = job.body
-  if (job.kind === 'manual') importManual(s, b, payload)
+  if (job.kind === 'history') importHistory42(s, b, payload)
+  else if (job.kind === 'manual') importManual(s, b, payload)
   else if (job.kind === 'conversion') {
     check(
       payload.source_id === b.config.source &&
@@ -169,7 +171,7 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
           ? Math.min(15, 2 ** Math.min(4, failures - 1))
           : 5
         : s.env === 'test'
-          ? Math.min(20, cfg.cadenceMinutes)
+          ? Math.min(cfg.autopilot ? 5 : 20, cfg.cadenceMinutes)
           : cfg.cadenceMinutes) *
         60000,
     model: model?.id ?? '未训练',
@@ -224,7 +226,13 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
       )
   }
   if (prev?.status !== state.status || prev.model !== state.model || prev.error !== state.error)
-    s.log((cfg.adaptive ? 'V4.1 · ' : 'V4.0 · ') + state.status + ' · ' + state.model, id)
+    s.log(
+      (cfg.autopilot ? 'V4.2 · ' : cfg.adaptive ? 'V4.1 · ' : 'V4.0 · ') +
+        state.status +
+        ' · ' +
+        state.model,
+      id,
+    )
   s.put('meta', id, JSON.stringify(state), cycleScope)
   return state
 }
