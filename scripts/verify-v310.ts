@@ -1,3 +1,4 @@
+import { buildExperimentReport } from '../lib/experiment-report'
 import { check, DomainError, example } from '../lib/domain'
 import { coffeebarRelease } from '../lib/coffeebar-v310'
 import { checkHermesHistory } from '../lib/hermes-history'
@@ -7,13 +8,24 @@ import { prepare, publish, save } from '../lib/service'
 import { Store } from '../lib/store'
 import { profileAccounts } from '../lib/ta-profile'
 
-const optimization = process.argv.includes('--optimization')
+const intelligence = process.argv.includes('--intelligence')
+const autonomy = intelligence || process.argv.includes('--autonomy')
+const optimization = autonomy || process.argv.includes('--optimization')
 const learning = optimization || process.argv.includes('--learning')
 const confirmation = learning || process.argv.includes('--confirmation')
 const uplift = confirmation || process.argv.includes('--uplift')
 const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
-const release = coffeebarRelease({ optimization, learning, confirmation, uplift, verified, adaptive })
+const release = coffeebarRelease({
+  intelligence,
+  autonomy,
+  optimization,
+  learning,
+  confirmation,
+  uplift,
+  verified,
+  adaptive,
+})
 async function main() {
   process.loadEnvFile('.env.local')
   // Only queries, local preflights and anonymous in-memory simulations. No receiver.
@@ -32,6 +44,8 @@ async function main() {
           confirmation,
           learning,
           optimization,
+          autonomy,
+          intelligence,
         )),
       }),
     )
@@ -70,6 +84,7 @@ async function main() {
     console.log(
       JSON.stringify({
         source: '1772-current-preflight',
+        ...(autonomy && { readiness: buildExperimentReport(s, b).autonomy }),
         authorized: state.allowed,
         fresh: state.fresh,
         profiles,
@@ -101,6 +116,8 @@ async function main() {
         confirmation,
         learning,
         optimization,
+        autonomy,
+        intelligence,
       )),
     }),
   )

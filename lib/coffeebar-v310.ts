@@ -1,5 +1,5 @@
 import base from '../examples/coffeebar-0682.json'
-import { schema, type Policy } from './domain'
+import { schema, autonomyDefaults, intelligenceDefaults, type Policy } from './domain'
 import { taBehaviorFeatures } from './ta-feature-schema'
 
 export const experimentPopulationPrefix = 'cb1772_v31_'
@@ -93,8 +93,24 @@ export function optimizedCoffeebarExperiment(run = 'CB0682_V37_R01'): Policy {
   })
 }
 
+export function autonomousCoffeebarExperiment(run = 'CB0682_V38_R01'): Policy {
+  const p = optimizedCoffeebarExperiment(run)
+  p.name = 'Coffeebar 1772 · 自主学习与商业验证'
+  p.experiment!.optimization!.autonomy = { ...autonomyDefaults }
+  return schema.parse(p)
+}
+
+export function intelligentCoffeebarExperiment(run = 'CB0682_V39_R01'): Policy {
+  const p = autonomousCoffeebarExperiment(run)
+  p.name = 'Coffeebar 1772 · 智能冷启动与多目标决策'
+  p.experiment!.optimization!.intelligence = { ...intelligenceDefaults, family: 'coffeebar_recall' }
+  return schema.parse(p)
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  intelligence,
+  autonomy,
   optimization,
   learning,
   confirmation,
@@ -102,6 +118,8 @@ export function coffeebarRelease({
   verified,
   adaptive,
 }: {
+  intelligence?: boolean
+  autonomy?: boolean
   optimization?: boolean
   learning?: boolean
   confirmation?: boolean
@@ -109,6 +127,8 @@ export function coffeebarRelease({
   verified: boolean
   adaptive: boolean
 }) {
+  if (intelligence) return { version: 'V390', create: intelligentCoffeebarExperiment }
+  if (autonomy) return { version: 'V380', create: autonomousCoffeebarExperiment }
   if (optimization) return { version: 'V370', create: optimizedCoffeebarExperiment }
   if (learning) return { version: 'V360', create: learningCoffeebarExperiment }
   if (confirmation) return { version: 'V350', create: confirmationCoffeebarExperiment }

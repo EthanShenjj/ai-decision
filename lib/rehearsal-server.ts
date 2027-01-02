@@ -1,13 +1,27 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import type { runIntelligenceDemo } from './intelligence-demo'
 import type { runReleaseDemo } from './release-demo'
+import type { runAutonomyDemo } from './autonomy-demo'
 
 // Don't block live receipt handling with the CPU-heavy, local-only rehearsal.
-let pending: Promise<ReturnType<typeof runReleaseDemo>> | undefined
-export function rehearse() {
-  return (pending ??= promisify(execFile)(
+type Result =
+  | ReturnType<typeof runIntelligenceDemo>
+  | ReturnType<typeof runReleaseDemo>
+  | ReturnType<typeof runAutonomyDemo>
+const pending: Partial<Record<'v370' | 'v380' | 'v390', Promise<Result>>> = {}
+export function rehearse(version: 'v370' | 'v380' | 'v390' = 'v370') {
+  return (pending[version] ??= promisify(execFile)(
     process.execPath,
-    ['--import', 'tsx', 'scripts/evaluate-v370.ts'],
+    [
+      '--import',
+      'tsx',
+      version === 'v390'
+        ? 'scripts/evaluate-v390.ts'
+        : version === 'v380'
+          ? 'scripts/evaluate-v380.ts'
+          : 'scripts/evaluate-v370.ts',
+    ],
     {
       timeout: 150000,
       maxBuffer: 128 * 1024,
@@ -22,6 +36,6 @@ export function rehearse() {
   )
     .then(({ stdout }) => JSON.parse(stdout))
     .finally(() => {
-      pending = undefined
+      delete pending[version]
     }))
 }

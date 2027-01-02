@@ -1,3 +1,4 @@
+import { candidateModel } from './parallel-learning'
 import { check, type Binding, type Model, type Policy } from './domain'
 import { digest, type Store } from './store'
 import { commercialStatistics, type CommercialUser, type CommercialPlan } from './commercial-statistics'
@@ -29,7 +30,8 @@ export function evidenceValid(s: Store, c: Champion) {
     b.confirmationPlan?.candidateVersion === c.version &&
     s.get('meta', b.id, 'verification-latest') === c.snapshot &&
     s.get('clock', 'version', 'experiment-finance:' + b.id) === c.ledger &&
-    digest(s.model(donor)) === c.version &&
+    !s.get('meta', b.id, 'risk-stop') &&
+    digest(candidateModel(s, donor) ?? null) === c.version &&
     digest(s.model(c.binding)) === c.version
   )
 }

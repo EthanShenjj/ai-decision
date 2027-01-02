@@ -191,6 +191,10 @@ const confirmationSchema = z.strictObject({
   dailyUsers: z.number().int().positive().max(100000000).optional(),
   baselineReference: z.string().trim().min(1).max(128).optional(),
   candidateBinding: player.optional(),
+  candidateDigest: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   commercial: z
     .strictObject({
       sdCents: z.number().positive().max(1e9),
@@ -209,10 +213,59 @@ const confirmationSchema = z.strictObject({
     .optional(),
 })
 export type Confirmation = z.infer<typeof confirmationSchema>
+export const autonomyDefaults = {
+  transfer: true,
+  priorWeight: 20,
+  batchCap: 10,
+  openUsers: 100,
+  unitCents: 100,
+  openCents: 10000,
+  complaints: 1,
+  optouts: 5,
+  failPercent: 20,
+  dropPercent: 50,
+  riskAccepted: false,
+}
+export const intelligenceDefaults = {
+  family: '',
+  floorPercent: 5,
+  seedAccepted: false,
+  refundReservePercent: 100,
+  loginCents: 0,
+  payerCents: 0,
+}
+const intelligenceSchema = z.strictObject({
+  family: z
+    .string()
+    .trim()
+    .max(48)
+    .regex(/^[a-zA-Z0-9_-]*$/),
+  floorPercent: z.number().int().min(1).max(10),
+  seedAccepted: z.boolean(),
+  refundReservePercent: z.number().int().min(10).max(100),
+  loginCents: z.number().int().min(0).max(1000000),
+  payerCents: z.number().int().min(0).max(1000000),
+})
+const riskAmount = z.number().int().positive().max(1e12)
+const autonomySchema = z.strictObject({
+  transfer: z.boolean(),
+  priorWeight: z.number().int().min(1).max(100),
+  batchCap: z.number().int().min(1).max(5000),
+  openUsers: z.number().int().min(1).max(1e7),
+  unitCents: riskAmount,
+  openCents: riskAmount,
+  complaints: riskAmount,
+  optouts: riskAmount,
+  failPercent: z.number().gt(0).max(100),
+  dropPercent: z.number().gt(0).max(100),
+  riskAccepted: z.boolean(),
+})
 const experimentSchema = z.strictObject({
   confirmation: confirmationSchema.optional(),
   optimization: z
     .strictObject({
+      autonomy: autonomySchema.optional(),
+      intelligence: intelligenceSchema.optional(),
       users: z.number().int().positive().max(1e9).optional(),
       ratePercent: z.number().min(0).max(100).optional(),
       layers: z.number().int().min(1).max(1000),
@@ -337,6 +390,22 @@ export const schema = z
       const confirm = p.experiment.confirmation
       const learning = p.experiment.adaptiveLearning
       const opt = p.experiment.optimization
+      const safety = opt?.autonomy
+      if (opt?.intelligence && (!safety || !learning || p.algorithm !== 'contextual'))
+        error('experiment', 'V3.9 需要 V3.8 自主学习与上下文决策')
+      if (
+        opt?.intelligence &&
+        learning?.objective === 'conversion' &&
+        (opt.intelligence.loginCents || opt.intelligence.payerCents)
+      )
+        error('experiment', '转化实验不能设置额外商业目标权重')
+      if (
+        safety &&
+        (safety.openCents < safety.unitCents ||
+          safety.unitCents <
+            (p.experiment.economics?.sendCostCents ?? 0) + (p.experiment.economics?.aiCostCents ?? 0))
+      )
+        error('experiment', '在途限额需覆盖单人风险，单人风险需覆盖发送与 AI 费用')
       if (opt && (!learning || (opt.users == null) !== (opt.ratePercent == null)))
         error('experiment', 'V3.7 需要持续学习，预计人数与历史目标率须同时填写或同时留空')
       if (learning) {
@@ -350,6 +419,11 @@ export const schema = z
           error('experiment', '确认轮的优化目标须与验证指标一致')
       }
       if (confirm) {
+        if (
+          confirm.candidateDigest &&
+          (!confirm.candidateBinding || confirm.mode === 'pilot' || !opt?.autonomy)
+        )
+          error('experiment', '候选版本需绑定 V3.8 正式实验')
         if (
           !verification ||
           !p.experiment.uplift ||
@@ -728,6 +802,8 @@ export type AudienceSync = {
   error?: string
 }
 export type Binding = {
+  forecastSource?: string
+  knowledge?: import('./knowledge').Evidence[]
   contest?: import('./competition').Champion
   rollout?: import('./rollout').Rollout
   confirmationPlan?: {

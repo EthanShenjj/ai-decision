@@ -34,6 +34,8 @@ import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
 import { servingModel } from './competition'
+import { guardRisk, reserveRisk, stopRisk } from './live-risk'
+import { scoreParallel } from './parallel-learning'
 import { admitRelease, releaseBudget, reviewRelease } from './rollout'
 import { hasPrices } from './value-routing'
 import { lockPlan, checkExperimentConflict } from './confirmation'
@@ -175,6 +177,7 @@ export function publish(s: Store, id: string, revision: number, sample: Row, lea
 export function pause(s: Store, b: Binding, paused: boolean, reason: string) {
   check(b.end > s.now(), 'RUN_EXPIRED')
   check(!b.rollout || b.rollout.status === 'active', 'RELEASE_STOPPED')
+  if (!paused) check(!s.get('meta', b.id, 'risk-stop'), 'SAFETY_STOP')
   b.paused = paused
   s.put('binding', b.id, b)
   if (b.config.monitor?.autoAdapt) refreshLearning(s, b)
@@ -395,6 +398,7 @@ export function prepare(
     }
     const existing = s.get('decision', item.player, b.id)
     if (b.rollout && existing?.write !== 'accepted') admitRelease(s, b, item.player, preview, !!existing)
+    if (!preview && existing?.write !== 'accepted') guardRisk(s, b, item.player, !!existing)
     if (existing) {
       d = existing
       item.decision = d.id
@@ -532,6 +536,10 @@ export function prepare(
       d.write = 'pending'
       d.attempts++
       if (!preview) {
+        if (!existing && p.experiment?.optimization?.autonomy && d.eval.arm) {
+          reserveRisk(s, b)
+          scoreParallel(s, b, d)
+        }
         s.put('clock', d.id, at)
         s.put('decision', d.player, d, id)
       }
@@ -559,7 +567,9 @@ export function finish(s: Store, job: Prepared, result: WriteResult) {
       s.put('decision', d.player, current, b.id)
       const live = binding(s, b.id)
       if (live.paused || live.end <= s.now()) item.error = 'RUN_STOPPED'
-      if (live.rollout && result !== 'accepted') reviewRelease(s, live)
+      if (live.config.experiment?.optimization?.autonomy && result !== 'accepted')
+        stopRisk(s, live, '回写失败或结果未知')
+      else if (live.rollout && result !== 'accepted') reviewRelease(s, live)
     }
     s.put('request_item', item.id, item, b.id)
   }
@@ -606,6 +616,8 @@ export async function webhook(s: Store, id: string, data: unknown, preview = fal
   const rows = payload.parse(data),
     request = uid('Q'),
     fail_list: { index: number; message: string }[] = []
+  if (!preview && p.experiment?.optimization?.autonomy)
+    check(rows.length <= p.experiment.optimization.autonomy.batchCap, 'RISK_BATCH_LIMIT')
   for (let i = 0; i < rows.length; i++) {
     let job = s.tx(() => prepare(s, id, rows[i], i + 1, request, preview))
     if (!preview && job.inference) {

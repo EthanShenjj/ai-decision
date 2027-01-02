@@ -9,6 +9,8 @@ import { feedbackTasks } from './feedback-monitor'
 import { learningAuditCheck } from './value-routing'
 import { readFinance } from './experiment-finance'
 import { champion, evidenceValid, incumbentId, incumbentDraw } from './competition'
+import { initializeKnowledge, knowledgeValid } from './knowledge'
+import { candidateModel } from './parallel-learning'
 import { layerSupport } from './conversion-uplift'
 
 // A new binding may point to a finished discovery model, never to a mutable
@@ -34,6 +36,14 @@ export function modelContract(p: Policy) {
           p.experiment.economics,
           p.experiment.confirmation?.refundHours,
           ...(p.experiment.optimization ? ['V370'] : []),
+          ...(p.experiment.optimization?.intelligence
+            ? [
+                'V390',
+                p.experiment.coldStart?.explorePercent,
+                p.experiment.optimization.intelligence.loginCents,
+                p.experiment.optimization.intelligence.payerCents,
+              ]
+            : []),
         ]
       : []),
   ])
@@ -43,6 +53,7 @@ export function lockPlan(s: Store, b: Binding) {
     e = p.experiment,
     c = e?.confirmation
   if (!c || !e) return
+  initializeKnowledge(s, b)
   const plan = planConfirmation(e)
   check(plan, 'CONFIRMATION_PLAN', 'experiment')
   const frozen = c.mode !== 'pilot'
@@ -69,13 +80,16 @@ export function lockPlan(s: Store, b: Binding) {
       frozen &&
         donor &&
         !donor.demoExperiment &&
-        donor.config.experiment?.confirmation?.mode === 'pilot' &&
+        (donor.config.experiment?.confirmation?.mode === 'pilot' ||
+          (!!e.optimization?.autonomy && !!donor.config.experiment?.optimization?.autonomy)) &&
+        (!e.optimization?.autonomy || donor.config.property === p.property) &&
         donor.end <= b.start &&
         modelContract(donor.config) === modelContract(p),
       'CONFIRMATION_CANDIDATE',
       'experiment',
     )
-    const model = s.model(donor.id)
+    const model = candidateModel(s, donor.id)
+    check(model, 'CONFIRMATION_CANDIDATE', 'experiment')
     const discovery = s.all('decision', donor.id)
     const covered = coverageCheck(s, donor)
     const split = allocationCheck(
@@ -107,6 +121,7 @@ export function lockPlan(s: Store, b: Binding) {
       'experiment',
     )
     candidateVersion = digest(model)
+    check(!c.candidateDigest || c.candidateDigest === candidateVersion, 'SHADOW_NOT_READY')
     check(!b.contest || b.contest.version !== candidateVersion, 'CHAMPION_IDENTICAL')
     s.put('model', model.id, model, b.id)
   }
@@ -120,10 +135,19 @@ export function lockPlan(s: Store, b: Binding) {
     candidateVersion,
     plan.minimum,
     ...(b.contest ? [b.contest] : []),
+    ...(b.knowledge ? [b.knowledge] : []),
   ])
   b.confirmationPlan = { version, model, candidateVersion, deadline, minimum: plan.minimum }
   s.log(
-    (e.optimization ? 'V3.7' : e.adaptiveLearning ? 'V3.6' : 'V3.5') +
+    (e.optimization?.intelligence
+      ? 'V3.9'
+      : e.optimization?.autonomy
+        ? 'V3.8'
+        : e.optimization
+          ? 'V3.7'
+          : e.adaptiveLearning
+            ? 'V3.6'
+            : 'V3.5') +
       ' · 锁定实验计划 ' +
       version.slice(0, 12) +
       ' · ' +
@@ -137,6 +161,11 @@ export function lockPlan(s: Store, b: Binding) {
 export function checkExperimentConflict(s: Store, b: Binding, player: string, at: number) {
   const p = b.config
   const source = p.experiment?.confirmation?.candidateBinding
+  if (b.knowledge?.length) {
+    check(knowledgeValid(s, b), 'KNOWLEDGE_STALE')
+    for (const ref of b.knowledge)
+      check(!s.get('decision', player, ref.binding)?.eval.arm, 'EXPERIMENT_OVERLAP')
+  }
   if (b.contest) check(evidenceValid(s, b.contest), 'CHAMPION_CHANGED')
   if (p.experiment?.optimization && source) {
     for (const ref of [
@@ -160,7 +189,7 @@ export function checkExperimentConflict(s: Store, b: Binding, player: string, at
     check(
       locked &&
         s.get('binding', source) &&
-        digest(s.model(source)) === locked &&
+        digest(candidateModel(s, source) ?? null) === locked &&
         digest(s.model(b.id)) === locked,
       'CONFIRMATION_CANDIDATE',
       'experiment',
@@ -204,10 +233,13 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
         plan.candidateVersion,
         plan.minimum,
         ...(b.contest ? [b.contest] : []),
+        ...(b.knowledge ? [b.knowledge] : []),
       ])
   )
     return ['实验计划或预定截止时间已变更，不能按原计划确认']
   const issues = new Set<string>()
+  if (s.get('meta', b.id, 'risk-stop')) issues.add('安全信号已触发熔断')
+  if (!knowledgeValid(s, b)) issues.add('迁移的历史实验已修订，需重新建轮')
   if (b.contest) {
     const copy = s.get('model', incumbentId, b.id)
     if (
@@ -221,10 +253,11 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
     const donor = s.get('binding', c.candidateBinding)
     if (
       !donor ||
-      donor.config.experiment?.confirmation?.mode !== 'pilot' ||
+      (!p.experiment?.optimization?.autonomy &&
+        donor.config.experiment?.confirmation?.mode !== 'pilot') ||
       donor.confirmationPlan?.deadline !== donor.end ||
       digest(s.model(b.id)) !== plan.candidateVersion ||
-      digest(s.model(donor.id)) !== plan.candidateVersion ||
+      digest(candidateModel(s, donor.id) ?? null) !== plan.candidateVersion ||
       !reconciliationReport(s, donor, s.all('decision', donor.id)).passed
     )
       issues.add('候选模型或其学习来源已修订，需重新确认')

@@ -267,7 +267,13 @@ export function importFinance(s: Store, b: Binding, input: unknown): ImportResul
   return result
 }
 
-export function readFinance(s: Store, b: Binding, decisions: readonly Decision[]): FinanceReport {
+// The optional statement sink is for reserving risk only. It never contributes to settled outcomes.
+export function readFinance(
+  s: Store,
+  b: Binding,
+  decisions: readonly Decision[],
+  interim?: Map<string, UserFinance>,
+): FinanceReport {
   const plan = b.config.experiment?.confirmation
   check(plan, 'FINANCE_NOT_ENABLED')
   const ns = scope(b)
@@ -309,6 +315,13 @@ export function readFinance(s: Store, b: Binding, decisions: readonly Decision[]
       reasons.add('等待三组完整财务账单，无订单也须确认')
       continue
     }
+    if (interim && balance.through >= end && balance.through <= now && balance.through < due)
+      interim.set(d.id, {
+        grossCents: balance.grossCents,
+        refundCents: balance.refundCents,
+        revenueCents: balance.revenueCents,
+        costCents: balance.costCents,
+      })
     if (balance.through < due || balance.through > now) {
       reasons.add('等待财务水位覆盖退款及迟到回查期')
       continue

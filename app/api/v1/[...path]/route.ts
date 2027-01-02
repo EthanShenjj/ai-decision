@@ -9,6 +9,8 @@ import { routeExperiment } from '@/lib/experiment'
 import { loadSnapshot } from '@/lib/confirmation-report'
 import { buildExperimentReport } from '@/lib/experiment-report'
 import { servingModel } from '@/lib/competition'
+import { importSafety } from '@/lib/live-risk'
+import { nextPolicy } from '@/lib/parallel-learning'
 import { releaseCommand } from '@/lib/rollout'
 import { learningDemo } from '@/lib/learning-demo'
 import { confirmationDemo } from '@/lib/confirmation-demo'
@@ -56,6 +58,8 @@ async function handle(req: Request, ctx: Context) {
     const post = req.method === 'POST'
     const isHook = op === 'webhooks' && id === 'hermes' && !!sub && path.length === 3
     const isReceipt = post && op === 'experiments' && !!id && sub === 'hermes' && path.length === 3
+    const safety = post && op === 'experiments' && !!id && sub === 'safety' && path.length === 3
+    check(!safety || !hosted, 'LOCAL_ONLY', '', 403)
     const finance = post && op === 'experiments' && !!id && sub === 'finance' && path.length === 3
     check(!finance || (env === 'test' && !hosted), 'FINANCE_TEST_ONLY', '', 403)
     const reconcile = post && op === 'reconciliations' && path.length === 1
@@ -72,6 +76,7 @@ async function handle(req: Request, ctx: Context) {
       const secret = isHook
         ? process.env.HERMES_TOKEN
         : isReceipt ||
+            safety ||
             finance ||
             reconcile ||
             (post && (op === 'feedback' || op === 'executions') && path.length === 1)
@@ -103,7 +108,9 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === 'rehearse' && path.length === 2) {
         check(!hosted && local && env === 'simulation', 'LOCAL_ONLY', '', 403)
         const { rehearse } = await import('@/lib/rehearsal-server')
-        return Response.json(await rehearse())
+        return Response.json(
+          await rehearse(z.enum(['v370', 'v380', 'v390']).optional().parse(x.version)),
+        )
       }
       if (post && op === 'agent' && id === 'simulate' && path.length === 2) {
         const { simulate } = await import('@/lib/agent/simulation')
@@ -116,8 +123,13 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'preflight' && path.length === 1)
         return Response.json(await webhook(s, player.parse(x.binding_id), x.rows, true))
       const selected = () => binding(s, player.parse(x.binding_id))
-      if (env === 'test' && (finance || isReceipt) && binding(s, id).config.experiment?.confirmation)
+      if (
+        env === 'test' &&
+        (finance || isReceipt || safety) &&
+        binding(s, id).config.experiment?.confirmation
+      )
         check(feedbackConfigured(), 'FEEDBACK_TOKEN_REQUIRED', '', 403)
+      if (safety) return Response.json(s.tx(() => importSafety(s, binding(s, id), x)))
       if (finance) {
         const receipt = s.tx(() => importFinance(s, binding(s, id), x))
         return Response.json(receipt, { status: receipt.status === 'blocked' ? 409 : 200 })
@@ -131,7 +143,9 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const optimization = z.boolean().default(false).parse(x.optimization)
+        const intelligence = z.boolean().default(false).parse(x.intelligence)
+        const autonomy = z.boolean().default(false).parse(x.autonomy) || intelligence
+        const optimization = z.boolean().default(false).parse(x.optimization) || autonomy
         const learning = z.boolean().default(false).parse(x.learning) || optimization
         const confirmation = z.boolean().default(false).parse(x.confirmation) || learning
         const uplift = z.boolean().default(false).parse(x.uplift) || confirmation
@@ -148,6 +162,8 @@ async function handle(req: Request, ctx: Context) {
                 confirmation,
                 learning,
                 optimization,
+                autonomy,
+                intelligence,
               )
             : await demoReplay1772(
                 undefined,
@@ -157,6 +173,8 @@ async function handle(req: Request, ctx: Context) {
                 confirmation,
                 learning,
                 optimization,
+                autonomy,
+                intelligence,
               ),
         )
       }
@@ -281,6 +299,8 @@ async function handle(req: Request, ctx: Context) {
             }
           }
         } else {
+          if (op === 'experiments' && id && sub === 'challenger' && path.length === 3)
+            return nextPolicy(s, binding(s, id), player.parse(x.version))
           if (op === 'experiments' && id && sub === 'release' && path.length === 3)
             return releaseCommand(s, id, x)
           if (op === 'experiments' && id === 'demo' && path.length === 2 && x.learning === true)

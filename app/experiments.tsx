@@ -5,6 +5,8 @@ import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
 import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
+import { IntelligenceExercise, IntelligencePanel, LearningPlan, intelligenceRows } from './intelligence'
+import { AutonomyPanel, autonomyRows, Capacity, AutonomyExercise } from './autonomy'
 import { ReleaseExercise, ReleasePanel, releaseRows, Supply } from './optimization'
 import { LearningView, learningRows } from './adaptive-learning'
 import { ConfirmationView, confirmationRows } from './confirmation'
@@ -14,6 +16,7 @@ import './experiments.css'
 
 type ExperimentProps = Props & {
   newExperiment: () => void
+  openCandidate: (p: Binding['config']) => void
   newCoffeebar: () => void
   demoExperiment: (confirmation?: boolean, learning?: boolean) => Promise<void>
   busy: boolean
@@ -85,6 +88,8 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       report.confirmation?.label ?? (report.final ? '已结算' : '阶段性数据'),
     ],
     ...validationRows(b.config.experiment!, report),
+    ...(report.autonomy ? autonomyRows(report.autonomy) : []),
+    ...(report.autonomy ? intelligenceRows(report.autonomy) : []),
     ...(b.config.experiment?.optimization ? releaseRows(b, report) : []),
     ...(report.adaptiveLearning ? learningRows(report.adaptiveLearning) : []),
     ...(report.confirmation
@@ -379,13 +384,17 @@ function Outcomes({ b, go, report }: Pick<Props, 'b' | 'go'> & { report: Experim
 }
 
 function Report({
+  openCandidate,
   b,
   select,
   s,
   go,
   post,
   report,
-}: Pick<Props, 'b' | 's' | 'go' | 'post' | 'select'> & { report: ExperimentReport }) {
+}: Pick<Props, 'b' | 's' | 'go' | 'post' | 'select'> & {
+  report: ExperimentReport
+  openCandidate: ExperimentProps['openCandidate']
+}) {
   const p = b.config
   const cfg = p.experiment!
   const ready =
@@ -446,6 +455,10 @@ function Report({
           {!ready && !cfg.confirmation && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
+        {report.autonomy && (
+          <AutonomyPanel view={report.autonomy} b={b} openCandidate={openCandidate} post={post} />
+        )}
+        {report.autonomy?.smart && <IntelligencePanel view={report.autonomy} />}
         {cfg.optimization && report.confirmation && (
           <ReleasePanel key={b.id} b={b} post={post} select={select} report={report} />
         )}
@@ -710,6 +723,7 @@ export default function Experiments({
   go,
   newExperiment,
   newCoffeebar,
+  openCandidate,
   demoExperiment,
 }: ExperimentProps) {
   const experiments = s.bindings.filter((v) => v.config.experiment).reverse()
@@ -739,6 +753,8 @@ export default function Experiments({
             ...(cfg?.confirmation && { confirmation: true }),
             ...(cfg?.adaptiveLearning && { learning: true }),
             ...(cfg?.optimization && { optimization: true }),
+            ...(cfg?.optimization?.autonomy && { autonomy: true }),
+            ...(cfg?.optimization?.intelligence && { intelligence: true }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
           },
           '',
@@ -772,15 +788,19 @@ export default function Experiments({
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {replay.supply
-              ? 'V3.7'
-              : 'learning' in replay && replay.learning
-                ? 'V3.6'
-                : 'confirmation' in replay && replay.confirmation
-                  ? 'V3.5'
-                  : replay.uplift
-                    ? 'V3.4'
-                    : 'V3.3'}{' '}
+            {replay.intelligence
+              ? 'V3.9'
+              : replay.capacity
+                ? 'V3.8'
+                : replay.supply
+                  ? 'V3.7'
+                  : 'learning' in replay && replay.learning
+                    ? 'V3.6'
+                    : 'confirmation' in replay && replay.confirmation
+                      ? 'V3.5'
+                      : replay.uplift
+                        ? 'V3.4'
+                        : 'V3.3'}{' '}
             回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
@@ -798,7 +818,11 @@ export default function Experiments({
       )}
       {'learning' in replay && replay.learning && (
         <>
+          {replay.intelligence && (
+            <LearningPlan plan={replay.intelligence.plan} scenario={replay.intelligence.ifApproved} />
+          )}
           {replay.supply && <Supply plan={replay.supply} />}
+          {replay.capacity && <Capacity value={replay.capacity} />}
           <strong>净收益学习 · 保护状态</strong>
           <p>
             保护回退 {count(replay.learning.stages.protected)} 人，训练样本{' '}
@@ -878,7 +902,11 @@ export default function Experiments({
         replaySummary
       )}
       {s.env === 'simulation' && process.env.NEXT_PUBLIC_NETLIFY_SIMULATION !== '1' && (
-        <ReleaseExercise post={post} />
+        <>
+          <IntelligenceExercise post={post} />
+          <AutonomyExercise post={post} />
+          <ReleaseExercise post={post} />
+        </>
       )}
     </>
   )
@@ -1028,7 +1056,15 @@ export default function Experiments({
           正在读取实验…
         </div>
       ) : snapshot.report ? (
-        <Report s={s} b={b} select={select} go={go} post={post} report={snapshot.report} />
+        <Report
+          openCandidate={openCandidate}
+          s={s}
+          b={b}
+          select={select}
+          go={go}
+          post={post}
+          report={snapshot.report}
+        />
       ) : (
         <div className="row" role="alert">
           报告读取失败，请重试。<button onClick={() => select(id)}>重新加载</button>

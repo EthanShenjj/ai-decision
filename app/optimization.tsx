@@ -1,3 +1,4 @@
+import { AutonomyEditor } from './autonomy'
 import { useState } from 'react'
 import { format, money, percent, type Experiment, type Policy, type Binding } from '@/lib/domain'
 import type { ExperimentReport } from '@/lib/experiment-report'
@@ -15,7 +16,8 @@ export function Supply({ plan }: { plan: ReturnType<typeof supplyPlan> }) {
         <Tag tone={plan.scarce ? 'orange' : 'green'}>{plan.scarce ? '样本不足' : '可开始采样'}</Tag>
       </div>
       <p>
-        预计每层 {count(Math.round(plan.probes))} 名探测用户，约 {plan.events.toFixed(2)} 人达成目标。
+        忽略预算限制，预计每层 {count(Math.round(plan.probes))} 名探测用户，约 {plan.events.toFixed(2)}{' '}
+        人达成目标。
         {plan.minimum == null
           ? '当前目标率无法估算所需人数。'
           : '按当前假设，全轮至少需要约 ' + count(plan.minimum) + ' 名合格用户。'}
@@ -38,11 +40,13 @@ export function OptimizationEditor({ p, set }: { p: Policy; set: (e: Experiment)
             set({
               ...e,
               optimization: ev.target.checked ? { layers: 1, coveragePercent: 100 } : undefined,
+              confirmation: e.confirmation && { ...e.confirmation, candidateDigest: undefined },
             })
           }
         />
         V3.7 自适应探索与模型竞争
       </label>
+      {o && <AutonomyEditor p={p} set={set} />}
       {o &&
         (e.confirmation?.mode === 'pilot' ? (
           <div className="stack preview">
@@ -82,7 +86,10 @@ export function OptimizationEditor({ p, set }: { p: Policy; set: (e: Experiment)
               ))}
             </div>
             <small>
-              人数和目标率取自独立历史数据。两项均留空时按实际成熟样本学习。预计不足时，暂停本轮探测并沿用人工策略。
+              人数和目标率取自独立历史数据。
+              {o.intelligence
+                ? '两项留空会在发布时匹配历史轮次。无可用历史时按低流量保护。实际计划以智能冷启动评估为准。'
+                : '两项均留空时按实际成熟样本学习。预计不足时沿用人工策略，有经核验的历史先验时允许小比例探测。'}
             </small>
             <Supply plan={supplyPlan(e, p.actions.length)} />
           </div>
@@ -162,7 +169,8 @@ export function ReleasePanel({
     q.status === 'positive' &&
     q.snapshot &&
     b.config.experiment?.confirmation?.mode === 'commercial' &&
-    !b.demoExperiment
+    !b.demoExperiment &&
+    (!report.autonomy || report.autonomy.commercial)
   return (
     <div className="stack exp-guard" inert={busy}>
       <div className="between">

@@ -20,6 +20,39 @@ export function confirmationIssue(p: Policy) {
     c = e?.confirmation
   if (!c || !e) return
   const o = e.optimization
+  const a = o?.autonomy
+  const i = o?.intelligence
+  if (
+    i &&
+    (!/^[a-zA-Z0-9_-]{0,48}$/.test(i.family) ||
+      ![i.floorPercent, i.loginCents, i.payerCents, i.refundReservePercent].every(
+        Number.isSafeInteger,
+      ) ||
+      i.floorPercent < 1 ||
+      i.floorPercent > 10 ||
+      i.refundReservePercent < 10 ||
+      i.refundReservePercent > 100 ||
+      i.loginCents < 0 ||
+      i.payerCents < 0 ||
+      Math.max(i.loginCents, i.payerCents) > 1000000)
+  )
+    return '请检查 V3.9 探测比例、准备金、辅助目标和活动族标识。'
+  if (
+    a &&
+    (!Object.entries(a).every(
+      ([k, v]) =>
+        typeof v === 'boolean' ||
+        (Number.isSafeInteger(v) &&
+          v > 0 &&
+          v <=
+            ({ openUsers: 1e7, priorWeight: 100, failPercent: 100, dropPercent: 100, batchCap: 5000 }[
+              k
+            ] ?? 1e12)),
+    ) ||
+      a.openCents < a.unitCents ||
+      a.unitCents < (e.economics?.sendCostCents ?? 0) + (e.economics?.aiCostCents ?? 0))
+  )
+    return '请检查风险参数。单人风险需覆盖发送与 AI 费，在途限额至少覆盖 1 人。'
   if (
     o &&
     ((o.users == null) !== (o.ratePercent == null) ||
@@ -66,7 +99,17 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
       confirmation: { ...c!, ...patch },
       optimization:
         e.optimization && patch.mode && patch.mode !== 'pilot'
-          ? { ...e.optimization, users: undefined, ratePercent: undefined }
+          ? {
+              ...e.optimization,
+              users: undefined,
+              ratePercent: undefined,
+              intelligence: e.optimization.intelligence && {
+                ...e.optimization.intelligence,
+                seedAccepted: false,
+                ...(patch.mode === 'conversion' && { loginCents: 0, payerCents: 0 }),
+              },
+              autonomy: e.optimization.autonomy && { ...e.optimization.autonomy, riskAccepted: false },
+            }
           : e.optimization,
       adaptiveLearning:
         e.adaptiveLearning && patch.mode && patch.mode !== 'pilot'
@@ -128,6 +171,16 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
                       ...e,
                       optimization: e.optimization && {
                         ...e.optimization,
+                        intelligence: e.optimization.intelligence && {
+                          ...e.optimization.intelligence,
+                          seedAccepted: false,
+                          loginCents: 0,
+                          payerCents: 0,
+                        },
+                        autonomy: e.optimization.autonomy && {
+                          ...e.optimization.autonomy,
+                          riskAccepted: false,
+                        },
                         users: undefined,
                         ratePercent: undefined,
                       },
@@ -166,6 +219,7 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
               update({
                 mode: mode as Confirmation['mode'],
                 candidateBinding: mode === 'pilot' ? undefined : c.candidateBinding,
+                candidateDigest: mode === c.mode ? c.candidateDigest : undefined,
                 commercial:
                   mode === 'commercial'
                     ? (c.commercial ?? {
@@ -234,7 +288,12 @@ export function ConfirmationEditor({ p, set }: { p: Policy; set: (value: Experim
                   maxLength={100}
                   placeholder="联调环境需填已完成探索轮的绑定 ID"
                   value={c.candidateBinding ?? ''}
-                  onChange={(ev) => update({ candidateBinding: ev.target.value.trim() || undefined })}
+                  onChange={(ev) =>
+                    update({
+                      candidateBinding: ev.target.value.trim() || undefined,
+                      candidateDigest: undefined,
+                    })
+                  }
                 />
               </label>
             </div>

@@ -1,6 +1,12 @@
 import { check, example, hour, type Row } from './domain'
-import { supplyPlan } from './exploration'
-import { optimizedCoffeebarExperiment, coffeebarRelease } from './coffeebar-v310'
+import { learningCapacity } from './intelligent-plan'
+import { capacityPlan, supplyPlan } from './exploration'
+import {
+  intelligentCoffeebarExperiment,
+  autonomousCoffeebarExperiment,
+  optimizedCoffeebarExperiment,
+  coffeebarRelease,
+} from './coffeebar-v310'
 import { buildExperimentReport } from './experiment-report'
 import { ingest, settle } from './feedback'
 import { paymentReader, referencePayments } from './experiment-revenue'
@@ -69,7 +75,11 @@ export function replay1772(
   confirmation = false,
   learning = false,
   optimization = false,
+  autonomy = false,
+  intelligence = false,
 ) {
+  autonomy ||= intelligence
+  optimization ||= autonomy
   learning ||= optimization
   confirmation ||= learning
   uplift ||= confirmation
@@ -77,6 +87,8 @@ export function replay1772(
   const s = new Store('simulation', ':memory:')
   try {
     const release = coffeebarRelease({
+      intelligence,
+      autonomy,
       optimization,
       learning,
       confirmation,
@@ -85,6 +97,12 @@ export function replay1772(
       adaptive,
     })
     const p = release.create()
+    // Only the in-memory no-send replay may represent the whole anonymous cohort at once.
+    const risk = p.experiment?.optimization?.autonomy
+    if (risk) {
+      risk.openUsers = 10000
+      risk.openCents = risk.openUsers * risk.unitCents
+    }
     // The suggested allocation only plans a future conversion experiment.
     // It never alters this replay or uses the following outcome labels.
     const plan = learning && smartPlan(p.experiment!)
@@ -305,6 +323,14 @@ export function pairedReplay1772(rows: ReplayRow[], adaptive = true, followup?: 
   return { ...after, previous }
 }
 
+function intelligentReplay(n: number, payers: number) {
+  const p = intelligentCoffeebarExperiment()
+  const rate = n ? (100 * payers) / n : 0
+  const plan = learningCapacity(p, n, rate)
+  p.experiment!.optimization!.intelligence!.seedAccepted = true
+  return { plan, ifApproved: learningCapacity(p, n, rate), offline: null, priorSources: 0 }
+}
+
 function feasibility(n: number, payers: number) {
   const p = optimizedCoffeebarExperiment()
   return supplyPlan(p.experiment!, p.actions.length, {
@@ -323,7 +349,11 @@ export async function referenceReplay1772(
   confirmation = false,
   learning = false,
   optimization = false,
+  autonomy = false,
+  intelligence = false,
 ) {
+  autonomy ||= intelligence
+  optimization ||= autonomy
   learning ||= optimization
   confirmation ||= learning
   uplift ||= confirmation
@@ -341,7 +371,18 @@ export async function referenceReplay1772(
   )
   const replay = verified
     ? {
-        ...replay1772(rows, true, undefined, true, uplift, confirmation, learning, optimization),
+        ...replay1772(
+          rows,
+          true,
+          undefined,
+          true,
+          uplift,
+          confirmation,
+          learning,
+          optimization,
+          autonomy,
+          intelligence,
+        ),
         previous: undefined,
       }
     : pairedReplay1772(rows, adaptive, includeFollowup ? await read1772Followup(call) : undefined)
@@ -351,7 +392,12 @@ export async function referenceReplay1772(
   return {
     ...replay,
     ...(payment && { payment }),
+    ...(intelligence && payment && { intelligence: intelligentReplay(replay.assigned, payment.payers) }),
     ...(optimization && payment && { supply: feasibility(replay.assigned, payment.payers) }),
+    ...(autonomy &&
+      payment && {
+        capacity: capacityPlan(autonomousCoffeebarExperiment(), replay.assigned, payment.payers),
+      }),
     arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
   }
 }
@@ -364,7 +410,11 @@ export async function demoReplay1772(
   confirmation = false,
   learning = false,
   optimization = false,
+  autonomy = false,
+  intelligence = false,
 ) {
+  autonomy ||= intelligence
+  optimization ||= autonomy
   learning ||= optimization
   confirmation ||= learning
   uplift ||= confirmation
@@ -390,7 +440,18 @@ export async function demoReplay1772(
     return { features: features.get(id)!.values, hit: hit.first !== null }
   })
   const replay = verified
-    ? replay1772(rows, true, undefined, true, uplift, confirmation, learning, optimization)
+    ? replay1772(
+        rows,
+        true,
+        undefined,
+        true,
+        uplift,
+        confirmation,
+        learning,
+        optimization,
+        autonomy,
+        intelligence,
+      )
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
   const results = await paymentReader(call)(
@@ -405,7 +466,11 @@ export async function demoReplay1772(
   }
   return {
     ...replay,
+    ...(intelligence && { intelligence: intelligentReplay(replay.assigned, payment.payers) }),
     ...(optimization && { supply: feasibility(replay.assigned, payment.payers) }),
+    ...(autonomy && {
+      capacity: capacityPlan(autonomousCoffeebarExperiment(), replay.assigned, payment.payers),
+    }),
     payment,
     arms: replay.arms.map(({ arm, assigned, actions }) => ({ arm, assigned, actions })),
   }

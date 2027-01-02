@@ -258,6 +258,8 @@ export function rebuildModels(s: Store, rounds: Round[], changed?: string) {
       continue
     }
     if (p.experiment?.confirmation && p.experiment.confirmation.mode !== 'pilot') {
+      if (p.experiment.optimization?.autonomy && (!changed || changed === b.id))
+        refreshValueModel(s, b, rows)
       histories.delete(p.id)
       continue
     }

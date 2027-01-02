@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { optimizedCoffeebarExperiment } from '@/lib/coffeebar-v310'
+import { intelligentCoffeebarExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -171,6 +171,12 @@ export default function Home() {
         NO_COMPATIBLE_HISTORY: '没有可调整的兼容历史，发布后将自动从空模型开始',
         SHARED_LEARNING: '1772 专用共享模型沿用累计学习，暂不支持衰减、重置或监测',
         EXPERIMENT_OVERLAP: '用户已参加候选轮或仍处于其他实验观察期',
+        SAFETY_STOP: '风控已停止本轮，请核查异常并新建轮次',
+        RISK_BATCH_LIMIT: '本批请求人数超过风险限制',
+        SAFETY_STALE: '等待投诉与退订反馈水位更新',
+        RISK_UNCONFIRMED: '请在实验中确认风险限额',
+        KNOWLEDGE_STALE: '先验来源发生变化，需重新建轮',
+        SHADOW_NOT_READY: '旁路版本已变化或未完成验证，请刷新实验报告',
         RELEASE_NOT_ELIGIBLE: '需使用未修订且通过验证的正式商业确认快照',
         RELEASE_STALE: '模型或快照已变化，请重新验证',
         RELEASE_CONFLICT: '已有发布授权或存在未结束的轮次',
@@ -447,12 +453,21 @@ export default function Home() {
                 {...props}
                 key={s.env}
                 busy={busy}
+                openCandidate={(config) => {
+                  setAgentDraft({
+                    revision: s.drafts.find((d) => d.config.id === config.id)?.revision ?? 0,
+                    config,
+                  })
+                  go(1)
+                }}
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = optimizedCoffeebarExperiment()
+                    config = intelligentCoffeebarExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = optimizedCoffeebarExperiment('CB0682_V37_R' + String(++i).padStart(2, '0'))
+                    config = intelligentCoffeebarExperiment(
+                      'CB0682_V39_R' + String(++i).padStart(2, '0'),
+                    )
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}

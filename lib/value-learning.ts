@@ -1,3 +1,4 @@
+import { fitBandit } from './contextual-sampling'
 import { day, hour, type Binding, type Decision, type Model } from './domain'
 import { isCoffeebarExperiment } from './coffeebar-v310'
 import { feedbackTasks } from './feedback-monitor'
@@ -11,11 +12,14 @@ import { reconciliationReport } from './hermes-reconciliation'
 import { fitValueModel, type ValueSample } from './value-model'
 import { hasPrices, learningSchedule } from './value-routing'
 import { digest, type Store } from './store'
+import { refreshExposure } from './live-risk'
+import { knowledge, posterior } from './knowledge'
+import { storeShadow, shadowModel } from './parallel-learning'
 import { nextModelId } from './learning'
 
 // The observation is the assigned action, including failures and deliberate
 // silence. Path attribution on an individual send is not a conversion label.
-function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
+export function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
   const p = b.config,
     e = p.experiment!,
     net = e.adaptiveLearning!.objective === 'incremental_net_value'
@@ -28,10 +32,12 @@ function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
   if (split.allocationWarning) reasons.push('分流比例异常')
   if (net && !hasPrices(p)) reasons.push('待确认发送及 AI 单价')
   const probes = rows.filter((d) => d.eval.arm === 'ai' && d.eval.adaptiveLearning?.probe)
+  const early: ValueSample[] = []
   const samples: ValueSample[] = [],
     manifest: string[] = []
   const closed = (blocked = false) => ({
     blocked,
+    early,
     samples,
     manifest,
     reasons: [...new Set(reasons)],
@@ -87,16 +93,12 @@ function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
       reasons.push('等待同期消息回执和静默核验')
       continue
     }
-    if (
+    const pendingLedger =
       finance &&
       group.some((d) => !finance.users.has(d.id) || sendCost(d, e.economics!.sendCostCents!) == null)
-    ) {
-      reasons.push('等待同层整批账单及退款核验')
-      continue
-    }
     const values = group.map((d): ValueSample => {
       const u = d.eval.conversionUplift!,
-        money = finance?.users.get(d.id)
+        money = pendingLedger ? undefined : finance?.users.get(d.id)
       const netCents = money
         ? money.revenueCents - money.costCents - sendCost(d, e.economics!.sendCostCents!)!
         : null
@@ -111,8 +113,16 @@ function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
         converted: events.get(d.player)?.some((t) => t >= d.at && t < d.at + p.hours * hour) ?? false,
         netCents,
         grossCents: money?.grossCents,
+        ...(e.optimization?.intelligence && money && { revenueCents: money.revenueCents }),
       }
     })
+    if (pendingLedger) {
+      // Conversion evidence can guide only future probes. Never impute a pending bill as zero.
+      if (e.optimization?.intelligence?.loginCents && e.confirmation?.mode === 'pilot')
+        early.push(...values)
+      reasons.push('等待同层整批账单及退款核验')
+      continue
+    }
     if (values.some((v) => v.netCents != null && !Number.isSafeInteger(v.netCents))) {
       reasons.push('净收益超出有效范围')
       continue
@@ -127,15 +137,62 @@ const stateKey = 'adaptive-learning'
 export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   const p = b.config,
     e = p.experiment!
-  if (!e?.adaptiveLearning || e.confirmation!.mode !== 'pilot') return
-  const { samples, manifest, reasons, pending, blocked } = matureSamples(s, b, rows)
-  const prior = s.model(b.id)
+  if (!e?.adaptiveLearning) return
+  if (e.optimization?.autonomy) refreshExposure(s, b, rows)
+  const parallel = e.confirmation!.mode !== 'pilot'
+  if (parallel && !e.optimization?.autonomy) return
+  const { early, samples, manifest, reasons, pending, blocked } = matureSamples(s, b, rows)
+  const prior = parallel ? shadowModel(s, b.id) : s.model(b.id)
+  if (parallel) {
+    const same = prior && digest(prior.manifest) === digest(manifest)
+    const model: Model | undefined = same
+      ? prior
+      : !samples.length
+        ? undefined
+        : {
+            id: prior ? nextModelId(prior) : 'M001',
+            parent: prior?.id,
+            manifest,
+            at: s.now(),
+            params: {},
+            n: samples.length,
+            valueModel: fitValueModel(p, samples),
+          }
+    storeShadow(s, b, model, { pending, blocked, reasons }, samples)
+    return
+  }
+  if (!prior) return
   const status = JSON.stringify({ reasons, pending, blocked })
   if (s.get('meta', b.id, stateKey) !== status) s.put('meta', b.id, status, stateKey)
   // Store one signature per complete day/stratum. A same-size corrected
   // ledger changes the signature. Duplicate reports never manufacture models.
-  if (digest(prior.manifest) === digest(manifest)) return
-  const valueModel = fitValueModel(p, samples)
+  const fingerprint = early.length ? digest(early) : undefined
+  if (
+    digest(prior.manifest) === digest(manifest) &&
+    prior.valueModel?.early?.fingerprint === fingerprint
+  )
+    return
+  const pool = e.optimization?.autonomy ? posterior(p, knowledge(s, b), samples, b.start) : undefined
+  const valueModel = fitValueModel(p, samples, pool)
+  if (pool) valueModel.pool = pool
+  if (fingerprint) {
+    const byLayer = new Map<string, ValueSample[]>()
+    for (const r of early) {
+      const key = JSON.stringify(r.candidates)
+      if (!byLayer.has(key)) byLayer.set(key, [])
+      byLayer.get(key)!.push(r)
+    }
+    valueModel.early = {
+      fingerprint,
+      samples: early.length,
+      heads: Object.fromEntries(
+        [...byLayer].map(([key, data]) => [
+          key,
+          fitBandit(p, data[0].candidates, data, undefined, true),
+        ]),
+      ),
+    }
+  }
   const id = nextModelId(prior)
   const converted = samples.filter((a) => a.converted).length
   const model: Model = {
@@ -150,7 +207,7 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   }
   s.put('model', id, model, b.id)
   s.log(
-    (e.optimization ? 'V3.7 · ' : 'V3.6 · ') +
+    (e.optimization?.intelligence ? 'V3.9 · ' : e.optimization ? 'V3.7 · ' : 'V3.6 · ') +
       id +
       ' · ' +
       samples.length +
@@ -207,7 +264,14 @@ export function learningReport(s: Store, b: Binding, rows: Decision[]) {
     const layer = m.valueModel?.strata[key]
     return {
       actions: JSON.parse(key) as string[],
-      ...learningSchedule(p, layer, true, JSON.parse(key).length),
+      ...learningSchedule(
+        p,
+        layer,
+        true,
+        JSON.parse(key).length,
+        !!m.valueModel?.pool?.[key] &&
+          Object.values(m.valueModel.pool[key]).every((cell) => cell.prior > 0),
+      ),
       samples: layer?.samples ?? 0,
       ess: layer?.ess ?? 0,
       batches: layer?.batches ?? 0,

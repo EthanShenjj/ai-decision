@@ -1,3 +1,6 @@
+import { transform } from './engine'
+import { thompsonDistribution } from './contextual-sampling'
+import { learningCapacity } from './intelligent-plan'
 import { probeDistribution, supplyPlan } from './exploration'
 import { featureCoverage } from './adaptive-cold-start'
 import { assignUplift } from './conversion-uplift'
@@ -9,7 +12,12 @@ export type LearningAudit = {
   stage: 'protected' | 'sampling' | 'shadow' | 'confirmed'
   objective: 'incremental_net_value' | 'conversion'
   distribution?: Record<string, number>
+  borrowed?: boolean
+  early?: boolean
+  sampler?: 'uniform' | 'bayesian' | 'contextual'
   reason:
+    | 'seed'
+    | 'transfer'
     | 'low_supply'
     | 'no_profile'
     | 'no_price'
@@ -38,6 +46,7 @@ export function learningSchedule(
   layer?: ValueLayer,
   profile = true,
   actions = layer?.candidates.length ?? p.actions.length,
+  borrowed = false,
 ) {
   const e = p.experiment!
   const max = e.coldStart!.explorePercent / 100
@@ -55,11 +64,26 @@ export function learningSchedule(
     return layer?.passed && layer.ready
       ? state('confirmed', 'frozen', max, 1)
       : state('protected', 'unsupported')
-  if (!layer?.ready && supplyPlan(e, actions)?.scarce) return state('protected', 'low_supply')
+  let shadowMax = max
+  if (e.optimization?.intelligence) {
+    const capacity = learningCapacity(p, undefined, undefined, borrowed)
+    if (!capacity.percent) return state('protected', 'low_supply')
+    shadowMax = capacity.percent / 100
+    if (!layer?.ready)
+      return state(
+        'sampling',
+        capacity.limited ? (borrowed ? 'transfer' : 'seed') : 'collect',
+        capacity.percent / 100,
+      )
+  }
+  if (!layer?.ready && supplyPlan(e, actions)?.scarce)
+    return borrowed
+      ? state('sampling', 'transfer', Math.min(max, 0.1))
+      : state('protected', 'low_supply')
   if (!layer?.ready) return state('sampling', 'collect', max)
   return layer.passed
-    ? state('shadow', 'validated', Math.min(max, 0.05))
-    : state('shadow', 'evaluate', Math.min(max, 0.15))
+    ? state('shadow', 'validated', Math.min(shadowMax, 0.05))
+    : state('shadow', 'evaluate', Math.min(shadowMax, 0.15))
 }
 
 export function selectLearning(
@@ -73,11 +97,14 @@ export function selectLearning(
 ): Evaluation {
   const layer = model.valueModel?.strata[JSON.stringify(candidates)]
   const objective = p.experiment!.adaptiveLearning!.objective
+  const pool = model.valueModel?.pool?.[JSON.stringify(candidates)]
+  const borrowed = !!pool && candidates.every((id) => pool[id]?.prior > 0)
   const schedule = learningSchedule(
     p,
     layer,
     featureCoverage(p, context.features) > 0,
     candidates.length,
+    borrowed,
   )
   const { probeRate, releaseRate, stage } = schedule
   const candidate =
@@ -87,9 +114,21 @@ export function selectLearning(
   // Shadow scoring never participates in a user's recommended action. A
   // confirmed version uses its own frozen probe rate and no in-place updates.
   const recommended = releaseRate && candidate ? candidate.recommended : baseline
+  const intelligent = p.experiment!.optimization?.intelligence
+  const posterior = model.valueModel?.bandits?.[JSON.stringify(candidates)]
+  const early = model.valueModel?.early?.heads[JSON.stringify(candidates)]
   const distribution =
     p.experiment!.optimization && probeRate > 0 && stage !== 'confirmed'
-      ? probeDistribution(candidates, layer, candidate)
+      ? intelligent
+        ? thompsonDistribution(candidates, context.x, posterior, early)
+        : probeDistribution(
+            candidates,
+            layer,
+            candidate,
+            !candidate && pool && (borrowed || candidates.every((id) => pool[id]?.local >= 5))
+              ? pool
+              : undefined,
+          )
       : undefined
   const draw = assignUplift(binding, player, candidates, probeRate, recommended)
   const probe = draw.probe
@@ -114,6 +153,16 @@ export function selectLearning(
     adaptiveLearning: {
       ...schedule,
       ...(distribution && { distribution }),
+      ...(distribution && early && { early: true }),
+      ...(distribution &&
+        intelligent && {
+          sampler: posterior
+            ? posterior.columns.length
+              ? ('contextual' as const)
+              : ('bayesian' as const)
+            : ('uniform' as const),
+        }),
+      ...(borrowed && distribution && !candidate && { borrowed: true }),
       objective,
       baseline,
       probe,
@@ -167,6 +216,13 @@ export function learningAuditCheck(s: Store, p: Policy, binding: string) {
     }
     const ids = p.actions.filter((x) => !e.excluded[x.id]).map((x) => x.id)
     if (!ids.includes('no_action') || ids.length < 2 || JSON.stringify(ids) !== a.stratum) return false
+    if (p.experiment?.optimization?.intelligence) {
+      try {
+        if (digest(transform(p, e.features, model.encoding).x) !== digest(e.x)) return false
+      } catch {
+        return false
+      }
+    }
     const expected = selectLearning(binding, d.player, p, model, a.baseline, ids, e)
     return (
       expected.action === e.action &&

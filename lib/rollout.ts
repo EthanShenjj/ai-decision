@@ -1,3 +1,4 @@
+import { riskState } from './live-risk'
 import { z } from 'zod'
 import { check, day, hour, key, player, schema, type Binding, type Evaluation } from './domain'
 import { digest, type Store } from './store'
@@ -60,7 +61,7 @@ function record(s: Store, b: Binding, message: string) {
   s.log('V3.7 · ' + message, b.id)
   s.put('binding', b.id, b)
 }
-function rollback(s: Store, b: Binding, reason: string) {
+export function rollback(s: Store, b: Binding, reason: string) {
   const r = b.rollout!
   if (r.status !== 'active') return
   r.status = 'rolled_back'
@@ -152,6 +153,10 @@ export function releaseCommand(s: Store, id: string, input: unknown) {
     body.stepBudgetCents <= body.budgetCents && body.validHours > Math.max(wait, body.stepHours),
     'RELEASE_LIMIT',
   )
+  if (e.optimization.autonomy) {
+    check(e.optimization.autonomy.unitCents <= body.lossCents, 'RELEASE_LIMIT')
+    check(!riskState(s, b).stop && riskState(s, b).fresh, 'SAFETY_STALE')
+  }
   const start = s.now()
   const r: Rollout = {
     source,
@@ -280,6 +285,15 @@ export function reviewRelease(s: Store, b: Binding) {
   if (s.env === 'test' && isCoffeebarExperiment(p) && feedbackTasks(s, b).some((t) => t.alert))
     return rollback(s, b, '反馈任务异常')
   if (b.paused) return
+  if (e.optimization?.autonomy) {
+    const risk = riskState(s, b)
+    if (risk.stop) return rollback(s, b, risk.stop)
+    if (!risk.fresh) {
+      r.message = '等待退订与投诉反馈恢复，暂停新分配和升档'
+      s.put('binding', b.id, b)
+      return
+    }
+  }
   const issues = assignmentIssues(s, b, rows)
   if (issues.length) return rollback(s, b, issues[0])
   const wait =

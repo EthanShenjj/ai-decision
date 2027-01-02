@@ -5,6 +5,8 @@ import { count, Table, Tag } from './ui'
 
 const stages = { protected: '保护回退', sampling: '随机采样', shadow: '影子验证', confirmed: '冻结确认' }
 const reasons = {
+  seed: '已授权低流量保底探测',
+  transfer: '历史先验辅助小流量探测',
   low_supply: '预计探测样本不足，暂停探测',
   no_price: '发送或 AI 单价待确认',
   no_profile: '缺少可用画像',

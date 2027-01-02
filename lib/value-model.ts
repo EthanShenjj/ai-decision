@@ -1,4 +1,6 @@
 import { check, type Evaluation, type Policy } from './domain'
+import { type Bandit, fitBandit } from './contextual-sampling'
+import { type OfflineResult, offlinePolicy, type Outcomes } from './offline-policy'
 import { transform } from './engine'
 import { estimate, fitValueHead, predictValue, type ValueHead } from './value-fit'
 
@@ -16,6 +18,7 @@ export type ValueSample = {
   // Net includes the billable send and variable costs, not the AI fee.
   netCents: number | null
   grossCents?: number
+  revenueCents?: number
 }
 type Objective = 'conversion' | 'incremental_net_value'
 type Observation = ValueSample & { weight: number; y: number }
@@ -42,13 +45,21 @@ export type ValueLayer = {
   passed: boolean
   reasons: string[]
   heads: Record<string, ValueHead>
+  auxiliary?: Record<string, { login: ValueHead; payer: ValueHead; revenue: ValueHead }>
+  offline?: OfflineResult
   training: { n: number; ess: number; through: number }
   calibrationBatch: number | null
   validationBatch: number | null
   calibration: number | null
   validation: Validation
 }
-export type ValueModel = { objective: Objective; strata: Record<string, ValueLayer> }
+export type ValueModel = {
+  objective: Objective
+  strata: Record<string, ValueLayer>
+  pool?: import('./knowledge').Posterior
+  bandits?: Record<string, Bandit>
+  early?: { fingerprint: string; samples: number; heads: Record<string, Bandit> }
+}
 const none = 'no_action'
 const paid = (r: ValueSample) => (r.grossCents ?? r.netCents ?? 0) > 0
 const ess = (rows: Observation[]) => estimate(rows, () => 0).ess
@@ -74,10 +85,34 @@ export function scoreValue(
   const control = predictValue(layer.heads[none], x)
   const scores = layer.candidates.map((action) => {
     const value = predictValue(layer.heads[action], x)
+    const aux = layer.auxiliary?.[action]
+    const goal = e.optimization?.intelligence
+    if (aux && goal) {
+      const login = predictValue(aux.login, x),
+        payer = predictValue(aux.payer, x),
+        revenue = predictValue(aux.revenue, x)
+      return {
+        action,
+        value,
+        lift: value - control,
+        login,
+        payer,
+        revenue,
+        utility: value + login * goal.loginCents + payer * goal.payerCents,
+      }
+    }
     return { action, value, lift: value - control }
   })
   const manual = scores.find((s) => s.action === baseline)!
-  const best = scores.reduce((winner, s) => (s.value > winner.value + 1e-9 ? s : winner), manual)
+  // Preference weights rank profitable actions. They never enter financial
+  // reports and cannot make an action with negative predicted lift eligible.
+  const best = scores.reduce((winner, s) => {
+    if (s.utility != null && winner.utility != null) {
+      if (s.lift <= 1e-9) return winner
+      return winner.lift <= 1e-9 || s.utility > winner.utility + 1e-9 ? s : winner
+    }
+    return s.value > winner.value + 1e-9 ? s : winner
+  }, manual)
   const minimum = conversion ? e.uplift!.minLiftPercent / 100 : 0
   const choice =
     best.lift > 1e-9 && best.lift + 1e-9 >= minimum ? best : scores.find((s) => s.action === none)!
@@ -190,6 +225,44 @@ function validate(p: Policy, layer: ValueLayer, rows: Observation[]) {
   if (matchedEss + 1e-8 < 10) layer.reasons.push('保留验证与推荐动作重合的有效样本量不足')
   if (manual.mean - 1.96 * manual.se <= 1e-9 || silent.mean - 1.96 * silent.se <= 1e-9)
     layer.reasons.push('保留验证的增量下界尚未同时超过人工和静默')
+  const exp = p.experiment!
+  if (exp.optimization?.intelligence) {
+    const net = layer.objective === 'incremental_net_value'
+    layer.offline = offlinePolicy(
+      rows.map((r) => {
+        const decision = scoreValue(p, layer, r.features, r.baseline)
+        const predictions = Object.fromEntries(
+          decision.scores.map((s) => [
+            s.action,
+            net
+              ? { conversion: s.login!, payer: s.payer, revenue: s.revenue, net: s.value }
+              : { conversion: s.value },
+          ]),
+        )
+        const outcome: Outcomes = {
+          conversion: Number(r.converted),
+          ...(net && { net: r.netCents!, payer: Number(paid(r)), revenue: r.revenueCents }),
+        }
+        return {
+          predictions,
+          actual: r.action,
+          target: decision.recommended,
+          baseline: r.baseline,
+          probe: r.probeRate,
+          joint: r.inclusion ?? 0,
+          outcome,
+        }
+      }),
+      net ? exp.economics!.aiCostCents! : 0,
+      exp.coldStart!.explorePercent / 100,
+    )
+    const audit = layer.offline
+    if (!audit) layer.reasons.push('离线策略缺少有效概率或匹配样本')
+    else if (
+      audit.comparisons.some((c) => (c.metrics[net ? 'net' : 'conversion']?.low ?? -Infinity) <= 0)
+    )
+      layer.reasons.push('离线纯推荐或含探测策略的增量下界未同时超过两条基线')
+  }
   layer.passed = layer.reasons.length === 0
 }
 
@@ -280,6 +353,26 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
       .filter((r) => r.action === id)
       .map((r) => ({ x: transform(p, r.features).x, weight: r.weight, y: r.y }))
     const head = fitValueHead(arm, conversion)
+    if (!conversion && p.experiment!.optimization?.intelligence) {
+      if (
+        rows.some((r) => !Number.isSafeInteger(r.grossCents) || !Number.isSafeInteger(r.revenueCents))
+      ) {
+        layer.reasons.push('多目标学习需完整支付及退款后收入')
+        return layer
+      }
+      const auxiliary = (layer.auxiliary ??= {})
+      const facts = training.filter((r) => r.action === id)
+      const fit = (outcome: (r: Observation) => number, binary = true) =>
+        fitValueHead(
+          arm.map((r, i) => ({ ...r, y: outcome(facts[i]) })),
+          binary,
+        )
+      auxiliary[id] = {
+        login: fit((r) => Number(r.converted)),
+        payer: fit((r) => Number(paid(r))),
+        revenue: fit((r) => r.revenueCents!, false),
+      }
+    }
     const held = calibration.filter((r) => r.action === id)
     const residual = estimate(held, (r) => r.y - predictValue(head, transform(p, r.features).x))
     error += Math.abs(residual.mean) / candidates.length
@@ -299,7 +392,7 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
   return layer
 }
 
-export function fitValueModel(p: Policy, rows: ValueSample[]): ValueModel {
+export function fitValueModel(p: Policy, rows: ValueSample[], pool?: ValueModel['pool']): ValueModel {
   const objective = p.experiment!.adaptiveLearning!.objective
   const groups = new Map<string, ValueSample[]>()
   for (const row of rows) {
@@ -310,6 +403,14 @@ export function fitValueModel(p: Policy, rows: ValueSample[]): ValueModel {
   }
   return {
     objective,
+    ...(p.experiment?.optimization?.intelligence && {
+      bandits: Object.fromEntries(
+        [...new Set([...groups.keys(), ...Object.keys(pool ?? {})])].map((key) => [
+          key,
+          fitBandit(p, JSON.parse(key), groups.get(key) ?? [], pool?.[key]),
+        ]),
+      ),
+    }),
     strata: Object.fromEntries([...groups].map(([key, group]) => [key, fitLayer(p, objective, group)])),
   }
 }
