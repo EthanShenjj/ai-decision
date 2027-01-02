@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { check, DomainError, type Binding } from './domain'
 import { isCoffeebarExperiment } from './coffeebar-v310'
-import { flowStatus, type FlowMap } from './hermes-reconciliation'
+import { flowMap, flowStatus, type FlowMap } from './hermes-reconciliation'
 import { type Command, cli } from './ta'
 import { type Store, digest } from './store'
 const uuid = z
@@ -90,10 +90,40 @@ export async function discoverFlow(b: Binding, call: Command = cli) {
 // Approval is tied to the exact version, route set and campaign, never inferred from a name.
 export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
   const existing = flowStatus(s, b)
-  if (existing?.version) return { pinned: existing.version }
-  if (existing?.error !== 'HERMES_MAP_REQUIRED')
+  const adaptive = b.config.experiment?.optimization?.intelligence?.program?.adaptive
+  if (existing?.version && !adaptive) return { pinned: existing.version }
+  if (!existing?.version && existing?.error !== 'HERMES_MAP_REQUIRED')
     throw new DomainError(existing?.error ?? 'DISCOVERY_FAILED')
   const proposal = await discoverFlow(b, call)
+  if (adaptive) {
+    s.tx(() =>
+      s.put(
+        'meta',
+        b.id,
+        JSON.stringify({
+          scanned: proposal.scanned,
+          matched: proposal.matched,
+          fingerprint: proposal.fingerprint,
+          mapping: proposal.map && digest([proposal.map.flowUuid, proposal.map.nodes]),
+          checked: s.now(),
+        }),
+        'flow-check41',
+      ),
+    )
+    if (existing?.version) {
+      const pinned = flowMap(s, b, false)
+      check(
+        proposal.map &&
+          pinned.flowUuid === proposal.map.flowUuid &&
+          digest(pinned.nodes) === digest(proposal.map.nodes),
+        'DISCOVERY_CHANGED',
+      )
+      const seal = s.get('meta', b.id, 'flow-seal41')
+      check(!seal || seal === proposal.fingerprint, 'DISCOVERY_CHANGED')
+      if (!seal) s.tx(() => s.put('meta', b.id, proposal.fingerprint!, 'flow-seal41'))
+      return { ...proposal, pinned: pinned.flowUuid }
+    }
+  }
   if (
     proposal.map &&
     proposal.fingerprint &&
@@ -110,7 +140,8 @@ export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
       check(!Object.values(manual).some((m) => m.flowUuid === map.flowUuid), 'HERMES_FLOW_REUSED')
       s.put('meta', map.flowUuid, b.id, 'hermes-flows')
       s.put('meta', 'flow', JSON.stringify(map), 'hermes:' + b.id)
-      s.log('V4.0 · 核准并锁定 Hermes 版本 ' + map.flowUuid, b.id)
+      if (adaptive) s.put('meta', b.id, proposal.fingerprint!, 'flow-seal41')
+      s.log((adaptive ? 'V4.1' : 'V4.0') + ' · 核准并锁定 Hermes 版本 ' + map.flowUuid, b.id)
     })
   }
   return proposal

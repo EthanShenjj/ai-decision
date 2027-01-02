@@ -235,6 +235,7 @@ export const intelligenceDefaults = {
   payerCents: 0,
 }
 const programSchema = z.strictObject({
+  adaptive: z.boolean().optional(),
   bank: z
     .array(
       z.strictObject({
@@ -1171,7 +1172,7 @@ export type Evaluation = {
   releaseStage?: number
   adaptiveLearning?: import('./value-routing').LearningAudit
   conversionUplift?: import('./conversion-uplift').ConversionUpliftDecision
-  assignment?: { stratum: string; baseline: string; planVersion: string }
+  assignment?: { stratum: string; baseline: string; planVersion: string; manualVersion?: string }
   arm?: ExperimentArm
   coldStart?: {
     mode: 'baseline' | 'explore' | 'released'

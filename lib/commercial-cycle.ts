@@ -1,3 +1,4 @@
+import { importManual } from './baseline41'
 import { z } from 'zod'
 import { check, hour, player, timestamp, type Binding } from './domain'
 import { digest, type Store } from './store'
@@ -7,7 +8,7 @@ import { candidateModel, shadowModel } from './parallel-learning'
 import { reviewRelease } from './rollout'
 import { buildExperimentReport } from './experiment-report'
 import { isCoffeebarExperiment, experimentPopulationPrefix } from './coffeebar-v310'
-import { importFinance } from './experiment-finance'
+import { importFinance, readFinance } from './experiment-finance'
 import { importHermes, feedbackConfigured } from './hermes-reconciliation'
 import { ingest, settle } from './feedback'
 import { importSafety } from './live-risk'
@@ -59,6 +60,8 @@ export function importClicks(s: Store, b: Binding, raw: unknown) {
   }
   const through = Math.max(s.get('clock', 'through', ns) ?? 0, batch.complete_through)
   s.put('clock', 'through', through, ns)
+  if (b.config.experiment?.optimization?.intelligence?.program?.adaptive)
+    s.put('clock', b.id, 1, 'wake41')
   return { unique: s.all('meta', ns).length, through }
 }
 
@@ -67,7 +70,7 @@ export function importClicks(s: Store, b: Binding, raw: unknown) {
 const file = z.strictObject({
   id: player,
   run: player,
-  kind: z.enum(['hermes', 'safety', 'clicks', 'finance', 'conversion']),
+  kind: z.enum(['hermes', 'safety', 'clicks', 'finance', 'conversion', 'manual']),
   body: z.record(z.string(), z.unknown()),
 })
 export function applyBatch(s: Store, b: Binding, input: unknown) {
@@ -83,7 +86,8 @@ export function applyBatch(s: Store, b: Binding, input: unknown) {
   check(!prior || prior === ref, 'JOB_CONFLICT')
   if (prior) return 'duplicate'
   const payload = job.body
-  if (job.kind === 'conversion') {
+  if (job.kind === 'manual') importManual(s, b, payload)
+  else if (job.kind === 'conversion') {
     check(
       payload.source_id === b.config.source &&
         payload.population_id === b.config.population &&
@@ -134,11 +138,39 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
     Object.values(model?.valueModel?.strata ?? {}).some((l) => l.ready && l.passed && l.offline) &&
     !!candidateModel(s, id)
   const version = model && digest(model)
+  const prev = cycleState(s, b)
+  const failures = error || pending ? (prev?.failures ?? 0) + 1 : 0
+  const tier = Math.max(
+    0,
+    ...Object.values(model?.valueModel?.strata ?? {}).flatMap((l) =>
+      l.passed
+        ? Object.values(l.armBlends ?? {}).map((v) => v.tier)
+        : [model?.valueModel?.probes41?.[JSON.stringify(l.candidates)]?.level ?? 0],
+    ),
+  )
+  const recovery = report.reconciliation?.issues.filter((x) => x.code === 'missing') ?? []
+  const refundHours = Math.max(
+    b.config.experiment!.confirmation!.refundHours,
+    s.env === 'test' && isCoffeebarExperiment(b.config) ? 168 : 0,
+  )
+  const mature =
+    cfg.adaptive && q.finance.status !== 'ready'
+      ? rows.filter((d) => d.eval.arm && now >= d.at + (b.config.hours + refundHours) * hour)
+      : []
+  const settled = mature.length ? readFinance(s, b, mature).users : undefined
+  const finance = mature.filter((d) => !settled?.has(d.id)).map((d) => d.id)
   const state: CycleState = {
+    ...(cfg.adaptive && { failures, tier, recovery: recovery.length + finance.length }),
     at: now,
     next:
       now +
-      (error || pending ? 5 : s.env === 'test' ? Math.min(20, cfg.cadenceMinutes) : cfg.cadenceMinutes) *
+      (error || pending
+        ? cfg.adaptive
+          ? Math.min(15, 2 ** Math.min(4, failures - 1))
+          : 5
+        : s.env === 'test'
+          ? Math.min(20, cfg.cadenceMinutes)
+          : cfg.cadenceMinutes) *
         60000,
     model: model?.id ?? '未训练',
     trained: model?.n ?? 0,
@@ -157,9 +189,42 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
     candidate:
       eligible && version ? { version, run: 'NEXT_' + digest([id, version]).slice(0, 16) } : undefined,
   }
-  const prev = cycleState(s, b)
+  if (cfg.adaptive) {
+    s.put(
+      'meta',
+      id,
+      JSON.stringify({
+        run: b.config.run,
+        binding: id,
+        asOf: now,
+        hermes: recovery.map((x) => x.decisionId),
+        finance,
+      }),
+      'backfill41',
+    )
+    if (
+      !prev ||
+      prev.model !== state.model ||
+      prev.status !== state.status ||
+      prev.failures !== failures ||
+      prev.tier !== tier
+    )
+      s.put(
+        'meta',
+        digest([now, state]),
+        JSON.stringify({
+          at: now,
+          model: state.model,
+          status: state.status,
+          trained: state.trained,
+          tier,
+          failures,
+        }),
+        'history41:' + id,
+      )
+  }
   if (prev?.status !== state.status || prev.model !== state.model || prev.error !== state.error)
-    s.log('V4.0 · ' + state.status + ' · ' + state.model, id)
+    s.log((cfg.adaptive ? 'V4.1 · ' : 'V4.0 · ') + state.status + ' · ' + state.model, id)
   s.put('meta', id, JSON.stringify(state), cycleScope)
   return state
 }

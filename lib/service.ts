@@ -34,6 +34,7 @@ import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
 import { servingModel } from './competition'
+import { manualAction } from './baseline41'
 import { cycleState } from './commercial-center'
 import { guardRisk, reserveRisk, stopRisk } from './live-risk'
 import { scoreParallel } from './parallel-learning'
@@ -48,7 +49,7 @@ import { profileAccounts, profileReceiverReady, usesProfileReceiver, writeProfil
 import { experimentPopulationPrefix, isCoffeebarExperiment } from './coffeebar-v310'
 import { cachedTaFeatures } from './ta-features'
 import { taFeatureNames } from './ta-feature-schema'
-import { feedbackConfigured, flowMap } from './hermes-reconciliation'
+import { feedbackConfigured, flowMap, verifiedFlow41 } from './hermes-reconciliation'
 
 export function binding(s: Store, id: string) {
   const b = s.get('binding', id)
@@ -402,6 +403,9 @@ export function prepare(
     if (!preview && existing?.write !== 'accepted') {
       if (s.env === 'test' && p.experiment?.optimization?.intelligence?.program) {
         const cycle = cycleState(s, b)
+        if (p.experiment.optimization.intelligence.program.adaptive && isCoffeebarExperiment(p)) {
+          check(verifiedFlow41(s, b), 'V410_FLOW_REQUIRED')
+        }
         check(
           cycle && !cycle.pending && !cycle.error && cycle.next + 60000 > s.now(),
           'V400_WORKER_STALE',
@@ -469,6 +473,11 @@ export function prepare(
               .map((v) => v.incentive),
           ),
         ]
+      if (p.experiment?.optimization?.intelligence?.program?.adaptive) {
+        const locked = manualAction(s, b, item.player)
+        check(locked || preview, 'MANUAL_REQUIRED')
+        if (locked) usage.manual41 = locked
+      }
       let evaluation, prediction
       if (p.mode === 'batch') {
         const pred = b.batch ? s.prediction(b.id, b.batch, item.player) : undefined
@@ -520,7 +529,11 @@ export function prepare(
         check(b.confirmationPlan, 'CONFIRMATION_PLAN')
         evaluation.assignment = {
           stratum: JSON.stringify(candidates),
-          baseline: p.experiment.priority.find((a) => candidates.includes(a)) ?? 'no_action',
+          baseline:
+            usage.manual41?.action ??
+            p.experiment.priority.find((a) => candidates.includes(a)) ??
+            'no_action',
+          ...(usage.manual41 && { manualVersion: usage.manual41.version }),
           planVersion: b.confirmationPlan.version,
         }
       }

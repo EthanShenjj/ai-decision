@@ -10,6 +10,8 @@ import { loadSnapshot } from '@/lib/confirmation-report'
 import { buildExperimentReport } from '@/lib/experiment-report'
 import { servingModel } from '@/lib/competition'
 import { importSafety } from '@/lib/live-risk'
+import { discoverFlow } from '@/lib/commercial-flow'
+import { importManual } from '@/lib/baseline41'
 import { importClicks, candidateDraft } from '@/lib/commercial-cycle'
 import { nextPolicy } from '@/lib/parallel-learning'
 import { releaseCommand } from '@/lib/rollout'
@@ -19,7 +21,7 @@ import { demoExperiment } from '@/lib/experiment-demo'
 import { ingest, settle } from '@/lib/feedback'
 import { importExecutions } from '@/lib/execution'
 import { importFinance } from '@/lib/experiment-finance'
-import { feedbackConfigured, importHermes } from '@/lib/hermes-reconciliation'
+import { feedbackConfigured, importHermes, verifiedFlow41 } from '@/lib/hermes-reconciliation'
 import { importReconciliations } from '@/lib/reconciliation-v295'
 import { stopAdaptation } from '@/lib/monitoring'
 import { previewWarmStart } from '@/lib/warm-start'
@@ -113,7 +115,7 @@ async function handle(req: Request, ctx: Context) {
         check(!hosted && local && env === 'simulation', 'LOCAL_ONLY', '', 403)
         const { rehearse } = await import('@/lib/rehearsal-server')
         return Response.json(
-          await rehearse(z.enum(['v370', 'v380', 'v390', 'v400']).optional().parse(x.version)),
+          await rehearse(z.enum(['v370', 'v380', 'v390', 'v400', 'v410']).optional().parse(x.version)),
         )
       }
       if (post && op === 'agent' && id === 'simulate' && path.length === 2) {
@@ -148,7 +150,8 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const commercial = z.boolean().default(false).parse(x.commercial)
+        const v41 = z.boolean().default(false).parse(x.v41)
+        const commercial = v41 || z.boolean().default(false).parse(x.commercial)
         const intelligence = z.boolean().default(false).parse(x.intelligence) || commercial
         const autonomy = z.boolean().default(false).parse(x.autonomy) || intelligence
         const optimization = z.boolean().default(false).parse(x.optimization) || autonomy
@@ -171,6 +174,7 @@ async function handle(req: Request, ctx: Context) {
                 autonomy,
                 intelligence,
                 commercial,
+                v41,
               )
             : await demoReplay1772(
                 undefined,
@@ -183,8 +187,33 @@ async function handle(req: Request, ctx: Context) {
                 autonomy,
                 intelligence,
                 commercial,
+                v41,
               ),
         )
+      }
+      if (post && op === 'experiments' && id && sub === 'preflight' && path.length === 3) {
+        const b = binding(s, id)
+        check(
+          !hosted && b.config.experiment?.optimization?.intelligence?.program?.adaptive,
+          'V410_REQUIRED',
+        )
+        const scan =
+          env === 'test' && isCoffeebarExperiment(b.config) ? await discoverFlow(b) : undefined
+        const view = s.tx(() => buildExperimentReport(s, binding(s, id)).center!.operations!)
+        const blocked = view.checks.filter((x) => !x.ok).map((x) => x.name)
+        if (
+          scan &&
+          (!scan.matched || !verifiedFlow41(s, b, scan.fingerprint)) &&
+          !blocked.includes('画布核验')
+        )
+          blocked.push('画布核验')
+        return Response.json({
+          blocked,
+          intake: view.ready && !blocked.length,
+          scanned: scan?.scanned,
+          matched: scan?.matched,
+          draft: view.draft,
+        })
       }
       if (post && op === 'experiments' && id && sub === 'sync' && path.length === 3) {
         check(env === 'test' && isCoffeebarExperiment(binding(s, id).config), 'EXPERIMENT_PROFILE')
@@ -307,6 +336,10 @@ async function handle(req: Request, ctx: Context) {
             }
           }
         } else {
+          if (op === 'experiments' && id && sub === 'manual' && path.length === 3) {
+            check(!hosted, 'LOCAL_ONLY', '', 403)
+            return importManual(s, binding(s, id), x)
+          }
           if (op === 'experiments' && id && sub === 'candidate' && path.length === 3)
             return candidateDraft(s, binding(s, id), player.parse(x.version))
           if (op === 'experiments' && id && sub === 'challenger' && path.length === 3)

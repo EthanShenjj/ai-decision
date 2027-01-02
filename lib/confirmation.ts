@@ -1,4 +1,5 @@
 import { check, hour, type Binding, type Decision, type Policy } from './domain'
+import { manualLock, manualAction } from './baseline41'
 import { cycleState } from './commercial-center'
 import { armNames, planConfirmation } from './confirmation-plan'
 import { coverageCheck } from './feedback'
@@ -43,6 +44,15 @@ export function modelContract(p: Policy) {
                 ...(p.experiment.optimization.intelligence.program
                   ? [
                       'V400',
+                      ...(p.experiment.optimization.intelligence.program.adaptive
+                        ? [
+                            'V410',
+                            p.experiment.optimization.intelligence.program.segment,
+                            p.experiment.optimization.intelligence.program.bank.map(
+                              (v) => v.manualCount,
+                            ),
+                          ]
+                        : []),
                       p.experiment.optimization.intelligence.program.bank.map(
                         ({ action, channel, content, incentive }) => [
                           action,
@@ -164,17 +174,19 @@ export function lockPlan(s: Store, b: Binding) {
   ])
   b.confirmationPlan = { version, model, candidateVersion, deadline, minimum: plan.minimum }
   s.log(
-    (e.optimization?.intelligence?.program
-      ? 'V4.0'
-      : e.optimization?.intelligence
-        ? 'V3.9'
-        : e.optimization?.autonomy
-          ? 'V3.8'
-          : e.optimization
-            ? 'V3.7'
-            : e.adaptiveLearning
-              ? 'V3.6'
-              : 'V3.5') +
+    (e.optimization?.intelligence?.program?.adaptive
+      ? 'V4.1'
+      : e.optimization?.intelligence?.program
+        ? 'V4.0'
+        : e.optimization?.intelligence
+          ? 'V3.9'
+          : e.optimization?.autonomy
+            ? 'V3.8'
+            : e.optimization
+              ? 'V3.7'
+              : e.adaptiveLearning
+                ? 'V3.6'
+                : 'V3.5') +
       ' · 锁定实验计划 ' +
       version.slice(0, 12) +
       ' · ' +
@@ -289,6 +301,8 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
     )
       issues.add('候选模型或其学习来源已修订，需重新确认')
   }
+  const adaptive = p.experiment!.optimization?.intelligence?.program?.adaptive
+  const lock = adaptive ? manualLock(s, b) : undefined
   const verify = p.experiment!.adaptiveLearning && learningAuditCheck(s, p, b.id)
   for (const d of rows) {
     if (!d.eval.arm) continue
@@ -296,7 +310,19 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
       issues.add('历史探索概率、模型版本或影子记录无法复算')
     const a = d.eval.assignment
     const candidates = p.actions.filter((x) => !d.eval.excluded[x.id]).map((x) => x.id)
-    const baseline = p.experiment!.priority.find((x) => candidates.includes(x)) ?? 'no_action'
+    const original = adaptive ? manualAction(s, b, d.player, lock) : undefined
+    if (
+      adaptive &&
+      (!original ||
+        !a ||
+        !candidates.includes(original.action) ||
+        original.version !== a.manualVersion ||
+        original.action !== d.eval.usage?.manual41?.action ||
+        original.version !== d.eval.usage?.manual41?.version)
+    )
+      issues.add('逐人策略快照或资格发生变化')
+    const baseline =
+      original?.action ?? p.experiment!.priority.find((x) => candidates.includes(x)) ?? 'no_action'
     if (
       !a ||
       a.planVersion !== plan.version ||

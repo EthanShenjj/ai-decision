@@ -54,6 +54,7 @@ with sync_playwright() as playwright:
         button('1772 召回模板').click()
         active = field('V4.0 联合决策与商业增量')
         assert active.is_checked()
+        field('V4.1 逐人策略对照与分级学习').uncheck()
         field('全轮预计合格人数').fill('3171')
         field('历史付费率（%）').fill('0.2522863450015768')
         assert '还差 43,745 人' in page.locator('body').inner_text()

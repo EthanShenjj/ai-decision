@@ -143,6 +143,8 @@ export function importSafety(s: Store, b: Binding, input: unknown) {
   if (r.complaints >= a.complaints || r.optouts >= a.optouts) stopRisk(s, b, '投诉或退订人数达到上限')
   refreshExposure(s, b, s.all('decision', b.id))
   reviewReleases(s)
+  if (b.config.experiment?.optimization?.intelligence?.program?.adaptive)
+    s.put('clock', b.id, 1, 'wake41')
   return { accepted, ...riskState(s, s.get('binding', b.id)!) }
 }
 

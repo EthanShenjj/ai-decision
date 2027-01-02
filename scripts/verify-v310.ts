@@ -9,7 +9,8 @@ import { prepare, publish, save } from '../lib/service'
 import { Store } from '../lib/store'
 import { profileAccounts } from '../lib/ta-profile'
 
-const commercial = process.argv.includes('--v400')
+const v41 = process.argv.includes('--v410')
+const commercial = v41 || process.argv.includes('--v400')
 const intelligence = commercial || process.argv.includes('--intelligence')
 const autonomy = intelligence || process.argv.includes('--autonomy')
 const optimization = autonomy || process.argv.includes('--optimization')
@@ -19,6 +20,7 @@ const uplift = confirmation || process.argv.includes('--uplift')
 const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
 const release = coffeebarRelease({
+  v41,
   commercial,
   intelligence,
   autonomy,
@@ -50,6 +52,7 @@ async function main() {
           autonomy,
           intelligence,
           commercial,
+          v41,
         )),
       }),
     )
@@ -124,6 +127,7 @@ async function main() {
         autonomy,
         intelligence,
         commercial,
+        v41,
       )),
     }),
   )

@@ -1,3 +1,4 @@
+import { fixtureManual } from './baseline41'
 import { Store } from './store'
 import { commercialCoffeebarExperiment } from './coffeebar-v310'
 import { check, type Binding, example } from './domain'
@@ -32,13 +33,29 @@ export function demoProgram() {
   Object.assign(cfg.bank[2], { channel: 'push', content: 'benefits' })
   return p
 }
-export function commercialDemo(inspect?: (s: Store, pilot: Binding, confirmed: Binding) => void) {
+export function commercialDemo(
+  inspect?: (s: Store, pilot: Binding, confirmed: Binding) => void,
+  adaptive = false,
+) {
   const s = new CommercialSandbox('simulation', ':memory:')
   try {
     s.put('clock', 'time', Date.UTC(2026, 0, 1))
     const p = demoProgram()
+    if (adaptive) p.experiment!.optimization!.intelligence!.program!.adaptive = true
     const b = launch(s, p)
-    for (const [i, n] of [1600, 1200, 2000].entries()) simulateDay(s, b, 'train' + i, n, 2)
+    const people = (run: string, tag: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        player_key: run + '_' + tag + '_' + i,
+        action_id: i % 11 === 0 ? 'no_action' : i % 7 === 0 ? 'member' : 'normal',
+      }))
+    const batches = [1600, 1200, 2000]
+    if (adaptive)
+      fixtureManual(
+        s,
+        b,
+        batches.flatMap((n, i) => people(p.run, 'train' + i, n)),
+      )
+    for (const [i, n] of batches.entries()) simulateDay(s, b, 'train' + i, n, 2)
     const cycle = s.tx(() => runCycle(s, b.id))
     const model = s.model(b.id),
       layer = Object.values(model.valueModel!.strata)[0]
@@ -69,6 +86,7 @@ export function commercialDemo(inspect?: (s: Store, pilot: Binding, confirmed: B
       },
     })
     const c = launch(s, next)
+    if (adaptive) fixtureManual(s, c, people(next.run, 'verify', 1400))
     simulateDay(s, c, 'verify', 1400, 2)
     const clicked = s
       .all('decision', c.id)
@@ -97,6 +115,10 @@ export function commercialDemo(inspect?: (s: Store, pilot: Binding, confirmed: B
     inspect?.(s, b, c)
     return {
       source: 'synthetic' as const,
+      ...(adaptive && {
+        tiers: [...new Set(probes.map((d) => d.eval.adaptiveLearning?.tier))],
+        blend: layer.blend,
+      }),
       assigned: pilot.assigned,
       probes: probes.length,
       manual: by('manual_prior'),

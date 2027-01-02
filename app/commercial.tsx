@@ -1,7 +1,9 @@
+import { AdaptivePlan, OperationPanel, operationsRows } from './operations41'
 import { useState } from 'react'
 import { type Program, type Policy, format, money, percent } from '@/lib/domain'
 import type { commercialDemo } from '@/lib/commercial-demo'
 import type { commercialCenter } from '@/lib/commercial-center'
+import { ladderPlan } from '@/lib/adaptive41'
 import { businessPlan } from '@/lib/commercial-plan'
 import { Table, Tag, count, type Props } from './ui'
 
@@ -40,10 +42,28 @@ export function ProgramEditor({ p, change }: { p: Policy; change: (v?: Program) 
         />
         V4.0 联合决策与商业增量
       </label>
-      {cfg && <Plan40 plan={businessPlan(p)} />}
+      {cfg && (
+        <label className="row">
+          <input
+            type="checkbox"
+            checked={!!cfg.adaptive}
+            onChange={(ev) => change({ ...cfg, adaptive: ev.target.checked || undefined })}
+          />
+          V4.1 逐人策略对照与分级学习
+        </label>
+      )}
+      {cfg?.adaptive && (
+        <small>发布后导入本轮逐人策略，核对并锁定后才能入组。已授权的人工历史分配只影响探索。</small>
+      )}
+      {cfg && <Plan40 plan={businessPlan(p)} adaptive={cfg.adaptive} />}
+      {cfg?.adaptive && p.experiment?.confirmation?.mode === 'pilot' && (
+        <AdaptivePlan plan={ladderPlan(p)} />
+      )}
       {cfg && (
         <details>
-          <summary>智能冷启动 3.0 与联合动作库 · {cfg.bank.length} 种组合</summary>
+          <summary>
+            {cfg.adaptive ? '联合动作库' : '智能冷启动 3.0 与联合动作库'} · {cfg.bank.length} 种组合
+          </summary>
           <div className="stack">
             <p>
               每条发送路径对应一个已配置的渠道、内容和激励组合。库存由同一激励共享。人工历史只影响探索，不计入实验结果。
@@ -159,10 +179,16 @@ export function ProgramEditor({ p, change }: { p: Policy; change: (v?: Program) 
     </div>
   )
 }
-export function Plan40({ plan: v }: { plan: ReturnType<typeof businessPlan> }) {
+export function Plan40({
+  plan: v,
+  adaptive,
+}: {
+  plan: ReturnType<typeof businessPlan>
+  adaptive?: boolean
+}) {
   return (
     <div className="stack exp-interim">
-      <strong>智能冷启动 3.0 · 入组可行性</strong>
+      <strong>智能冷启动 {adaptive ? '4.0' : '3.0'} · 入组可行性</strong>
       <p>
         预计最多入组 {count(v.max)} 人，期内成熟 {count(v.mature)} 人。
         {v.target != null && (
@@ -181,7 +207,17 @@ export function Plan40({ plan: v }: { plan: ReturnType<typeof businessPlan> }) {
     </div>
   )
 }
-export function CenterPanel({ data: v, open }: { data: Center; open?: (version: string) => void }) {
+export function CenterPanel({
+  data: v,
+  open,
+  b,
+  post,
+}: {
+  data: Center
+  b?: Props['b']
+  post?: Props['post']
+  open?: (version: string) => void
+}) {
   const [arm, set] = useState('manual')
   const d = v.pairs.find((x) => x.against === arm) ?? v.pairs[0],
     a = v.counts
@@ -189,7 +225,7 @@ export function CenterPanel({ data: v, open }: { data: Center; open?: (version: 
   return (
     <section className="stack exp-guard">
       <div className="between">
-        <strong>V4.0 · 商业增量效果中心</strong>
+        <strong>{v.operations ? 'V4.1 · 商业增量效果中心 2.0' : 'V4.0 · 商业增量效果中心'}</strong>
         <Tag tone={v.approved ? 'green' : 'orange'}>
           {v.simulation ? '合成数据 · 禁止真实放量' : v.action}
         </Tag>
@@ -237,6 +273,7 @@ export function CenterPanel({ data: v, open }: { data: Center; open?: (version: 
         已核实点击 {num(a.clicked)} 人 · 转化 {num(a.converted)} 人 · 已结算 {count(a.ledger)} 人 · AI
         主动免触达 {count(a.strategicSilence)} 人
       </div>
+      {v.operations && <OperationPanel center={v} arm={arm} b={b} post={post} />}
       {v.clickThrough > 0 && (
         <small>点击回执已同步至 {format(v.clickThrough)}，只计可关联原消息的去重用户。</small>
       )}
@@ -293,14 +330,22 @@ export function CenterPanel({ data: v, open }: { data: Center; open?: (version: 
           30 人时隐藏差值，分段结果仅供诊断。
         </small>
       </details>
-      {!v.simulation && <Plan40 plan={v.plan} />}
+      {!v.simulation && v.operations && !v.operations.modelFrozen && (
+        <AdaptivePlan plan={v.operations.plan} />
+      )}
+      {!v.simulation && <Plan40 plan={v.plan} adaptive={!!v.operations} />}
     </section>
   )
 }
 export function commercialRows(v: Center) {
   return [
     [],
-    ['V4.0 商业增量效果中心', v.simulation ? '模拟数据' : '联调环境', v.action],
+    ...(v.operations ? operationsRows(v.operations) : []),
+    [
+      v.operations ? 'V4.1 商业增量效果中心 2.0' : 'V4.0 商业增量效果中心',
+      v.simulation ? '模拟数据' : '联调环境',
+      v.action,
+    ],
     [
       '相对基线',
       '新增转化',
@@ -338,13 +383,13 @@ export function commercialRows(v: Center) {
   ]
 }
 
-export function CommercialExercise({ post }: Pick<Props, 'post'>) {
+export function CommercialExercise({ post, adaptive }: Pick<Props, 'post'> & { adaptive?: boolean }) {
   const [result, set] = useState<ReturnType<typeof commercialDemo>>()
   const [busy, wait] = useState(false)
   return (
     <section className="exp-guard stack">
       <div className="between">
-        <strong>V4.0 · 联合决策与独立验证</strong>
+        <strong>{adaptive ? 'V4.1 · 逐人策略与分级学习演练' : 'V4.0 · 联合决策与独立验证'}</strong>
         <button
           disabled={busy}
           onClick={async () => {
@@ -353,7 +398,7 @@ export function CommercialExercise({ post }: Pick<Props, 'post'>) {
               set(
                 await post<ReturnType<typeof commercialDemo>>(
                   'experiments/rehearse',
-                  { version: 'v400' },
+                  { version: adaptive ? 'v410' : 'v400' },
                   '',
                   false,
                 ),
@@ -363,7 +408,7 @@ export function CommercialExercise({ post }: Pick<Props, 'post'>) {
             }
           }}
         >
-          {busy ? '正在验证…' : '演练商业增量'}
+          {busy ? '正在验证…' : adaptive ? '演练逐人策略对照' : '演练商业增量'}
         </button>
       </div>
       <small>独立合成实验，模拟预设用户偏好、订单与点击，仅用于检查策略和财务计算。</small>

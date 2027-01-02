@@ -1,3 +1,4 @@
+import { adaptiveDraw } from './adaptive41'
 import { transform } from './engine'
 import { thompsonDistribution, jointDistribution } from './contextual-sampling'
 import { learningCapacity } from './intelligent-plan'
@@ -14,6 +15,8 @@ export type LearningAudit = {
   distribution?: Record<string, number>
   borrowed?: boolean
   early?: boolean
+  tier?: number
+  clickHint?: boolean
   factors?: { channel: string; content: string; incentive: string }
   sampler?: 'joint' | 'manual_prior' | 'uniform' | 'bayesian' | 'contextual'
   reason:
@@ -107,6 +110,16 @@ export function selectLearning(
     candidates.length,
     borrowed,
   )
+  const smart = p.experiment!.optimization?.intelligence?.program?.adaptive
+  const small = model.valueModel?.probes41?.[JSON.stringify(candidates)]
+  const clicks = model.valueModel?.clicks41?.[JSON.stringify(candidates)]
+  if (smart && candidates.length > 1 && schedule.stage === 'sampling' && small?.level) {
+    // Cap uncertainty-driven exploration by the authorized probability.
+    const means = candidates.map((id) => small.cells[id].global).sort((a, b) => b.mean - a.mean)
+    const gap = means[0].mean - means[1].mean
+    const se = Math.hypot(means[0].se, means[1].se)
+    schedule.probeRate *= 0.65 + 0.35 * (gap > 0 ? Math.min(1, se / gap) : 1)
+  }
   const { probeRate, releaseRate, stage } = schedule
   const candidate =
     layer && (stage === 'shadow' || stage === 'confirmed')
@@ -119,7 +132,7 @@ export function selectLearning(
   const jointModel = model.valueModel?.joint?.[JSON.stringify(candidates)]
   const posterior = model.valueModel?.bandits?.[JSON.stringify(candidates)]
   const early = model.valueModel?.early?.heads[JSON.stringify(candidates)]
-  const distribution =
+  const baseDistribution =
     p.experiment!.optimization && probeRate > 0 && stage !== 'confirmed'
       ? intelligent?.program
         ? jointDistribution(p, candidates, context.x, jointModel, early)
@@ -134,6 +147,10 @@ export function selectLearning(
                 : undefined,
             )
       : undefined
+  const distribution =
+    smart && baseDistribution
+      ? adaptiveDraw(candidates, context.features, baseDistribution, baseline, small, clicks)
+      : baseDistribution
   const draw = assignUplift(binding, player, candidates, probeRate, recommended)
   const probe = draw.probe
   let action = draw.action
@@ -157,6 +174,10 @@ export function selectLearning(
     action,
     adaptiveLearning: {
       ...schedule,
+      ...(smart && {
+        tier: candidate?.tier ?? small?.level ?? 0,
+        clickHint: !!(distribution && clicks),
+      }),
       ...(variant && {
         factors: { channel: variant.channel, content: variant.content, incentive: variant.incentive },
       }),

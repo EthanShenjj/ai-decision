@@ -1,3 +1,5 @@
+import { check } from './domain'
+import { learningCapacity } from './intelligent-plan'
 import type { Evaluation, Experiment, ExperimentArm, Model, Policy, Row } from './domain'
 import { adaptivePlan, featureCoverage } from './adaptive-cold-start'
 import { candidates, choose, eligible } from './engine'
@@ -121,9 +123,31 @@ export function routeExperiment(
       blocked: true,
       model: '未入组',
     }
+  const cfg = p.experiment.optimization?.intelligence?.program
+  const original = cfg?.adaptive ? usage?.manual41 : undefined
+  const baseline =
+    original?.action ??
+    p.experiment.priority.find((id) => actions.some((a) => id === a.id)) ??
+    'no_action'
+  check(
+    actions.some((a) => a.id === baseline),
+    'MANUAL_INELIGIBLE',
+  )
+  // Reduce support before randomization, identically in every arm. Retain
+  // the actual BAU and silence, plus one declared alternative on thin traffic.
+  if (cfg?.adaptive && learningCapacity(p).limited && actions.length > 3) {
+    const alternatives = cfg.bank
+      .filter((v) => v.action !== baseline && actions.some((a) => a.id === v.action))
+      .sort((a, b) => b.manualCount - a.manualCount)
+    const allowed = new Set([baseline, 'no_action', alternatives[0]?.action])
+    for (let i = actions.length - 1; i >= 0; i--)
+      if (!allowed.has(actions[i].id)) {
+        excluded[actions[i].id] = '低流量精简候选'
+        actions.splice(i, 1)
+      }
+  }
   const stratum = JSON.stringify(actions.map((a) => a.id))
   const arm = experimentArm(p.experiment, enrollmentKey(p, binding), player, stratum)
-  const baseline = p.experiment.priority.find((id) => actions.some((a) => id === a.id)) ?? 'no_action'
   if (arm === 'ai' && p.experiment.adaptiveLearning)
     return selectLearning(
       binding,

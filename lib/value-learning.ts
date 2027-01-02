@@ -138,6 +138,7 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   const p = b.config,
     e = p.experiment!
   if (!e?.adaptiveLearning) return
+  if (e.optimization?.intelligence?.program?.adaptive) s.put('clock', b.id, 1, 'wake41')
   if (e.optimization?.autonomy) refreshExposure(s, b, rows)
   const parallel = e.confirmation!.mode !== 'pilot'
   if (parallel && !e.optimization?.autonomy) return
@@ -166,15 +167,55 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   if (s.get('meta', b.id, stateKey) !== status) s.put('meta', b.id, status, stateKey)
   // Store one signature per complete day/stratum. A same-size corrected
   // ledger changes the signature. Duplicate reports never manufacture models.
+  const clickScores: Record<string, Record<string, number>> = {}
+  if (e.optimization?.intelligence?.program?.adaptive && !blocked) {
+    const through = s.get('clock', 'through', 'clicks:' + b.id) ?? 0
+    if (through) {
+      const counts = new Map<string, Map<string, number[]>>()
+      for (const d of rows) {
+        if (
+          !d.eval.adaptiveLearning?.probe ||
+          !d.eval.assignment ||
+          d.at + p.hours * hour > through ||
+          !d.hermes?.sent ||
+          d.eval.action === 'no_action'
+        )
+          continue
+        const key = d.eval.assignment.stratum
+        if (!counts.has(key)) counts.set(key, new Map())
+        const g = counts.get(key)!,
+          id = d.eval.action,
+          c = g.get(id) ?? [0, 0]
+        c[0]++
+        if (s.get('meta', d.id, 'clicks:' + b.id)) c[1]++
+        g.set(id, c)
+      }
+      for (const [key, g] of counts) {
+        const ids = (JSON.parse(key) as string[]).filter((id) => id !== 'no_action')
+        if (ids.length < 2 || !ids.every((id) => (g.get(id)?.[0] ?? 0) >= 5)) continue
+        clickScores[key] = Object.fromEntries(
+          ids.map((id) => {
+            const [n, hits] = g.get(id)!
+            return [id, (hits + 1) / (n + 2)]
+          }),
+        )
+        // Give silence the average score, never assume a negative response.
+        clickScores[key].no_action =
+          Object.values(clickScores[key]).reduce((a, b) => a + b, 0) / ids.length
+      }
+    }
+  }
   const fingerprint = early.length ? digest(early) : undefined
   if (
     digest(prior.manifest) === digest(manifest) &&
-    prior.valueModel?.early?.fingerprint === fingerprint
+    prior.valueModel?.early?.fingerprint === fingerprint &&
+    digest(prior.valueModel?.clicks41 ?? {}) === digest(clickScores)
   )
     return
   const pool = e.optimization?.autonomy ? posterior(p, knowledge(s, b), samples, b.start) : undefined
   const valueModel = fitValueModel(p, samples, pool)
   if (pool) valueModel.pool = pool
+  if (Object.keys(clickScores).length) valueModel.clicks41 = clickScores
   if (fingerprint) {
     const byLayer = new Map<string, ValueSample[]>()
     for (const r of early) {
@@ -207,13 +248,15 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   }
   s.put('model', id, model, b.id)
   s.log(
-    (e.optimization?.intelligence?.program
-      ? 'V4.0 · '
-      : e.optimization?.intelligence
-        ? 'V3.9 · '
-        : e.optimization
-          ? 'V3.7 · '
-          : 'V3.6 · ') +
+    (e.optimization?.intelligence?.program?.adaptive
+      ? 'V4.1 · '
+      : e.optimization?.intelligence?.program
+        ? 'V4.0 · '
+        : e.optimization?.intelligence
+          ? 'V3.9 · '
+          : e.optimization
+            ? 'V3.7 · '
+            : 'V3.6 · ') +
       id +
       ' · ' +
       samples.length +

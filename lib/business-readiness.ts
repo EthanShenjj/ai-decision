@@ -1,9 +1,10 @@
+import { manualLock } from './baseline41'
 import { cycleState } from './commercial-center'
 import { hour, type Binding, type Decision } from './domain'
 import type { Store } from './store'
 import type { ExperimentReport } from './experiment-report'
 import { projectStatus } from './coffeebar-sync'
-import { feedbackConfigured, flowStatus } from './hermes-reconciliation'
+import { feedbackConfigured, flowStatus, verifiedFlow41 } from './hermes-reconciliation'
 import { hasPrices } from './value-routing'
 import { learningCapacity } from './intelligent-plan'
 import { knowledgeCatalog, knowledgeValid } from './knowledge'
@@ -87,6 +88,27 @@ export function businessReadiness(s: Store, b: Binding, report: ExperimentReport
     '入组',
     !net ? '当前为转化目标' : hasPrices(p) ? '发送与 AI 成本均已确认' : '需明确发送和 AI 单价，免费填 0',
   )
+  if (o.intelligence?.program?.adaptive) {
+    const m = manualLock(s, b)
+    if (test && project) {
+      const raw = s.get('meta', b.id, 'flow-check41')
+      const scan = raw && JSON.parse(raw)
+      add(
+        '画布核验',
+        verifiedFlow41(s, b),
+        '入组',
+        scan
+          ? '已扫描 ' + scan.scanned + ' 个流程，匹配 ' + scan.matched + ' 个'
+          : '等待后台核验本轮流程',
+      )
+    }
+    add(
+      '逐人策略',
+      !!m?.locked,
+      '入组',
+      m?.locked ? '已锁定 ' + m.count + ' 人' : '请导入并核对本轮人工策略',
+    )
+  }
   if (test) {
     add(
       '触达入口',

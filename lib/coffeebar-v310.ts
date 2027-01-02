@@ -127,8 +127,16 @@ export function commercialCoffeebarExperiment(run = 'CB0682_V40_R01'): Policy {
   return schema.parse(p)
 }
 
+export function adaptiveCommercialExperiment(run = 'CB0682_V41_R01'): Policy {
+  const p = commercialCoffeebarExperiment(run)
+  p.name = 'Coffeebar 1772 · 逐人策略与自适应决策'
+  p.experiment!.optimization!.intelligence!.program!.adaptive = true
+  return schema.parse(p)
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  v41,
   commercial,
   intelligence,
   autonomy,
@@ -139,6 +147,7 @@ export function coffeebarRelease({
   verified,
   adaptive,
 }: {
+  v41?: boolean
   commercial?: boolean
   intelligence?: boolean
   autonomy?: boolean
@@ -149,6 +158,7 @@ export function coffeebarRelease({
   verified: boolean
   adaptive: boolean
 }) {
+  if (v41) return { version: 'V410', create: adaptiveCommercialExperiment }
   if (commercial) return { version: 'V400', create: commercialCoffeebarExperiment }
   if (intelligence) return { version: 'V390', create: intelligentCoffeebarExperiment }
   if (autonomy) return { version: 'V380', create: autonomousCoffeebarExperiment }

@@ -22,7 +22,13 @@ export type Evidence = {
   kind?: 'verified' | 'limited'
   forecast?: { users: number; ratePercent: number }
 }
-type Distribution = { mean: number; ess: number; se: number; center?: number }
+type Distribution = {
+  mean: number
+  ess: number
+  se: number
+  center?: number
+  profile?: Record<string, number>
+}
 type Aggregate = Record<string, Record<string, Distribution>>
 export type Knowledge = Evidence & { stats: Aggregate }
 export type Posterior = Record<
@@ -40,6 +46,16 @@ function aggregate(rows: ValueSample[], p: Policy) {
   }
   const result: Aggregate = {}
   for (const [key, group] of groups) {
+    const profile: Record<string, number> = {}
+    if (p.experiment?.optimization?.intelligence?.program?.adaptive) {
+      for (const f of p.features.filter((f) => f.type === 'number' && !f.eligibilityOnly && f.max > 0)) {
+        const values = group
+          .map((r) => r.features[f.name])
+          .filter((x): x is number => typeof x === 'number')
+        if (values.length >= 10)
+          profile[f.name] = values.reduce((n, v) => n + v / f.max, 0) / values.length
+      }
+    }
     result[key] = Object.fromEntries(
       group[0].candidates.map((id) => {
         const obs = group
@@ -61,6 +77,7 @@ function aggregate(rows: ValueSample[], p: Policy) {
             mean,
             se,
             ess,
+            ...(Object.keys(profile).length > 0 && { profile }),
             ...(xs.length >= 10 && { center: xs.reduce((a, b) => a + b, 0) / xs.length }),
           },
         ]
@@ -103,8 +120,13 @@ export function posterior(p: Policy, history: Knowledge[], samples: ValueSample[
           if (!match) return []
           const cell = d.stats[match][id]
           const center = local[key]?.[id]?.center
-          const similarity =
-            feature && center != null && cell.center != null
+          const here = local[key]?.[id]?.profile
+          const diffs = Object.entries(cell.profile ?? {}).flatMap(([name, x]) =>
+            here?.[name] != null ? [Math.abs(x - here[name])] : [],
+          )
+          const similarity = diffs.length
+            ? Math.exp(-4 * Math.max(...diffs))
+            : feature && center != null && cell.center != null
               ? Math.exp((-4 * Math.abs(center - cell.center)) / feature.max)
               : 1
           return [

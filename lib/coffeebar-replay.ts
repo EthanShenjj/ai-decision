@@ -1,6 +1,7 @@
 import { check, example, hour, type Row } from './domain'
 import { businessPlan } from './commercial-plan'
-import { commercialCoffeebarExperiment } from './coffeebar-v310'
+import { fixtureManual } from './baseline41'
+import { adaptiveCommercialExperiment, commercialCoffeebarExperiment } from './coffeebar-v310'
 import { learningCapacity } from './intelligent-plan'
 import { capacityPlan, supplyPlan } from './exploration'
 import {
@@ -80,7 +81,9 @@ export function replay1772(
   autonomy = false,
   intelligence = false,
   commercial = false,
+  v41 = false,
 ) {
+  commercial ||= v41
   intelligence ||= commercial
   autonomy ||= intelligence
   optimization ||= autonomy
@@ -91,6 +94,7 @@ export function replay1772(
   const s = new Store('simulation', ':memory:')
   try {
     const release = coffeebarRelease({
+      v41,
       commercial,
       intelligence,
       autonomy,
@@ -118,6 +122,12 @@ export function replay1772(
     // Only the in-memory fixture has a fixed binding; actual launches use a new UUID.
     const b = { ...binding, id: 'B1772000000000001' }
     s.db.prepare('UPDATE binding SET id=?,data=? WHERE id=?').run(b.id, JSON.stringify(b), binding.id)
+    if (v41 && rows.length)
+      fixtureManual(
+        s,
+        b,
+        rows.map((_, i) => ({ player_key: 'profile' + i, action_id: 'normal' })),
+      )
     const events = []
     const modes = { probe: 0, fallback: 0, uplift: 0, suppress: 0 }
     const stages = { protected: 0, sampling: 0, shadow: 0, confirmed: 0 }
@@ -226,6 +236,15 @@ export function replay1772(
     return {
       start: replayStart,
       end,
+      ...(v41 && {
+        adaptive41: {
+          manual: 'synthetic_normal',
+          actualImported: 0,
+          rows: rows.length,
+          matched: s.all('decision', b.id).filter((d) => d.eval.assignment?.manualVersion).length,
+          eligibleRoutes: [...new Set(s.all('decision', b.id).map((d) => d.eval.assignment?.stratum))],
+        },
+      }),
       ...(commercial && {
         commercial: {
           routes: p.experiment!.optimization!.intelligence!.program!.bank,
@@ -364,7 +383,9 @@ export async function referenceReplay1772(
   autonomy = false,
   intelligence = false,
   commercial = false,
+  v41 = false,
 ) {
+  commercial ||= v41
   intelligence ||= commercial
   autonomy ||= intelligence
   optimization ||= autonomy
@@ -397,6 +418,7 @@ export async function referenceReplay1772(
           autonomy,
           intelligence,
           commercial,
+          v41,
         ),
         previous: undefined,
       }
@@ -410,7 +432,7 @@ export async function referenceReplay1772(
     ...(commercial &&
       payment && {
         businessPlan: businessPlan(
-          commercialCoffeebarExperiment(),
+          v41 ? adaptiveCommercialExperiment() : commercialCoffeebarExperiment(),
           replay.assigned,
           (100 * payment.payers) / (replay.assigned || 1),
         ),
@@ -436,7 +458,9 @@ export async function demoReplay1772(
   autonomy = false,
   intelligence = false,
   commercial = false,
+  v41 = false,
 ) {
+  commercial ||= v41
   intelligence ||= commercial
   autonomy ||= intelligence
   optimization ||= autonomy
@@ -477,6 +501,7 @@ export async function demoReplay1772(
         autonomy,
         intelligence,
         commercial,
+        v41,
       )
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
@@ -494,7 +519,7 @@ export async function demoReplay1772(
     ...replay,
     ...(commercial && {
       businessPlan: businessPlan(
-        commercialCoffeebarExperiment(),
+        v41 ? adaptiveCommercialExperiment() : commercialCoffeebarExperiment(),
         replay.assigned,
         (100 * payment.payers) / (replay.assigned || 1),
       ),

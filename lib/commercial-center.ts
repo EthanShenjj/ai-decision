@@ -1,3 +1,4 @@
+import { operations41 } from './operations41'
 import { hour, type Binding, type Decision } from './domain'
 import { readFinance } from './experiment-finance'
 import { sendCost } from './experiment-impact'
@@ -13,6 +14,9 @@ export type CycleState = {
   status: string
   error?: string
   candidate?: { run: string; version: string }
+  failures?: number
+  tier?: number
+  recovery?: number
   pending: number
 }
 export const cycleScope = 'commercial-cycles'
@@ -168,6 +172,9 @@ export function commercialCenter(s: Store, b: Binding, r: ExperimentReport, deci
               ? '评估候选，独立验证'
               : '保持冻结，复查统计结论'
   return {
+    operations: program.adaptive
+      ? operations41(s, b, r, rows, usable && r.final && !b.contest)
+      : undefined,
     simulation: s.env === 'simulation',
     contest: !!b.contest,
     approved: !!approved,

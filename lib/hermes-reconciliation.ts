@@ -112,6 +112,30 @@ export function flowMap(s: Store, b: Binding, pin = true): FlowMap {
   return spec
 }
 
+// Discovery alone cannot authorize a route. Require the same approved map,
+// binding and node fingerprint on the last worker check and at admission.
+export function verifiedFlow41(s: Store, b: Binding, current?: string) {
+  const raw = s.get('meta', b.id, 'flow-check41')
+  if (!raw) return false
+  const scan = JSON.parse(raw)
+  if (
+    scan.matched !== 1 ||
+    !scan.fingerprint ||
+    scan.fingerprint !== s.get('meta', b.id, 'flow-seal41') ||
+    (current != null && current !== scan.fingerprint) ||
+    scan.checked > s.now() ||
+    s.now() - scan.checked >= 21 * 60000
+  )
+    return false
+  try {
+    const map = flowMap(s, b, false)
+    return scan.mapping === digest([map.flowUuid, map.nodes])
+  } catch (err) {
+    if (!(err instanceof DomainError)) throw err
+    return false
+  }
+}
+
 export function flowStatus(s: Store, b: Binding) {
   if (!b.config.experiment?.verification) return
   try {

@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { check, DomainError, type Binding } from './domain'
 import { syncCoffeebar } from './coffeebar-sync'
@@ -49,18 +49,44 @@ export async function drainInbox(s: Store, b: Binding) {
   }
   return { pending, accepted, error }
 }
+// This is a request for authoritative records, never a delivery retry.
+// Atomically replace it even when the last outstanding issue has cleared.
+async function publishRecovery(s: Store, b: Binding) {
+  const dir = join(s.root, 'outbox', b.id)
+  const payload = s.get('meta', b.id, 'backfill41')!
+  await mkdir(dir, { recursive: true, mode: 0o700 })
+  const temp = join(dir, uid('.recovery-'))
+  await writeFile(temp, payload, { mode: 0o600, flag: 'wx' })
+  await rename(temp, join(dir, 'recovery.json'))
+}
+
 export async function tick(
   s: Store,
-  options: { force?: boolean; call?: Command; approval?: { binding: string; terms: unknown } } = {},
+  options: {
+    force?: boolean
+    only41?: boolean
+    call?: Command
+    approval?: { binding: string; terms: unknown }
+  } = {},
 ) {
   const now = s.now()
-  const due = s
-    .all('binding')
-    .filter(
-      (b) =>
-        b.config.experiment?.optimization?.intelligence?.program &&
-        (options.force || (cycleState(s, b)?.next ?? 0) <= now),
-    )
+  const due: Binding[] = []
+  const stamps = new Map<string, number>()
+  // An atomic inbox rename or committed feedback wakes the worker early.
+  // Capture the directory stamp before scanning so a racing file isn't lost.
+  for (const b of s.all('binding')) {
+    const program = b.config.experiment?.optimization?.intelligence?.program
+    if (!program || (options.only41 && !program.adaptive)) continue
+    let wake = false
+    if (program.adaptive) {
+      const stamp = await stat(join(s.root, 'inbox', b.id))
+        .then((v) => v.mtimeMs)
+        .catch((e) => (e.code === 'ENOENT' ? 0 : -1))
+      stamps.set(b.id, stamp)
+      wake = !!s.get('clock', b.id, 'wake41') || stamp !== (s.get('clock', b.id, 'inbox-stamp41') ?? 0)
+    }
+    if (options.force || wake || (cycleState(s, b)?.next ?? 0) <= now) due.push(b)
+  }
   if (!due.length) return []
   const ticket = uid('worker')
   const acquired = s.tx(() => {
@@ -73,10 +99,19 @@ export async function tick(
   const output = []
   try {
     for (const b of due) {
-      if (!options.force && (cycleState(s, b)?.next ?? 0) > s.now()) continue
+      const smart = !!b.config.experiment?.optimization?.intelligence?.program?.adaptive
+      if (!smart && !options.force && (cycleState(s, b)?.next ?? 0) > s.now()) continue
+      const prev = cycleState(s, b)
+      const dueRemote =
+        options.force ||
+        !smart ||
+        !prev ||
+        !!prev.error ||
+        prev.next <= s.now() ||
+        s.now() - (s.get('clock', b.id, 'polled41') ?? 0) >= 5 * 60000
       const project = s.env === 'test' && isCoffeebarExperiment(b.config)
       let flow, error: string | undefined
-      if (project)
+      if (project && dueRemote)
         try {
           flow = await syncFlow(s, b, options.call)
         } catch (e) {
@@ -87,17 +122,36 @@ export async function tick(
         accepted: 0,
         error: 'INBOX_READ_FAILED',
       }))
-      if (project)
+      if (project && dueRemote)
         try {
           const sync = await syncCoffeebar(s, options.call, b.id)
           if (sync?.error) error = sync.error
         } catch (e) {
           error = e instanceof DomainError ? e.code : 'FEEDBACK_FAILED'
         }
-      const cycle = s.tx(() => {
+      let cycle = s.tx(() => {
         check(s.get('meta', 'ticket', 'v400-worker') === ticket, 'LOST_WORKER_LEASE')
-        return runCycle(s, b.id, inbox.pending, error ?? inbox.error)
+        const state = runCycle(s, b.id, inbox.pending, error ?? inbox.error)
+        if (smart) {
+          if (dueRemote && !error) s.put('clock', b.id, s.now(), 'polled41')
+          s.put('clock', b.id, 0, 'wake41')
+          s.put('clock', b.id, stamps.get(b.id) ?? 0, 'inbox-stamp41')
+          if (!dueRemote && prev && !state.error && !state.pending) {
+            state.next = Math.min(prev.next, state.next)
+            s.put('meta', b.id, JSON.stringify(state), 'commercial-cycles')
+          }
+        }
+        return state
       })
+      if (smart) {
+        try {
+          await publishRecovery(s, b)
+        } catch {
+          cycle = s.tx(() =>
+            runCycle(s, b.id, inbox.pending, error ?? inbox.error ?? 'OUTBOX_WRITE_FAILED'),
+          )
+        }
+      }
       let release: string | undefined, releaseError: string | undefined
       const approval = options.approval
       if (approval?.binding === b.id && !cycle.error && !cycle.pending) {

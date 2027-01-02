@@ -460,6 +460,9 @@ function Report({
         {report.center && (
           <CenterPanel
             data={report.center}
+            b={b}
+            post={post}
+            key={b.id}
             open={async (version) => {
               const policy = await post<Binding['config']>(
                 'experiments/' + b.id + '/candidate',
@@ -771,7 +774,10 @@ export default function Experiments({
             ...(cfg?.optimization && { optimization: true }),
             ...(cfg?.optimization?.autonomy && { autonomy: true }),
             ...(cfg?.optimization?.intelligence && { intelligence: true }),
-            ...(cfg?.optimization?.intelligence?.program && { commercial: true }),
+            ...(cfg?.optimization?.intelligence?.program && {
+              commercial: true,
+              v41: cfg.optimization.intelligence.program.adaptive,
+            }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
           },
           '',
@@ -805,21 +811,23 @@ export default function Experiments({
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {replay.commercial
-              ? 'V4.0'
-              : replay.intelligence
-                ? 'V3.9'
-                : replay.capacity
-                  ? 'V3.8'
-                  : replay.supply
-                    ? 'V3.7'
-                    : 'learning' in replay && replay.learning
-                      ? 'V3.6'
-                      : 'confirmation' in replay && replay.confirmation
-                        ? 'V3.5'
-                        : replay.uplift
-                          ? 'V3.4'
-                          : 'V3.3'}{' '}
+            {replay.adaptive41
+              ? 'V4.1'
+              : replay.commercial
+                ? 'V4.0'
+                : replay.intelligence
+                  ? 'V3.9'
+                  : replay.capacity
+                    ? 'V3.8'
+                    : replay.supply
+                      ? 'V3.7'
+                      : 'learning' in replay && replay.learning
+                        ? 'V3.6'
+                        : 'confirmation' in replay && replay.confirmation
+                          ? 'V3.5'
+                          : replay.uplift
+                            ? 'V3.4'
+                            : 'V3.3'}{' '}
             回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
@@ -837,7 +845,13 @@ export default function Experiments({
       )}
       {'learning' in replay && replay.learning && (
         <>
-          {replay.businessPlan && <Plan40 plan={replay.businessPlan} />}
+          {replay.adaptive41 && (
+            <p>
+              逐人策略匹配 {count(replay.adaptive41.matched)}{' '}
+              人。回放使用普通邮件模拟名单，未导入真实运营策略，不计入训练与商业增量。
+            </p>
+          )}
+          {replay.businessPlan && <Plan40 plan={replay.businessPlan} adaptive={!!replay.adaptive41} />}
           {replay.intelligence && (
             <LearningPlan plan={replay.intelligence.plan} scenario={replay.intelligence.ifApproved} />
           )}
@@ -923,6 +937,7 @@ export default function Experiments({
       )}
       {s.env === 'simulation' && process.env.NEXT_PUBLIC_NETLIFY_SIMULATION !== '1' && (
         <>
+          <CommercialExercise post={post} adaptive />
           <CommercialExercise post={post} />
           <IntelligenceExercise post={post} />
           <AutonomyExercise post={post} />

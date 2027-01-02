@@ -1,6 +1,7 @@
 import { check, type Evaluation, type Policy } from './domain'
 import { type Bandit, fitBandit, fitJoint, jointMean, type Joint } from './contextual-sampling'
 import { type OfflineResult, offlinePolicy, type Outcomes } from './offline-policy'
+import { hierarchy, cellAt, chooseBlend, combine, type Hierarchy, type Blend } from './adaptive41'
 import { transform } from './engine'
 import { estimate, fitValueHead, predictValue, type ValueHead } from './value-fit'
 
@@ -46,6 +47,9 @@ export type ValueLayer = {
   reasons: string[]
   heads: Record<string, ValueHead>
   auxiliary?: Record<string, { login: ValueHead; payer: ValueHead; revenue: ValueHead }>
+  hierarchy?: Hierarchy
+  blend?: Blend
+  armBlends?: Record<string, Blend>
   joint?: Joint
   offline?: OfflineResult
   training: { n: number; ess: number; through: number }
@@ -59,6 +63,8 @@ export type ValueModel = {
   strata: Record<string, ValueLayer>
   pool?: import('./knowledge').Posterior
   joint?: Record<string, Joint>
+  probes41?: Record<string, Hierarchy>
+  clicks41?: Record<string, Record<string, number>>
   bandits?: Record<string, Bandit>
   early?: { fingerprint: string; samples: number; heads: Record<string, Bandit> }
 }
@@ -67,11 +73,30 @@ const paid = (r: ValueSample) => (r.grossCents ?? r.netCents ?? 0) > 0
 const ess = (rows: Observation[]) => estimate(rows, () => 0).ess
 const enough = (rows: Observation[], n: number) => ess(rows) + 1e-8 >= n
 
-function pooledValue(layer: ValueLayer, id: string, x: number[]) {
+function components(
+  layer: ValueLayer,
+  id: string,
+  x: number[],
+  features: Evaluation['features'],
+): [number, number, number, number] {
+  const head = layer.heads[id],
+    m = layer.hierarchy!
+  const bound = (v: number) => Math.max(head.low, Math.min(head.high, v))
+  return [
+    m.cells[id].global.mean,
+    cellAt(m, id, features).mean,
+    predictValue({ ...head, offset: 0 }, x),
+    bound(jointMean(layer.joint!, id, x)),
+  ]
+}
+function pooledValue(layer: ValueLayer, id: string, x: number[], features: Evaluation['features']) {
   const head = layer.heads[id]
   if (!layer.joint) return predictValue(head, x)
   const base = predictValue({ ...head, offset: 0 }, x)
-  const score = 0.75 * base + 0.25 * jointMean(layer.joint, id, x) + head.offset
+  const score =
+    (layer.blend
+      ? combine((layer.armBlends?.[id] ?? layer.blend).weights, components(layer, id, x, features))
+      : 0.75 * base + 0.25 * jointMean(layer.joint, id, x)) + head.offset
   return Math.max(head.low, Math.min(head.high, score))
 }
 export function scoreValue(
@@ -91,9 +116,9 @@ export function scoreValue(
     'VALUE_UNSUPPORTED',
   )
   const x = transform(p, features).x
-  const control = pooledValue(layer, none, x)
+  const control = pooledValue(layer, none, x, features)
   const scores = layer.candidates.map((action) => {
-    const value = pooledValue(layer, action, x)
+    const value = pooledValue(layer, action, x, features)
     const aux = layer.auxiliary?.[action]
     const goal = e.optimization?.intelligence
     if (aux && goal) {
@@ -127,7 +152,17 @@ export function scoreValue(
     best.lift > 1e-9 && best.lift + 1e-9 >= minimum ? best : scores.find((s) => s.action === none)!
   // The fixed fee cancels between any two AI actions. Deduct once when
   // comparing the whole policy with each external counterfactual.
+  const blend = layer.armBlends?.[choice.action] ?? layer.blend
+  const uncertainty =
+    choice.action === baseline
+      ? 0
+      : Math.hypot(blend?.error ?? 0, layer.armBlends?.[baseline]?.error ?? 0)
   return {
+    ...(blend && {
+      tier: blend.tier,
+      uncertainty,
+      vsManualConservative: choice.value - manual.value - fee - uncertainty,
+    }),
     recommended: choice.action,
     scores,
     vsManual: choice.value - manual.value - fee,
@@ -384,9 +419,31 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
         revenue: fit((r) => r.revenueCents!, false),
       }
     }
-    const held = calibration.filter((r) => r.action === id)
     layer.heads[id] = head
-    const residual = estimate(held, (r) => r.y - pooledValue(layer, id, transform(p, r.features).x))
+  }
+  if (p.experiment?.optimization?.intelligence?.program?.adaptive) {
+    layer.hierarchy = hierarchy(p, candidates, training)
+    const predict = (r: Observation) =>
+      components(layer, r.action, transform(p, r.features).x, r.features)
+    layer.blend = chooseBlend(layer.hierarchy, calibration, predict)
+    layer.armBlends = Object.fromEntries(
+      candidates.map((id) => [
+        id,
+        chooseBlend(
+          layer.hierarchy!,
+          calibration.filter((r) => r.action === id),
+          predict,
+        ),
+      ]),
+    )
+  }
+  for (const id of candidates) {
+    const head = layer.heads[id]
+    const held = calibration.filter((r) => r.action === id)
+    const residual = estimate(
+      held,
+      (r) => r.y - pooledValue(layer, id, transform(p, r.features).x, r.features),
+    )
     error += Math.abs(residual.mean) / candidates.length
     // Veto large out-of-time drift before adjusting a fixed per-arm offset.
     if (
@@ -414,6 +471,11 @@ export function fitValueModel(p: Policy, rows: ValueSample[], pool?: ValueModel[
   }
   return {
     objective,
+    ...(p.experiment?.optimization?.intelligence?.program?.adaptive && {
+      probes41: Object.fromEntries(
+        [...groups].map(([key, group]) => [key, hierarchy(p, JSON.parse(key), group, pool?.[key])]),
+      ),
+    }),
     ...(p.experiment?.optimization?.intelligence?.program
       ? {
           joint: Object.fromEntries(

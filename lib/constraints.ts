@@ -32,6 +32,7 @@ export type Rules = z.infer<typeof rulesSchema>
 export type Condition = Rules['audience'][number]
 export type Usage = {
   depleted?: string[]
+  manual41?: { action: string; version: string }
   contacts: number
   spent: Record<string, number>
   shared?: { dailyCents: number; spentCents: number; batchProgress?: number }
