@@ -64,6 +64,7 @@ with sync_playwright() as playwright:
             section.screenshot(path=shots / ('v420-' + str(width) + '.png'))
         page.set_viewport_size({'width': 1440, 'height': 960})
         button('1772 召回模板').click()
+        field('V4.3 全策略增量决策').uncheck()
         assert field('V4.2 自主执行与时段优化').is_checked()
         page.get_by_text('执行时段与改选条件', exact=False).first.click()
         button('11:00').click()

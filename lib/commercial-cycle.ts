@@ -1,3 +1,4 @@
+import { closeQueue43 } from './journey43'
 import { importHistory42 } from './timing42'
 import { importManual } from './baseline41'
 import { z } from 'zod'
@@ -114,6 +115,7 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
   const cfg = b?.config.experiment?.optimization?.intelligence?.program
   check(b && cfg, 'V400_REQUIRED')
   const rows = s.all('decision', id)
+  closeQueue43(s, b, rows)
   const pilot = b.config.experiment!.confirmation!.mode === 'pilot'
   const now = s.now()
   if (!pending && !error) {
@@ -227,11 +229,24 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
   }
   if (prev?.status !== state.status || prev.model !== state.model || prev.error !== state.error)
     s.log(
-      (cfg.autopilot ? 'V4.2 · ' : cfg.adaptive ? 'V4.1 · ' : 'V4.0 · ') +
+      (cfg.autopilot?.journey
+        ? 'V4.3 · '
+        : cfg.autopilot
+          ? 'V4.2 · '
+          : cfg.adaptive
+            ? 'V4.1 · '
+            : 'V4.0 · ') +
         state.status +
         ' · ' +
         state.model,
       id,
+    )
+  if (cfg.autopilot?.journey)
+    s.put(
+      'meta',
+      id,
+      JSON.stringify(state.candidate ? makeDraft(live, state.candidate) : null),
+      'draft43',
     )
   s.put('meta', id, JSON.stringify(state), cycleScope)
   return state
@@ -242,6 +257,10 @@ export function candidateDraft(s: Store, b: Binding, version: string) {
   check(s.env !== 'test' || last.next + 60000 > s.now(), 'V400_WORKER_STALE')
   const next = runCycle(s, b.id).candidate
   check(next?.version === version, 'CANDIDATE_CHANGED')
+  return makeDraft(b, next)
+}
+function makeDraft(b: Binding, next: NonNullable<CycleState['candidate']>) {
+  const version = next.version
   const p = structuredClone(b.config)
   p.run = next.run
   p.population = (isCoffeebarExperiment(b.config) ? experimentPopulationPrefix : 'parallel_') + p.run

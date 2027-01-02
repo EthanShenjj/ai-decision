@@ -4,6 +4,15 @@ import { digest, type Store } from './store'
 
 // Baselines are accepted only before assignment. Keep the original export
 // outside the policy object, which is returned to browsers and copied to new runs.
+const localHour = z.number().int().min(0).max(23)
+const schedule = z.strictObject({
+  send_hour: localHour,
+  active_hour: localHour.optional(),
+  utc_offset: z.number().int().min(-12).max(14).optional(),
+  gap_hours: z.number().int().min(1).max(168).optional(),
+  weekly_max: z.number().int().min(1).max(14).optional(),
+})
+export type Schedule43 = z.infer<typeof schedule>
 const snapshot = z.strictObject({
   run_id: key,
   source_id: key,
@@ -13,7 +22,7 @@ const snapshot = z.strictObject({
   part: z.number().int().min(1).max(100000),
   final: z.boolean(),
   rows: z
-    .array(z.strictObject({ player_key: player, action_id: key }))
+    .array(z.strictObject({ player_key: player, action_id: key, schedule: schedule.optional() }))
     .min(1)
     .max(10000),
 })
@@ -67,12 +76,21 @@ export function importManual(s: Store, b: Binding, input: unknown) {
       p.actions.some((a) => a.id === row.action_id),
       'MANUAL_ACTION',
     )
+    const cfg = p.experiment.optimization!.intelligence!.program!.autopilot
+    if (cfg?.journey) {
+      check(row.action_id === 'no_action' || row.schedule, 'V430_MANUAL_TIME')
+      if (row.schedule) check(cfg.hours.includes(row.schedule.send_hour), 'V430_MANUAL_SLOT')
+    } else check(!row.schedule, 'V430_ONLY')
     const id = digest([b.id, row.player_key])
     check(!unique.has(id) && !s.get('meta', id, ns), 'MANUAL_DUPLICATE')
     unique.add(id)
     mix[row.action_id] = (Object.hasOwn(mix, row.action_id) ? mix[row.action_id] : 0) + 1
   }
-  for (const row of v.rows) s.put('meta', digest([b.id, row.player_key]), row.action_id, ns)
+  for (const row of v.rows) {
+    const key = digest([b.id, row.player_key])
+    s.put('meta', key, row.action_id, ns)
+    if (row.schedule) s.put('meta', key, JSON.stringify(row.schedule), ns + ':schedule')
+  }
   const lock: ManualLock = {
     origin: v.origin,
     reference: v.reference,
@@ -94,7 +112,15 @@ export function importManual(s: Store, b: Binding, input: unknown) {
 export function manualAction(s: Store, b: Binding, user: string, lock = manualLock(s, b)) {
   if (!lock?.locked) return
   const action = s.get('meta', digest([b.id, user]), scope(b))
-  if (action) return { action, version: lock.version }
+  const value = b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+    ? s.get('meta', digest([b.id, user]), scope(b) + ':schedule')
+    : undefined
+  if (action)
+    return {
+      action,
+      version: lock.version,
+      ...(value && { schedule: schedule.parse(JSON.parse(value)) }),
+    }
 }
 export function fixtureManual(s: Store, b: Binding, rows: { player_key: string; action_id: string }[]) {
   check(s.env === 'simulation', 'MANUAL_SIMULATION')
@@ -106,6 +132,13 @@ export function fixtureManual(s: Store, b: Binding, rows: { player_key: string; 
     total: rows.length,
     part: 1,
     final: true,
-    rows,
+    rows: b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+      ? rows.map((r) => ({
+          ...r,
+          schedule: {
+            send_hour: b.config.experiment!.optimization!.intelligence!.program!.autopilot!.hours[0],
+          },
+        }))
+      : rows,
   })
 }

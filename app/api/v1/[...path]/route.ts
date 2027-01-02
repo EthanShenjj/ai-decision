@@ -11,6 +11,7 @@ import { buildExperimentReport } from '@/lib/experiment-report'
 import { servingModel } from '@/lib/competition'
 import { importSafety } from '@/lib/live-risk'
 import { discoverFlow } from '@/lib/commercial-flow'
+import { operate43 } from '@/lib/ops43'
 import { importManual } from '@/lib/baseline41'
 import { importClicks, candidateDraft } from '@/lib/commercial-cycle'
 import { nextPolicy } from '@/lib/parallel-learning'
@@ -116,7 +117,7 @@ async function handle(req: Request, ctx: Context) {
         const { rehearse } = await import('@/lib/rehearsal-server')
         return Response.json(
           await rehearse(
-            z.enum(['v370', 'v380', 'v390', 'v400', 'v410', 'v420']).optional().parse(x.version),
+            z.enum(['v370', 'v380', 'v390', 'v400', 'v410', 'v420', 'v430']).optional().parse(x.version),
           ),
         )
       }
@@ -152,7 +153,8 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const v42 = z.boolean().default(false).parse(x.v42)
+        const v43 = z.boolean().default(false).parse(x.v43)
+        const v42 = v43 || z.boolean().default(false).parse(x.v42)
         const v41 = v42 || z.boolean().default(false).parse(x.v41)
         const commercial = v41 || z.boolean().default(false).parse(x.commercial)
         const intelligence = z.boolean().default(false).parse(x.intelligence) || commercial
@@ -179,6 +181,7 @@ async function handle(req: Request, ctx: Context) {
                 commercial,
                 v41,
                 v42,
+                v43,
               )
             : await demoReplay1772(
                 undefined,
@@ -193,8 +196,13 @@ async function handle(req: Request, ctx: Context) {
                 commercial,
                 v41,
                 v42,
+                v43,
               ),
         )
+      }
+      if (post && op === 'experiments' && id && sub === 'operate43' && path.length === 3) {
+        check(env === 'test' && local && !hosted, 'LOCAL_ONLY', '', 403)
+        return Response.json(await operate43(s, binding(s, id), data))
       }
       if (post && op === 'experiments' && id && sub === 'preflight' && path.length === 3) {
         const b = binding(s, id)

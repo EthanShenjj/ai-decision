@@ -17,7 +17,7 @@ type Config = NonNullable<Program['autopilot']>
 type Response = { n: number; hits: number }
 export type TimingTable = Record<string, Response>
 const slot = (at: number) => Math.floor((at + 8 * hour) / hour) % 24
-const bucket = (p: Policy, x: Record<string, unknown>) => {
+export const bucket = (p: Policy, x: Record<string, unknown>) => {
   const name = p.experiment!.optimization!.intelligence!.program!.segment
   const feature = p.features.find((f) => f.name === name)
   return feature && name && typeof x[name] === 'number'
@@ -138,9 +138,21 @@ type PlanInput = {
   records: number[]
   seed: string
   table?: TimingTable
+  preferred?: number
+  exactGap?: boolean
   prior?: ReturnType<typeof history42>
 }
-export function chooseWindow42({ cfg, now, group, records, seed, table = {}, prior }: PlanInput) {
+export function chooseWindow42({
+  cfg,
+  now,
+  group,
+  records,
+  seed,
+  table = {},
+  prior,
+  preferred,
+  exactGap,
+}: PlanInput) {
   const recent = records.filter((t) => t <= now && t > now - 7 * day).sort((a, b) => b - a)
   // Sparse and unobserved hours retain support. Pool each small segment
   // toward the per-hour mean and cap the historical pseudo-count at eight.
@@ -159,29 +171,41 @@ export function chooseWindow42({ cfg, now, group, records, seed, table = {}, pri
   const mass = scores.reduce((n, x) => n + x.score, 0)
   const draw = parseInt(digest(['slot42', seed]).slice(0, 12), 16) / 2 ** 48
   let cumulative = 0
-  const weights = scores.map((x) =>
-    supported ? 0.4 / scores.length + (0.6 * x.score) / mass : 1 / scores.length,
+  const weights = scores.map(
+    (x) =>
+      (supported ? 0.4 / scores.length + (0.6 * x.score) / mass : 1 / scores.length) *
+        (preferred == null ? 1 : 0.8) +
+      (x.hour === preferred ? 0.2 : 0),
   )
   const index = weights.findIndex((w) => (cumulative += w) > draw)
   const i = index < 0 ? scores.length - 1 : index
   const chosen = scores[i]
   // A low-response slot, or repeated recent contacts, extends cooldown.
-  const gap = Math.min(
-    168,
-    Math.ceil(
-      cfg.gapHours *
-        (1 +
-          0.25 * Math.max(0, recent.length - 1) +
-          (supported && chosen.score < mass / scores.length ? 0.5 : 0)),
-    ),
-  )
+  const gap = exactGap
+    ? cfg.gapHours
+    : Math.min(
+        168,
+        Math.ceil(
+          cfg.gapHours *
+            (1 +
+              0.25 * Math.max(0, recent.length - 1) +
+              (supported && chosen.score < mass / scores.length ? 0.5 : 0)),
+        ),
+      )
   const after = Math.max(
     now,
     recent.length ? recent[0] + gap * hour : now,
     recent.length >= cfg.weeklyMax ? recent[cfg.weeklyMax - 1] + 7 * day : now,
   )
   const begin = Math.floor((after + 8 * hour) / day) * day - 8 * hour + chosen.hour * hour
-  const due = after < begin + hour ? Math.max(begin, after) : begin + day
+  // A future cooldown can end between two hourly triggers. Move to the
+  // next actual slot instead of expecting Hermes to fire mid-hour.
+  const due =
+    cfg.journey && after > now && after > begin
+      ? begin + day
+      : after < begin + hour
+        ? Math.max(begin, after)
+        : begin + day
   return {
     hour: chosen.hour,
     due,

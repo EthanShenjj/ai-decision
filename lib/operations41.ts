@@ -51,9 +51,14 @@ export function flowDraft(b: Binding) {
     publish: false,
     ...(p.experiment?.optimization?.intelligence?.program?.autopilot && {
       execution: {
-        version: '4.2',
+        version: p.experiment.optimization.intelligence.program.autopilot.journey ? '4.3' : '4.2',
         timeZone: 'Asia/Shanghai',
         entry: 'repeat_trigger',
+        ...(p.experiment.optimization.intelligence.program.autopilot.journey && {
+          assignmentAt: 'first_eligible',
+          retryAt: 'planned_hour',
+          pendingBranch: 'exit_flow',
+        }),
         policy: p.experiment.optimization.intelligence.program.autopilot,
         failClosed: true,
         requiresApproval: true,

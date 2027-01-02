@@ -1,3 +1,4 @@
+import { seedHistory43 } from './continuous43'
 import { pull42, recordHealth42 } from './feed42'
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -67,6 +68,7 @@ export async function tick(
     force?: boolean
     only41?: boolean
     only42?: boolean
+    only43?: boolean
     call?: Command
     approval?: { binding: string; terms: unknown }
   } = {},
@@ -78,7 +80,9 @@ export async function tick(
   // Capture the directory stamp before scanning so a racing file isn't lost.
   for (const b of s.all('binding')) {
     const program = b.config.experiment?.optimization?.intelligence?.program
-    if (program?.autopilot && s.env === 'test' && !options.only42) continue
+    if (options.only43 && !program?.autopilot?.journey) continue
+    if (program?.autopilot?.journey && s.env === 'test' && !options.only43) continue
+    if (program?.autopilot && s.env === 'test' && !options.only42 && !options.only43) continue
     if (!program || (options.only42 && !program.autopilot) || (options.only41 && !program.adaptive))
       continue
     let wake = false
@@ -122,9 +126,11 @@ export async function tick(
         } catch (e) {
           error = e instanceof DomainError ? e.code : 'FLOW_READ_FAILED'
         }
-      if (auto && s.env === 'test' && process.env.V420_FEED_URL && dueRemote) {
+      const feed = options.only43 ? process.env.V430_FEED_URL : process.env.V420_FEED_URL
+      const token = options.only43 ? process.env.V430_FEED_TOKEN : process.env.V420_FEED_TOKEN
+      if (auto && s.env === 'test' && feed && dueRemote) {
         try {
-          await pull42(s, b, process.env.V420_FEED_URL, process.env.V420_FEED_TOKEN ?? '')
+          await pull42(s, b, feed, token ?? '')
         } catch (e) {
           error = e instanceof DomainError ? e.code : 'V420_FEED_FAILED'
         }
@@ -142,6 +148,7 @@ export async function tick(
           error = e instanceof DomainError ? e.code : 'FEEDBACK_FAILED'
         }
       let cycle = s.tx(() => {
+        if (options.only43 && !error && !inbox.error && !inbox.pending) seedHistory43(s, b)
         check(s.get('meta', 'ticket', 'v400-worker') === ticket, 'LOST_WORKER_LEASE')
         const state = runCycle(s, b.id, inbox.pending, error ?? inbox.error)
         if (smart) {
@@ -171,7 +178,7 @@ export async function tick(
         approval?.binding === b.id &&
         !cycle.error &&
         !cycle.pending &&
-        (!auto || (options.only42 && !cycle.recovery))
+        (!auto || ((options.only42 || options.only43) && !cycle.recovery))
       ) {
         try {
           const terms = approval.terms

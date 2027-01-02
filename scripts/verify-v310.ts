@@ -1,3 +1,4 @@
+import { inventory43 } from '../lib/channels43'
 import { discoverFlow } from '../lib/commercial-flow'
 import { buildExperimentReport } from '../lib/experiment-report'
 import { check, DomainError, example } from '../lib/domain'
@@ -9,7 +10,8 @@ import { prepare, publish, save } from '../lib/service'
 import { Store } from '../lib/store'
 import { profileAccounts } from '../lib/ta-profile'
 
-const v42 = process.argv.includes('--v420')
+const v43 = process.argv.includes('--v430')
+const v42 = v43 || process.argv.includes('--v420')
 const v41 = v42 || process.argv.includes('--v410')
 const commercial = v41 || process.argv.includes('--v400')
 const intelligence = commercial || process.argv.includes('--intelligence')
@@ -22,6 +24,7 @@ const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
 const release = coffeebarRelease({
   v42,
+  v43,
   v41,
   commercial,
   intelligence,
@@ -56,6 +59,7 @@ async function main() {
           commercial,
           v41,
           v42,
+          v43,
         )),
       }),
     )
@@ -94,6 +98,7 @@ async function main() {
     console.log(
       JSON.stringify({
         source: '1772-current-preflight',
+        ...(v43 && { channels: (await inventory43()).summary }),
         ...(commercial && { flow: await discoverFlow(b), center: buildExperimentReport(s, b).center }),
         ...(autonomy && { readiness: buildExperimentReport(s, b).autonomy }),
         authorized: state.allowed,
@@ -132,6 +137,7 @@ async function main() {
         commercial,
         v41,
         v42,
+        v43,
       )),
     }),
   )

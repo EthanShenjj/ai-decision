@@ -1,5 +1,12 @@
 import base from '../examples/coffeebar-0682.json'
-import { autopilotDefaults, schema, autonomyDefaults, intelligenceDefaults, type Policy } from './domain'
+import {
+  journeyDefaults,
+  autopilotDefaults,
+  schema,
+  autonomyDefaults,
+  intelligenceDefaults,
+  type Policy,
+} from './domain'
 import { taBehaviorFeatures } from './ta-feature-schema'
 
 export const experimentPopulationPrefix = 'cb1772_v31_'
@@ -141,8 +148,16 @@ export function autonomousCommercialExperiment(run = 'CB0682_V42_R01'): Policy {
   return schema.parse(p)
 }
 
+export function journeyCommercialExperiment(run = 'CB0682_V43_R01'): Policy {
+  const p = autonomousCommercialExperiment(run)
+  p.name = 'Coffeebar 1772 · 全策略增量验证'
+  p.experiment!.optimization!.intelligence!.program!.autopilot!.journey = journeyDefaults
+  return schema.parse(p)
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  v43,
   v42,
   v41,
   commercial,
@@ -155,6 +170,7 @@ export function coffeebarRelease({
   verified,
   adaptive,
 }: {
+  v43?: boolean
   v42?: boolean
   v41?: boolean
   commercial?: boolean
@@ -167,6 +183,7 @@ export function coffeebarRelease({
   verified: boolean
   adaptive: boolean
 }) {
+  if (v43) return { version: 'V430', create: journeyCommercialExperiment }
   if (v42) return { version: 'V420', create: autonomousCommercialExperiment }
   if (v41) return { version: 'V410', create: adaptiveCommercialExperiment }
   if (commercial) return { version: 'V400', create: commercialCoffeebarExperiment }

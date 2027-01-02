@@ -1,3 +1,4 @@
+import { JourneyPanel, Remote43, rows43 } from './journey43'
 import { AutopilotPanel, AutopilotEditor, Supply42, rows42 } from './autopilot42'
 import { AdaptivePlan, OperationPanel, operationsRows } from './operations41'
 import { useState } from 'react'
@@ -234,11 +235,13 @@ export function CenterPanel({
     <section className="stack exp-guard">
       <div className="between">
         <strong>
-          {v.autonomous
-            ? 'V4.2 · 商业增量效果中心 3.0'
-            : v.operations
-              ? 'V4.1 · 商业增量效果中心 2.0'
-              : 'V4.0 · 商业增量效果中心'}
+          {v.journey
+            ? 'V4.3 · 商业增量效果中心 4.0'
+            : v.autonomous
+              ? 'V4.2 · 商业增量效果中心 3.0'
+              : v.operations
+                ? 'V4.1 · 商业增量效果中心 2.0'
+                : 'V4.0 · 商业增量效果中心'}
         </strong>
         <Tag tone={v.approved ? 'green' : 'orange'}>
           {v.simulation ? '合成数据 · 禁止真实放量' : v.action}
@@ -287,6 +290,10 @@ export function CenterPanel({
         已核实点击 {num(a.clicked)} 人 · 转化 {num(a.converted)} 人 · 已结算 {count(a.ledger)} 人 · AI
         主动免触达 {count(a.strategicSilence)} 人
       </div>
+      {v.journey && <JourneyPanel v={v.journey} simulation={v.simulation} />}
+      {v.journey && !v.simulation && v.operations?.draft.project === 1772 && b && post && (
+        <Remote43 b={b} post={post} key={b.id} />
+      )}
       {v.autonomous && (
         <AutopilotPanel v={v.autonomous} manual={arm === 'manual'} simulation={v.simulation} />
       )}
@@ -358,14 +365,17 @@ export function CenterPanel({
 export function commercialRows(v: Center) {
   return [
     [],
+    ...(v.journey ? rows43(v.journey) : []),
     ...(v.autonomous ? rows42(v.autonomous) : []),
     ...(v.operations ? operationsRows(v.operations) : []),
     [
-      v.autonomous
-        ? 'V4.2 商业增量效果中心 3.0'
-        : v.operations
-          ? 'V4.1 商业增量效果中心 2.0'
-          : 'V4.0 商业增量效果中心',
+      v.journey
+        ? 'V4.3 商业增量效果中心 4.0'
+        : v.autonomous
+          ? 'V4.2 商业增量效果中心 3.0'
+          : v.operations
+            ? 'V4.1 商业增量效果中心 2.0'
+            : 'V4.0 商业增量效果中心',
       v.simulation ? '模拟数据' : '联调环境',
       v.action,
     ],
@@ -410,18 +420,21 @@ export function CommercialExercise({
   post,
   adaptive,
   autonomous,
-}: Pick<Props, 'post'> & { adaptive?: boolean; autonomous?: boolean }) {
+  journey,
+}: Pick<Props, 'post'> & { adaptive?: boolean; autonomous?: boolean; journey?: boolean }) {
   const [result, set] = useState<ReturnType<typeof commercialDemo>>()
   const [busy, wait] = useState(false)
   return (
     <section className="exp-guard stack">
       <div className="between">
         <strong>
-          {autonomous
-            ? 'V4.2 · 自主执行与增量验证演练'
-            : adaptive
-              ? 'V4.1 · 逐人策略与分级学习演练'
-              : 'V4.0 · 联合决策与独立验证'}
+          {journey
+            ? 'V4.3 · 全策略增量验证演练'
+            : autonomous
+              ? 'V4.2 · 自主执行与增量验证演练'
+              : adaptive
+                ? 'V4.1 · 逐人策略与分级学习演练'
+                : 'V4.0 · 联合决策与独立验证'}
         </strong>
         <button
           disabled={busy}
@@ -431,7 +444,7 @@ export function CommercialExercise({
               set(
                 await post<ReturnType<typeof commercialDemo>>(
                   'experiments/rehearse',
-                  { version: autonomous ? 'v420' : adaptive ? 'v410' : 'v400' },
+                  { version: journey ? 'v430' : autonomous ? 'v420' : adaptive ? 'v410' : 'v400' },
                   '',
                   false,
                 ),
@@ -443,11 +456,13 @@ export function CommercialExercise({
         >
           {busy
             ? '正在验证…'
-            : autonomous
-              ? '演练自主决策'
-              : adaptive
-                ? '演练逐人策略对照'
-                : '演练商业增量'}
+            : journey
+              ? '演练全策略决策'
+              : autonomous
+                ? '演练自主决策'
+                : adaptive
+                  ? '演练逐人策略对照'
+                  : '演练商业增量'}
         </button>
       </div>
       <small>独立合成实验，模拟预设用户偏好、订单与点击，仅用于检查策略和财务计算。</small>

@@ -90,6 +90,7 @@ export function plan42(
             ? '继续分批探索并等待账单成熟'
             : '评估候选，另开冻结确认轮'
   return {
+    ...(cfg.journey && { journey: cfg.journey }),
     available: cap.available,
     enrolled: cap.enrolled,
     mature: cap.mature,

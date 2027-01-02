@@ -1,3 +1,4 @@
+import { fitEffects43, adjust43, responseCells43, type Effects43 } from './learning43'
 import { trainTiming } from './timing42'
 import { decide42 } from './policy42'
 import { check, type Evaluation, type Policy } from './domain'
@@ -52,6 +53,7 @@ export type ValueLayer = {
   auxiliary?: Record<string, { login: ValueHead; payer: ValueHead; revenue: ValueHead }>
   hierarchy?: Hierarchy
   blend?: Blend
+  effects43?: Effects43
   armBlends?: Record<string, Blend>
   joint?: Joint
   offline?: OfflineResult
@@ -67,6 +69,7 @@ export type ValueModel = {
   pool?: import('./knowledge').Posterior
   joint?: Record<string, Joint>
   probes41?: Record<string, Hierarchy>
+  local43?: import('./timing42').TimingTable
   timing42?: import('./timing42').TimingTable
   clicks41?: Record<string, Record<string, number>>
   bandits?: Record<string, Bandit>
@@ -121,8 +124,19 @@ export function scoreValue(
   )
   const x = transform(p, features).x
   const control = pooledValue(layer, none, x, features)
+  const errors43: Record<string, number> = {}
   const scores = layer.candidates.map((action) => {
-    const value = pooledValue(layer, action, x, features)
+    const raw = pooledValue(layer, action, x, features)
+    const { value, penalty } = adjust43(
+      p,
+      layer.effects43,
+      features,
+      action,
+      raw,
+      control,
+      layer.heads[action],
+    )
+    errors43[action] = penalty
     const aux = layer.auxiliary?.[action]
     const goal = e.optimization?.intelligence
     if (aux && goal) {
@@ -160,7 +174,13 @@ export function scoreValue(
         baseline,
         fee,
         Object.fromEntries(
-          scores.map((v) => [v.action, layer.armBlends?.[v.action]?.error ?? layer.blend?.error ?? 0]),
+          scores.map((v) => [
+            v.action,
+            Math.hypot(
+              layer.armBlends?.[v.action]?.error ?? layer.blend?.error ?? 0,
+              errors43[v.action],
+            ),
+          ]),
         ),
         conversion,
         minimum,
@@ -443,6 +463,8 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
     }
     layer.heads[id] = head
   }
+  if (p.experiment?.optimization?.intelligence?.program?.autopilot?.journey)
+    layer.effects43 = fitEffects43(p, layer.heads, calibration)
   if (p.experiment?.optimization?.intelligence?.program?.adaptive) {
     layer.hierarchy = hierarchy(p, candidates, training)
     const predict = (r: Observation) =>
@@ -493,6 +515,12 @@ export function fitValueModel(p: Policy, rows: ValueSample[], pool?: ValueModel[
   }
   return {
     objective,
+    ...(p.experiment?.optimization?.intelligence?.program?.autopilot?.journey && {
+      local43: responseCells43(rows),
+      bandits: Object.fromEntries(
+        [...groups].map(([k, set]) => [k, fitBandit(p, JSON.parse(k), set, pool?.[k])]),
+      ),
+    }),
     ...(p.experiment?.optimization?.intelligence?.program?.autopilot && {
       timing42: trainTiming(p, rows),
     }),

@@ -15,7 +15,7 @@ import { hasPrices, learningSchedule } from './value-routing'
 import { digest, type Store } from './store'
 import { refreshExposure } from './live-risk'
 import { knowledge, posterior } from './knowledge'
-import { storeShadow, shadowModel } from './parallel-learning'
+import { drift, storeShadow, shadowModel } from './parallel-learning'
 import { nextModelId } from './learning'
 
 // The observation is the assigned action, including failures and deliberate
@@ -105,7 +105,9 @@ export function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
         : null
       return {
         batch,
-        ...(e.optimization?.intelligence?.program?.autopilot && { slot42: localHour42(d.at) }),
+        ...(e.optimization?.intelligence?.program?.autopilot && {
+          slot42: d.dispatch43 ? d.dispatch43.hour : localHour42(d.at),
+        }),
         candidates: u.candidates,
         baseline: u.baseline,
         action: d.eval.action,
@@ -217,6 +219,39 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
     digest(prior.valueModel?.clicks41 ?? {}) === digest(clickScores)
   )
     return
+  const cfg = e.optimization?.intelligence?.program?.autopilot?.journey
+  if (cfg) {
+    const changes = drift(samples)
+    const added = samples.length - prior.n
+    const corrected = prior.manifest.some((v, i) => manifest[i] !== v)
+    const signal =
+      prior.valueModel?.early?.fingerprint !== fingerprint ||
+      digest(prior.valueModel?.clicks41 ?? {}) !== digest(clickScores)
+    const waiting =
+      !blocked &&
+      !signal &&
+      !corrected &&
+      !changes.length &&
+      prior.n > 0 &&
+      added > 0 &&
+      added < cfg.minBatch &&
+      s.now() < b.end
+    const trigger = blocked
+      ? '暂停并撤回'
+      : corrected
+        ? '迟到数据修订'
+        : changes.length
+          ? '分布漂移'
+          : waiting
+            ? '等待新样本'
+            : signal
+              ? '早期反馈'
+              : s.now() >= b.end
+                ? '结轮复核'
+                : '成熟批次'
+    s.put('meta', b.id, JSON.stringify({ trigger, added, changes, at: s.now(), waiting }), 'learn43')
+    if (waiting) return
+  }
   const pool = e.optimization?.autonomy ? posterior(p, knowledge(s, b), samples, b.start) : undefined
   const valueModel = fitValueModel(p, samples, pool)
   if (pool) valueModel.pool = pool
@@ -253,17 +288,19 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   }
   s.put('model', id, model, b.id)
   s.log(
-    (e.optimization?.intelligence?.program?.adaptive
-      ? e.optimization.intelligence.program.autopilot
-        ? 'V4.2 · '
-        : 'V4.1 · '
-      : e.optimization?.intelligence?.program
-        ? 'V4.0 · '
-        : e.optimization?.intelligence
-          ? 'V3.9 · '
-          : e.optimization
-            ? 'V3.7 · '
-            : 'V3.6 · ') +
+    (cfg
+      ? 'V4.3 · '
+      : e.optimization?.intelligence?.program?.adaptive
+        ? e.optimization.intelligence.program.autopilot
+          ? 'V4.2 · '
+          : 'V4.1 · '
+        : e.optimization?.intelligence?.program
+          ? 'V4.0 · '
+          : e.optimization?.intelligence
+            ? 'V3.9 · '
+            : e.optimization
+              ? 'V3.7 · '
+              : 'V3.6 · ') +
       id +
       ' · ' +
       samples.length +

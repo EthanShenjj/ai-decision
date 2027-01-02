@@ -1,3 +1,4 @@
+import { inventory43, verifyChannels43 } from './channels43'
 import { remote42, inspectGraph42 } from './hermes42'
 import { z } from 'zod'
 import { check, DomainError, type Binding } from './domain'
@@ -68,7 +69,9 @@ export async function discoverFlow(b: Binding, call: Command = cli): Promise<Dis
       : '{flow:(.flow|{flow_uuid,project_id,flow_name,node_list:[.node_list[]|{node_id,type,name}]})}',
   ])
   const { flow } = detail.parse(raw)
-  const remote = smart ? inspectGraph42(b, z.object({ flow: remote42 }).parse(raw).flow) : undefined
+  const graph = smart ? z.object({ flow: remote42 }).parse(raw).flow : undefined
+  const remote = graph ? inspectGraph42(b, graph) : undefined
+  if (smart?.journey && graph) verifyChannels43(graph.node_list, await inventory43(call))
   check(flow.flow_uuid === flowUuid && flow.flow_name === matches[0].flow_name, 'DISCOVERY_CHANGED')
   const nodes: Record<string, string> = {}
   const bank = p.experiment.optimization.intelligence.program.bank
@@ -108,7 +111,12 @@ export async function discoverFlow(b: Binding, call: Command = cli): Promise<Dis
   }
 }
 // Approval is tied to the exact version, route set and campaign, never inferred from a name.
-export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
+export async function syncFlow(
+  s: Store,
+  b: Binding,
+  call: Command = cli,
+  authorizedFingerprint?: string,
+) {
   const existing = flowStatus(s, b)
   const adaptive = b.config.experiment?.optimization?.intelligence?.program?.adaptive
   if (existing?.version && !adaptive) return { pinned: existing.version }
@@ -152,14 +160,21 @@ export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
       )
       const seal = s.get('meta', b.id, 'flow-seal41')
       check(!seal || seal === proposal.fingerprint, 'DISCOVERY_CHANGED')
-      if (!seal) s.tx(() => s.put('meta', b.id, proposal.fingerprint!, 'flow-seal41'))
+      if (
+        !seal &&
+        (!b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey ||
+          authorizedFingerprint === proposal.fingerprint)
+      )
+        s.tx(() => s.put('meta', b.id, proposal.fingerprint!, 'flow-seal41'))
       return { ...proposal, pinned: pinned.flowUuid }
     }
   }
   if (
     proposal.map &&
     proposal.fingerprint &&
-    process.env.HERMES_APPROVED_FINGERPRINT === proposal.fingerprint
+    (b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+      ? authorizedFingerprint
+      : process.env.HERMES_APPROVED_FINGERPRINT) === proposal.fingerprint
   ) {
     const map: FlowMap = proposal.map
     s.tx(() => {
@@ -174,7 +189,13 @@ export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
       s.put('meta', 'flow', JSON.stringify(map), 'hermes:' + b.id)
       if (adaptive) s.put('meta', b.id, proposal.fingerprint!, 'flow-seal41')
       s.log(
-        (proposal.remote ? 'V4.2' : adaptive ? 'V4.1' : 'V4.0') +
+        (b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+          ? 'V4.3'
+          : proposal.remote
+            ? 'V4.2'
+            : adaptive
+              ? 'V4.1'
+              : 'V4.0') +
           ' · 核准并锁定 Hermes 版本 ' +
           map.flowUuid,
         b.id,

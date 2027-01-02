@@ -111,7 +111,12 @@ export function recordHealth42(s: Store, b: Binding, state: CycleState) {
   const previous = s.get('meta', b.id, 'alert42') ?? ''
   if (previous !== error) {
     s.put('meta', b.id, error, 'alert42')
-    s.log('V4.2 · ' + (error ? '运行告警 ' + error : '运行告警已恢复'), b.id)
+    s.log(
+      (b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+        ? 'V4.3 · '
+        : 'V4.2 · ') + (error ? '运行告警 ' + error : '运行告警已恢复'),
+      b.id,
+    )
   }
   const slot = 'health42:' + b.id
   s.put(

@@ -40,7 +40,13 @@ import {
 } from './ui'
 import { filteredRecords } from '@/lib/metrics'
 import { Ranking } from './strategies'
-const writes = { pending: '待回写', accepted: '已接收', unknown: '待核对', rejected: '已拒绝' }
+const writes = {
+  withheld: '已取消触达',
+  pending: '待回写',
+  accepted: '已接收',
+  unknown: '待核对',
+  rejected: '已拒绝',
+}
 function deliveryLabel(d: Decision) {
   if (d.delivery) return deliveryNames[d.delivery as keyof typeof deliveryNames] ?? '未知'
   if (d.eval.action === 'no_action' || d.eval.blocked) return '无需触达'

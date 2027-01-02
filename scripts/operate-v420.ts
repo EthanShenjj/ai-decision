@@ -24,7 +24,10 @@ async function main() {
           x.config.experiment?.optimization?.intelligence?.program?.autopilot &&
           x.config.run === (process.env.V420_RUN || 'CB0682_V42_R01'),
       )
-    check(b, 'V420_BINDING')
+    check(
+      b && !b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey,
+      'V420_BINDING',
+    )
     const live = () => s.get('binding', b.id)!
     const status = () => {
       const report = buildExperimentReport(s, live())

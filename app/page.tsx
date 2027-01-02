@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { autonomousCommercialExperiment } from '@/lib/coffeebar-v310'
+import { journeyCommercialExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -150,6 +150,14 @@ export default function Home() {
         EXECUTION_NO_ACTION: '不触达路径无需执行回执',
         HERMES_RECEIPT_REQUIRED: '本轮仅接收 Hermes 执行回执，请在事件反馈中查看接入说明',
         HERMES_HISTORY_INVALID: '未找到可核对的 0692、0693 历史决策，或本地记录与原实验不一致',
+        V430_MANUAL_TIME: '请补齐人工策略发送小时',
+        V430_MANUAL_SLOT: '人工策略发送小时不在候选时段内',
+        V430_MATERIAL_REQUIRED: '尚未在服务端配置本轮的已审素材',
+        V430_CHANNEL_DISABLED: '请核实本项目的 Webhook 和营销邮件渠道',
+        V430_START_REVIEW: '启动条件已变更，请核实心跳和授权版本',
+        V430_INTAKE_BLOCKED: '入组条件未满足，请先完成检查',
+        V430_PAUSE_UNVERIFIED: '本地授权已撤销，远端停止状态待复查',
+        V430_WRITE_DISABLED: '远端操作未启用或尚未授权',
         HERMES_MAP_REQUIRED: '请在服务端为本轮配置 HERMES_EXECUTION_MAP',
         HERMES_MAP_INVALID: '请核对 Hermes 流程与各发送节点的路径映射',
         HERMES_FLOW_REUSED: '该 Hermes 流程已绑定其他实验轮次，请为本轮使用独立流程',
@@ -463,11 +471,9 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = autonomousCommercialExperiment()
+                    config = journeyCommercialExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = autonomousCommercialExperiment(
-                      'CB0682_V42_R' + String(++i).padStart(2, '0'),
-                    )
+                    config = journeyCommercialExperiment('CB0682_V43_R' + String(++i).padStart(2, '0'))
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}

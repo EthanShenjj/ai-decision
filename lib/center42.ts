@@ -65,10 +65,16 @@ export function center42(
     else counts.retain++
   }
   // The meta store encodes strings as JSON strings.
-  const waiting = s
-    .all('meta', 'schedule42:' + b.id)
-    .map((x) => JSON.parse(x).due as number)
-    .filter((t) => t > s.now() && t < b.end)
+  const waiting = config.journey
+    ? rows.flatMap((d) =>
+        d.dispatch43 && !d.attempts && !d.dispatch43.exit && d.write === 'pending'
+          ? [d.dispatch43.planned]
+          : [],
+      )
+    : s
+        .all('meta', 'schedule42:' + b.id)
+        .map((x) => JSON.parse(x).due as number)
+        .filter((t) => t > s.now() && t < b.end)
   const stages = [
     { name: '人工基线', n: lock?.locked ? lock.count : 0 },
     { name: '消息反馈', n: r.reconciliation?.confirmed ?? 0 },

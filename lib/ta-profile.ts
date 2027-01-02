@@ -57,7 +57,7 @@ export async function writeProfile(p: Policy, d: Decision) {
         data: {
           '#type': 'user_set',
           '#account_id': d.player,
-          '#time': format(d.at),
+          '#time': format(d.dispatch43?.at ?? d.at),
           properties: { [p.property]: d.route },
         },
       }),

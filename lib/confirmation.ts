@@ -1,4 +1,5 @@
 import { check, hour, type Binding, type Decision, type Policy } from './domain'
+import { study43 } from './journey43'
 import { manualLock, manualAction } from './baseline41'
 import { cycleState } from './commercial-center'
 import { armNames, planConfirmation } from './confirmation-plan'
@@ -179,7 +180,9 @@ export function lockPlan(s: Store, b: Binding) {
   s.log(
     (e.optimization?.intelligence?.program?.adaptive
       ? e.optimization.intelligence.program.autopilot
-        ? 'V4.2'
+        ? e.optimization.intelligence.program.autopilot.journey
+          ? 'V4.3'
+          : 'V4.2'
         : 'V4.1'
       : e.optimization?.intelligence?.program
         ? 'V4.0'
@@ -311,6 +314,21 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
   const verify = p.experiment!.adaptiveLearning && learningAuditCheck(s, p, b.id)
   for (const d of rows) {
     if (!d.eval.arm) continue
+    if (p.experiment?.optimization?.intelligence?.program?.autopilot?.journey) {
+      const q = d.dispatch43
+      if (
+        !q ||
+        q.study !== study43(b, d) ||
+        q.exit === 'missed' ||
+        !!q.exit !== (d.write === 'withheld') ||
+        (d.eval.action !== 'no_action' && q.hour !== d.eval.usage?.window42?.hour) ||
+        (d.write === 'accepted' && (!q.at || q.at < q.planned || q.at >= q.expires)) ||
+        (d.eval.arm === 'manual' &&
+          d.eval.action !== 'no_action' &&
+          q.hour !== d.eval.usage?.manual41?.schedule?.send_hour)
+      )
+        issues.add('原定排期或实际执行时间不符合试验计划')
+    }
     if (verify && d.eval.arm === 'ai' && !verify(d))
       issues.add('历史探索概率、模型版本或影子记录无法复算')
     const a = d.eval.assignment
@@ -323,7 +341,8 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
         !candidates.includes(original.action) ||
         original.version !== a.manualVersion ||
         original.action !== d.eval.usage?.manual41?.action ||
-        original.version !== d.eval.usage?.manual41?.version)
+        original.version !== d.eval.usage?.manual41?.version ||
+        digest(original.schedule ?? null) !== digest(d.eval.usage?.manual41?.schedule ?? null))
     )
       issues.add('逐人策略快照或资格发生变化')
     const baseline =

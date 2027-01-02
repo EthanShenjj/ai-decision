@@ -1,3 +1,4 @@
+import { center43 } from './center43'
 import { center42 } from './center42'
 import { operations41 } from './operations41'
 import { hour, type Binding, type Decision } from './domain'
@@ -174,6 +175,9 @@ export function commercialCenter(s: Store, b: Binding, r: ExperimentReport, deci
               ? '评估候选，独立验证'
               : '保持冻结，复查统计结论'
   return {
+    ...(program.autopilot?.journey && {
+      journey: center43(s, b, r, rows, facts, usable && r.final && !b.contest),
+    }),
     ...(program.autopilot && {
       autonomous: center42(s, b, r, rows, facts, usable && r.final && !b.contest, state),
     }),

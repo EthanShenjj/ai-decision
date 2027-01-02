@@ -5,6 +5,7 @@ import { businessPlan } from './commercial-plan'
 import { fixtureManual } from './baseline41'
 import {
   autonomousCommercialExperiment,
+  journeyCommercialExperiment,
   adaptiveCommercialExperiment,
   commercialCoffeebarExperiment,
 } from './coffeebar-v310'
@@ -89,7 +90,9 @@ export function replay1772(
   commercial = false,
   v41 = false,
   v42 = false,
+  v43 = false,
 ) {
+  v42 ||= v43
   v41 ||= v42
   commercial ||= v41
   intelligence ||= commercial
@@ -103,6 +106,7 @@ export function replay1772(
   try {
     const release = coffeebarRelease({
       v42,
+      v43,
       v41,
       commercial,
       intelligence,
@@ -132,7 +136,7 @@ export function replay1772(
       })
     // Historical rows are simultaneous. Preserve this single reference
     // hour in memory only, without fabricating observations at other times.
-    if (v42)
+    if (v42 && !v43)
       p.experiment!.optimization!.intelligence!.program!.autopilot!.hours = [
         new Date(replayStart + 8 * 3600000).getUTCHours(),
       ]
@@ -145,7 +149,7 @@ export function replay1772(
     // The suggested allocation only plans a future conversion experiment.
     // It never alters this replay or uses the following outcome labels.
     const plan = learning && smartPlan(p.experiment!)
-    p.validHours = followup ? 73 : 1
+    p.validHours = followup || v43 ? 73 : 1
     s.put('clock', 'time', replayStart)
     const draft = save(s, p, 0)
     const binding = publish(s, p.id, draft.revision, example(p))
@@ -159,6 +163,7 @@ export function replay1772(
         rows.map((_, i) => ({ player_key: 'profile' + i, action_id: 'normal' })),
       )
     const events = []
+    const queue: { data: Parameters<typeof prepare>[2]; player: string; id: string; due: number }[] = []
     const modes = { probe: 0, fallback: 0, uplift: 0, suppress: 0 }
     const stages = { protected: 0, sampling: 0, shadow: 0, confirmed: 0 }
     const protection = { no_price: 0, no_profile: 0 }
@@ -181,8 +186,10 @@ export function replay1772(
         },
       }
       const job = prepare(s, b.id, data, i + 1, 'replay', false, { simulationSeed: 1772 + i })
-      check(job.d && !job.item.error && job.d.eval.arm, 'REPLAY_DECISION')
-      finish(s, job, 'accepted')
+      const deferred = v43 && job.item.error === 'V430_SCHEDULED'
+      check(job.d && (!job.item.error || deferred) && job.d.eval.arm, 'REPLAY_DECISION')
+      if (deferred) queue.push({ player, data, id: job.d.id, due: job.d.dispatch43!.planned })
+      else finish(s, job, 'accepted')
       const e = job.d.eval
       if (e.arm === 'manual') check(e.action === 'normal', 'REPLAY_BASELINE')
       if (e.arm === 'holdout') check(e.action === 'no_action', 'REPLAY_HOLDOUT')
@@ -226,7 +233,8 @@ export function replay1772(
         repeat.d?.id === job.d.id &&
           repeat.d.eval.arm === e.arm &&
           repeat.d.eval.action === e.action &&
-          !repeat.item.error,
+          (!repeat.item.error ||
+            (v43 && repeat.item.error === (deferred ? 'V430_SCHEDULED' : 'V430_ALREADY_ROUTED'))),
         'REPLAY_RETRY',
       )
       // The source only supplies a binary outcome. Never infer a real send time.
@@ -237,6 +245,23 @@ export function replay1772(
           event_name: p.event,
           occurred_at: new Date(replayStart + hour).toISOString(),
         })
+    }
+    // Exercise the real retry path without inventing the order of historical
+    // outcomes relative to slots. The binary labels are loaded only afterwards.
+    for (const [i, entry] of queue.sort((a, b) => a.due - b.due).entries()) {
+      s.put('clock', 'time', entry.due)
+      const job = prepare(s, b.id, entry.data, i + 1, 'queued')
+      check(
+        job.d?.id === entry.id &&
+          job.d.at === replayStart &&
+          job.d.player === entry.player &&
+          job.d.attempts === 1 &&
+          !job.item.error,
+        'REPLAY_QUEUE',
+      )
+      finish(s, job, 'accepted')
+      const repeat = prepare(s, b.id, entry.data, i + 1, 'duplicate')
+      check(repeat.item.error === 'V430_ALREADY_ROUTED', 'REPLAY_DUPLICATE')
     }
     s.put('clock', 'time', followup ? followupAt : checked)
     const iso = (t: number) => new Date(t).toISOString()
@@ -266,6 +291,20 @@ export function replay1772(
     return {
       start: replayStart,
       end,
+      ...(v43 && {
+        journey43: {
+          simulation: true,
+          planned: rows.length,
+          manualSchedule: 'synthetic_fixed',
+          hour: cfg!.hours[0],
+          queued: queue.length,
+          duplicateBlocked: queue.length,
+          enrolled: 0,
+          sent: 0,
+          training: 0,
+          study: false,
+        },
+      }),
       ...(slots42 && { slots42 }),
       ...(v41 && {
         adaptive41: {
@@ -416,7 +455,9 @@ export async function referenceReplay1772(
   commercial = false,
   v41 = false,
   v42 = false,
+  v43 = false,
 ) {
+  v42 ||= v43
   v41 ||= v42
   commercial ||= v41
   intelligence ||= commercial
@@ -453,6 +494,7 @@ export async function referenceReplay1772(
           commercial,
           v41,
           v42,
+          v43,
         ),
         previous: undefined,
       }
@@ -466,7 +508,7 @@ export async function referenceReplay1772(
     ...(v42 &&
       payment && {
         autopilot42: plan42(
-          autonomousCommercialExperiment(),
+          v43 ? journeyCommercialExperiment() : autonomousCommercialExperiment(),
           replay.assigned,
           (100 * payment.payers) / (replay.assigned || 1),
           (100 * replay.hits) / (replay.assigned || 1),
@@ -476,7 +518,9 @@ export async function referenceReplay1772(
       payment && {
         businessPlan: businessPlan(
           v42
-            ? autonomousCommercialExperiment()
+            ? v43
+              ? journeyCommercialExperiment()
+              : autonomousCommercialExperiment()
             : v41
               ? adaptiveCommercialExperiment()
               : commercialCoffeebarExperiment(),
@@ -507,7 +551,9 @@ export async function demoReplay1772(
   commercial = false,
   v41 = false,
   v42 = false,
+  v43 = false,
 ) {
+  v42 ||= v43
   v41 ||= v42
   commercial ||= v41
   intelligence ||= commercial
@@ -552,6 +598,7 @@ export async function demoReplay1772(
         commercial,
         v41,
         v42,
+        v43,
       )
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
@@ -570,7 +617,9 @@ export async function demoReplay1772(
     ...(commercial && {
       businessPlan: businessPlan(
         v42
-          ? autonomousCommercialExperiment()
+          ? v43
+            ? journeyCommercialExperiment()
+            : autonomousCommercialExperiment()
           : v41
             ? adaptiveCommercialExperiment()
             : commercialCoffeebarExperiment(),
@@ -587,7 +636,7 @@ export async function demoReplay1772(
     ...(v42 &&
       payment && {
         autopilot42: plan42(
-          autonomousCommercialExperiment(),
+          v43 ? journeyCommercialExperiment() : autonomousCommercialExperiment(),
           replay.assigned,
           (100 * payment.payers) / (replay.assigned || 1),
           (100 * replay.hits) / (replay.assigned || 1),

@@ -11,7 +11,7 @@ export function permit42(s: Store, b: Binding) {
   const scan = JSON.parse(s.get('meta', b.id, 'flow-check41') ?? '{}')
   const stored = JSON.parse(s.get('meta', b.id, ns) ?? '{}')
   const hash = digest([
-    'V420',
+    b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey ? 'V430' : 'V420',
     b.id,
     b.config.run,
     b.confirmationPlan?.version,
@@ -20,7 +20,14 @@ export function permit42(s: Store, b: Binding) {
     scan.fingerprint,
     [...profileAccounts()].sort(),
   ])
-  const heartbeat = s.get('clock', 'watch', 'worker42') ?? 0
+  const heartbeat =
+    s.get(
+      'clock',
+      'watch',
+      b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+        ? 'worker43'
+        : 'worker42',
+    ) ?? 0
   const online = heartbeat > 0 && heartbeat <= s.now() && heartbeat + 120000 > s.now()
   const bound = !!lock?.locked && !!scan.remote && verifiedFlow41(s, b)
   const same = bound && stored.hash === hash && stored.until > s.now()
@@ -62,6 +69,13 @@ export function recordPermit42(s: Store, b: Binding, hash: string, state: 'start
   }
   const until = state === 'off' ? 0 : Math.min(b.end, s.now() + 24 * hour)
   s.put('meta', b.id, JSON.stringify({ hash, until, state }), 'permit42')
-  s.log('V4.2 · 执行授权 ' + state + ' · ' + hash.slice(0, 12), b.id)
+  s.log(
+    (b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey ? 'V4.3' : 'V4.2') +
+      ' · 执行授权 ' +
+      state +
+      ' · ' +
+      hash.slice(0, 12),
+    b.id,
+  )
   return permit42(s, b)
 }

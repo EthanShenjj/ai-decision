@@ -51,6 +51,10 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
     [busy, wait] = useState(false)
   const [result, checked] = useState<string>()
   const p = b.config
+  const auto = p.experiment?.optimization?.intelligence?.program?.autopilot
+  const fields = auto?.journey
+    ? ['send_hour', 'active_hour', 'utc_offset', 'gap_hours', 'weekly_max']
+    : []
   const path = 'experiments/' + b.id + '/'
   const run = async (fn: () => Promise<void>) => {
     wait(true)
@@ -115,6 +119,12 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
               使用分组前的运营名单。每位用户一行，包含原计划不触达的用户。锁定后本轮不可覆盖。单次上传最多
               10,000 人，分批文件请走接口。
             </small>
+            {auto?.journey && (
+              <small>
+                联系用户必填 send_hour（北京时间 {auto.hours.join('、')} 点）。可选 active_hour
+                为当地常用小时，utc_offset 默认为 8。gap_hours 和 weekly_max 记录原策略频控。
+              </small>
+            )}
             {v.manual ? (
               <p>
                 已接收 {v.manual.count} / {v.manual.total} 人，请继续提交剩余批次。
@@ -123,7 +133,9 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
               <>
                 <div className="row">
                   <button
-                    onClick={() => download('manual-template', csv([['player_key', 'action_id']]))}
+                    onClick={() =>
+                      download('manual-template', csv([['player_key', 'action_id', ...fields]]))
+                    }
                   >
                     下载名单模板
                   </button>
@@ -141,7 +153,9 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
                           list.length > 10000 ||
                           list.some(
                             (x) =>
-                              Object.keys(x).length !== 2 ||
+                              Object.keys(x).some(
+                                (k) => !['player_key', 'action_id', ...fields].includes(k),
+                              ) ||
                               typeof x.player_key !== 'string' ||
                               !x.player_key ||
                               !p.actions.some((a) => a.id === x.action_id),
@@ -150,7 +164,26 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
                           throw Error('请核对表头、人数、用户标识和路径')
                         if (new Set(list.map((x) => x.player_key)).size !== list.length)
                           throw Error('名单中存在重复用户')
-                        update(list)
+                        update(
+                          list.map(({ player_key, action_id, ...hours }) => {
+                            if (
+                              !auto?.journey ||
+                              (action_id === 'no_action' && !Object.values(hours).some(Boolean))
+                            )
+                              return { player_key, action_id }
+                            const schedule = Object.fromEntries(
+                              Object.entries(hours)
+                                .filter(([, v]) => v !== '')
+                                .map(([k, v]) => [k, Number(v)]),
+                            )
+                            if (
+                              !auto.hours.includes(schedule.send_hour) ||
+                              Object.values(schedule).some((x) => !Number.isInteger(x))
+                            )
+                              throw Error('请核对 send_hour 及可选排期字段')
+                            return { player_key, action_id, schedule }
+                          }),
+                        )
                       } catch (e) {
                         show(String(e))
                       }

@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { autopilotDefaults, format, money, type Policy, type Program } from '@/lib/domain'
+import {
+  journeyDefaults,
+  autopilotDefaults,
+  format,
+  money,
+  type Policy,
+  type Program,
+} from '@/lib/domain'
 import { plan42 } from '@/lib/policy42'
 import type { center42 } from '@/lib/center42'
 import { count, Table, Tag } from './ui'
@@ -10,7 +17,7 @@ const stamp = (h: number) => String(h).padStart(2, '0') + ':00'
 export function Supply42({ v }: { v: ReturnType<typeof plan42> }) {
   return (
     <div className="stack exp-interim">
-      <strong>智能冷启动 5.0 · 可学习样本</strong>
+      <strong>智能冷启动 {v.journey ? '6.0' : '5.0'} · 可学习样本</strong>
       <p>
         预计最多入组 {count(v.enrolled)} 人，期内成熟 {count(v.mature)} 人。
         {v.target != null && (
@@ -46,6 +53,9 @@ export function AutopilotEditor({
   change: (v: Program) => void
 }) {
   const v = config.autopilot
+  const journey = v?.journey
+  const patch = (updates: Partial<NonNullable<typeof journey>>) =>
+    v && journey && change({ ...config, autopilot: { ...v, journey: { ...journey, ...updates } } })
   return (
     <>
       <label className="row">
@@ -60,11 +70,63 @@ export function AutopilotEditor({
       </label>
       {v && (
         <>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={!!journey}
+              onChange={(ev) =>
+                change({
+                  ...config,
+                  autopilot: { ...v, journey: ev.target.checked ? { ...journeyDefaults } : undefined },
+                })
+              }
+            />
+            V4.3 全策略增量决策
+          </label>
+          {journey && (
+            <div className="fields">
+              <label>
+                排期验证方式
+                <select
+                  value={journey.schedule}
+                  onChange={(ev) => patch({ schedule: ev.target.value as typeof journey.schedule })}
+                >
+                  <option value="full">AI 自选，人工按原计划</option>
+                  <option value="fixed">两组采用原排期</option>
+                  <option value="split">AI 组内随机对半验证</option>
+                </select>
+              </label>
+              <label>
+                历史样本权重上限
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={journey.priorSamples}
+                  onChange={(ev) => patch({ priorSamples: Number(ev.target.value) })}
+                />
+              </label>
+              <label>
+                最小增量训练批量
+                <input
+                  type="number"
+                  min={1}
+                  max={5000}
+                  value={journey.minBatch}
+                  onChange={(ev) => patch({ minBatch: Number(ev.target.value) })}
+                />
+              </label>
+            </div>
+          )}
           <details className="exp-interim">
             <summary>执行时段与改选条件 · 北京时间 {v.hours.map(stamp).join('、')}</summary>
             <div className="stack">
               <small>
-                选择 1 至 12 个候选整点。入组前统一检查时段、间隔和近 7 天上限。每轮每人最多执行一次。
+                选择 1 至 12 个候选整点。
+                {journey
+                  ? '首次符合条件即分组，发送前复查频控与转化。'
+                  : '入组前统一检查时段、间隔和近 7 天上限。'}
+                每轮每人最多执行一次。
               </small>
               <div className="v420-slots">
                 {Array.from({ length: 24 }, (_, h) => {
@@ -209,10 +271,19 @@ export function AutopilotPanel({
       {tab === 1 && (
         <>
           <p>
-            最少间隔 {v.plan.gapHours} 小时，7 天最多 {v.plan.weeklyMax} 次。待入组 {count(v.waiting)} 人
+            最少间隔 {v.plan.gapHours} 小时，7 天最多 {v.plan.weeklyMax} 次。
+            {v.plan.journey ? '已入组待执行' : '待入组'} {count(v.waiting)} 人
             {v.next ? '，最早 ' + format(v.next) : ''}。
           </p>
-          <Table heads={['北京时间', '入组', '使用时段模型', '已发送', '人均净收益差']}>
+          <Table
+            heads={[
+              '北京时间',
+              v.plan.journey ? '计划联系' : '入组',
+              '使用时段模型',
+              '已发送',
+              '人均净收益差',
+            ]}
+          >
             {v.table.map((t) => (
               <tr key={t.hour}>
                 <td>{stamp(t.hour)}</td>
@@ -224,7 +295,10 @@ export function AutopilotPanel({
             ))}
           </Table>
           <small>
-            三组采用相同的入组时段规则。时段内任一比较组少于 30
+            {v.plan.journey
+              ? '仅按计划联系时段统计，静默用户无计划时段。'
+              : '三组采用相同的入组时段规则。'}
+            时段内任一比较组少于 30
             人或账单未核齐时隐藏差值。仅用于诊断，不代表提前或延后发送的因果收益。
           </small>
         </>
@@ -282,7 +356,7 @@ export function AutopilotPanel({
 }
 export function rows42(v: Summary) {
   return [
-    ['V4.2 时段与接管分析', v.reason],
+    [v.plan.journey ? 'V4.3 时段与接管分析' : 'V4.2 时段与接管分析', v.reason],
     [
       '模型',
       v.model,

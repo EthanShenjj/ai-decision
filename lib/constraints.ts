@@ -34,7 +34,7 @@ export type Usage = {
   depleted?: string[]
   window42?: import('./timing42').Window42
   response42?: { actions: import('./timing42').TimingTable; decay: number }
-  manual41?: { action: string; version: string }
+  manual41?: { action: string; version: string; schedule?: import('./baseline41').Schedule43 }
   contacts: number
   spent: Record<string, number>
   shared?: { dailyCents: number; spentCents: number; batchProgress?: number }

@@ -234,6 +234,7 @@ export const intelligenceDefaults = {
   loginCents: 0,
   payerCents: 0,
 }
+export const journeyDefaults = { schedule: 'full' as const, priorSamples: 12, minBatch: 20 }
 export const autopilotDefaults = {
   hours: [9, 14, 20],
   gapHours: 24,
@@ -245,6 +246,13 @@ export const autopilotDefaults = {
 const programSchema = z.strictObject({
   autopilot: z
     .strictObject({
+      journey: z
+        .strictObject({
+          schedule: z.enum(['full', 'fixed', 'split']),
+          priorSamples: z.number().int().min(1).max(100),
+          minBatch: z.number().int().min(1).max(5000),
+        })
+        .optional(),
       hours: z
         .array(z.number().int().min(0).max(23))
         .min(1)
@@ -1311,7 +1319,8 @@ export type Decision = {
   end: number
   eval: Evaluation
   prediction?: string
-  write: 'pending' | 'accepted' | 'unknown' | 'rejected'
+  dispatch43?: import('./journey43').Dispatch43
+  write: 'pending' | 'accepted' | 'unknown' | 'rejected' | 'withheld'
   route: string
   attempts: number
   accepted?: number

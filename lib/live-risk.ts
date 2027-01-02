@@ -166,7 +166,10 @@ export function refreshExposure(s: Store, b: Binding, decisions: Decision[]) {
       (d) =>
         d.write === 'unknown' ||
         d.write === 'rejected' ||
-        (d.write === 'pending' && s.now() - d.at > 60000),
+        (d.write === 'pending' &&
+          (d.dispatch43 && !d.attempts
+            ? s.now() >= d.dispatch43.expires
+            : s.now() - (d.dispatch43?.at ?? d.at) > 60000)),
     )
   )
     return stopRisk(s, b, '回写或执行对账异常')

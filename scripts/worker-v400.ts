@@ -7,10 +7,12 @@ import { DomainError } from '../lib/domain'
 async function main() {
   process.umask(0o077)
   process.loadEnvFile('.env.local')
-  const v42 = process.argv.includes('--v420')
+  const v43 = process.argv.includes('--v430')
+  const v42 = v43 || process.argv.includes('--v420')
   const v41 = v42 || process.argv.includes('--v410')
   process.env.DECISION_DIR = resolve(
-    process.env.DECISION_DIR || (v42 ? '.data/v420-1772' : v41 ? '.data/v410-1772' : '.data/v400-1772'),
+    process.env.DECISION_DIR ||
+      (v43 ? '.data/v430-1772' : v42 ? '.data/v420-1772' : v41 ? '.data/v410-1772' : '.data/v400-1772'),
   )
   process.env.TA_PROFILE_ENABLED = 'no'
   process.env.TA_TEST_ENABLED = 'no'
@@ -23,9 +25,11 @@ async function main() {
           s
             .all('binding')
             .filter((b) =>
-              v42
-                ? b.config.experiment?.optimization?.intelligence?.program?.autopilot
-                : b.config.experiment?.optimization?.intelligence?.program?.adaptive,
+              v43
+                ? b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+                : v42
+                  ? b.config.experiment?.optimization?.intelligence?.program?.autopilot
+                  : b.config.experiment?.optimization?.intelligence?.program?.adaptive,
             )
             .map((b) => {
               const last = cycleState(s, b)
@@ -34,7 +38,7 @@ async function main() {
                 run: b.config.run,
                 last,
                 ...(v42 && {
-                  heartbeat: s.get('clock', 'watch', 'worker42') ?? null,
+                  heartbeat: s.get('clock', 'watch', v43 ? 'worker43' : 'worker42') ?? null,
                   alert: s.get('meta', b.id, 'alert42') || null,
                   sequence: s.get('clock', b.id, 'cursor42') ?? 0,
                 }),
@@ -48,16 +52,19 @@ async function main() {
     }
     do {
       try {
-        if (v42 && watch) s.tx(() => s.put('clock', 'watch', s.now(), 'worker42'))
-        const raw = v42
-          ? process.env.V420_RELEASE_APPROVAL
-          : v41
-            ? process.env.V410_RELEASE_APPROVAL
-            : process.env.V400_RELEASE_APPROVAL
+        if (v42 && watch) s.tx(() => s.put('clock', 'watch', s.now(), v43 ? 'worker43' : 'worker42'))
+        const raw = v43
+          ? process.env.V430_RELEASE_APPROVAL
+          : v42
+            ? process.env.V420_RELEASE_APPROVAL
+            : v41
+              ? process.env.V410_RELEASE_APPROVAL
+              : process.env.V400_RELEASE_APPROVAL
         const result = await tick(s, {
           force: !watch,
           only41: v41,
           only42: v42,
+          only43: v43,
           approval: raw ? JSON.parse(raw) : undefined,
         })
         if (result.length || !watch) console.log(JSON.stringify(result))

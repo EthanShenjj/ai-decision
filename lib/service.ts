@@ -35,7 +35,8 @@ import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
 import { servingModel } from './competition'
 import { permit42 } from './permit42'
-import { timing42 } from './timing42'
+import { schedule43, due43, config43 } from './journey43'
+import { history42, timing42 } from './timing42'
 import { manualAction } from './baseline41'
 import { cycleState } from './commercial-center'
 import { guardRisk, reserveRisk, stopRisk } from './live-risk'
@@ -404,7 +405,7 @@ export function prepare(
     if (!preview && s.env === 'test' && p.experiment?.optimization?.intelligence?.program?.autopilot) {
       check(permit42(s, b).active, 'V420_NOT_ARMED')
       check(existing?.write !== 'accepted', 'V420_ALREADY_ROUTED')
-      if (existing) {
+      if (existing && !existing.dispatch43) {
         // A previously interrupted write must not resume in another slot.
         const { window } = timing42(s, b, item.player, signals, at, true)
         check(
@@ -491,7 +492,10 @@ export function prepare(
         const locked = manualAction(s, b, item.player)
         check(locked || preview, 'MANUAL_REQUIRED')
         if (locked) usage.manual41 = locked
-        if (p.experiment.optimization.intelligence.program.autopilot) {
+        if (config43(p)) {
+          const prior = history42(s, b)
+          if (prior) usage.response42 = { actions: prior.actions, decay: prior.decay }
+        } else if (p.experiment.optimization.intelligence.program.autopilot) {
           const { window, prior } = timing42(s, b, item.player, signals, at, preview)
           usage.window42 = window
           if (prior) usage.response42 = { actions: prior.actions, decay: prior.decay }
@@ -579,16 +583,22 @@ export function prepare(
       }
       item.decision = d.id
     }
-    if (d.write !== 'accepted') {
-      if (existing && d.eval.action !== 'no_action' && p.rules?.audience.length) {
+    if (!existing && d.eval.arm && config43(p)) schedule43(s, b, d)
+    const deferred = !preview && !!d.dispatch43 && !due43(s, b, d, at)
+    if (d.write !== 'accepted' || deferred) {
+      if (!deferred && existing && d.eval.action !== 'no_action' && p.rules?.audience.length) {
         const facts = audienceFacts(p, d.eval, input)
         check(!audienceFailures(p.rules.audience, facts).length, 'CONSTRAINT_CHANGED')
       }
-      reserveContact(s, b, item.player, d.eval, preview)
+      if (!deferred) reserveContact(s, b, item.player, d.eval, preview)
       if (b.rollout && !existing) releaseBudget(s, b, preview, d.eval)
-      if (!preview && existing && d.write === 'pending') reconcileContact(s, id, item.player, 'unknown')
-      d.write = 'pending'
-      d.attempts++
+      if (!deferred) {
+        if (!preview && existing && d.write === 'pending' && d.attempts > 0)
+          reconcileContact(s, id, item.player, 'unknown')
+        d.write = 'pending'
+        if (d.dispatch43) d.dispatch43.at = at
+        d.attempts++
+      }
       if (!preview) {
         if (!existing && p.experiment?.optimization?.autonomy && d.eval.arm) {
           const offer = p.experiment.optimization.intelligence?.program?.bank.find(
@@ -601,8 +611,9 @@ export function prepare(
           reserveRisk(s, b)
           scoreParallel(s, b, d)
         }
-        s.put('clock', d.id, at)
+        if (!deferred) s.put('clock', d.id, at)
         s.put('decision', d.player, d, id)
+        if (deferred) item.error = d.dispatch43?.exit ? 'V430_WITHHELD' : 'V430_SCHEDULED'
       }
     }
     item.write = d.write

@@ -250,7 +250,7 @@ function applyReceipts(
       event &&
       (event.run_id !== b.config.run ||
         event.decision_id !== d.id ||
-        event.occurred_at < d.at ||
+        event.occurred_at < (d.dispatch43?.at ?? d.at) ||
         event.occurred_at > now)
     ) {
       issue('mismatch', d, ref)
@@ -468,6 +468,15 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
     required = Math.max(required, d.at + Math.max(grace, b.config.hours * hour))
     const contact = d.eval.action !== 'no_action' && !d.eval.blocked
     if (!contact) r.noAction++
+    if (d.dispatch43?.exit && d.write === 'withheld') {
+      if (d.dispatch43.exit === 'missed')
+        list.push({ decisionId: d.id, code: 'missing', at: d.dispatch43.expires })
+      continue
+    }
+    if (d.dispatch43 && !d.attempts && d.write === 'pending' && now < d.dispatch43.expires) {
+      r.pending++
+      continue
+    }
     if (d.write !== 'accepted') {
       r.writeFailed++
       list.push({ decisionId: d.id, code: 'write_failed', at: d.at })
@@ -496,10 +505,10 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
         r.conflicts++
         list.push({ decisionId: d.id, code: 'mismatch', at: d.at })
       }
-    } else if (now < d.at + grace) r.pending++
+    } else if (now < (d.dispatch43?.at ?? d.at) + grace) r.pending++
     else {
       r.missing++
-      list.push({ decisionId: d.id, code: 'missing', at: d.at + grace })
+      list.push({ decisionId: d.id, code: 'missing', at: (d.dispatch43?.at ?? d.at) + grace })
     }
   }
   r.requiredThrough = required || undefined
