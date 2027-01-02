@@ -1,3 +1,5 @@
+import { deferClick44, touches44 } from './sequence44'
+import { snapshot44 } from './center44'
 import { closeQueue43 } from './journey43'
 import { importHistory42 } from './timing42'
 import { importManual } from './baseline41'
@@ -42,7 +44,8 @@ export function importClicks(s: Store, b: Binding, raw: unknown) {
   )
   const ns = 'clicks:' + b.id
   for (const v of batch.clicks) {
-    const d = s.get('decision', v.player_key, b.id)
+    const root = s.get('decision', v.player_key, b.id)
+    const d = root?.id === v.decision_id ? root : root?.steps44?.find((t) => t.id === v.decision_id)
     check(
       d?.id === v.decision_id &&
         d.hermes?.message === v.message_id &&
@@ -59,6 +62,16 @@ export function importClicks(s: Store, b: Binding, raw: unknown) {
     check(!prior || prior === id, 'CLICK_CONFLICT')
     s.put('meta', v.event_id, id, ns + ':events')
     s.put('meta', d.id, d.id, ns)
+    if (
+      root &&
+      root.steps44?.length &&
+      root.steps44.at(-1)?.parent44 &&
+      root.steps44.at(-1)?.attempts === 0 &&
+      (root.steps44.at(-2) ?? root).id === d.id
+    ) {
+      deferClick44(b, root.steps44.at(-1)!, v.occurred_at)
+      s.put('decision', root.player, root, b.id)
+    }
   }
   const through = Math.max(s.get('clock', 'through', ns) ?? 0, batch.complete_through)
   s.put('clock', 'through', through, ns)
@@ -201,6 +214,31 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
         run: b.config.run,
         binding: id,
         asOf: now,
+        // Local reconciliation index, never a send request. Match only on
+        // unique keys. Neither day-level reports nor a route imply delivery.
+        ...(cfg.autopilot?.journey?.sequence && {
+          assignments: rows
+            .filter((d) => d.eval.arm)
+            .map((d) => ({
+              account_ref: digest([b.config.run, d.player]),
+              root_decision_id: d.id,
+              assigned_at: d.at,
+              messages: touches44(d).flatMap((t, i) =>
+                t.write === 'accepted' && t.eval.action !== 'no_action' && t.dispatch43?.at
+                  ? [
+                      {
+                        step: i + 1,
+                        decision_id: t.id,
+                        route: t.route,
+                        action_id: t.eval.action,
+                        requested_at: t.dispatch43.at,
+                        message_id: t.hermes?.message,
+                      },
+                    ]
+                  : [],
+              ),
+            })),
+        }),
         hermes: recovery.map((x) => x.decisionId),
         finance,
       }),
@@ -229,13 +267,15 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
   }
   if (prev?.status !== state.status || prev.model !== state.model || prev.error !== state.error)
     s.log(
-      (cfg.autopilot?.journey
-        ? 'V4.3 · '
-        : cfg.autopilot
-          ? 'V4.2 · '
-          : cfg.adaptive
-            ? 'V4.1 · '
-            : 'V4.0 · ') +
+      (cfg.autopilot?.journey?.sequence
+        ? 'V4.4 · '
+        : cfg.autopilot?.journey
+          ? 'V4.3 · '
+          : cfg.autopilot
+            ? 'V4.2 · '
+            : cfg.adaptive
+              ? 'V4.1 · '
+              : 'V4.0 · ') +
         state.status +
         ' · ' +
         state.model,
@@ -248,6 +288,7 @@ export function runCycle(s: Store, id: string, pending = 0, error?: string) {
       JSON.stringify(state.candidate ? makeDraft(live, state.candidate) : null),
       'draft43',
     )
+  if (cfg.autopilot?.journey?.sequence) snapshot44(s, live, state.status)
   s.put('meta', id, JSON.stringify(state), cycleScope)
   return state
 }

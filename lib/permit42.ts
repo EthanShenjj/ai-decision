@@ -6,14 +6,20 @@ import { verifiedFlow41 } from './hermes-reconciliation'
 import { profileAccounts } from './ta-profile'
 
 export function permit42(s: Store, b: Binding) {
+  const seq = b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey?.sequence
   const ns = 'permit42',
     lock = manualLock(s, b)
   const scan = JSON.parse(s.get('meta', b.id, 'flow-check41') ?? '{}')
   const stored = JSON.parse(s.get('meta', b.id, ns) ?? '{}')
   const hash = digest([
-    b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey ? 'V430' : 'V420',
+    b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+      ? seq
+        ? 'V440'
+        : 'V430'
+      : 'V420',
     b.id,
     b.config.run,
+    ...(seq ? [digest(b.config)] : []),
     b.confirmationPlan?.version,
     lock?.version,
     history42(s, b)?.version,
@@ -25,7 +31,9 @@ export function permit42(s: Store, b: Binding) {
       'clock',
       'watch',
       b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
-        ? 'worker43'
+        ? seq
+          ? 'worker44'
+          : 'worker43'
         : 'worker42',
     ) ?? 0
   const online = heartbeat > 0 && heartbeat <= s.now() && heartbeat + 120000 > s.now()
@@ -70,7 +78,11 @@ export function recordPermit42(s: Store, b: Binding, hash: string, state: 'start
   const until = state === 'off' ? 0 : Math.min(b.end, s.now() + 24 * hour)
   s.put('meta', b.id, JSON.stringify({ hash, until, state }), 'permit42')
   s.log(
-    (b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey ? 'V4.3' : 'V4.2') +
+    (b.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+      ? b.config.experiment.optimization.intelligence.program.autopilot.journey.sequence
+        ? 'V4.4'
+        : 'V4.3'
+      : 'V4.2') +
       ' · 执行授权 ' +
       state +
       ' · ' +

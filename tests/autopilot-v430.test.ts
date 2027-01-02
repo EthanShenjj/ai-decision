@@ -14,6 +14,7 @@ import { shrink43, blend43 } from '../lib/learning43'
 import { inventory43, verifyChannels43 } from '../lib/channels43'
 import { operate43 } from '../lib/ops43'
 import { seedHistory43 } from '../lib/continuous43'
+import { sequenceDefaults } from '../lib/domain'
 import { history42, chooseWindow42 } from '../lib/timing42'
 import { permit42 } from '../lib/permit42'
 
@@ -239,6 +240,15 @@ test('V4.3 separated calibration, out-of-time evaluation, frozen confirmation an
       assert.ok(history42(s, next)?.actions.normal)
       assert.equal(seedHistory43(s, next), undefined)
       assert.equal(s.all('decision', next.id).length, 0)
+      const seq = structuredClone(next)
+      seq.id = 'donorTarget44'
+      seq.config.experiment!.optimization!.intelligence!.program!.autopilot!.journey!.sequence = {
+        ...sequenceDefaults,
+      }
+      assert.ok(seedHistory43(s, seq))
+      assert.equal(s.get('meta', seq.id, 'donor43'), b.config.run)
+      assert.ok(history42(s, seq)?.actions.normal)
+      assert.equal(s.model(seq.id).n, 0)
     },
     true,
     true,

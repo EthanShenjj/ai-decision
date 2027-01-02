@@ -53,7 +53,14 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
   const p = b.config
   const auto = p.experiment?.optimization?.intelligence?.program?.autopilot
   const fields = auto?.journey
-    ? ['send_hour', 'active_hour', 'utc_offset', 'gap_hours', 'weekly_max']
+    ? [
+        'send_hour',
+        'active_hour',
+        'utc_offset',
+        'gap_hours',
+        'weekly_max',
+        ...(auto.journey.sequence ? ['next_action', 'next_hour', 'third_action', 'third_hour'] : []),
+      ]
     : []
   const path = 'experiments/' + b.id + '/'
   const run = async (fn: () => Promise<void>) => {
@@ -125,6 +132,12 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
                 为当地常用小时，utc_offset 默认为 8。gap_hours 和 weekly_max 记录原策略频控。
               </small>
             )}
+            {auto?.journey?.sequence && (
+              <small>
+                原策略有后续触达时，成对填写 next_action、next_hour 和
+                third_action、third_hour。未填时只执行首次。
+              </small>
+            )}
             {v.manual ? (
               <p>
                 已接收 {v.manual.count} / {v.manual.total} 人，请继续提交剩余批次。
@@ -165,24 +178,56 @@ function Setup({ v, b, post }: { v: Ops } & Pick<Props, 'b' | 'post'>) {
                         if (new Set(list.map((x) => x.player_key)).size !== list.length)
                           throw Error('名单中存在重复用户')
                         update(
-                          list.map(({ player_key, action_id, ...hours }) => {
-                            if (
-                              !auto?.journey ||
-                              (action_id === 'no_action' && !Object.values(hours).some(Boolean))
-                            )
-                              return { player_key, action_id }
-                            const schedule = Object.fromEntries(
-                              Object.entries(hours)
-                                .filter(([, v]) => v !== '')
-                                .map(([k, v]) => [k, Number(v)]),
-                            )
-                            if (
-                              !auto.hours.includes(schedule.send_hour) ||
-                              Object.values(schedule).some((x) => !Number.isInteger(x))
-                            )
-                              throw Error('请核对 send_hour 及可选排期字段')
-                            return { player_key, action_id, schedule }
-                          }),
+                          list.map(
+                            ({
+                              player_key,
+                              action_id,
+                              next_action,
+                              next_hour,
+                              third_action,
+                              third_hour,
+                              ...hours
+                            }) => {
+                              const followups = [
+                                [next_action, next_hour],
+                                [third_action, third_hour],
+                              ].flatMap(([id, h], i) => {
+                                if (!id && !h) return []
+                                if (
+                                  !id ||
+                                  !h ||
+                                  !auto?.journey?.sequence ||
+                                  i + 2 > auto.journey.sequence.maxSteps ||
+                                  !auto.hours.includes(Number(h)) ||
+                                  !p.actions.some((a) => a.id === id && id !== 'no_action') ||
+                                  action_id === 'no_action' ||
+                                  (i === 1 && !next_action)
+                                )
+                                  throw Error('请核对后续路径、发送小时与最大次数')
+                                return [{ action_id: id, send_hour: Number(h) }]
+                              })
+                              if (
+                                !auto?.journey ||
+                                (action_id === 'no_action' && !Object.values(hours).some(Boolean))
+                              )
+                                return { player_key, action_id }
+                              const schedule = Object.fromEntries(
+                                Object.entries(hours)
+                                  .filter(([, v]) => v !== '')
+                                  .map(([k, v]) => [k, Number(v)]),
+                              )
+                              if (
+                                !auto.hours.includes(schedule.send_hour) ||
+                                Object.values(schedule).some((x) => !Number.isInteger(x))
+                              )
+                                throw Error('请核对 send_hour 及可选排期字段')
+                              return {
+                                player_key,
+                                action_id,
+                                schedule: { ...schedule, ...(followups.length && { followups }) },
+                              }
+                            },
+                          ),
                         )
                       } catch (e) {
                         show(String(e))

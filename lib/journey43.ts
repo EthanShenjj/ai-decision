@@ -25,7 +25,7 @@ function usage(s: Store, b: Binding, d: Decision, now: number) {
     .all(b.config.identityType, d.player, b.id, now - 7 * day, now)
     .map((x) => Number(x.at))
 }
-function converted(s: Store, b: Binding, d: Decision, now: number) {
+export function converted(s: Store, b: Binding, d: Decision, now: number) {
   const p = b.config
   return !!s.db
     .prepare(
@@ -115,7 +115,7 @@ export function due43(s: Store, b: Binding, d: Decision, now: number) {
   if (now >= q.expires) withhold(d, 'missed')
   else if (converted(s, b, d, now)) withhold(d, 'converted')
   else {
-    const recent = usage(s, b, d, now)
+    const recent = usage(s, d.parent44 ? { ...b, id: d.id } : b, d, now)
     if (recent.length >= q.cap || recent.some((t) => t + q.gap * hour > now)) withhold(d, 'frequency')
   }
   return !q.exit
@@ -124,6 +124,12 @@ export function closeQueue43(s: Store, b: Binding, rows: Decision[]) {
   if (!config43(b.config)) return
   for (const d of rows) {
     const q = d.dispatch43
+    const next = d.steps44?.at(-1)
+    if (next && next.write === 'pending' && !next.attempts && next.dispatch43) {
+      if (converted(s, b, d, s.now())) withhold(next, 'converted')
+      else if (s.now() >= next.dispatch43.expires) withhold(next, 'missed')
+      if (next.dispatch43.exit) s.put('decision', d.player, d, b.id)
+    }
     if (!q || q.exit || d.attempts || d.write !== 'pending') continue
     if (s.now() >= q.expires) withhold(d, 'missed')
     else if (converted(s, b, d, s.now())) withhold(d, 'converted')

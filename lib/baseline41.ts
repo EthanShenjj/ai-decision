@@ -7,6 +7,10 @@ import { digest, type Store } from './store'
 const localHour = z.number().int().min(0).max(23)
 const schedule = z.strictObject({
   send_hour: localHour,
+  followups: z
+    .array(z.strictObject({ action_id: key, send_hour: localHour }))
+    .max(2)
+    .optional(),
   active_hour: localHour.optional(),
   utc_offset: z.number().int().min(-12).max(14).optional(),
   gap_hours: z.number().int().min(1).max(168).optional(),
@@ -77,6 +81,21 @@ export function importManual(s: Store, b: Binding, input: unknown) {
       'MANUAL_ACTION',
     )
     const cfg = p.experiment.optimization!.intelligence!.program!.autopilot
+    if (row.schedule?.followups?.length) {
+      const seq = cfg?.journey?.sequence
+      check(
+        seq &&
+          row.action_id !== 'no_action' &&
+          row.schedule.followups.length < seq.maxSteps &&
+          row.schedule.followups.every(
+            (x) =>
+              cfg!.hours.includes(x.send_hour) &&
+              x.action_id !== 'no_action' &&
+              p.actions.some((a) => a.id === x.action_id),
+          ),
+        'V440_MANUAL_SEQUENCE',
+      )
+    }
     if (cfg?.journey) {
       check(row.action_id === 'no_action' || row.schedule, 'V430_MANUAL_TIME')
       if (row.schedule) check(cfg.hours.includes(row.schedule.send_hour), 'V430_MANUAL_SLOT')

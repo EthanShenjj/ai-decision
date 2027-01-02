@@ -35,6 +35,7 @@ import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
 import { servingModel } from './competition'
 import { permit42 } from './permit42'
+import { next44, reservation44 } from './sequence44'
 import { schedule43, due43, config43 } from './journey43'
 import { history42, timing42 } from './timing42'
 import { manualAction } from './baseline41'
@@ -402,9 +403,10 @@ export function prepare(
       Object.assign(signals, taSignals(s, p, item.player, signals, at))
     }
     const existing = s.get('decision', item.player, b.id)
+    const repeat = !preview && existing?.write === 'accepted' && !!config43(p)?.sequence
     if (!preview && s.env === 'test' && p.experiment?.optimization?.intelligence?.program?.autopilot) {
       check(permit42(s, b).active, 'V420_NOT_ARMED')
-      check(existing?.write !== 'accepted', 'V420_ALREADY_ROUTED')
+      check(repeat || existing?.write !== 'accepted', 'V420_ALREADY_ROUTED')
       if (existing && !existing.dispatch43) {
         // A previously interrupted write must not resume in another slot.
         const { window } = timing42(s, b, item.player, signals, at, true)
@@ -414,8 +416,9 @@ export function prepare(
         )
       }
     }
-    if (b.rollout && existing?.write !== 'accepted') admitRelease(s, b, item.player, preview, !!existing)
-    if (!preview && existing?.write !== 'accepted') {
+    if (b.rollout && (repeat || existing?.write !== 'accepted'))
+      admitRelease(s, b, item.player, preview, !!existing)
+    if (!preview && (repeat || existing?.write !== 'accepted')) {
       if (s.env === 'test' && p.experiment?.optimization?.intelligence?.program) {
         const cycle = cycleState(s, b)
         if (p.experiment.optimization.intelligence.program.adaptive && isCoffeebarExperiment(p)) {
@@ -431,7 +434,9 @@ export function prepare(
     if (existing) {
       d = existing
       item.decision = d.id
-      const action = p.actions.find((a) => a.id === existing.eval.action)
+      if (repeat) d = next44(s, b, existing, at)
+      item.decision = d.id
+      const action = p.actions.find((a) => a.id === d!.eval.action)
       check(action && eligible(action.condition, signals), 'ACTION_INELIGIBLE')
       if (d.write !== 'accepted') {
         check(
@@ -590,7 +595,20 @@ export function prepare(
         const facts = audienceFacts(p, d.eval, input)
         check(!audienceFailures(p.rules.audience, facts).length, 'CONSTRAINT_CHANGED')
       }
-      if (!deferred) reserveContact(s, b, item.player, d.eval, preview)
+      if (!deferred && repeat) {
+        const offer = p.experiment!.optimization!.intelligence!.program!.bank.find(
+          (v) => v.action === d!.eval.action,
+        )
+        check(
+          offer &&
+            (offer.stock == null || (s.get('clock', offer.incentive, 'stock:' + id) ?? 0) < offer.stock),
+          'V440_STOCK',
+        )
+        if (b.rollout) releaseBudget(s, b, false, undefined, true)
+      }
+      if (!deferred)
+        reserveContact(s, repeat ? { ...b, id: reservation44(b, d) } : b, item.player, d.eval, preview)
+      if (!deferred && repeat && b.rollout) releaseBudget(s, b, false, d.eval, true)
       if (b.rollout && !existing) releaseBudget(s, b, preview, d.eval)
       if (!deferred) {
         if (!preview && existing && d.write === 'pending' && d.attempts > 0)
@@ -600,7 +618,7 @@ export function prepare(
         d.attempts++
       }
       if (!preview) {
-        if (!existing && p.experiment?.optimization?.autonomy && d.eval.arm) {
+        if ((!existing || (repeat && !deferred)) && p.experiment?.optimization?.autonomy && d.eval.arm) {
           const offer = p.experiment.optimization.intelligence?.program?.bank.find(
             (v) => v.action === d!.eval.action,
           )
@@ -608,11 +626,13 @@ export function prepare(
             const used = s.get('clock', offer.incentive, 'stock:' + id) ?? 0
             s.put('clock', offer.incentive, used + 1, 'stock:' + id)
           }
-          reserveRisk(s, b)
-          scoreParallel(s, b, d)
+          if (!repeat) {
+            reserveRisk(s, b)
+            scoreParallel(s, b, d)
+          }
         }
         if (!deferred) s.put('clock', d.id, at)
-        s.put('decision', d.player, d, id)
+        s.put('decision', d.player, repeat ? existing! : d, id)
         if (deferred) item.error = d.dispatch43?.exit ? 'V430_WITHHELD' : 'V430_SCHEDULED'
       }
     }
@@ -629,14 +649,21 @@ type WriteResult = 'accepted' | 'unknown' | 'rejected'
 export function finish(s: Store, job: Prepared, result: WriteResult) {
   const { item, b, d } = job
   if (d && !item.error && d.write === 'pending') {
-    const current = s.get('decision', d.player, b.id)!
-    if (current.attempts !== d.attempts || current.write !== 'pending') item.error = 'STALE_ATTEMPT'
+    const root = s.get('decision', d.player, b.id)!
+    const current = d.parent44 ? root.steps44?.find((t) => t.id === d.id) : root
+    if (
+      !current ||
+      current.id !== d.id ||
+      current.attempts !== d.attempts ||
+      current.write !== 'pending'
+    )
+      item.error = 'STALE_ATTEMPT'
     else {
-      reconcileContact(s, b.id, d.player, result)
+      reconcileContact(s, reservation44(b, d), d.player, result)
       current.write = item.write = result
       if (result === 'accepted') current.accepted = s.now()
       else item.error = result === 'unknown' ? 'WRITE_TIMEOUT' : 'WRITE_REJECTED'
-      s.put('decision', d.player, current, b.id)
+      s.put('decision', d.player, root, b.id)
       const live = binding(s, b.id)
       if (live.paused || live.end <= s.now()) item.error = 'RUN_STOPPED'
       if (live.config.experiment?.optimization?.autonomy && result !== 'accepted')

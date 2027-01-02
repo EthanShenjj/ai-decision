@@ -12,29 +12,31 @@ type Result =
   | ReturnType<typeof runReleaseDemo>
   | ReturnType<typeof runAutonomyDemo>
 const pending: Partial<
-  Record<'v370' | 'v380' | 'v390' | 'v400' | 'v410' | 'v420' | 'v430', Promise<Result>>
+  Record<'v370' | 'v380' | 'v390' | 'v400' | 'v410' | 'v420' | 'v430' | 'v440', Promise<Result>>
 > = {}
 export function rehearse(
-  version: 'v370' | 'v380' | 'v390' | 'v400' | 'v410' | 'v420' | 'v430' = 'v370',
+  version: 'v370' | 'v380' | 'v390' | 'v400' | 'v410' | 'v420' | 'v430' | 'v440' = 'v370',
 ) {
   return (pending[version] ??= promisify(execFile)(
     process.execPath,
     [
       '--import',
       'tsx',
-      version === 'v430'
-        ? 'scripts/evaluate-v430.ts'
-        : version === 'v420'
-          ? 'scripts/evaluate-v420.ts'
-          : version === 'v410'
-            ? 'scripts/evaluate-v410.ts'
-            : version === 'v400'
-              ? 'scripts/evaluate-v400.ts'
-              : version === 'v390'
-                ? 'scripts/evaluate-v390.ts'
-                : version === 'v380'
-                  ? 'scripts/evaluate-v380.ts'
-                  : 'scripts/evaluate-v370.ts',
+      version === 'v440'
+        ? 'scripts/evaluate-v440.ts'
+        : version === 'v430'
+          ? 'scripts/evaluate-v430.ts'
+          : version === 'v420'
+            ? 'scripts/evaluate-v420.ts'
+            : version === 'v410'
+              ? 'scripts/evaluate-v410.ts'
+              : version === 'v400'
+                ? 'scripts/evaluate-v400.ts'
+                : version === 'v390'
+                  ? 'scripts/evaluate-v390.ts'
+                  : version === 'v380'
+                    ? 'scripts/evaluate-v380.ts'
+                    : 'scripts/evaluate-v370.ts',
     ],
     {
       timeout: 150000,

@@ -117,7 +117,10 @@ async function handle(req: Request, ctx: Context) {
         const { rehearse } = await import('@/lib/rehearsal-server')
         return Response.json(
           await rehearse(
-            z.enum(['v370', 'v380', 'v390', 'v400', 'v410', 'v420', 'v430']).optional().parse(x.version),
+            z
+              .enum(['v370', 'v380', 'v390', 'v400', 'v410', 'v420', 'v430', 'v440'])
+              .optional()
+              .parse(x.version),
           ),
         )
       }
@@ -153,7 +156,8 @@ async function handle(req: Request, ctx: Context) {
       if (post && op === 'experiments' && id === '1772' && sub === 'replay' && path.length === 3) {
         check(env === 'test', 'LOGIN_TEST_ONLY')
         const source = z.enum(['demo', 'reference']).default('demo').parse(x.source)
-        const v43 = z.boolean().default(false).parse(x.v43)
+        const v44 = z.boolean().default(false).parse(x.v44)
+        const v43 = v44 || z.boolean().default(false).parse(x.v43)
         const v42 = v43 || z.boolean().default(false).parse(x.v42)
         const v41 = v42 || z.boolean().default(false).parse(x.v41)
         const commercial = v41 || z.boolean().default(false).parse(x.commercial)
@@ -182,6 +186,7 @@ async function handle(req: Request, ctx: Context) {
                 v41,
                 v42,
                 v43,
+                v44,
               )
             : await demoReplay1772(
                 undefined,
@@ -197,6 +202,7 @@ async function handle(req: Request, ctx: Context) {
                 v41,
                 v42,
                 v43,
+                v44,
               ),
         )
       }

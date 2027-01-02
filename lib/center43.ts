@@ -73,6 +73,7 @@ export function center43(
     changes: Drift[]
     at: number
     waiting: boolean
+    threshold?: number
   } | null
   const draft = JSON.parse(s.get('meta', b.id, 'draft43') ?? 'null')?.run as string | undefined
   const shadow = shadowState(s, b.id)

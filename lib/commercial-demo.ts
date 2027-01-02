@@ -1,8 +1,10 @@
+import { demo44 } from './demo44'
 import { fixtureManual } from './baseline41'
 import { Store } from './store'
 import { commercialCoffeebarExperiment } from './coffeebar-v310'
 import { journeyDefaults, autopilotDefaults, check, type Binding, example } from './domain'
 import { launch, simulateDay } from './release-demo'
+import { sequenceDefaults } from './domain'
 import { runCycle, candidateDraft, importClicks } from './commercial-cycle'
 import { buildExperimentReport } from './experiment-report'
 import { scoreValue } from './value-model'
@@ -38,6 +40,7 @@ export function commercialDemo(
   adaptive = false,
   v42 = false,
   v43 = false,
+  v44 = false,
 ) {
   const s = new CommercialSandbox('simulation', ':memory:')
   try {
@@ -48,7 +51,9 @@ export function commercialDemo(
       p.experiment!.optimization!.intelligence!.program!.autopilot = {
         ...autopilotDefaults,
         hours: [8],
-        ...(v43 && { journey: { ...journeyDefaults } }),
+        ...(v43 && {
+          journey: { ...journeyDefaults, ...(v44 && { sequence: { ...sequenceDefaults } }) },
+        }),
       }
     }
     if (adaptive) p.experiment!.optimization!.intelligence!.program!.adaptive = true
@@ -125,6 +130,7 @@ export function commercialDemo(
     inspect?.(s, b, c)
     return {
       source: 'synthetic' as const,
+      ...(v44 && { trial44: demo44(demoProgram()) }),
       ...(adaptive && {
         tiers: [...new Set(probes.map((d) => d.eval.adaptiveLearning?.tier))],
         blend: layer.blend,

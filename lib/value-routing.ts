@@ -1,3 +1,4 @@
+import { cold44 } from './learning44'
 import { shrink43, blend43 } from './learning43'
 import { responsePrior42 } from './timing42'
 import { adaptiveDraw } from './adaptive41'
@@ -21,6 +22,7 @@ export type LearningAudit = {
   clickHint?: boolean
   historyHint?: boolean
   priorRejected43?: number
+  benchmark44?: boolean
   factors?: { channel: string; content: string; incentive: string }
   sampler?: 'joint' | 'manual_prior' | 'uniform' | 'bayesian' | 'contextual'
   reason:
@@ -168,7 +170,7 @@ export function selectLearning(
     smart && baseDistribution
       ? adaptiveDraw(candidates, context.features, baseDistribution, baseline, small, clicks ?? history)
       : baseDistribution
-  const distribution =
+  const blended =
     journey && strategy
       ? blend43(
           candidates,
@@ -177,12 +179,25 @@ export function selectLearning(
           layer?.ess ?? 0,
         )
       : strategy
+  const seq = journey?.sequence
+  const smartDraw =
+    seq && blended ? cold44(candidates, blended, pool, layer?.ess ?? 0, clicks, history) : blended
+  const uniform = seq && smartDraw ? seq.benchmarkPct / 100 : 0
+  const benchmark =
+    uniform > 0 && parseInt(digest(['uniform44', binding, player]).slice(0, 12), 16) / 2 ** 48 < uniform
+  const distribution = uniform
+    ? Object.fromEntries(
+        candidates.map((id) => [id, (1 - uniform) * smartDraw![id] + uniform / candidates.length]),
+      )
+    : smartDraw
   const draw = assignUplift(binding, player, candidates, probeRate, recommended)
   const probe = draw.probe
   let action = draw.action
   if (probe && distribution) {
     let remaining = parseInt(digest(['adaptive-action', binding, player]).slice(0, 12), 16) / 2 ** 48
-    action = candidates.find((id) => (remaining -= distribution[id]) < 0) ?? candidates.at(-1)!
+    action =
+      candidates.find((id) => (remaining -= benchmark ? 1 / candidates.length : smartDraw![id]) < 0) ??
+      candidates.at(-1)!
   }
   const joint = (a: string) =>
     distribution ? probeRate * distribution[a] : probeRate / candidates.length
@@ -200,6 +215,7 @@ export function selectLearning(
     action,
     adaptiveLearning: {
       ...schedule,
+      ...(probe && uniform > 0 && { benchmark44: benchmark }),
       ...(smart && {
         tier: candidate?.tier ?? small?.level ?? 0,
         clickHint: !!(distribution && clicks),

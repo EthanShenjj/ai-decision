@@ -205,7 +205,7 @@ with sync_playwright() as playwright:
         wait('单次发送成本 ¥0.02')
         wait('预计三组共需 254,503 人')
         wait('回执宽限期 45 分钟')
-        assert dialog.get_by_label('轮次 ID', exact=True).input_value().startswith('CB0682_V43_')
+        assert dialog.get_by_label('轮次 ID', exact=True).input_value().startswith('CB0682_V44_')
         wait('统一观察 72 小时')
         button('单人试算').click()
         wait('路由预期')
@@ -220,7 +220,7 @@ with sync_playwright() as playwright:
         wait('回执宽限期 45 分钟')
         page.locator('.exp-start').get_by_role('button', name='接入配置').click()
         first = json.loads(payload.input_value())[0]
-        assert first['params']['run_id'].startswith('CB0682_V43_')
+        assert first['params']['run_id'].startswith('CB0682_V44_')
         assert {'login_count_30d', 'active_days_30d', 'days_since_login'} <= first['custom_params'].keys()
         eligibility = {key: val for key, val in first['custom_params'].items() if key.endswith('_allowed')}
         payload.fill(json.dumps([{**first, 'custom_params': {

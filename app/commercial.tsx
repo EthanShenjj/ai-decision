@@ -1,3 +1,4 @@
+import { SequencePanel, rows44 } from './sequence44'
 import { JourneyPanel, Remote43, rows43 } from './journey43'
 import { AutopilotPanel, AutopilotEditor, Supply42, rows42 } from './autopilot42'
 import { AdaptivePlan, OperationPanel, operationsRows } from './operations41'
@@ -235,13 +236,15 @@ export function CenterPanel({
     <section className="stack exp-guard">
       <div className="between">
         <strong>
-          {v.journey
-            ? 'V4.3 · 商业增量效果中心 4.0'
-            : v.autonomous
-              ? 'V4.2 · 商业增量效果中心 3.0'
-              : v.operations
-                ? 'V4.1 · 商业增量效果中心 2.0'
-                : 'V4.0 · 商业增量效果中心'}
+          {v.sequence
+            ? 'V4.4 · 商业增量效果中心 5.0'
+            : v.journey
+              ? 'V4.3 · 商业增量效果中心 4.0'
+              : v.autonomous
+                ? 'V4.2 · 商业增量效果中心 3.0'
+                : v.operations
+                  ? 'V4.1 · 商业增量效果中心 2.0'
+                  : 'V4.0 · 商业增量效果中心'}
         </strong>
         <Tag tone={v.approved ? 'green' : 'orange'}>
           {v.simulation ? '合成数据 · 禁止真实放量' : v.action}
@@ -290,6 +293,7 @@ export function CenterPanel({
         已核实点击 {num(a.clicked)} 人 · 转化 {num(a.converted)} 人 · 已结算 {count(a.ledger)} 人 · AI
         主动免触达 {count(a.strategicSilence)} 人
       </div>
+      {v.sequence && <SequencePanel v={v.sequence} />}
       {v.journey && <JourneyPanel v={v.journey} simulation={v.simulation} />}
       {v.journey && !v.simulation && v.operations?.draft.project === 1772 && b && post && (
         <Remote43 b={b} post={post} key={b.id} />
@@ -365,17 +369,20 @@ export function CenterPanel({
 export function commercialRows(v: Center) {
   return [
     [],
+    ...(v.sequence ? rows44(v.sequence) : []),
     ...(v.journey ? rows43(v.journey) : []),
     ...(v.autonomous ? rows42(v.autonomous) : []),
     ...(v.operations ? operationsRows(v.operations) : []),
     [
-      v.journey
-        ? 'V4.3 商业增量效果中心 4.0'
-        : v.autonomous
-          ? 'V4.2 商业增量效果中心 3.0'
-          : v.operations
-            ? 'V4.1 商业增量效果中心 2.0'
-            : 'V4.0 商业增量效果中心',
+      v.sequence
+        ? 'V4.4 商业增量效果中心 5.0'
+        : v.journey
+          ? 'V4.3 商业增量效果中心 4.0'
+          : v.autonomous
+            ? 'V4.2 商业增量效果中心 3.0'
+            : v.operations
+              ? 'V4.1 商业增量效果中心 2.0'
+              : 'V4.0 商业增量效果中心',
       v.simulation ? '模拟数据' : '联调环境',
       v.action,
     ],
@@ -421,20 +428,28 @@ export function CommercialExercise({
   adaptive,
   autonomous,
   journey,
-}: Pick<Props, 'post'> & { adaptive?: boolean; autonomous?: boolean; journey?: boolean }) {
+  sequence,
+}: Pick<Props, 'post'> & {
+  adaptive?: boolean
+  autonomous?: boolean
+  journey?: boolean
+  sequence?: boolean
+}) {
   const [result, set] = useState<ReturnType<typeof commercialDemo>>()
   const [busy, wait] = useState(false)
   return (
     <section className="exp-guard stack">
       <div className="between">
         <strong>
-          {journey
-            ? 'V4.3 · 全策略增量验证演练'
-            : autonomous
-              ? 'V4.2 · 自主执行与增量验证演练'
-              : adaptive
-                ? 'V4.1 · 逐人策略与分级学习演练'
-                : 'V4.0 · 联合决策与独立验证'}
+          {sequence
+            ? 'V4.4 · 多步决策与增量验证演练'
+            : journey
+              ? 'V4.3 · 全策略增量验证演练'
+              : autonomous
+                ? 'V4.2 · 自主执行与增量验证演练'
+                : adaptive
+                  ? 'V4.1 · 逐人策略与分级学习演练'
+                  : 'V4.0 · 联合决策与独立验证'}
         </strong>
         <button
           disabled={busy}
@@ -444,7 +459,17 @@ export function CommercialExercise({
               set(
                 await post<ReturnType<typeof commercialDemo>>(
                   'experiments/rehearse',
-                  { version: journey ? 'v430' : autonomous ? 'v420' : adaptive ? 'v410' : 'v400' },
+                  {
+                    version: sequence
+                      ? 'v440'
+                      : journey
+                        ? 'v430'
+                        : autonomous
+                          ? 'v420'
+                          : adaptive
+                            ? 'v410'
+                            : 'v400',
+                  },
                   '',
                   false,
                 ),
@@ -456,13 +481,15 @@ export function CommercialExercise({
         >
           {busy
             ? '正在验证…'
-            : journey
-              ? '演练全策略决策'
-              : autonomous
-                ? '演练自主决策'
-                : adaptive
-                  ? '演练逐人策略对照'
-                  : '演练商业增量'}
+            : sequence
+              ? '演练多步决策'
+              : journey
+                ? '演练全策略决策'
+                : autonomous
+                  ? '演练自主决策'
+                  : adaptive
+                    ? '演练逐人策略对照'
+                    : '演练商业增量'}
         </button>
       </div>
       <small>独立合成实验，模拟预设用户偏好、订单与点击，仅用于检查策略和财务计算。</small>
@@ -473,6 +500,13 @@ export function CommercialExercise({
             次，留出验证 {result.offline} 人。两类用户分别推荐 {result.scores.join('、')}。
           </p>
           <CenterPanel data={result.center} />
+          {result.trial44 && (
+            <details className="exp-interim">
+              <summary>独立多步演练 · 60 小时观察</summary>
+              <small>另取 1,000 名模拟用户，预设不同次数的响应率，独立于上方确认轮。</small>
+              <SequencePanel v={result.trial44} />
+            </details>
+          )}
         </>
       )}
     </section>

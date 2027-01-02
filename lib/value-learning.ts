@@ -1,3 +1,5 @@
+import { cadence44 } from './learning44'
+import { touches44 } from './sequence44'
 import { localHour42 } from './timing42'
 import { fitBandit } from './contextual-sampling'
 import { day, hour, type Binding, type Decision, type Model } from './domain'
@@ -106,6 +108,9 @@ export function matureSamples(s: Store, b: Binding, decisions: Decision[]) {
       return {
         batch,
         ...(e.optimization?.intelligence?.program?.autopilot && {
+          ...(e.optimization.intelligence.program.autopilot.journey?.sequence && {
+            continuations: touches44(d).flatMap((t) => (t.sequence44 ? [t.sequence44] : [])),
+          }),
           slot42: d.dispatch43 ? d.dispatch43.hour : localHour42(d.at),
         }),
         candidates: u.candidates,
@@ -227,6 +232,9 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
     const signal =
       prior.valueModel?.early?.fingerprint !== fingerprint ||
       digest(prior.valueModel?.clicks41 ?? {}) !== digest(clickScores)
+    const threshold = cfg.sequence
+      ? cadence44(cfg.minBatch, prior.n, samples.filter((x) => x.grossCents! > 0).length)
+      : cfg.minBatch
     const waiting =
       !blocked &&
       !signal &&
@@ -234,7 +242,7 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
       !changes.length &&
       prior.n > 0 &&
       added > 0 &&
-      added < cfg.minBatch &&
+      added < threshold &&
       s.now() < b.end
     const trigger = blocked
       ? '暂停并撤回'
@@ -249,7 +257,12 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
               : s.now() >= b.end
                 ? '结轮复核'
                 : '成熟批次'
-    s.put('meta', b.id, JSON.stringify({ trigger, added, changes, at: s.now(), waiting }), 'learn43')
+    s.put(
+      'meta',
+      b.id,
+      JSON.stringify({ trigger, added, changes, at: s.now(), waiting, threshold }),
+      'learn43',
+    )
     if (waiting) return
   }
   const pool = e.optimization?.autonomy ? posterior(p, knowledge(s, b), samples, b.start) : undefined

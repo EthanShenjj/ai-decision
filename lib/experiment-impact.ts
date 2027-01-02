@@ -23,7 +23,16 @@ type Cohort = Pick<ExperimentReport, 'arms' | 'comparisons' | 'allocationWarning
 
 // A sent receipt followed by a failure is still one billable send. An
 // accepted decision or a Hermes attempt alone does not establish a send.
-export function sendCost(d: Decision, price: number) {
+export function sendCost(d: Decision, price: number): number | null {
+  let cost = unitCost(d, price)
+  for (const step of d.steps44 ?? []) {
+    const n = unitCost(step, price)
+    if (cost == null || n == null) return null
+    cost += n
+  }
+  return cost
+}
+function unitCost(d: Decision, price: number) {
   if (d.hermes?.sent || d.delivery === 'sent' || d.delivery === 'delivered' || wasSent(d)) return price
   if (d.eval.action === 'no_action' || d.eval.blocked || d.write === 'rejected' || failedExecution(d))
     return 0

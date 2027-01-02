@@ -779,6 +779,7 @@ export default function Experiments({
               commercial: true,
               v41: cfg.optimization.intelligence.program.adaptive,
               v42: !!cfg.optimization.intelligence.program.autopilot,
+              v44: !!cfg.optimization.intelligence.program.autopilot?.journey?.sequence,
               v43: !!cfg.optimization.intelligence.program.autopilot?.journey,
             }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
@@ -814,27 +815,29 @@ export default function Experiments({
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {replay.journey43
-              ? 'V4.3'
-              : replay.autopilot42
-                ? 'V4.2'
-                : replay.adaptive41
-                  ? 'V4.1'
-                  : replay.commercial
-                    ? 'V4.0'
-                    : replay.intelligence
-                      ? 'V3.9'
-                      : replay.capacity
-                        ? 'V3.8'
-                        : replay.supply
-                          ? 'V3.7'
-                          : 'learning' in replay && replay.learning
-                            ? 'V3.6'
-                            : 'confirmation' in replay && replay.confirmation
-                              ? 'V3.5'
-                              : replay.uplift
-                                ? 'V3.4'
-                                : 'V3.3'}{' '}
+            {replay.sequence44
+              ? 'V4.4'
+              : replay.journey43
+                ? 'V4.3'
+                : replay.autopilot42
+                  ? 'V4.2'
+                  : replay.adaptive41
+                    ? 'V4.1'
+                    : replay.commercial
+                      ? 'V4.0'
+                      : replay.intelligence
+                        ? 'V3.9'
+                        : replay.capacity
+                          ? 'V3.8'
+                          : replay.supply
+                            ? 'V3.7'
+                            : 'learning' in replay && replay.learning
+                              ? 'V3.6'
+                              : 'confirmation' in replay && replay.confirmation
+                                ? 'V3.5'
+                                : replay.uplift
+                                  ? 'V3.4'
+                                  : 'V3.3'}{' '}
             回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
@@ -865,6 +868,12 @@ export default function Experiments({
                 .map((x) => String(x.hour).padStart(2, '0') + ':00 ' + count(x.planned) + ' 人')
                 .join('，')}
               。按匿名样本均衡分配，未使用历史触达记录或转化标签，未实际发送。历史观察窗口保持不变。
+            </p>
+          )}
+          {replay.sequence44 && (
+            <p>
+              最多触达 {replay.sequence44.maxSteps} 次。历史样本没有本轮逐条发送凭证，后续触达{' '}
+              {replay.sequence44.followups} 次。
             </p>
           )}
           {replay.journey43 && (
@@ -964,6 +973,7 @@ export default function Experiments({
       )}
       {s.env === 'simulation' && process.env.NEXT_PUBLIC_NETLIFY_SIMULATION !== '1' && (
         <>
+          <CommercialExercise post={post} autonomous journey sequence />
           <CommercialExercise post={post} autonomous journey />
           <CommercialExercise post={post} autonomous />
           <CommercialExercise post={post} adaptive />

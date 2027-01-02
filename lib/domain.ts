@@ -234,6 +234,7 @@ export const intelligenceDefaults = {
   loginCents: 0,
   payerCents: 0,
 }
+export const sequenceDefaults = { maxSteps: 2, gapHours: 24, clickWaitHours: 12, benchmarkPct: 0 }
 export const journeyDefaults = { schedule: 'full' as const, priorSamples: 12, minBatch: 20 }
 export const autopilotDefaults = {
   hours: [9, 14, 20],
@@ -248,6 +249,14 @@ const programSchema = z.strictObject({
     .strictObject({
       journey: z
         .strictObject({
+          sequence: z
+            .strictObject({
+              maxSteps: z.number().int().min(1).max(3),
+              gapHours: z.number().int().min(1).max(168),
+              clickWaitHours: z.number().int().min(0).max(168),
+              benchmarkPct: z.number().int().min(0).max(30),
+            })
+            .optional(),
           schedule: z.enum(['full', 'fixed', 'split']),
           priorSamples: z.number().int().min(1).max(100),
           minBatch: z.number().int().min(1).max(5000),
@@ -490,7 +499,9 @@ export const schema = z
         safety &&
         (safety.openCents < safety.unitCents ||
           safety.unitCents <
-            (p.experiment.economics?.sendCostCents ?? 0) + (p.experiment.economics?.aiCostCents ?? 0))
+            (p.experiment.economics?.sendCostCents ?? 0) *
+              (opt?.intelligence?.program?.autopilot?.journey?.sequence?.maxSteps ?? 1) +
+              (p.experiment.economics?.aiCostCents ?? 0))
       )
         error('experiment', '在途限额需覆盖单人风险，单人风险需覆盖发送与 AI 费用')
       if (opt && (!learning || (opt.users == null) !== (opt.ratePercent == null)))
@@ -1319,6 +1330,9 @@ export type Decision = {
   end: number
   eval: Evaluation
   prediction?: string
+  steps44?: Decision[]
+  parent44?: string
+  sequence44?: import('./sequence44').Trace44
   dispatch43?: import('./journey43').Dispatch43
   write: 'pending' | 'accepted' | 'unknown' | 'rejected' | 'withheld'
   route: string

@@ -1,3 +1,11 @@
+import {
+  continuation44,
+  fitHurdle44,
+  hurdleValue,
+  type Hurdle44,
+  type RepeatModel,
+  type Opportunity44,
+} from './learning44'
 import { fitEffects43, adjust43, responseCells43, type Effects43 } from './learning43'
 import { trainTiming } from './timing42'
 import { decide42 } from './policy42'
@@ -13,6 +21,7 @@ import { estimate, fitValueHead, predictValue, type ValueHead } from './value-fi
 export type ValueSample = {
   batch: number
   slot42?: number
+  continuations?: Opportunity44[]
   candidates: string[]
   action: string
   baseline: string
@@ -53,6 +62,7 @@ export type ValueLayer = {
   auxiliary?: Record<string, { login: ValueHead; payer: ValueHead; revenue: ValueHead }>
   hierarchy?: Hierarchy
   blend?: Blend
+  hurdle44?: Record<string, Hurdle44>
   effects43?: Effects43
   armBlends?: Record<string, Blend>
   joint?: Joint
@@ -69,6 +79,7 @@ export type ValueModel = {
   pool?: import('./knowledge').Posterior
   joint?: Record<string, Joint>
   probes41?: Record<string, Hierarchy>
+  follow44?: RepeatModel
   local43?: import('./timing42').TimingTable
   timing42?: import('./timing42').TimingTable
   clicks41?: Record<string, Record<string, number>>
@@ -123,10 +134,17 @@ export function scoreValue(
     'VALUE_UNSUPPORTED',
   )
   const x = transform(p, features).x
-  const control = pooledValue(layer, none, x, features)
+  const combined = (id: string) => {
+    const base = pooledValue(layer, id, x, features),
+      h = layer.hurdle44?.[id]
+    if (!h?.weight) return base
+    const head = layer.heads[id]
+    return Math.min(head.high, Math.max(head.low, base + h.weight * (hurdleValue(h, x) - base)))
+  }
+  const control = combined(none)
   const errors43: Record<string, number> = {}
   const scores = layer.candidates.map((action) => {
-    const raw = pooledValue(layer, action, x, features)
+    const raw = combined(action)
     const { value, penalty } = adjust43(
       p,
       layer.effects43,
@@ -136,7 +154,8 @@ export function scoreValue(
       control,
       layer.heads[action],
     )
-    errors43[action] = penalty
+    const h = layer.hurdle44?.[action]
+    errors43[action] = Math.hypot(penalty, h ? h.weight * h.error : 0)
     const aux = layer.auxiliary?.[action]
     const goal = e.optimization?.intelligence
     if (aux && goal) {
@@ -496,6 +515,17 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
       layer.reasons.push(id + ' 的校准偏差过大')
     head.offset = residual.mean
   }
+  if (!conversion && p.experiment?.optimization?.intelligence?.program?.autopilot?.journey?.sequence) {
+    for (const id of candidates) {
+      const head = fitHurdle44(
+        p,
+        training.filter((r) => r.action === id),
+        calibration.filter((r) => r.action === id),
+        (r) => pooledValue(layer, id, transform(p, r.features).x, r.features),
+      )
+      if (head) (layer.hurdle44 ??= {})[id] = head
+    }
+  }
   layer.calibration = error
   if (layer.reasons.length) return layer
   layer.ready = true
@@ -513,9 +543,17 @@ export function fitValueModel(p: Policy, rows: ValueSample[], pool?: ValueModel[
     group.push(row)
     groups.set(key, group)
   }
+  const strata = Object.fromEntries(
+    [...groups].map(([key, group]) => [key, fitLayer(p, objective, group)]),
+  )
   return {
     objective,
     ...(p.experiment?.optimization?.intelligence?.program?.autopilot?.journey && {
+      ...(p.experiment.optimization.intelligence.program.autopilot.journey.sequence && {
+        follow44: continuation44(
+          rows.filter((r) => r.batch <= strata[JSON.stringify(r.candidates)].training.through),
+        ),
+      }),
       local43: responseCells43(rows),
       bandits: Object.fromEntries(
         [...groups].map(([k, set]) => [k, fitBandit(p, JSON.parse(k), set, pool?.[k])]),
@@ -546,6 +584,6 @@ export function fitValueModel(p: Policy, rows: ValueSample[], pool?: ValueModel[
             ]),
           ),
         }),
-    strata: Object.fromEntries([...groups].map(([key, group]) => [key, fitLayer(p, objective, group)])),
+    strata,
   }
 }

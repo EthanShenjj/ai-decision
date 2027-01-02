@@ -36,7 +36,7 @@ import { Models } from './models'
 import Analytics from './analytics'
 import Strategies from './strategies'
 import { Debug, SimulatorPanel } from './debug'
-import { journeyCommercialExperiment } from '@/lib/coffeebar-v310'
+import { sequentialCommercialExperiment } from '@/lib/coffeebar-v310'
 import { Integration } from './integration'
 import { Records, Feedback } from './operations'
 
@@ -150,6 +150,9 @@ export default function Home() {
         EXECUTION_NO_ACTION: '不触达路径无需执行回执',
         HERMES_RECEIPT_REQUIRED: '本轮仅接收 Hermes 执行回执，请在事件反馈中查看接入说明',
         HERMES_HISTORY_INVALID: '未找到可核对的 0692、0693 历史决策，或本地记录与原实验不一致',
+        V440_MANUAL_SEQUENCE: '后续动作、发送时段或次数不符合本轮策略',
+        V440_SCHEDULE: '请复核心跳、名单、远端状态与预授权版本',
+        V440_STALE: '等待触达、转化和风险数据追平',
         V430_MANUAL_TIME: '请补齐人工策略发送小时',
         V430_MANUAL_SLOT: '人工策略发送小时不在候选时段内',
         V430_MATERIAL_REQUIRED: '尚未在服务端配置本轮的已审素材',
@@ -471,9 +474,11 @@ export default function Home() {
                 newCoffeebar={() => {
                   const existing = s.drafts.find((d) => d.config.id === 'coffeebar_0682')
                   let i = 1,
-                    config = journeyCommercialExperiment()
+                    config = sequentialCommercialExperiment()
                   while (s.bindings.some((v) => v.config.run === config.run))
-                    config = journeyCommercialExperiment('CB0682_V43_R' + String(++i).padStart(2, '0'))
+                    config = sequentialCommercialExperiment(
+                      'CB0682_V44_R' + String(++i).padStart(2, '0'),
+                    )
                   setAgentDraft({ revision: existing?.revision ?? 0, config })
                   go(1)
                 }}

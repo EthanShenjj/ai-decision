@@ -7,7 +7,8 @@ import { profileAccounts } from '../lib/ta-profile'
 import { publish, save } from '../lib/service'
 
 // Only create an isolated workbench binding, never retire an existing campaign.
-const v43 = process.argv.includes('--v430')
+const v44 = process.argv.includes('--v440')
+const v43 = v44 || process.argv.includes('--v430')
 const v42 = v43 || process.argv.includes('--v420')
 const v41 = v42 || process.argv.includes('--v410')
 const commercial = v41 || process.argv.includes('--v400')
@@ -22,6 +23,7 @@ const adaptive = verified || process.argv.includes('--adaptive')
 const release = coffeebarRelease({
   v42,
   v43,
+  v44,
   v41,
   commercial,
   intelligence,
@@ -56,6 +58,8 @@ async function setup() {
             !found.paused &&
             found.config.experiment?.adaptiveLearning?.objective ===
               p.experiment?.adaptiveLearning?.objective &&
+            !!found.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey
+              ?.sequence === v44 &&
             !!found.config.experiment?.optimization?.intelligence?.program?.autopilot?.journey === v43 &&
             !!found.config.experiment?.optimization?.intelligence?.program?.autopilot === v42 &&
             !!found.config.experiment?.optimization?.intelligence?.program?.adaptive === v41 &&

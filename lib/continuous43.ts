@@ -18,6 +18,14 @@ export function seedHistory43(s: Store, b: Binding) {
   )
     return
   const key = modelContract(p)
+  // The V4.3 response prior can initialize timing but cannot certify a
+  // sequential policy. Later contacts are excluded from single-send cells.
+  const single = structuredClone(p)
+  delete single.experiment!.optimization!.intelligence!.program!.autopilot!.journey!.sequence
+  const contracts = new Set([key, modelContract(single)])
+  const donors: string[] = []
+  let newest = 0
+  const pool = new Map<string, { action_id: string; hour: number; sent: number; converted: number }>()
   for (const old of s
     .all('binding')
     .filter(
@@ -28,7 +36,7 @@ export function seedHistory43(s: Store, b: Binding) {
         t.end <= Math.min(s.now(), b.start) &&
         t.end >= b.start - 180 * day &&
         t.config.experiment?.confirmation?.mode === 'pilot' &&
-        modelContract(t.config) === key,
+        contracts.has(modelContract(t.config)),
     )
     .sort((a, c) => c.end - a.end)) {
     const report = buildExperimentReport(s, old)
@@ -53,16 +61,40 @@ export function seedHistory43(s: Store, b: Binding) {
     const cells = new Map<string, { action_id: string; hour: number; sent: number; converted: number }>()
     for (const d of rows) {
       if (!d.hermes?.sent || d.eval.action === 'no_action') continue
+      const sent = d.executions?.find((x) => x.delivery === 'sent')?.at
+      if (
+        auto.journey.sequence &&
+        (!sent || d.hermes.observed > b.start || d.steps44?.some((t) => t.hermes?.sent))
+      )
+        continue
       const action_id = d.eval.action,
         slot = localHour42(d.dispatch43?.at ?? d.at)
       if (!auto.hours.includes(slot)) continue
       const k = action_id + '/' + slot,
         cell = cells.get(k) ?? { action_id, hour: slot, sent: 0, converted: 0 }
       cell.sent++
-      if (hits.get(d.player)?.some((t) => t >= d.at && t < d.at + p.hours * hour)) cell.converted++
+      if (
+        hits
+          .get(d.player)
+          ?.some((t) => t >= (auto.journey!.sequence ? sent! : d.at) && t < d.at + p.hours * hour)
+      )
+        cell.converted++
       cells.set(k, cell)
     }
     if (!cells.size) continue
+    if (auto.journey.sequence) {
+      newest ||= old.end
+      const decay = 2 ** (-(newest - old.end) / (60 * day))
+      for (const [k, x] of cells) {
+        const total = pool.get(k) ?? { ...x, sent: 0, converted: 0 }
+        total.sent += decay * x.sent
+        total.converted += decay * x.converted
+        pool.set(k, total)
+      }
+      donors.push(old.config.run)
+      if (donors.length === 5) break
+      continue
+    }
     const version = importHistory42(s, b, {
       source_id: p.source,
       run_id: p.run,
@@ -72,6 +104,21 @@ export function seedHistory43(s: Store, b: Binding) {
     })
     s.put('meta', b.id, old.config.run, 'donor43')
     s.log('V4.3 · 已冻结同口径历史响应 ' + version.slice(0, 12), b.id)
+    return version
+  }
+  if (donors.length) {
+    const cells = [...pool.values()]
+      .map((x) => ({ ...x, sent: Math.round(x.sent), converted: Math.round(x.converted) }))
+      .filter((x) => x.sent > 0)
+    const version = importHistory42(s, b, {
+      source_id: p.source,
+      run_id: p.run,
+      reference: donors[0],
+      complete_through: new Date(newest).toISOString(),
+      cells,
+    })
+    s.put('meta', b.id, donors.join('、'), 'donor43')
+    s.log('V4.4 · 已冻结历史响应 ' + version.slice(0, 12), b.id)
     return version
   }
 }

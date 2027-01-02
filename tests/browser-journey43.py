@@ -69,6 +69,7 @@ with sync_playwright() as playwright:
         page.set_viewport_size({'width': 1440, 'height': 960})
         button('1772 召回模板').click()
         assert field('V4.3 全策略增量决策').is_checked()
+        field('V4.4 多步决策与商业增量').uncheck()
         page.get_by_text('执行时段与改选条件', exact=False).first.click()
         button('11:00').click()
         assert button('11:00').get_attribute('aria-pressed') == 'true'

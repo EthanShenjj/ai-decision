@@ -1,3 +1,5 @@
+import { center44 } from './center44'
+import { touches44 } from './sequence44'
 import { center43 } from './center43'
 import { center42 } from './center42'
 import { operations41 } from './operations41'
@@ -58,7 +60,7 @@ export function commercialCenter(s: Store, b: Binding, r: ExperimentReport, deci
       arm: d.eval.arm!,
       action: d.eval.action,
       net,
-      clicked: clicks.has(d.id),
+      clicked: touches44(d).some((t) => clicks.has(t.id)),
       group: !segment
         ? '全部'
         : typeof x !== 'number'
@@ -147,8 +149,9 @@ export function commercialCenter(s: Store, b: Binding, r: ExperimentReport, deci
   ).length
   const counts = {
     assigned: rows.length,
-    sent: rows.filter((d) => d.hermes?.sent || d.delivery === 'sent' || d.delivery === 'delivered')
-      .length,
+    sent: rows
+      .flatMap(touches44)
+      .filter((d) => d.hermes?.sent || d.delivery === 'sent' || d.delivery === 'delivered').length,
     delivered: r.reconciliation?.delivered ?? 0,
     clicked: capture ? facts.filter((v) => v.clicked).length : null,
     converted:
@@ -175,6 +178,16 @@ export function commercialCenter(s: Store, b: Binding, r: ExperimentReport, deci
               ? '评估候选，独立验证'
               : '保持冻结，复查统计结论'
   return {
+    ...(program.autopilot?.journey?.sequence && {
+      sequence: center44(
+        s,
+        b,
+        r,
+        rows,
+        facts,
+        usable && r.final && !b.contest && r.ready === r.assigned,
+      ),
+    }),
     ...(program.autopilot?.journey && {
       journey: center43(s, b, r, rows, facts, usable && r.final && !b.contest),
     }),

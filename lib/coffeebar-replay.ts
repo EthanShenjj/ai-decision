@@ -6,6 +6,7 @@ import { fixtureManual } from './baseline41'
 import {
   autonomousCommercialExperiment,
   journeyCommercialExperiment,
+  sequentialCommercialExperiment,
   adaptiveCommercialExperiment,
   commercialCoffeebarExperiment,
 } from './coffeebar-v310'
@@ -91,7 +92,9 @@ export function replay1772(
   v41 = false,
   v42 = false,
   v43 = false,
+  v44 = false,
 ) {
+  v43 ||= v44
   v42 ||= v43
   v41 ||= v42
   commercial ||= v41
@@ -107,6 +110,7 @@ export function replay1772(
     const release = coffeebarRelease({
       v42,
       v43,
+      v44,
       v41,
       commercial,
       intelligence,
@@ -292,6 +296,14 @@ export function replay1772(
       start: replayStart,
       end,
       ...(v43 && {
+        ...(v44 && {
+          sequence44: {
+            maxSteps: cfg!.journey!.sequence!.maxSteps,
+            verifiedMessages: 0,
+            followups: 0,
+            reason: 'no_message_receipts',
+          },
+        }),
         journey43: {
           simulation: true,
           planned: rows.length,
@@ -456,7 +468,9 @@ export async function referenceReplay1772(
   v41 = false,
   v42 = false,
   v43 = false,
+  v44 = false,
 ) {
+  v43 ||= v44
   v42 ||= v43
   v41 ||= v42
   commercial ||= v41
@@ -495,6 +509,7 @@ export async function referenceReplay1772(
           v41,
           v42,
           v43,
+          v44,
         ),
         previous: undefined,
       }
@@ -508,7 +523,11 @@ export async function referenceReplay1772(
     ...(v42 &&
       payment && {
         autopilot42: plan42(
-          v43 ? journeyCommercialExperiment() : autonomousCommercialExperiment(),
+          v43
+            ? v44
+              ? sequentialCommercialExperiment()
+              : journeyCommercialExperiment()
+            : autonomousCommercialExperiment(),
           replay.assigned,
           (100 * payment.payers) / (replay.assigned || 1),
           (100 * replay.hits) / (replay.assigned || 1),
@@ -519,7 +538,9 @@ export async function referenceReplay1772(
         businessPlan: businessPlan(
           v42
             ? v43
-              ? journeyCommercialExperiment()
+              ? v44
+                ? sequentialCommercialExperiment()
+                : journeyCommercialExperiment()
               : autonomousCommercialExperiment()
             : v41
               ? adaptiveCommercialExperiment()
@@ -552,7 +573,9 @@ export async function demoReplay1772(
   v41 = false,
   v42 = false,
   v43 = false,
+  v44 = false,
 ) {
+  v43 ||= v44
   v42 ||= v43
   v41 ||= v42
   commercial ||= v41
@@ -599,6 +622,7 @@ export async function demoReplay1772(
         v41,
         v42,
         v43,
+        v44,
       )
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
@@ -618,7 +642,9 @@ export async function demoReplay1772(
       businessPlan: businessPlan(
         v42
           ? v43
-            ? journeyCommercialExperiment()
+            ? v44
+              ? sequentialCommercialExperiment()
+              : journeyCommercialExperiment()
             : autonomousCommercialExperiment()
           : v41
             ? adaptiveCommercialExperiment()
@@ -636,7 +662,11 @@ export async function demoReplay1772(
     ...(v42 &&
       payment && {
         autopilot42: plan42(
-          v43 ? journeyCommercialExperiment() : autonomousCommercialExperiment(),
+          v43
+            ? v44
+              ? sequentialCommercialExperiment()
+              : journeyCommercialExperiment()
+            : autonomousCommercialExperiment(),
           replay.assigned,
           (100 * payment.payers) / (replay.assigned || 1),
           (100 * replay.hits) / (replay.assigned || 1),

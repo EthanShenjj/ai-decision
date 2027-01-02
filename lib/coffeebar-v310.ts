@@ -1,6 +1,7 @@
 import base from '../examples/coffeebar-0682.json'
 import {
   journeyDefaults,
+  sequenceDefaults,
   autopilotDefaults,
   schema,
   autonomyDefaults,
@@ -155,8 +156,18 @@ export function journeyCommercialExperiment(run = 'CB0682_V43_R01'): Policy {
   return schema.parse(p)
 }
 
+export function sequentialCommercialExperiment(run = 'CB0682_V44_R01'): Policy {
+  const p = journeyCommercialExperiment(run)
+  p.name = 'Coffeebar 1772 · 多步决策与商业增量'
+  p.experiment!.optimization!.intelligence!.program!.autopilot!.journey!.sequence = {
+    ...sequenceDefaults,
+  }
+  return schema.parse(p)
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  v44,
   v43,
   v42,
   v41,
@@ -170,6 +181,7 @@ export function coffeebarRelease({
   verified,
   adaptive,
 }: {
+  v44?: boolean
   v43?: boolean
   v42?: boolean
   v41?: boolean
@@ -183,6 +195,7 @@ export function coffeebarRelease({
   verified: boolean
   adaptive: boolean
 }) {
+  if (v44) return { version: 'V440', create: sequentialCommercialExperiment }
   if (v43) return { version: 'V430', create: journeyCommercialExperiment }
   if (v42) return { version: 'V420', create: autonomousCommercialExperiment }
   if (v41) return { version: 'V410', create: adaptiveCommercialExperiment }

@@ -66,11 +66,13 @@ export function center42(
   }
   // The meta store encodes strings as JSON strings.
   const waiting = config.journey
-    ? rows.flatMap((d) =>
-        d.dispatch43 && !d.attempts && !d.dispatch43.exit && d.write === 'pending'
-          ? [d.dispatch43.planned]
-          : [],
-      )
+    ? rows
+        .flatMap((d) => [d, ...(d.steps44 ?? [])])
+        .flatMap((d) =>
+          d.dispatch43 && !d.attempts && !d.dispatch43.exit && d.write === 'pending'
+            ? [d.dispatch43.planned]
+            : [],
+        )
     : s
         .all('meta', 'schedule42:' + b.id)
         .map((x) => JSON.parse(x).due as number)

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   journeyDefaults,
+  sequenceDefaults,
   autopilotDefaults,
   format,
   money,
@@ -17,7 +18,7 @@ const stamp = (h: number) => String(h).padStart(2, '0') + ':00'
 export function Supply42({ v }: { v: ReturnType<typeof plan42> }) {
   return (
     <div className="stack exp-interim">
-      <strong>智能冷启动 {v.journey ? '6.0' : '5.0'} · 可学习样本</strong>
+      <strong>智能冷启动 {v.journey?.sequence ? '7.0' : v.journey ? '6.0' : '5.0'} · 可学习样本</strong>
       <p>
         预计最多入组 {count(v.enrolled)} 人，期内成熟 {count(v.mature)} 人。
         {v.target != null && (
@@ -83,6 +84,48 @@ export function AutopilotEditor({
             />
             V4.3 全策略增量决策
           </label>
+          {journey && (
+            <label className="row">
+              <input
+                type="checkbox"
+                checked={!!journey.sequence}
+                onChange={(e) =>
+                  patch({ sequence: e.target.checked ? { ...sequenceDefaults } : undefined })
+                }
+              />
+              V4.4 多步决策与商业增量
+            </label>
+          )}
+          {journey?.sequence && (
+            <div className="stack exp-interim">
+              <small>
+                只有收到真实发送回执才会安排下一步。探索期随机比较继续与停止，确认期采用冻结策略。全部触达共享首次观察窗口。
+              </small>
+              <div className="fields">
+                {(
+                  [
+                    ['maxSteps', '每人最多触达（次）', 1, 3],
+                    ['gapHours', '再次触达间隔（小时）', 1, 168],
+                    ['clickWaitHours', '点击后等待（小时）', 0, 168],
+                    ['benchmarkPct', '探测中均匀随机基准（%）', 0, 30],
+                  ] as const
+                ).map(([k, title, min, max]) => (
+                  <label key={k}>
+                    {title}
+                    <input
+                      type="number"
+                      min={min}
+                      max={max}
+                      value={journey.sequence![k]}
+                      onChange={(ev) =>
+                        patch({ sequence: { ...journey.sequence!, [k]: Number(ev.target.value) } })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
           {journey && (
             <div className="fields">
               <label>
@@ -356,7 +399,14 @@ export function AutopilotPanel({
 }
 export function rows42(v: Summary) {
   return [
-    [v.plan.journey ? 'V4.3 时段与接管分析' : 'V4.2 时段与接管分析', v.reason],
+    [
+      v.plan.journey?.sequence
+        ? 'V4.4 时段与接管分析'
+        : v.plan.journey
+          ? 'V4.3 时段与接管分析'
+          : 'V4.2 时段与接管分析',
+      v.reason,
+    ],
     [
       '模型',
       v.model,

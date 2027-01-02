@@ -1,3 +1,4 @@
+import { plan44, touches44, cancelFailed44 } from './sequence44'
 import { z } from 'zod'
 import {
   check,
@@ -203,14 +204,24 @@ function applyReceipts(
     if (s.get('meta', k, issues(b))) return
     s.put('meta', k, JSON.stringify({ decisionId: id, code, at: now }), issues(b))
     if (d) {
-      d.executionInvalid = true
-      s.put('decision', d.player, d, b.id)
+      const owner = d.parent44 ? s.get('decision', d.player, b.id)! : d
+      owner.executionInvalid = true
+      s.put('decision', d.player, owner, b.id)
     }
     anomalies++
   }
   for (const r of rows) {
     const event = 'occurred_at' in r ? r : undefined
-    const d = s.get('decision', r.player_key, b.id)
+    const root = s.get('decision', r.player_key, b.id)
+    const d =
+      root?.steps44?.find((t) =>
+        event
+          ? t.id === event.decision_id
+          : 'day' in r &&
+            !!t.dispatch43?.at &&
+            dateKey(t.dispatch43.at) === r.day &&
+            t.eval.action === r.action_id,
+      ) ?? root
     const ref = event ? digest(['receipt', event.receipt_id]) : digest(['report', r])
     const hash = digest(r)
     const prev = s.get('meta', ref, ns)
@@ -291,7 +302,7 @@ function applyReceipts(
     }
     if ('day' in r && (r.delivery === 'attempted' || r.delivery === 'sent')) {
       d.hermesAttempt = { flow: r.flow_uuid, node: r.node_id, day: r.day }
-      s.put('decision', d.player, d, b.id)
+      s.put('decision', d.player, root!, b.id)
     }
     // Daily unique-account reports may reveal an unauthorized send, but
     // cannot attest delivery, determine billing, or clear a missing message.
@@ -308,7 +319,8 @@ function applyReceipts(
     if (event) {
       const msg = digest([event.flow_uuid, event.message_id])
       const owner = s.get('meta', msg, ns)
-      if (owner && owner !== d.player) {
+      const stepOwner = s.get('meta', msg, ns + ':step')
+      if (owner && (owner !== d.player || (stepOwner && stepOwner !== d.id))) {
         issue('conflict', s.get('decision', owner, b.id), ref)
         issue('conflict', d, ref)
         continue
@@ -331,6 +343,7 @@ function applyReceipts(
         continue
       }
       s.put('meta', msg, d.player, ns)
+      s.put('meta', msg, d.id, ns + ':step')
     }
     // A late send can supplement but never roll back a terminal observation.
     d.delivery = prior && prior !== 'sent' ? prior : r.delivery
@@ -343,7 +356,11 @@ function applyReceipts(
       ...(event && { message: event.message_id }),
       ...('day' in r && { reportDay: r.day }),
     }
-    s.put('decision', d.player, d, b.id)
+    if (event) {
+      cancelFailed44(root!, d)
+      plan44(s, b, root!, d)
+    }
+    s.put('decision', d.player, root!, b.id)
     accepted++
   }
   if (duplicate) s.put('clock', 'duplicates', (s.get('clock', 'duplicates', ns) ?? 0) + duplicate, ns)
@@ -463,7 +480,7 @@ export function reconciliationReport(s: Store, b: Binding, rows: Decision[]) {
     requiredThrough: undefined as number | undefined,
   }
   let required = 0
-  for (const d of rows) {
+  for (const d of rows.flatMap(touches44)) {
     if (!d.eval.arm) continue
     required = Math.max(required, d.at + Math.max(grace, b.config.hours * hour))
     const contact = d.eval.action !== 'no_action' && !d.eval.blocked

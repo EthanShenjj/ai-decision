@@ -1,3 +1,4 @@
+import { supervise44 } from './ops43'
 import { seedHistory43 } from './continuous43'
 import { pull42, recordHealth42 } from './feed42'
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
@@ -69,10 +70,12 @@ export async function tick(
     only41?: boolean
     only42?: boolean
     only43?: boolean
+    only44?: boolean
     call?: Command
     approval?: { binding: string; terms: unknown }
   } = {},
 ) {
+  if (options.only44) options = { ...options, only43: true, only42: true, only41: true }
   const now = s.now()
   const due: Binding[] = []
   const stamps = new Map<string, number>()
@@ -80,6 +83,11 @@ export async function tick(
   // Capture the directory stamp before scanning so a racing file isn't lost.
   for (const b of s.all('binding')) {
     const program = b.config.experiment?.optimization?.intelligence?.program
+    if (
+      (options.only44 || s.env === 'test') &&
+      !!options.only44 !== !!program?.autopilot?.journey?.sequence
+    )
+      continue
     if (options.only43 && !program?.autopilot?.journey) continue
     if (program?.autopilot?.journey && s.env === 'test' && !options.only43) continue
     if (program?.autopilot && s.env === 'test' && !options.only42 && !options.only43) continue
@@ -126,8 +134,16 @@ export async function tick(
         } catch (e) {
           error = e instanceof DomainError ? e.code : 'FLOW_READ_FAILED'
         }
-      const feed = options.only43 ? process.env.V430_FEED_URL : process.env.V420_FEED_URL
-      const token = options.only43 ? process.env.V430_FEED_TOKEN : process.env.V420_FEED_TOKEN
+      const feed = options.only44
+        ? process.env.V440_FEED_URL
+        : options.only43
+          ? process.env.V430_FEED_URL
+          : process.env.V420_FEED_URL
+      const token = options.only44
+        ? process.env.V440_FEED_TOKEN
+        : options.only43
+          ? process.env.V430_FEED_TOKEN
+          : process.env.V420_FEED_TOKEN
       if (auto && s.env === 'test' && feed && dueRemote) {
         try {
           await pull42(s, b, feed, token ?? '')
@@ -189,7 +205,20 @@ export async function tick(
           releaseError = e instanceof DomainError ? e.code : 'INVALID_APPROVAL'
         }
       }
-      output.push({ binding: b.id, run: b.config.run, flow, inbox, cycle, release, releaseError })
+      const automation =
+        project && options.only44
+          ? await supervise44(s, s.get('binding', b.id)!, cycle, options.call)
+          : undefined
+      output.push({
+        binding: b.id,
+        run: b.config.run,
+        flow,
+        inbox,
+        cycle,
+        release,
+        releaseError,
+        automation,
+      })
     }
   } finally {
     s.tx(() => {

@@ -150,9 +150,11 @@ export function businessReadiness(s: Store, b: Binding, report: ExperimentReport
         '入组',
         permit.online
           ? '近两分钟有心跳'
-          : o.intelligence.program.autopilot.journey
-            ? '请启动 V4.3 常驻学习任务'
-            : '请启动 V4.2 常驻学习任务',
+          : o.intelligence.program.autopilot.journey?.sequence
+            ? '请启动 V4.4 常驻学习任务'
+            : o.intelligence.program.autopilot.journey
+              ? '请启动 V4.3 常驻学习任务'
+              : '请启动 V4.2 常驻学习任务',
       )
       add(
         '执行授权',

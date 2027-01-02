@@ -1,6 +1,7 @@
 import type { Binding, Decision } from './domain'
 import type { Store } from './store'
 import type { ExperimentReport } from './experiment-report'
+import { touches44 } from './sequence44'
 import { manualLock } from './baseline41'
 import { ladderPlan } from './adaptive41'
 import { routeValue } from './paths'
@@ -51,10 +52,19 @@ export function flowDraft(b: Binding) {
     publish: false,
     ...(p.experiment?.optimization?.intelligence?.program?.autopilot && {
       execution: {
-        version: p.experiment.optimization.intelligence.program.autopilot.journey ? '4.3' : '4.2',
+        version: p.experiment.optimization.intelligence.program.autopilot.journey?.sequence
+          ? '4.4'
+          : p.experiment.optimization.intelligence.program.autopilot.journey
+            ? '4.3'
+            : '4.2',
         timeZone: 'Asia/Shanghai',
         entry: 'repeat_trigger',
         ...(p.experiment.optimization.intelligence.program.autopilot.journey && {
+          ...(p.experiment.optimization.intelligence.program.autopilot.journey.sequence && {
+            continuation: 'confirmed_message_only',
+            identity: 'decision_id',
+            ledger: 'root_decision_id',
+          }),
           assignmentAt: 'first_eligible',
           retryAt: 'planned_hour',
           pendingBranch: 'exit_flow',
@@ -99,7 +109,7 @@ export function operations41(
     return {
       arm: a.arm,
       n: group.length,
-      sent: group.filter(sent).length,
+      sent: group.flatMap(touches44).filter(sent).length,
       converted: v.reconciled && r.final ? a.converted : null,
       cost: ready ? bill.costCents : null,
       net: ready ? bill.netCents : null,

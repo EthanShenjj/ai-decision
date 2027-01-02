@@ -21,7 +21,10 @@ export function usageReader(s: Store, p: Policy, at = s.now()) {
       .all(p.id, dateKey(at))) {
       const id = String(r.binding)
       const action = String(r.action)
-      const source = versions.get(id) ?? s.get('binding', id)?.config
+      const source =
+        versions.get(id) ??
+        s.get('binding', id)?.config ??
+        (/_D[a-f0-9]{24}$/.test(id) ? s.get('binding', id.slice(0, -26))?.config : undefined)
       if (source) versions.set(id, source)
       const cents = Number(r.cents)
       spent[action] = (spent[action] ?? 0) + cents

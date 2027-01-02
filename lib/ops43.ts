@@ -13,12 +13,20 @@ import { inventory43, target43, verifyChannels43 } from './channels43'
 import { cli, type Command } from './ta'
 import { digest, type Store } from './store'
 const operation = z.strictObject({
-  op: z.enum(['inspect', 'plan', 'create', 'pin', 'start', 'pause', 'stop']),
+  op: z.enum(['inspect', 'plan', 'create', 'pin', 'start', 'schedule', 'pause', 'stop']),
   approval: z.string().min(1).optional(),
 })
-export async function operate43(s: Store, b: Binding, raw: unknown, call: Command = cli) {
+export async function operate43(
+  s: Store,
+  b: Binding,
+  raw: unknown,
+  call: Command = cli,
+  automated = false,
+) {
   check(s.env === 'test' && config43(b.config) && isCoffeebarExperiment(b.config), 'V430_SCOPE')
   const { op, approval } = operation.parse(raw)
+  const seq = config43(b.config)?.sequence
+  const state = () => control44(s, b)
   const live = () => s.get('binding', b.id)!
   const status = () => {
     const binding = live()
@@ -26,24 +34,35 @@ export async function operate43(s: Store, b: Binding, raw: unknown, call: Comman
     const permit = permit42(s, binding)
     return {
       run: b.config.run,
-      enabled: process.env.V430_OPERATIONS === 'yes',
+      ...(seq && { automation: state().state, authorization: digest(['schedule', b.id, permit.hash]) }),
+      enabled:
+        (config43(b.config)?.sequence ? process.env.V440_OPERATIONS : process.env.V430_OPERATIONS) ===
+        'yes',
       ...permit,
       pinned: !!s.get('meta', b.id, 'flow-seal41'),
       blocked: checkList.filter((v) => v.stage === '入组' && !v.ok).map((v) => v.name),
     }
   }
-  const revoke = () => s.tx(() => recordPermit42(s, live(), '', 'off'))
+  const revoke = (detail: 'cancelled' | 'paused') =>
+    s.tx(() => {
+      recordPermit42(s, live(), '', 'off')
+      if (seq) setControl44(s, b, { state: detail })
+    })
   if (op === 'stop') {
-    revoke()
+    revoke('cancelled')
     return s.tx(status)
   }
   if (op !== 'inspect' && op !== 'plan')
-    check(process.env.V430_OPERATIONS === 'yes' && approval, 'V430_WRITE_DISABLED')
+    check(
+      (config43(b.config)?.sequence ? process.env.V440_OPERATIONS : process.env.V430_OPERATIONS) ===
+        'yes' && approval,
+      'V430_WRITE_DISABLED',
+    )
   if (op === 'pause') {
     // A failed platform call must never re-open local admission.
     const seal = s.get('meta', b.id, 'flow-seal41')
     check(seal && approval === digest(['pause', b.id, seal]), 'V430_PAUSE_REVIEW')
-    revoke()
+    revoke('paused')
     const uuid = flowMap(s, b, false).flowUuid
     const read = async () =>
       z
@@ -87,7 +106,7 @@ export async function operate43(s: Store, b: Binding, raw: unknown, call: Comman
     )
     s.tx(() => {
       recordPermit42(s, live(), '', 'off')
-      s.log('V4.3 · 已核验 Hermes 停止', b.id)
+      s.log((seq ? 'V4.4' : 'V4.3') + ' · 已核验 Hermes 停止', b.id)
     })
     return { ...s.tx(status), platformStopped: true, status: after.mapping_status }
   }
@@ -105,6 +124,28 @@ export async function operate43(s: Store, b: Binding, raw: unknown, call: Comman
   const f = await syncFlow(s, b, call, op === 'pin' ? approval : undefined)
   const review = s.tx(status)
   if (op === 'pin') check(review.pinned && review.fingerprint === approval, 'V430_PIN_REVIEW')
+  if (op === 'schedule') {
+    check(
+      seq &&
+        review.bound &&
+        review.online &&
+        approval === review.authorization &&
+        review.state === 'off' &&
+        !b.paused &&
+        s.now() < b.end,
+      'V440_SCHEDULE',
+    )
+    s.tx(() => {
+      check(permit42(s, live()).hash === review.hash && state().state !== 'starting', 'V440_SCHEDULE')
+      setControl44(s, b, {
+        state: 'queued',
+        hash: review.hash,
+        until: Math.min(b.end, s.now() + 3600000),
+      })
+      s.put('clock', b.id, 1, 'wake41')
+    })
+    return s.tx(status)
+  }
   if (op !== 'start') {
     const cap = await inventory43(call)
     const seal = s.get('meta', b.id, 'flow-seal41')
@@ -122,12 +163,103 @@ export async function operate43(s: Store, b: Binding, raw: unknown, call: Comman
   const startable = (r: typeof review) => r.online && !r.blocked.some((c) => c !== '执行授权')
   check(startable(review), 'V430_INTAKE_BLOCKED')
   const uuid = flowMap(s, b, false).flowUuid
-  s.tx(() => recordPermit42(s, live(), review.hash, 'starting'))
+  s.tx(() => {
+    if (seq) check(!['cancelled', 'paused'].includes(state().state) || !automated, 'V440_CANCELLED')
+    recordPermit42(s, live(), review.hash, 'starting')
+  })
   await activate42(uuid, f.remote, call)
   await syncFlow(s, b, call)
   return s.tx(() => {
     check(startable(status()), 'V430_INTAKE_BLOCKED')
+    if (seq && automated)
+      check(state().state === 'starting' && (state().until ?? 0) > s.now(), 'V440_CANCELLED')
     recordPermit42(s, live(), review.hash, 'armed')
+    if (seq) setControl44(s, b, { state: automated ? 'running' : 'manual', hash: review.hash })
     return status()
   })
+}
+
+type Control44 = {
+  state:
+    | 'idle'
+    | 'queued'
+    | 'starting'
+    | 'running'
+    | 'manual'
+    | 'cancelled'
+    | 'expired'
+    | 'paused'
+    | 'unverified'
+  hash?: string
+  until?: number
+}
+export function control44(s: Store, b: Binding): Control44 {
+  return JSON.parse(s.get('meta', b.id, 'control44') ?? '{"state":"idle"}')
+}
+function setControl44(s: Store, b: Binding, state: Control44) {
+  s.put('meta', b.id, JSON.stringify(state), 'control44')
+  s.log('V4.4 · 自动执行 ' + state.state, b.id)
+}
+// Intent is leased, scoped to a pinned graph + roster + approved configuration,
+// and consumed BEFORE network IO. Never retry a start with an uncertain response.
+export async function supervise44(
+  s: Store,
+  b: Binding,
+  cycle: { pending: number; error?: string; recovery?: number },
+  call: Command = cli,
+) {
+  const current = control44(s, b),
+    permit = permit42(s, b)
+  const dangerous =
+    cycle.error ||
+    cycle.pending ||
+    cycle.recovery ||
+    b.paused ||
+    s.get('meta', b.id, 'risk-stop') ||
+    !permit.bound ||
+    !permit.online ||
+    current.hash !== permit.hash ||
+    process.env.V440_OPERATIONS !== 'yes'
+  if (current.state === 'queued') {
+    if (dangerous || (current.until ?? 0) <= s.now()) {
+      s.tx(() => setControl44(s, b, { state: 'expired' }))
+      return 'expired'
+    }
+    if (
+      s.now() < b.start ||
+      buildExperimentReport(s, b).autonomy!.checks.some(
+        (v) => v.stage === '入组' && !v.ok && v.name !== '执行授权',
+      )
+    )
+      return 'queued'
+    s.tx(() => setControl44(s, b, { ...current, state: 'starting' }))
+    try {
+      await operate43(s, b, { op: 'start', approval: permit.hash }, call, true)
+      return 'running'
+    } catch {
+      // Uncertain activation is always followed by revocation and verification.
+    }
+  } else if (
+    current.state !== 'starting' &&
+    !(
+      current.state === 'running' &&
+      (dangerous ||
+        !permit.until ||
+        ![5, 6].includes(permit.status ?? 0) ||
+        buildExperimentReport(s, b).autonomy!.checks.some(
+          (v) => v.stage === '入组' && !v.ok && !['执行授权', '在途风险'].includes(v.name),
+        ))
+    )
+  )
+    return current.state
+  s.tx(() => recordPermit42(s, b, '', 'off'))
+  try {
+    const seal = s.get('meta', b.id, 'flow-seal41')
+    check(seal, 'V440_UNPINNED')
+    await operate43(s, b, { op: 'pause', approval: digest(['pause', b.id, seal]) }, call, true)
+    return 'paused'
+  } catch {
+    s.tx(() => setControl44(s, b, { state: 'unverified' }))
+    return 'unverified'
+  }
 }

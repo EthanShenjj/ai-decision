@@ -228,14 +228,15 @@ export function admitRelease(s: Store, b: Binding, user: string, preview: boolea
 // Reserve the worst eligible charge before drawing any treatment. Debit
 // actual planned send + AI fee once. A rejected retry never frees budget
 // for a second reservation, even across midnight or stage changes.
-export function releaseBudget(s: Store, b: Binding, preview: boolean, e?: Evaluation) {
+export function releaseBudget(s: Store, b: Binding, preview: boolean, e?: Evaluation, repeat = false) {
   const r = b.rollout!,
     price = b.config.experiment!.economics!
   if (e) {
     if (!e.arm) return
     e.releaseStage = r.percent
     const cost =
-      (e.arm === 'ai' ? price.aiCostCents! : 0) + (e.action === 'no_action' ? 0 : price.sendCostCents!)
+      (e.arm === 'ai' && !repeat ? price.aiCostCents! : 0) +
+      (e.action === 'no_action' ? 0 : price.sendCostCents!)
     if (!preview) {
       r.reserved += cost
       r.stepReserved += cost
@@ -243,7 +244,7 @@ export function releaseBudget(s: Store, b: Binding, preview: boolean, e?: Evalua
     }
     return
   }
-  const max = price.aiCostCents! + price.sendCostCents!
+  const max = (repeat ? 0 : price.aiCostCents!) + price.sendCostCents!
   if (r.reserved + max > r.terms.budgetCents || r.stepReserved + max > r.terms.stepBudgetCents) {
     if (!preview) rollback(s, b, '发送与 AI 预算不足')
     check(false, 'RELEASE_BUDGET')

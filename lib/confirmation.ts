@@ -1,4 +1,5 @@
 import { check, hour, type Binding, type Decision, type Policy } from './domain'
+import { audit44 } from './sequence44'
 import { study43 } from './journey43'
 import { manualLock, manualAction } from './baseline41'
 import { cycleState } from './commercial-center'
@@ -315,6 +316,7 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
   for (const d of rows) {
     if (!d.eval.arm) continue
     if (p.experiment?.optimization?.intelligence?.program?.autopilot?.journey) {
+      if (!audit44(b, d)) issues.add('后续触达或随机策略记录无法复核')
       const q = d.dispatch43
       if (
         !q ||

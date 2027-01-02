@@ -116,7 +116,13 @@ export function importSafety(s: Store, b: Binding, input: unknown) {
       d &&
         d.eval.arm &&
         d.eval.action !== 'no_action' &&
-        d.id === event.decision_id &&
+        (d.id === event.decision_id ||
+          d.steps44?.some(
+            (t) =>
+              t.id === event.decision_id &&
+              t.write === 'accepted' &&
+              t.dispatch43!.at! <= event.occurred_at,
+          )) &&
         event.occurred_at >= d.at &&
         event.occurred_at <= data.complete_through,
       'SAFETY_MISMATCH',
@@ -162,15 +168,17 @@ export function refreshExposure(s: Store, b: Binding, decisions: Decision[]) {
   if (
     receipt.error ||
     receipt.issues.some((i) => i.code !== 'write_failed') ||
-    rows.some(
-      (d) =>
-        d.write === 'unknown' ||
-        d.write === 'rejected' ||
-        (d.write === 'pending' &&
-          (d.dispatch43 && !d.attempts
-            ? s.now() >= d.dispatch43.expires
-            : s.now() - (d.dispatch43?.at ?? d.at) > 60000)),
-    )
+    rows
+      .flatMap((d) => [d, ...(d.steps44 ?? [])])
+      .some(
+        (d) =>
+          d.write === 'unknown' ||
+          d.write === 'rejected' ||
+          (d.write === 'pending' &&
+            (d.dispatch43 && !d.attempts
+              ? s.now() >= d.dispatch43.expires
+              : s.now() - (d.dispatch43?.at ?? d.at) > 60000)),
+      )
   )
     return stopRisk(s, b, '回写或执行对账异常')
   const net = e.adaptiveLearning!.objective === 'incremental_net_value'
@@ -218,7 +226,9 @@ export function refreshExposure(s: Store, b: Binding, decisions: Decision[]) {
       pendingCheck = 0,
       releaseUntil = 0
     const now = s.now()
-    const fixed = (e.economics?.aiCostCents ?? 0) + (e.economics?.sendCostCents ?? 0)
+    const fixed =
+      (e.economics?.aiCostCents ?? 0) +
+      (e.economics?.sendCostCents ?? 0) * (smart.program?.autopilot?.journey?.sequence?.maxSteps ?? 1)
     const minimum = Math.max(fixed, Math.ceil((a.unitCents * smart.refundReservePercent) / 100))
     for (const batch of groups.values()) {
       if (batch.some((d) => d.at + window > now)) continue
