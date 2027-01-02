@@ -1,5 +1,5 @@
 import { check, type Evaluation, type Policy } from './domain'
-import { type Bandit, fitBandit } from './contextual-sampling'
+import { type Bandit, fitBandit, fitJoint, jointMean, type Joint } from './contextual-sampling'
 import { type OfflineResult, offlinePolicy, type Outcomes } from './offline-policy'
 import { transform } from './engine'
 import { estimate, fitValueHead, predictValue, type ValueHead } from './value-fit'
@@ -46,6 +46,7 @@ export type ValueLayer = {
   reasons: string[]
   heads: Record<string, ValueHead>
   auxiliary?: Record<string, { login: ValueHead; payer: ValueHead; revenue: ValueHead }>
+  joint?: Joint
   offline?: OfflineResult
   training: { n: number; ess: number; through: number }
   calibrationBatch: number | null
@@ -57,6 +58,7 @@ export type ValueModel = {
   objective: Objective
   strata: Record<string, ValueLayer>
   pool?: import('./knowledge').Posterior
+  joint?: Record<string, Joint>
   bandits?: Record<string, Bandit>
   early?: { fingerprint: string; samples: number; heads: Record<string, Bandit> }
 }
@@ -65,6 +67,13 @@ const paid = (r: ValueSample) => (r.grossCents ?? r.netCents ?? 0) > 0
 const ess = (rows: Observation[]) => estimate(rows, () => 0).ess
 const enough = (rows: Observation[], n: number) => ess(rows) + 1e-8 >= n
 
+function pooledValue(layer: ValueLayer, id: string, x: number[]) {
+  const head = layer.heads[id]
+  if (!layer.joint) return predictValue(head, x)
+  const base = predictValue({ ...head, offset: 0 }, x)
+  const score = 0.75 * base + 0.25 * jointMean(layer.joint, id, x) + head.offset
+  return Math.max(head.low, Math.min(head.high, score))
+}
 export function scoreValue(
   p: Policy,
   layer: ValueLayer,
@@ -82,9 +91,9 @@ export function scoreValue(
     'VALUE_UNSUPPORTED',
   )
   const x = transform(p, features).x
-  const control = predictValue(layer.heads[none], x)
+  const control = pooledValue(layer, none, x)
   const scores = layer.candidates.map((action) => {
-    const value = predictValue(layer.heads[action], x)
+    const value = pooledValue(layer, action, x)
     const aux = layer.auxiliary?.[action]
     const goal = e.optimization?.intelligence
     if (aux && goal) {
@@ -347,6 +356,8 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
     ...checkSupport(p, layer, calibration, '校准'),
   )
   if (layer.reasons.length) return layer
+  if (p.experiment?.optimization?.intelligence?.program)
+    layer.joint = fitJoint(p, candidates, training, undefined, true)
   let error = 0
   for (const id of candidates) {
     const arm = training
@@ -374,7 +385,8 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
       }
     }
     const held = calibration.filter((r) => r.action === id)
-    const residual = estimate(held, (r) => r.y - predictValue(head, transform(p, r.features).x))
+    layer.heads[id] = head
+    const residual = estimate(held, (r) => r.y - pooledValue(layer, id, transform(p, r.features).x))
     error += Math.abs(residual.mean) / candidates.length
     // Veto large out-of-time drift before adjusting a fixed per-arm offset.
     if (
@@ -382,7 +394,6 @@ function fitLayer(p: Policy, objective: Objective, group: ValueSample[]) {
     )
       layer.reasons.push(id + ' 的校准偏差过大')
     head.offset = residual.mean
-    layer.heads[id] = head
   }
   layer.calibration = error
   if (layer.reasons.length) return layer
@@ -403,14 +414,23 @@ export function fitValueModel(p: Policy, rows: ValueSample[], pool?: ValueModel[
   }
   return {
     objective,
-    ...(p.experiment?.optimization?.intelligence && {
-      bandits: Object.fromEntries(
-        [...new Set([...groups.keys(), ...Object.keys(pool ?? {})])].map((key) => [
-          key,
-          fitBandit(p, JSON.parse(key), groups.get(key) ?? [], pool?.[key]),
-        ]),
-      ),
-    }),
+    ...(p.experiment?.optimization?.intelligence?.program
+      ? {
+          joint: Object.fromEntries(
+            [...new Set([...groups.keys(), ...Object.keys(pool ?? {})])].map((key) => [
+              key,
+              fitJoint(p, JSON.parse(key), groups.get(key) ?? [], pool?.[key]),
+            ]),
+          ),
+        }
+      : p.experiment?.optimization?.intelligence && {
+          bandits: Object.fromEntries(
+            [...new Set([...groups.keys(), ...Object.keys(pool ?? {})])].map((key) => [
+              key,
+              fitBandit(p, JSON.parse(key), groups.get(key) ?? [], pool?.[key]),
+            ]),
+          ),
+        }),
     strata: Object.fromEntries([...groups].map(([key, group]) => [key, fitLayer(p, objective, group)])),
   }
 }

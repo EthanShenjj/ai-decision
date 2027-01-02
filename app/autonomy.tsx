@@ -184,7 +184,7 @@ export function AutonomyPanel({
 }) {
   const r = v.risk,
     shadow = v.parallel,
-    next = shadow?.next
+    next = b.config.experiment?.optimization?.intelligence?.program ? undefined : shadow?.next
   const blockers = v.checks.filter((item) => !item.ok && item.stage === '入组')
   const active = b.config.experiment!.confirmation!.mode === 'pilot'
   return (

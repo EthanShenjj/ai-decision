@@ -147,3 +147,145 @@ export function thompsonDistribution(
   }
   return Object.fromEntries(ids.map((id, i) => [id, 0.4 / ids.length + (0.6 * count[i]) / runs]))
 }
+
+// Joint linear posterior. A single draw of each coefficient is shared by
+// every route containing that level. A route-specific residual retains
+// individual interactions even when channel and content are correlated.
+export type Joint = {
+  columns: Column[]
+  blocks: Record<string, number[]>
+  head: PosteriorHead
+  uniform: number
+}
+function design(blocks: number[], x: number[], width: number) {
+  const v = Array<number>(width).fill(0)
+  for (const block of blocks) for (let j = 0; j < x.length; j++) v[block * x.length + j] = x[j]
+  return v
+}
+export function fitJoint(
+  p: Policy,
+  ids: string[],
+  rows: ValueSample[],
+  priors?: Posterior[string],
+  primary = false,
+): Joint {
+  const program = p.experiment!.optimization!.intelligence!.program!
+  const conversion = p.experiment!.adaptiveLearning!.objective === 'conversion'
+  const observations = rows.map((r) => ({
+    id: r.action,
+    x: transform(p, r.features).x,
+    weight: 1 / (r.inclusion ?? r.probeRate / ids.length),
+    y: primary ? (conversion ? Number(r.converted) : r.netCents!) : explorationReward(p, r),
+  }))
+  const all = estimate(observations, (r) => r.y)
+  const columns: Column[] = []
+  if (observations.length) {
+    for (let j = 1; j < observations[0].x.length; j++) {
+      const mean = estimate(observations, (r) => r.x[j]).mean
+      const scale = Math.sqrt(estimate(observations, (r) => (r.x[j] - mean) ** 2).mean)
+      if (scale > 1e-7) columns.push({ index: j, mean, scale })
+    }
+    columns.sort((a, b) => b.scale - a.scale || a.index - b.index)
+    columns.splice(Math.min(4, Math.floor(all.ess / (ids.length * 6))))
+  }
+  const levels = new Map<string, number>()
+  function index(k: string) {
+    if (!levels.has(k)) levels.set(k, levels.size)
+    return levels.get(k)!
+  }
+  const blocks = Object.fromEntries(
+    ids.map((id) => {
+      const a = program.bank.find((v) => v.action === id)
+      const base = [index('overall'), index('route:' + id)]
+      if (a)
+        base.push(
+          index('channel:' + a.channel),
+          index('creative:' + a.content),
+          index('offer:' + a.incentive),
+        )
+      return [id, base]
+    }),
+  )
+  const size = levels.size * (columns.length + 1)
+  const precision = Array.from({ length: size }, (_, i) =>
+    Array.from({ length: size }, (_, j) => (i === j ? (i === 0 ? 1 : 4) : 0)),
+  )
+  const rhs = Array<number>(size).fill(0)
+  rhs[0] = conversion ? 0.5 : all.mean
+  const add = (id: string, x: number[], weight: number, y: number) => {
+    const v = design(blocks[id], x, size)
+    for (let i = 0; i < size; i++)
+      if (v[i]) {
+        rhs[i] += weight * v[i] * y
+        for (let j = 0; j <= i; j++) if (v[j]) precision[i][j] += weight * v[i] * v[j]
+      }
+  }
+  for (const id of ids) {
+    const prior = priors?.[id]
+    if (prior?.prior && prior.priorMean != null)
+      add(id, [1, ...columns.map(() => 0)], prior.prior, prior.priorMean)
+  }
+  for (const r of observations) add(r.id, vector(columns, r.x), (r.weight * all.ess) / all.total, r.y)
+  const noise = Math.max(
+    conversion ? 0.05 : 1,
+    Math.sqrt(estimate(observations, (r) => (r.y - all.mean) ** 2).mean),
+    ...ids.map((a) => Math.abs(priors?.[a]?.priorMean ?? 0) * 0.1),
+  )
+  const lower = cholesky(precision)
+  return {
+    columns,
+    blocks,
+    head: { beta: solve(lower, solve(lower, rhs), true), lower, noise, ess: all.ess },
+    uniform: 0.4 + 0.4 / (1 + all.ess / (10 * ids.length)),
+  }
+}
+
+function dot(a: number[], b: number[]) {
+  return a.reduce((sum, v, i) => sum + v * b[i], 0)
+}
+export function jointMean(m: Joint, id: string, x: number[]) {
+  return dot(design(m.blocks[id], vector(m.columns, x), m.head.beta.length), m.head.beta)
+}
+export function jointDistribution(p: Policy, ids: string[], x: number[], joint?: Joint, early?: Bandit) {
+  const bank = p.experiment!.optimization!.intelligence!.program!.bank
+  const counts = ids.map((id) => bank.find((a) => a.action === id)?.manualCount ?? 0)
+  const total = counts.reduce((a, b) => a + b, 0)
+  const manual = total
+    ? Math.min(1 - 0.4 / (joint?.uniform ?? 1), 0.25 / (1 + (joint?.head.ess ?? 0) / 20))
+    : 0
+  const win = ids.map(() => 0)
+  if (joint) {
+    const v = vector(joint.columns, x)
+    const h = joint.head
+    const projections = ids.map((id) => {
+      const z = design(joint.blocks[id], v, h.beta.length)
+      return { mean: dot(z, h.beta), sd: solve(h.lower, z) }
+    })
+    let seed = 0x40adcdef
+    const draw = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) + 0.5) / 4294967296
+    for (let r = 0; r < 96; r++) {
+      const normal = h.beta.map(() => Math.sqrt(-2 * Math.log(draw())) * Math.cos(2 * Math.PI * draw()))
+      let best = -Infinity,
+        arm = 0
+      projections.forEach(({ mean, sd }, i) => {
+        const value = mean + h.noise * dot(sd, normal)
+        if (value > best) {
+          best = value
+          arm = i
+        }
+      })
+      win[arm]++
+    }
+  }
+  const aux = early && thompsonDistribution(ids, x, early)
+  return Object.fromEntries(
+    ids.map((id, i) => {
+      const prob = joint
+        ? joint.uniform / ids.length + ((1 - joint.uniform) * win[i]) / 96
+        : 1 / ids.length
+      // Never treat historical assignments as outcomes. Keep at least 40% uniform coverage.
+      const mix = (1 - manual) * prob + manual * (counts[i] / (total || 1))
+      return [id, aux ? 0.8 * mix + 0.2 * aux[id] : mix]
+    }),
+  )
+}

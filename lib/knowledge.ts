@@ -1,4 +1,4 @@
-import { explorationReward, fitBandit } from './contextual-sampling'
+import { explorationReward, fitBandit, fitJoint } from './contextual-sampling'
 import { day, type Binding, type Policy } from './domain'
 import { digest, type Store } from './store'
 import { assignmentIssues, modelContract } from './confirmation'
@@ -22,7 +22,7 @@ export type Evidence = {
   kind?: 'verified' | 'limited'
   forecast?: { users: number; ratePercent: number }
 }
-type Distribution = { mean: number; ess: number; se: number }
+type Distribution = { mean: number; ess: number; se: number; center?: number }
 type Aggregate = Record<string, Record<string, Distribution>>
 export type Knowledge = Evidence & { stats: Aggregate }
 export type Posterior = Record<
@@ -49,38 +49,77 @@ function aggregate(rows: ValueSample[], p: Policy) {
             y: explorationReward(p, r),
           }))
         const { mean, se, ess } = estimate(obs, (r) => r.y)
-        return [id, { mean, se, ess }]
+        const segment = p.experiment!.optimization?.intelligence?.program?.segment
+        const xs = segment
+          ? group.flatMap((r) =>
+              typeof r.features[segment] === 'number' ? [r.features[segment] as number] : [],
+            )
+          : []
+        return [
+          id,
+          {
+            mean,
+            se,
+            ess,
+            ...(xs.length >= 10 && { center: xs.reduce((a, b) => a + b, 0) / xs.length }),
+          },
+        ]
       }),
     )
   }
   return result
 }
 
-// Two-level empirical Bayes on action outcomes within an identical eligibility set.
+// Two-level empirical Bayes. V4 can fall back to a compatible overlapping set.
 // Borrowed pseudo-counts only steer randomized exploration. Never append them to training or RCT rows.
 export function posterior(p: Policy, history: Knowledge[], samples: ValueSample[], start: number) {
   const config = p.experiment!.optimization!.autonomy!
   const objective = p.experiment!.adaptiveLearning!.objective
   const local = aggregate(samples, p)
+  const program = p.experiment!.optimization!.intelligence?.program
+  const feature = p.features.find((f) => f.name === program?.segment)
+  const full = JSON.stringify(p.actions.map((a) => a.id))
+  if (program && history.length && !local[full]) local[full] = {}
   const out: Posterior = {}
   for (const key of new Set([...Object.keys(local), ...history.flatMap((d) => Object.keys(d.stats))])) {
     const ids: string[] = JSON.parse(key)
     out[key] = Object.fromEntries(
       ids.map((id) => {
         const raw = local[key]?.[id] ?? { ess: 0, mean: 0, se: 0 }
-        const sources = history
-          .filter((d) => d.stats[key])
-          .map((d) => {
-            const cell = d.stats[key][id]
-            return {
+        const sources = history.flatMap((d) => {
+          // Prefer the identical eligibility set. Never borrow an unobserved action.
+          const match = d.stats[key]
+            ? key
+            : !program
+              ? undefined
+              : Object.keys(d.stats)
+                  .filter(
+                    (k) =>
+                      d.stats[k][id] &&
+                      d.stats[k].no_action &&
+                      ids.filter((a) => d.stats[k][a]).length >= 2,
+                  )
+                  .sort((a, b) => d.stats[b][id].ess - d.stats[a][id].ess)[0]
+          if (!match) return []
+          const cell = d.stats[match][id]
+          const center = local[key]?.[id]?.center
+          const similarity =
+            feature && center != null && cell.center != null
+              ? Math.exp((-4 * Math.abs(center - cell.center)) / feature.max)
+              : 1
+          return [
+            {
               ...cell,
               weight:
+                similarity *
+                (match === key ? 1 : 0.25) *
                 (d.kind === 'limited' ? 0.25 : 1) *
                 (d.campaign && d.campaign !== p.id ? 0.5 : 1) *
                 Math.min(config.priorWeight, cell.ess) *
                 2 ** (-(start - d.end) / (60 * day)),
-            }
-          })
+            },
+          ]
+        })
         const prior = estimate(sources, (x) => x.mean)
         const uncertainty = Math.sqrt(
           sources.reduce((sum, x) => sum + (x.se ** 2 + (x.mean - prior.mean) ** 2) * x.weight, 0) /
@@ -127,6 +166,15 @@ export function compatibleKnowledge(d: Policy, p: Policy) {
   if (source && source.family !== target.family) return false
   if ((source?.loginCents ?? 0) !== target.loginCents || (source?.payerCents ?? 0) !== target.payerCents)
     return false
+  const bank = (cfg: typeof source) =>
+    cfg?.program?.bank.map(({ channel, content, incentive, action }) => [
+      action,
+      channel,
+      content,
+      incentive,
+    ])
+  if (digest(bank(source) ?? null) !== digest(bank(target) ?? null)) return false
+  if (target.program && source?.program?.segment !== target.program.segment) return false
   const normalize = (q: Policy) => {
     const copy = structuredClone(q)
     copy.id = p.id
@@ -314,11 +362,17 @@ export function initializeKnowledge(s: Store, b: Binding) {
         objective: e.adaptiveLearning!.objective,
         strata: {},
         pool,
-        ...(smart && {
-          bandits: Object.fromEntries(
-            Object.entries(pool).map(([key, g]) => [key, fitBandit(p, JSON.parse(key), [], g)]),
-          ),
-        }),
+        ...(smart?.program
+          ? {
+              joint: Object.fromEntries(
+                Object.entries(pool).map(([key, g]) => [key, fitJoint(p, JSON.parse(key), [], g)]),
+              ),
+            }
+          : smart && {
+              bandits: Object.fromEntries(
+                Object.entries(pool).map(([key, g]) => [key, fitBandit(p, JSON.parse(key), [], g)]),
+              ),
+            }),
       },
     },
     b.id,

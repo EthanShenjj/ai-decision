@@ -234,7 +234,27 @@ export const intelligenceDefaults = {
   loginCents: 0,
   payerCents: 0,
 }
+const programSchema = z.strictObject({
+  bank: z
+    .array(
+      z.strictObject({
+        action: key,
+        channel: key,
+        content: key,
+        incentive: key,
+        stock: z.number().int().min(0).max(100000000).optional(),
+        manualCount: z.number().int().min(0).max(100000000).default(0),
+      }),
+    )
+    .min(1)
+    .max(11),
+  segment: key.optional(),
+  cadenceMinutes: z.number().int().min(5).max(1440).default(30),
+  manualReference: z.string().trim().max(96).default(''),
+})
+export type Program = z.infer<typeof programSchema>
 const intelligenceSchema = z.strictObject({
+  program: programSchema.optional(),
   family: z
     .string()
     .trim()
@@ -391,6 +411,41 @@ export const schema = z
       const learning = p.experiment.adaptiveLearning
       const opt = p.experiment.optimization
       const safety = opt?.autonomy
+      const program = opt?.intelligence?.program
+      if (program) {
+        const contacts = p.actions.filter((a) => a.id !== 'no_action')
+        const bank = program.bank
+        if (
+          p.mode !== 'realtime' ||
+          (p.source === 'coffeebar_1772' &&
+            bank.some(
+              (v) => v.channel !== 'email' || v.incentive !== 'none' || v.content !== v.action,
+            )) ||
+          bank.length !== contacts.length ||
+          !contacts.every((a) =>
+            bank.some((v) => v.action === a.id && (!a.channel || v.channel === a.channel)),
+          ) ||
+          new Set(bank.map((x) => JSON.stringify([x.channel, x.content, x.incentive]))).size !==
+            bank.length
+        )
+          error('experiment', 'V4.0 每条触达路径需对应唯一的渠道、内容和激励组合，并使用实时选路')
+        if (
+          bank.some(
+            (v) =>
+              (v.incentive === 'none' && v.stock != null) ||
+              bank.some((w) => w.incentive === v.incentive && w.stock !== v.stock),
+          ) ||
+          (bank.some((v) => v.manualCount > 0) && !program.manualReference)
+        )
+          error('experiment', '无激励时不设库存，同一激励须共享库存，使用人工历史分配时需注明来源')
+        if (
+          program.segment &&
+          !p.features.some(
+            (f) => f.name === program.segment && !f.eligibilityOnly && f.type === 'number',
+          )
+        )
+          error('experiment', '人群分层需指定可用的数值特征')
+      }
       if (opt?.intelligence && (!safety || !learning || p.algorithm !== 'contextual'))
         error('experiment', 'V3.9 需要 V3.8 自主学习与上下文决策')
       if (

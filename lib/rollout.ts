@@ -115,6 +115,7 @@ export function releaseCommand(s: Store, id: string, input: unknown) {
   const q = report.confirmation
   check(
     report.final &&
+      (!e.optimization?.intelligence?.program || s.env !== 'test' || report.center?.approved) &&
       q?.status === 'positive' &&
       q.snapshot === body.snapshot &&
       q.finance.status === 'ready' &&

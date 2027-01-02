@@ -9,6 +9,7 @@ import {
   type ExperimentArm,
   type Policy,
 } from './domain'
+import { commercialCenter } from './commercial-center'
 import { businessReadiness, type Readiness } from './business-readiness'
 import { learningReport, type LearningReport } from './value-learning'
 import { compareMeans, type Stats } from './evaluation-stats'
@@ -74,6 +75,7 @@ export type ExperimentReport = Cohort & {
   primary: 'conversion' | 'netCents' | 'stratifiedNetCents'
   comparisonMetric?: 'conversion'
   outcomesComplete?: boolean
+  center?: ReturnType<typeof commercialCenter>
   autonomy?: Readiness
   adaptiveLearning?: LearningReport
   final: boolean
@@ -280,6 +282,8 @@ export function buildExperimentReport(s: Store, b: Binding): ExperimentReport {
     } else if (status === 'blocked' || status === 'waiting') report.final = false
     if (p.experiment.adaptiveLearning) report.adaptiveLearning = learningReport(s, b, decisions)
     if (p.experiment.optimization?.autonomy) report.autonomy = businessReadiness(s, b, report, decisions)
+    if (p.experiment.optimization?.intelligence?.program)
+      report.center = commercialCenter(s, b, report, decisions)
     snapshotReport(s, b, report)
   }
   return report

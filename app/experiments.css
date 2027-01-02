@@ -263,3 +263,21 @@
     gap: 24px;
   }
 }
+
+.v400-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  gap: 16px;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.v400-summary strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(20px, 2vw, 28px);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}

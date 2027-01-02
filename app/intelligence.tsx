@@ -1,3 +1,4 @@
+import { ProgramEditor } from './commercial'
 import { useState } from 'react'
 import { intelligenceDefaults, money, type Experiment, type Policy } from '@/lib/domain'
 import { learningCapacity, type Capacity39 } from '@/lib/intelligent-plan'
@@ -67,6 +68,7 @@ export function IntelligenceEditor({ p, set }: { p: Policy; set: (e: Experiment)
       </label>
       {i && (
         <>
+          <ProgramEditor p={p} change={(program) => update({ ...i, program, seedAccepted: false })} />
           {pilot && <LearningPlan plan={learningCapacity(p)} />}
           <details>
             <summary>知识库、保底探测与多目标设置</summary>

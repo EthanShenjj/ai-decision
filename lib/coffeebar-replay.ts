@@ -1,4 +1,6 @@
 import { check, example, hour, type Row } from './domain'
+import { businessPlan } from './commercial-plan'
+import { commercialCoffeebarExperiment } from './coffeebar-v310'
 import { learningCapacity } from './intelligent-plan'
 import { capacityPlan, supplyPlan } from './exploration'
 import {
@@ -77,7 +79,9 @@ export function replay1772(
   optimization = false,
   autonomy = false,
   intelligence = false,
+  commercial = false,
 ) {
+  intelligence ||= commercial
   autonomy ||= intelligence
   optimization ||= autonomy
   learning ||= optimization
@@ -87,6 +91,7 @@ export function replay1772(
   const s = new Store('simulation', ':memory:')
   try {
     const release = coffeebarRelease({
+      commercial,
       intelligence,
       autonomy,
       optimization,
@@ -221,6 +226,13 @@ export function replay1772(
     return {
       start: replayStart,
       end,
+      ...(commercial && {
+        commercial: {
+          routes: p.experiment!.optimization!.intelligence!.program!.bank,
+          released: stages.confirmed,
+          actualSent: 0,
+        },
+      }),
       assigned: r.assigned,
       ready: r.ready,
       withHistory,
@@ -351,7 +363,9 @@ export async function referenceReplay1772(
   optimization = false,
   autonomy = false,
   intelligence = false,
+  commercial = false,
 ) {
+  intelligence ||= commercial
   autonomy ||= intelligence
   optimization ||= autonomy
   learning ||= optimization
@@ -382,6 +396,7 @@ export async function referenceReplay1772(
           optimization,
           autonomy,
           intelligence,
+          commercial,
         ),
         previous: undefined,
       }
@@ -392,6 +407,14 @@ export async function referenceReplay1772(
   return {
     ...replay,
     ...(payment && { payment }),
+    ...(commercial &&
+      payment && {
+        businessPlan: businessPlan(
+          commercialCoffeebarExperiment(),
+          replay.assigned,
+          (100 * payment.payers) / (replay.assigned || 1),
+        ),
+      }),
     ...(intelligence && payment && { intelligence: intelligentReplay(replay.assigned, payment.payers) }),
     ...(optimization && payment && { supply: feasibility(replay.assigned, payment.payers) }),
     ...(autonomy &&
@@ -412,7 +435,9 @@ export async function demoReplay1772(
   optimization = false,
   autonomy = false,
   intelligence = false,
+  commercial = false,
 ) {
+  intelligence ||= commercial
   autonomy ||= intelligence
   optimization ||= autonomy
   learning ||= optimization
@@ -451,6 +476,7 @@ export async function demoReplay1772(
         optimization,
         autonomy,
         intelligence,
+        commercial,
       )
     : pairedReplay1772(rows, adaptive)
   if (!uplift) return replay
@@ -466,6 +492,13 @@ export async function demoReplay1772(
   }
   return {
     ...replay,
+    ...(commercial && {
+      businessPlan: businessPlan(
+        commercialCoffeebarExperiment(),
+        replay.assigned,
+        (100 * payment.payers) / (replay.assigned || 1),
+      ),
+    }),
     ...(intelligence && { intelligence: intelligentReplay(replay.assigned, payment.payers) }),
     ...(optimization && { supply: feasibility(replay.assigned, payment.payers) }),
     ...(autonomy && {

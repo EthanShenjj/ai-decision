@@ -1,3 +1,4 @@
+import { discoverFlow } from '../lib/commercial-flow'
 import { buildExperimentReport } from '../lib/experiment-report'
 import { check, DomainError, example } from '../lib/domain'
 import { coffeebarRelease } from '../lib/coffeebar-v310'
@@ -8,7 +9,8 @@ import { prepare, publish, save } from '../lib/service'
 import { Store } from '../lib/store'
 import { profileAccounts } from '../lib/ta-profile'
 
-const intelligence = process.argv.includes('--intelligence')
+const commercial = process.argv.includes('--v400')
+const intelligence = commercial || process.argv.includes('--intelligence')
 const autonomy = intelligence || process.argv.includes('--autonomy')
 const optimization = autonomy || process.argv.includes('--optimization')
 const learning = optimization || process.argv.includes('--learning')
@@ -17,6 +19,7 @@ const uplift = confirmation || process.argv.includes('--uplift')
 const verified = uplift || process.argv.includes('--verified')
 const adaptive = verified || process.argv.includes('--adaptive')
 const release = coffeebarRelease({
+  commercial,
   intelligence,
   autonomy,
   optimization,
@@ -46,6 +49,7 @@ async function main() {
           optimization,
           autonomy,
           intelligence,
+          commercial,
         )),
       }),
     )
@@ -84,6 +88,7 @@ async function main() {
     console.log(
       JSON.stringify({
         source: '1772-current-preflight',
+        ...(commercial && { flow: await discoverFlow(b), center: buildExperimentReport(s, b).center }),
         ...(autonomy && { readiness: buildExperimentReport(s, b).autonomy }),
         authorized: state.allowed,
         fresh: state.fresh,
@@ -118,6 +123,7 @@ async function main() {
         optimization,
         autonomy,
         intelligence,
+        commercial,
       )),
     }),
   )

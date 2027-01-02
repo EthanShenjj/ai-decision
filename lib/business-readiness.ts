@@ -1,3 +1,4 @@
+import { cycleState } from './commercial-center'
 import { hour, type Binding, type Decision } from './domain'
 import type { Store } from './store'
 import type { ExperimentReport } from './experiment-report'
@@ -56,7 +57,9 @@ export function businessReadiness(s: Store, b: Binding, report: ExperimentReport
         capacity: learningCapacity(p, undefined, undefined, transfer),
         catalog: knowledgeCatalog(s, b),
         contextual: rows.filter(
-          (d) => d.eval.adaptiveLearning?.probe && d.eval.adaptiveLearning.sampler === 'contextual',
+          (d) =>
+            d.eval.adaptiveLearning?.probe &&
+            ['contextual', 'joint'].includes(d.eval.adaptiveLearning.sampler ?? ''),
         ).length,
         probes: rows.filter((d) => d.eval.adaptiveLearning?.probe).length,
         offline: Object.values((pilot ? model : next)?.valueModel?.strata ?? {}).map((l) => ({
@@ -107,6 +110,15 @@ export function businessReadiness(s: Store, b: Binding, report: ExperimentReport
     add('反馈鉴权', feedbackConfigured(), '入组', '使用独立 FEEDBACK_TOKEN')
     if (project)
       add('反馈任务', !project.tasks?.some((t) => t.alert), '入组', '检查画像、登录、支付及消息回执任务')
+    if (o.intelligence?.program) {
+      const cycle = cycleState(s, b)
+      add(
+        '学习任务',
+        !!cycle && !cycle.error && !cycle.pending && cycle.next + 60000 > now,
+        '入组',
+        cycle?.error ?? (cycle ? '检查最近执行与待补偿批次' : '请启动 V4.0 后台任务'),
+      )
+    }
     add('风险授权', a.riskAccepted, '入组', a.riskAccepted ? '已确认限额' : '需确认各项限额与风险估值')
     add(
       '安全信号',

@@ -34,6 +34,7 @@ import { attachWarmStart } from './warm-start'
 import { routeValue } from './paths'
 import { candidates, choose, eligible } from './engine'
 import { servingModel } from './competition'
+import { cycleState } from './commercial-center'
 import { guardRisk, reserveRisk, stopRisk } from './live-risk'
 import { scoreParallel } from './parallel-learning'
 import { admitRelease, releaseBudget, reviewRelease } from './rollout'
@@ -398,7 +399,16 @@ export function prepare(
     }
     const existing = s.get('decision', item.player, b.id)
     if (b.rollout && existing?.write !== 'accepted') admitRelease(s, b, item.player, preview, !!existing)
-    if (!preview && existing?.write !== 'accepted') guardRisk(s, b, item.player, !!existing)
+    if (!preview && existing?.write !== 'accepted') {
+      if (s.env === 'test' && p.experiment?.optimization?.intelligence?.program) {
+        const cycle = cycleState(s, b)
+        check(
+          cycle && !cycle.pending && !cycle.error && cycle.next + 60000 > s.now(),
+          'V400_WORKER_STALE',
+        )
+      }
+      guardRisk(s, b, item.player, !!existing)
+    }
     if (existing) {
       d = existing
       item.decision = d.id
@@ -447,7 +457,18 @@ export function prepare(
         check(!activeWindow, 'UPLIFT_WINDOW_OPEN')
       }
       if (b.rollout) releaseBudget(s, b, preview)
-      const usage = usageReader(s, p).read(item.player)
+      const usage: import('./constraints').Usage = usageReader(s, p).read(item.player)
+      const bank = p.experiment?.optimization?.intelligence?.program?.bank
+      if (bank)
+        usage.depleted = [
+          ...new Set(
+            bank
+              .filter(
+                (v) => v.stock != null && (s.get('clock', v.incentive, 'stock:' + id) ?? 0) >= v.stock,
+              )
+              .map((v) => v.incentive),
+          ),
+        ]
       let evaluation, prediction
       if (p.mode === 'batch') {
         const pred = b.batch ? s.prediction(b.id, b.batch, item.player) : undefined
@@ -537,6 +558,13 @@ export function prepare(
       d.attempts++
       if (!preview) {
         if (!existing && p.experiment?.optimization?.autonomy && d.eval.arm) {
+          const offer = p.experiment.optimization.intelligence?.program?.bank.find(
+            (v) => v.action === d!.eval.action,
+          )
+          if (offer?.stock != null) {
+            const used = s.get('clock', offer.incentive, 'stock:' + id) ?? 0
+            s.put('clock', offer.incentive, used + 1, 'stock:' + id)
+          }
           reserveRisk(s, b)
           scoreParallel(s, b, d)
         }

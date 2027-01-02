@@ -1,5 +1,5 @@
 import { transform } from './engine'
-import { thompsonDistribution } from './contextual-sampling'
+import { thompsonDistribution, jointDistribution } from './contextual-sampling'
 import { learningCapacity } from './intelligent-plan'
 import { probeDistribution, supplyPlan } from './exploration'
 import { featureCoverage } from './adaptive-cold-start'
@@ -14,7 +14,8 @@ export type LearningAudit = {
   distribution?: Record<string, number>
   borrowed?: boolean
   early?: boolean
-  sampler?: 'uniform' | 'bayesian' | 'contextual'
+  factors?: { channel: string; content: string; incentive: string }
+  sampler?: 'joint' | 'manual_prior' | 'uniform' | 'bayesian' | 'contextual'
   reason:
     | 'seed'
     | 'transfer'
@@ -115,20 +116,23 @@ export function selectLearning(
   // confirmed version uses its own frozen probe rate and no in-place updates.
   const recommended = releaseRate && candidate ? candidate.recommended : baseline
   const intelligent = p.experiment!.optimization?.intelligence
+  const jointModel = model.valueModel?.joint?.[JSON.stringify(candidates)]
   const posterior = model.valueModel?.bandits?.[JSON.stringify(candidates)]
   const early = model.valueModel?.early?.heads[JSON.stringify(candidates)]
   const distribution =
     p.experiment!.optimization && probeRate > 0 && stage !== 'confirmed'
-      ? intelligent
-        ? thompsonDistribution(candidates, context.x, posterior, early)
-        : probeDistribution(
-            candidates,
-            layer,
-            candidate,
-            !candidate && pool && (borrowed || candidates.every((id) => pool[id]?.local >= 5))
-              ? pool
-              : undefined,
-          )
+      ? intelligent?.program
+        ? jointDistribution(p, candidates, context.x, jointModel, early)
+        : intelligent
+          ? thompsonDistribution(candidates, context.x, posterior, early)
+          : probeDistribution(
+              candidates,
+              layer,
+              candidate,
+              !candidate && pool && (borrowed || candidates.every((id) => pool[id]?.local >= 5))
+                ? pool
+                : undefined,
+            )
       : undefined
   const draw = assignUplift(binding, player, candidates, probeRate, recommended)
   const probe = draw.probe
@@ -144,6 +148,7 @@ export function selectLearning(
     candidates.map((a) => [a, joint(a) + (1 - probeRate) * Number(a === recommended)]),
   )
   const probability = probabilities[action]
+  const variant = intelligent?.program?.bank.find((v) => v.action === action)
   const reason = schedule.reason === 'no_profile' ? 'missing' : candidate ? 'ready' : 'samples'
   return {
     ...context,
@@ -152,15 +157,22 @@ export function selectLearning(
     action,
     adaptiveLearning: {
       ...schedule,
+      ...(variant && {
+        factors: { channel: variant.channel, content: variant.content, incentive: variant.incentive },
+      }),
       ...(distribution && { distribution }),
       ...(distribution && early && { early: true }),
       ...(distribution &&
         intelligent && {
-          sampler: posterior
-            ? posterior.columns.length
-              ? ('contextual' as const)
-              : ('bayesian' as const)
-            : ('uniform' as const),
+          sampler: jointModel
+            ? ('joint' as const)
+            : intelligent.program?.bank.some((v) => v.manualCount > 0 && candidates.includes(v.action))
+              ? ('manual_prior' as const)
+              : posterior
+                ? posterior.columns.length
+                  ? ('contextual' as const)
+                  : ('bayesian' as const)
+                : ('uniform' as const),
         }),
       ...(borrowed && distribution && !candidate && { borrowed: true }),
       objective,

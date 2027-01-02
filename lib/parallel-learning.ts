@@ -152,6 +152,7 @@ export function parallelReport(s: Store, b: Binding) {
   }
 }
 export function nextPolicy(s: Store, b: Binding, version: string) {
+  check(!b.config.experiment?.optimization?.intelligence?.program, 'V400_CANDIDATE_REQUIRED')
   const next = parallelReport(s, b)?.next
   check(next?.available && next.version === version && candidateModel(s, b.id), 'SHADOW_NOT_READY')
   const p = structuredClone(b.config)

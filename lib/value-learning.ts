@@ -207,7 +207,13 @@ export function refreshValueModel(s: Store, b: Binding, rows: Decision[]) {
   }
   s.put('model', id, model, b.id)
   s.log(
-    (e.optimization?.intelligence ? 'V3.9 · ' : e.optimization ? 'V3.7 · ' : 'V3.6 · ') +
+    (e.optimization?.intelligence?.program
+      ? 'V4.0 · '
+      : e.optimization?.intelligence
+        ? 'V3.9 · '
+        : e.optimization
+          ? 'V3.7 · '
+          : 'V3.6 · ') +
       id +
       ' · ' +
       samples.length +

@@ -5,6 +5,7 @@ import type { Arm, Contrast, ExperimentReport } from '@/lib/experiment-report'
 import type { HistoryResult } from '@/lib/hermes-history'
 import { colors, count, csv, download, Select, Table, Tag, type Props } from './ui'
 import { HistoricalCheck, HermesValidation, validationRows } from './hermes-validation'
+import { CenterPanel, Plan40, CommercialExercise, commercialRows } from './commercial'
 import { IntelligenceExercise, IntelligencePanel, LearningPlan, intelligenceRows } from './intelligence'
 import { AutonomyPanel, autonomyRows, Capacity, AutonomyExercise } from './autonomy'
 import { ReleaseExercise, ReleasePanel, releaseRows, Supply } from './optimization'
@@ -88,6 +89,7 @@ function exportReport(b: Binding, report: ExperimentReport, { now, env }: Props[
       report.confirmation?.label ?? (report.final ? '已结算' : '阶段性数据'),
     ],
     ...validationRows(b.config.experiment!, report),
+    ...(report.center ? commercialRows(report.center) : []),
     ...(report.autonomy ? autonomyRows(report.autonomy) : []),
     ...(report.autonomy ? intelligenceRows(report.autonomy) : []),
     ...(b.config.experiment?.optimization ? releaseRows(b, report) : []),
@@ -455,6 +457,20 @@ function Report({
           {!ready && !cfg.confirmation && ' · 阶段性数据，仅供监测'}
         </p>
         {net && <small>净收益仅扣除已配置或已回传的成本。未提供的成本不会计入。</small>}
+        {report.center && (
+          <CenterPanel
+            data={report.center}
+            open={async (version) => {
+              const policy = await post<Binding['config']>(
+                'experiments/' + b.id + '/candidate',
+                { version },
+                '',
+                false,
+              )
+              if (policy) openCandidate(policy)
+            }}
+          />
+        )}
         {report.autonomy && (
           <AutonomyPanel view={report.autonomy} b={b} openCandidate={openCandidate} post={post} />
         )}
@@ -755,6 +771,7 @@ export default function Experiments({
             ...(cfg?.optimization && { optimization: true }),
             ...(cfg?.optimization?.autonomy && { autonomy: true }),
             ...(cfg?.optimization?.intelligence && { intelligence: true }),
+            ...(cfg?.optimization?.intelligence?.program && { commercial: true }),
             ...(policy?.id === 'coffeebar_0682' && cfg?.uplift && { uplift: true }),
           },
           '',
@@ -788,19 +805,21 @@ export default function Experiments({
       {replay.expected != null && replay.missingExecution != null && replay.noAction != null && (
         <div className="exp-interim">
           <strong>
-            {replay.intelligence
-              ? 'V3.9'
-              : replay.capacity
-                ? 'V3.8'
-                : replay.supply
-                  ? 'V3.7'
-                  : 'learning' in replay && replay.learning
-                    ? 'V3.6'
-                    : 'confirmation' in replay && replay.confirmation
-                      ? 'V3.5'
-                      : replay.uplift
-                        ? 'V3.4'
-                        : 'V3.3'}{' '}
+            {replay.commercial
+              ? 'V4.0'
+              : replay.intelligence
+                ? 'V3.9'
+                : replay.capacity
+                  ? 'V3.8'
+                  : replay.supply
+                    ? 'V3.7'
+                    : 'learning' in replay && replay.learning
+                      ? 'V3.6'
+                      : 'confirmation' in replay && replay.confirmation
+                        ? 'V3.5'
+                        : replay.uplift
+                          ? 'V3.4'
+                          : 'V3.3'}{' '}
             回放 · {replay.validation?.label ?? '暂无法验证增量'}
           </strong>
           <p>
@@ -818,6 +837,7 @@ export default function Experiments({
       )}
       {'learning' in replay && replay.learning && (
         <>
+          {replay.businessPlan && <Plan40 plan={replay.businessPlan} />}
           {replay.intelligence && (
             <LearningPlan plan={replay.intelligence.plan} scenario={replay.intelligence.ifApproved} />
           )}
@@ -903,6 +923,7 @@ export default function Experiments({
       )}
       {s.env === 'simulation' && process.env.NEXT_PUBLIC_NETLIFY_SIMULATION !== '1' && (
         <>
+          <CommercialExercise post={post} />
           <IntelligenceExercise post={post} />
           <AutonomyExercise post={post} />
           <ReleaseExercise post={post} />

@@ -1,26 +1,30 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import type { commercialDemo } from './commercial-demo'
 import type { runIntelligenceDemo } from './intelligence-demo'
 import type { runReleaseDemo } from './release-demo'
 import type { runAutonomyDemo } from './autonomy-demo'
 
 // Don't block live receipt handling with the CPU-heavy, local-only rehearsal.
 type Result =
+  | ReturnType<typeof commercialDemo>
   | ReturnType<typeof runIntelligenceDemo>
   | ReturnType<typeof runReleaseDemo>
   | ReturnType<typeof runAutonomyDemo>
-const pending: Partial<Record<'v370' | 'v380' | 'v390', Promise<Result>>> = {}
-export function rehearse(version: 'v370' | 'v380' | 'v390' = 'v370') {
+const pending: Partial<Record<'v370' | 'v380' | 'v390' | 'v400', Promise<Result>>> = {}
+export function rehearse(version: 'v370' | 'v380' | 'v390' | 'v400' = 'v370') {
   return (pending[version] ??= promisify(execFile)(
     process.execPath,
     [
       '--import',
       'tsx',
-      version === 'v390'
-        ? 'scripts/evaluate-v390.ts'
-        : version === 'v380'
-          ? 'scripts/evaluate-v380.ts'
-          : 'scripts/evaluate-v370.ts',
+      version === 'v400'
+        ? 'scripts/evaluate-v400.ts'
+        : version === 'v390'
+          ? 'scripts/evaluate-v390.ts'
+          : version === 'v380'
+            ? 'scripts/evaluate-v380.ts'
+            : 'scripts/evaluate-v370.ts',
     ],
     {
       timeout: 150000,

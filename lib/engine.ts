@@ -184,6 +184,8 @@ export function transform(p: Policy, row: Row, encoding?: Encoding) {
 export function candidates(p: Policy, row: Row, usage: Usage = emptyUsage(), encoding?: Encoding) {
   const { x, features } = transform(p, row, encoding)
   const excluded = ruleExclusions(p, features, usage)
+  for (const a of p.experiment?.optimization?.intelligence?.program?.bank ?? [])
+    if (a.stock === 0 || usage.depleted?.includes(a.incentive)) excluded[a.action] = '激励库存不足'
   const actions = p.actions.filter((a) => {
     if (excluded[a.id]) return false
     if (eligible(a.condition, features)) return true

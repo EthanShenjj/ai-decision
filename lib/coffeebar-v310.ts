@@ -107,8 +107,29 @@ export function intelligentCoffeebarExperiment(run = 'CB0682_V39_R01'): Policy {
   return schema.parse(p)
 }
 
+export function commercialCoffeebarExperiment(run = 'CB0682_V40_R01'): Policy {
+  const p = intelligentCoffeebarExperiment(run)
+  p.name = 'Coffeebar 1772 · 商业增量与联合决策'
+  p.experiment!.optimization!.intelligence!.program = {
+    bank: p.actions
+      .filter((v) => v.id !== 'no_action')
+      .map((v) => ({
+        action: v.id,
+        channel: 'email',
+        content: v.id,
+        incentive: 'none',
+        manualCount: 0,
+      })),
+    segment: 'member_progress',
+    cadenceMinutes: 30,
+    manualReference: '',
+  }
+  return schema.parse(p)
+}
+
 // Pick the matching template, workspace and CLI errors from a single release.
 export function coffeebarRelease({
+  commercial,
   intelligence,
   autonomy,
   optimization,
@@ -118,6 +139,7 @@ export function coffeebarRelease({
   verified,
   adaptive,
 }: {
+  commercial?: boolean
   intelligence?: boolean
   autonomy?: boolean
   optimization?: boolean
@@ -127,6 +149,7 @@ export function coffeebarRelease({
   verified: boolean
   adaptive: boolean
 }) {
+  if (commercial) return { version: 'V400', create: commercialCoffeebarExperiment }
   if (intelligence) return { version: 'V390', create: intelligentCoffeebarExperiment }
   if (autonomy) return { version: 'V380', create: autonomousCoffeebarExperiment }
   if (optimization) return { version: 'V370', create: optimizedCoffeebarExperiment }

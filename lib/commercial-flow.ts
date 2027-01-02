@@ -1,0 +1,117 @@
+import { z } from 'zod'
+import { check, DomainError, type Binding } from './domain'
+import { isCoffeebarExperiment } from './coffeebar-v310'
+import { flowStatus, type FlowMap } from './hermes-reconciliation'
+import { type Command, cli } from './ta'
+import { type Store, digest } from './store'
+const uuid = z
+  .string()
+  .regex(/^\d+_\d+$/)
+  .max(100)
+const project = ['--project-id', '1772', '--host', 'https://web-ta-demo.thinkingdata.cn']
+const listing = z.object({
+  total: z.number().int().nonnegative(),
+  items: z.array(z.object({ flow_uuid: uuid, project_id: z.literal(1772), flow_name: z.string() })),
+})
+const detail = z.object({
+  flow: z.object({
+    flow_uuid: uuid,
+    project_id: z.literal(1772),
+    flow_name: z.string(),
+    node_list: z.array(
+      z.object({
+        node_id: z.string().regex(/^\d{1,20}$/),
+        type: z.string(),
+        name: z.string().nullish(),
+      }),
+    ),
+  }),
+})
+const tagged = (name: string, id: string) => name === id || name.startsWith('[' + id + ']')
+export async function discoverFlow(b: Binding, call: Command = cli) {
+  const p = b.config
+  check(isCoffeebarExperiment(p) && p.experiment?.optimization?.intelligence?.program, 'DISCOVERY_SCOPE')
+  const data = listing.parse(
+    await call([
+      'engage-flow',
+      'flow',
+      'list',
+      ...project,
+      '--jq',
+      '{total,items:[.items[]|{flow_uuid,project_id,flow_name}]}',
+    ]),
+  )
+  check(data.total === data.items.length, 'DISCOVERY_PARTIAL')
+  const matches = data.items.filter((v) => tagged(v.flow_name, p.run))
+  if (!matches.length) return { scanned: data.total, matched: 0 }
+  check(matches.length === 1, 'DISCOVERY_AMBIGUOUS')
+  const flowUuid = matches[0].flow_uuid
+  const { flow } = detail.parse(
+    await call([
+      'engage-flow',
+      'flow',
+      'get',
+      ...project,
+      '--flow-uuid',
+      flowUuid,
+      '--jq',
+      '{flow:(.flow|{flow_uuid,project_id,flow_name,node_list:[.node_list[]|{node_id,type,name}]})}',
+    ]),
+  )
+  check(flow.flow_uuid === flowUuid && flow.flow_name === matches[0].flow_name, 'DISCOVERY_CHANGED')
+  const nodes: Record<string, string> = {}
+  const bank = p.experiment.optimization.intelligence.program.bank
+  check(
+    flow.node_list.filter((n) => n.type === 'webhook_push').length === 1 &&
+      new Set(flow.node_list.map((n) => n.node_id)).size === flow.node_list.length,
+    'DISCOVERY_WEBHOOK',
+  )
+  for (const n of flow.node_list) {
+    if (!n.type.endsWith('_push') || n.type === 'webhook_push') continue
+    const selected = bank.filter((a) => tagged(n.name ?? '', a.action))
+    check(
+      n.type === 'email_push' && selected.length === 1 && selected[0].channel === 'email',
+      'DISCOVERY_NODE',
+    )
+    check(!Object.values(nodes).includes(selected[0].action), 'DISCOVERY_DUPLICATE_ROUTE')
+    nodes[n.node_id] = selected[0].action
+  }
+  check(
+    bank.every((a) => Object.values(nodes).includes(a.action)),
+    'DISCOVERY_INCOMPLETE',
+  )
+  return {
+    scanned: data.total,
+    matched: 1,
+    map: { flowUuid, nodes },
+    fingerprint: digest([b.id, p.run, flowUuid, flow.node_list, nodes, bank]),
+  }
+}
+// Approval is tied to the exact version, route set and campaign, never inferred from a name.
+export async function syncFlow(s: Store, b: Binding, call: Command = cli) {
+  const existing = flowStatus(s, b)
+  if (existing?.version) return { pinned: existing.version }
+  if (existing?.error !== 'HERMES_MAP_REQUIRED')
+    throw new DomainError(existing?.error ?? 'DISCOVERY_FAILED')
+  const proposal = await discoverFlow(b, call)
+  if (
+    proposal.map &&
+    proposal.fingerprint &&
+    process.env.HERMES_APPROVED_FINGERPRINT === proposal.fingerprint
+  ) {
+    const map: FlowMap = proposal.map
+    s.tx(() => {
+      check(
+        flowStatus(s, b)?.error === 'HERMES_MAP_REQUIRED' &&
+          !s.get('meta', map.flowUuid, 'hermes-flows'),
+        'HERMES_FLOW_REUSED',
+      )
+      const manual = JSON.parse(process.env.HERMES_EXECUTION_MAP ?? '{}') as Record<string, FlowMap>
+      check(!Object.values(manual).some((m) => m.flowUuid === map.flowUuid), 'HERMES_FLOW_REUSED')
+      s.put('meta', map.flowUuid, b.id, 'hermes-flows')
+      s.put('meta', 'flow', JSON.stringify(map), 'hermes:' + b.id)
+      s.log('V4.0 · 核准并锁定 Hermes 版本 ' + map.flowUuid, b.id)
+    })
+  }
+  return proposal
+}

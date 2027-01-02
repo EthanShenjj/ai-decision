@@ -1,4 +1,5 @@
 import { check, hour, type Binding, type Decision, type Policy } from './domain'
+import { cycleState } from './commercial-center'
 import { armNames, planConfirmation } from './confirmation-plan'
 import { coverageCheck } from './feedback'
 import { digest, type Store } from './store'
@@ -39,6 +40,19 @@ export function modelContract(p: Policy) {
           ...(p.experiment.optimization?.intelligence
             ? [
                 'V390',
+                ...(p.experiment.optimization.intelligence.program
+                  ? [
+                      'V400',
+                      p.experiment.optimization.intelligence.program.bank.map(
+                        ({ action, channel, content, incentive }) => [
+                          action,
+                          channel,
+                          content,
+                          incentive,
+                        ],
+                      ),
+                    ]
+                  : []),
                 p.experiment.coldStart?.explorePercent,
                 p.experiment.optimization.intelligence.loginCents,
                 p.experiment.optimization.intelligence.payerCents,
@@ -88,6 +102,17 @@ export function lockPlan(s: Store, b: Binding) {
       'CONFIRMATION_CANDIDATE',
       'experiment',
     )
+    if (e.optimization?.intelligence?.program && !b.rollout) {
+      const cycle = cycleState(s, donor)
+      check(
+        cycle?.candidate &&
+          cycle.candidate.version === c.candidateDigest &&
+          !cycle.error &&
+          !cycle.pending,
+        'CANDIDATE_CHANGED',
+      )
+      check(s.env !== 'test' || cycle.next + 60000 > s.now(), 'V400_WORKER_STALE')
+    }
     const model = candidateModel(s, donor.id)
     check(model, 'CONFIRMATION_CANDIDATE', 'experiment')
     const discovery = s.all('decision', donor.id)
@@ -139,15 +164,17 @@ export function lockPlan(s: Store, b: Binding) {
   ])
   b.confirmationPlan = { version, model, candidateVersion, deadline, minimum: plan.minimum }
   s.log(
-    (e.optimization?.intelligence
-      ? 'V3.9'
-      : e.optimization?.autonomy
-        ? 'V3.8'
-        : e.optimization
-          ? 'V3.7'
-          : e.adaptiveLearning
-            ? 'V3.6'
-            : 'V3.5') +
+    (e.optimization?.intelligence?.program
+      ? 'V4.0'
+      : e.optimization?.intelligence
+        ? 'V3.9'
+        : e.optimization?.autonomy
+          ? 'V3.8'
+          : e.optimization
+            ? 'V3.7'
+            : e.adaptiveLearning
+              ? 'V3.6'
+              : 'V3.5') +
       ' · 锁定实验计划 ' +
       version.slice(0, 12) +
       ' · ' +
@@ -275,6 +302,12 @@ export function assignmentIssues(s: Store, b: Binding, rows: Decision[]) {
       a.planVersion !== plan.version ||
       a.stratum !== JSON.stringify(candidates) ||
       a.baseline !== baseline ||
+      (p.experiment!.optimization?.intelligence?.program?.bank.some(
+        (v) =>
+          candidates.includes(v.action) &&
+          (v.stock === 0 || d.eval.usage?.depleted?.includes(v.incentive)),
+      ) ??
+        false) ||
       d.eval.arm !== experimentArm(p.experiment!, enrollmentKey(p, b.id), d.player, a.stratum) ||
       d.at < b.start ||
       d.at >= plan.deadline
